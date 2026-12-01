@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.29.2 — Dec 1, 2026 (pending review)
+## v3.29.2 — Dec 1, 2026 (approved by Steven Dec 1, 2026) — search index holds no patient data
 
 - **Fix: stale patient doses in search.** SOS steps fill in the entered weight. The search indexes (`idx`, `lineIdx`) were built once with whatever weight was entered at the first search and were not cleared by New patient, so keyword snippets could show the previous patient's weight-based doses (e.g. the 70-kg lipid bolus). The indexes are now built with the weight blanked (`idxNoPt`), so they contain content only, in per-kg wording.
 - **Faster first search:** the indexes are prebuilt in idle time after launch (`requestIdleCallback`, else a 1.5 s timeout). Build time is about 3–6 ms in Node; not measured on device.
