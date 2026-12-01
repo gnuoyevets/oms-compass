@@ -2044,8 +2044,9 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.29.1';
+const VER='3.29.2';
 const CHANGES=[
+{v:'3.29.2',d:'Dec 1, 2026',i:['Search no longer shows the previous patient’s weight-based doses after New patient: the search index is built from content only, with SOS doses in per-kg wording. The index is prepared in the background after launch, so the first search is instant. Nothing is stored on the device.']},
 {v:'3.29.1',d:'Nov 21, 2026',i:['Offline cache: local JS/CSS assets (such as handouts/v2.js) now fetch network-first with cache fallback, staying in lockstep with index.html during app updates.','Engineering guardrails: added AGENTS.md contributor handbook and tests/preflight.cjs one-command version-sync and test verifier. No clinical content changed.']},
 {v:'3.29.0',d:'Nov 19, 2026',i:['Medical gate result is labelled Proceed (screen result, not a clearance), Address first, Verify first, Defer elective or Escalate, with the defer reasons.','On-call mode now changes the reference drawer: red flags from facial trauma and infection, plus Mandible fracture, SOS and Bleeding links. Outpatient mode shows chairside limits instead. On-call Home has a quick row: trauma, fracture, infection, bleeding, SOS and SOAP note.','Intraop checklist docks: once a step is set, a slim bar on every screen shows time-out, total and sign-out progress. Tap it to open; Next patient (tap twice) resets. New draft steps for extraction, graft and implant cases.']},
 {v:'3.28.1',d:'Nov 19, 2026',i:['Home on every screen: the Ask Claude sheet now has a Home button, and the new patient-journey page has All topics at the top. A test now checks every screen, module and finding.']},
@@ -2493,11 +2494,15 @@ function fbHTML(where){if(!FEEDBACK)return'';const sub=encodeURIComponent(`OMS C
 
 /* ===== Search across modules, SOS and Ref ===== */
 let IDX=null,LIDX=null;
+/* v3.29.2: the search indexes hold no patient data. SOS steps fill in the entered weight, so they are indexed with the weight
+   blanked (per-kg wording); otherwise a later search after New patient showed the previous patient's weight-based doses.
+   The indexes are therefore static content, built once (idle prebuild after launch, or on first search) and kept in memory only. */
+function idxNoPt(fn){const w=S.wt;S.wt=null;try{return fn()}finally{S.wt=w}}
 /* Keyword index: one entry per line of content (questions, plans, notes, criteria, SOS steps, Ref items, handouts), so a search shows the matching sentence, not only its topic. */
 function lineIdx(){if(LIDX)return LIDX;const strip=t=>String(t).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),L=[];
  const add=(k,id,t,line)=>{const x=strip(line);if(x.length>=3)L.push({k,id,t,line:x,lx:x.toLowerCase()})};
  MODS.filter(m=>!m.hidden).forEach(m=>{[m.red,m.caveat].forEach(v=>v&&add('mod',m.id,m.title,v));Object.values(m.nodes||{}).forEach(n=>{['q','out','ex','x','t','scr'].forEach(f=>typeof n[f]==='string'&&add('mod',m.id,m.title,n[f]));(n.h||[]).forEach(h=>add('mod',m.id,m.title,h))});(m.look||[]).forEach(([,l])=>l.forEach(v=>add('mod',m.id,m.title,v)))});
- EMS.forEach(e=>{try{e.steps().forEach(v=>add('em',e.id,e.t,v))}catch(x){}});
+ EMS.forEach(e=>{try{idxNoPt(()=>e.steps()).forEach(v=>add('em',e.id,e.t,v))}catch(x){}});
  REF.forEach(r=>r.i.forEach(v=>add('ref',r.t,r.t,v)));
  if(HANDOUTS_LIVE)HO.forEach(h=>h.i.en.forEach(v=>add('ho',h.id,h.t.en,v)));
  return LIDX=L}
@@ -2510,10 +2515,11 @@ function kwHTML(terms){const ts=terms.map(t=>t.replace(/[^\p{L}\p{N}\/.%-]/gu,''
  return`<div class="lab group">Keyword matches · ${hits.length>12?'first 12 of '+hits.length:hits.length}</div><div class="mods kw">${hits.slice(0,12).map(h=>`<button class="mod" ${attr(h)}><div><b>${esc(h.t)}</b><span>${lab[h.k]} · ${esc(snip(h.line)).replace(re,'<mark>$1</mark>')}</span></div><i aria-hidden="true">›</i></button>`).join('')}</div>`}
 function idx(){if(IDX)return IDX;const strip=t=>String(t).replace(/<[^>]+>/g,' ');
  IDX=[...MODS.filter(m=>!m.hidden).map(m=>({k:'mod',id:m.id,t:m.title,sub:m.g,x:[m.title,m.d,m.red||'',m.caveat,JSON.stringify(m.nodes),JSON.stringify(m.look||'')].join(' ').toLowerCase()})),
-  ...EMS.map(e=>({k:'em',id:e.id,t:e.t,sub:'SOS',x:[e.t,e.s,strip(e.steps().join(' '))].join(' ').toLowerCase()})),
+  ...EMS.map(e=>({k:'em',id:e.id,t:e.t,sub:'SOS',x:[e.t,e.s,strip(idxNoPt(()=>e.steps()).join(' '))].join(' ').toLowerCase()})),
   ...REF.map(r=>({k:'ref',id:r.t,t:r.t,sub:'Ref',x:[r.t,r.k,r.i.join(' ')].join(' ').toLowerCase()})),
   ...(HANDOUTS_LIVE?HO.map(h=>({k:'ho',id:h.id,t:h.t.en,sub:'Patient handout',x:(h.t.en+' '+h.i.en.join(' ')).toLowerCase()})):[]),
   ...(HANDOUTS_LIVE?FAQ.map(f=>({k:'ho',id:f.id,t:f.t.en,sub:f.k==='proc'?'Patient FAQ · procedure':'Patient FAQ · diagnosis',x:(f.t.en+' '+f.i.en.flat().join(' ')).toLowerCase()})):[])];return IDX}
+try{(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{try{idx();lineIdx()}catch(x){}})}catch(x){}
 function hitsHTML(q){const c=caseHTML(q);return(c||labCapHTML(q))+searchHitsHTML(q)}
 function searchHitsHTML(q){const terms=q.toLowerCase().split(/\s+/).filter(Boolean);const fh=findHitsHTML(q);
  const hits=idx().filter(e=>terms.every(t=>e.x.includes(t))).sort((a,b)=>(terms.every(t=>b.t.toLowerCase().includes(t))-terms.every(t=>a.t.toLowerCase().includes(t))));

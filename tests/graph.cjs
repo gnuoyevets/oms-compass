@@ -51,6 +51,11 @@ check('SOAP note respects the draft gate',`newPatient();S.pf.age='40';const m=M(
 check('branch preview applies age reconciliation (no adult dose for a child)',`newPatient();S.pf.age='8';S.ans.pain={a:'u'};const h=flowHTML(M('pain'));!h.includes('1000 mg')&&h.includes('generic adult regimen is withheld')`);
 check('SOAP reports blocked modules (conflict, invalid data)',`newPatient();S.pf.age='40';S.ans.sinus={a:false,b:false,c:true};S.inp.sinus={rbh:'1'};const t1=soapText();newPatient();S.inp.sinus={rbh:'-1'};const t2=soapText();t1.includes('Sinus lift: BLOCKED')&&t1.includes('VERIFY BEFORE FINALIZING')&&t2.includes('invalid measurement')`);
 
+// v3.29.2 search index holds no patient data.
+check('search index built with a weight holds no weight-derived dose; weight restored',`newPatient();IDX=null;LIDX=null;S.wt=70;const l=lineIdx(),x=idx();S.wt===70&&!l.some(e=>e.k==='em'&&e.line.includes('105 mL'))&&!x.some(e=>e.k==='em'&&e.x.includes('105 ml'))&&l.some(e=>e.k==='em'&&e.line.includes('1.5 mL/kg'))`);
+check('search after New patient never shows the previous weight dose',`newPatient();S.wt=70;IDX=null;LIDX=null;lineIdx();newPatient();S.wt=50;!kwHTML(['lipid']).includes('105 mL')`);
+check('search index stays identical across patient weights',`newPatient();IDX=null;LIDX=null;S.wt=20;const a=JSON.stringify([idx(),lineIdx()]);IDX=null;LIDX=null;S.wt=120;const b=JSON.stringify([idx(),lineIdx()]);newPatient();a===b`);
+
 // All original feature IDs/languages/helpers must remain reachable in the source.
 const baseline=JSON.parse(fs.readFileSync(path.join(__dirname,'feature-baseline.json'),'utf8'));sandbox.baseline=baseline;
 check('every baseline module and node retained',`baseline.modules.every(b=>{const m=M(b.id);return m&&b.nodeIds.every(id=>m.nodes[id])})`);
