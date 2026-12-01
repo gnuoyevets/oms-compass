@@ -2,6 +2,13 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.29.2 — Dec 1, 2026 (pending review)
+
+- **Fix: stale patient doses in search.** SOS steps fill in the entered weight. The search indexes (`idx`, `lineIdx`) were built once with whatever weight was entered at the first search and were not cleared by New patient, so keyword snippets could show the previous patient's weight-based doses (e.g. the 70-kg lipid bolus). The indexes are now built with the weight blanked (`idxNoPt`), so they contain content only, in per-kg wording.
+- **Faster first search:** the indexes are prebuilt in idle time after launch (`requestIdleCallback`, else a 1.5 s timeout). Build time is about 3–6 ms in Node; not measured on device.
+- **Not added: an IndexedDB cache.** Rebuilding is cheaper than an IndexedDB read is likely to be on iPhone, and persisting the index would conflict with AGENTS.md's zero-PHI storage rule. Nothing new is stored on the device.
+- Tests: graph regression checks for patient-free indexes and New-patient isolation.
+
 ## v3.29.1 — Nov 21, 2026 (approved by Steven Nov 21, 2026; engineering guardrails only, no clinical content changed) — Service Worker JS/CSS lockstep, AGENTS.md, preflight check
 
 - **Offline Service Worker (`sw.js`):** same-origin `.js` and `.css` assets (such as `handouts/v2.js` and future extracted modules) now use **network-first with cache fallback**, preventing version skew between a newly fetched `index.html` and an older cached script while a Service Worker update is waiting. Icons, manifest, and Google Fonts remain cache-first.
