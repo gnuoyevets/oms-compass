@@ -1,6 +1,6 @@
 // OMS Compass offline cache.
 // To publish an update: edit index.html, bump VERSION, push. Phones pick it up on next open.
-const VERSION = 'compass-2026-12-01-v3.29.2';
+const VERSION = 'compass-2026-12-02-v3.29.3';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './handouts/', './handouts/v2.js'];

@@ -2,6 +2,16 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.29.3 — Dec 2, 2026 (merge approved by Steven Dec 2, 2026; layout only, no clinical content changed) — SOS fits a phone; header fits small phones
+
+- **Fix: SOS dose ran off the screen.** Dose chips were set never to wrap. With the LAST card open, "250 mL over 15–20 min if >70 kg; 0.25 mL/kg/min if ≤70 kg" ran 87 px past the right edge on an iPhone 13 and 156 px on an iPhone SE, so the page scrolled sideways. Dose chips now wrap inside the chip when they don't fit (`white-space:normal; max-width:100%`); short doses still stay on one line.
+- **SOS emergency buttons 36 → 44 px tall** (the jump row: Cardiac arrest, Anaphylaxis, LAST, …), matching the 44 px used elsewhere for gloved, chairside taps. The row gets about 50 px taller.
+- **Fix: header text overlap on small phones.** At 320–340 px wide (first-generation iPhone SE, some small Androids), on every screen with a Home button, "OMS Compass" ran under "DRAFT · v…". On screens 360 px wide or less, the title is 20 px and "DRAFT · version" stacks on two lines, so the full title shows; at any width, if the title would still reach the right side (a wider backup font before the app font loads, or the offline badge), it is cut with "…" rather than overlapping.
+- **Text-overlap audit:** every screen and state (1,800 combinations: 6 widths, both modes, sections closed and open, the drawer, the Ask Claude sheet, SOS with a weight, and the handout pages in all four languages) was checked for text drawn on top of other text, and for text left hidden under the bottom bar. The header was the only real overlap.
+- **Found by** a crawl of all 69 screens at 320, 390, 430, 768, 1280 and 1920 px in Colleague and Author modes, plus the handout pages. No script errors or other overflow at any size.
+- **Not changed (for review):** module chips (Gate, Data inputs, Ask Claude ↗) are 36 px, "Run pre-op screen ›" and Home are 40 px.
+- Tests: browser section 38 opens every SOS card at 320 and 390 px and fails on sideways scroll or SOS buttons under 44 px, and checks that the header title never runs into DRAFT · version from 320 to 430 px.
+
 ## v3.29.2 — Dec 1, 2026 (approved by Steven Dec 1, 2026) — search index holds no patient data
 
 - **Fix: stale patient doses in search.** SOS steps fill in the entered weight. The search indexes (`idx`, `lineIdx`) were built once with whatever weight was entered at the first search and were not cleared by New patient, so keyword snippets could show the previous patient's weight-based doses (e.g. the 70-kg lipid bolus). The indexes are now built with the weight blanked (`idxNoPt`), so they contain content only, in per-kg wording.
