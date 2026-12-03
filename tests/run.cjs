@@ -1411,6 +1411,11 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
    ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'SOS at '+w+' px'+(wt?' with '+wt+' kg':'')+': every card open, no sideways scroll')}
   ok(await p.evaluate(()=>{view('emergency');const b=[...document.querySelectorAll('.jump .tg')].filter(e=>e.getBoundingClientRect().height);return b.length>=10&&b.every(e=>e.getBoundingClientRect().height>=44)}),'SOS at '+w+' px: emergency buttons at least 44 px tall');
   await c38.close()}
+ {const hit=[];for(const w of [320,330,340,350,360,375,390,414,430]){const c=await browser.newContext({viewport:{width:w,height:700},isMobile:true,hasTouch:true,deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','author');localStorage.setItem('omsCompassOnCall','1')}catch(e){}});
+  const p=await c.newPage();await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');
+  for(const v of ['home','calc','ref','emergency','handouts','new']){await p.evaluate(v=>v==='home'?home():view(v),v);const o=await p.evaluate(()=>{const h=document.querySelector('.top h1'),s=document.querySelector('.top .small');if(!h||!s)return 0;const r=document.createRange();r.selectNodeContents(h);return r.getBoundingClientRect().right-s.getBoundingClientRect().left});if(o>0)hit.push(w+' '+v)}
+  await c.close()}
+  ok(hit.length===0,'Header: OMS Compass title never runs into DRAFT · version (320–430 px)'+(hit.length?': '+hit.join(', '):''))}
 
  await browser.close();
  
