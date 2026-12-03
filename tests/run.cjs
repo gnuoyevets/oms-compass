@@ -1403,6 +1403,15 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>{const k=Object.keys(localStorage);return!k.some(x=>/io|asmt|ans/i.test(x)&&!/oncall|contrast|practice/i.test(x))}),'Checklist and answers are not written to device storage');
   await c37.close()}
 
+ console.log('38. v3.29.3: SOS fits a phone (no sideways scroll, 44 px emergency buttons)');
+ for(const w of [320,390]){const c38=await browser.newContext({viewport:{width:w,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});await c38.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
+  const p=await c38.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.29.3 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');
+  for(const wt of ['','50','120']){await p.evaluate(()=>view('emergency'));if(wt){await p.locator('input[data-wt]:visible').first().fill(wt)}
+   await p.evaluate(()=>document.querySelectorAll('#view details, details').forEach(d=>d.open=true));await p.waitForTimeout(30);
+   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'SOS at '+w+' px'+(wt?' with '+wt+' kg':'')+': every card open, no sideways scroll')}
+  ok(await p.evaluate(()=>{view('emergency');const b=[...document.querySelectorAll('.jump .tg')].filter(e=>e.getBoundingClientRect().height);return b.length>=10&&b.every(e=>e.getBoundingClientRect().height>=44)}),'SOS at '+w+' px: emergency buttons at least 44 px tall');
+  await c38.close()}
+
  await browser.close();
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}
