@@ -68,7 +68,7 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.3px;text-wrap:balance;margi
 .icon-btn.back,.icon-btn.homebtn{font-size:20px;padding:0}
 .top .homebtn{flex:none;min-width:40px;height:40px;align-self:center;margin-right:-4px}
 .top:has(.homebtn){align-items:center}
-.top:has(.homebtn) h1{flex:1;min-width:0;white-space:nowrap;font-size:22px}
+.top:has(.homebtn) h1{flex:1;min-width:0;white-space:nowrap;font-size:22px;overflow:hidden;text-overflow:ellipsis}
 .pcard{border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0 12px}.pct{display:block;font-size:17px;margin-bottom:10px}.pcall{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;margin-bottom:10px}.plink{margin:8px 0 0;color:var(--accent);font-weight:600}.pmeds{margin:8px 0 0;font-weight:600}.qrwrap{text-align:center;margin:4px 0 12px}.qrwrap svg.qr{width:min(220px,70vw);height:auto;display:block;margin:0 auto 6px;border-radius:8px}.oph input{min-height:44px;font-size:16px;width:12em;max-width:100%}.ophset{margin-top:10px}
 .red{background:var(--red-bg);border:1px solid var(--red-line);color:var(--red-ink);border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.5;margin-bottom:12px}
 .red b{font-weight:700}
@@ -219,7 +219,7 @@ body.staff #abar,body.staff .fx-tools [data-goasmt],body.staff .fx-tools [data-a
 .gate li{margin:6px 0}
 .gobtn{width:100%;min-height:52px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px}
 @media (min-width:560px){.top h1{font-size:28px}}
-@media (max-width:360px){.top:has(.homebtn) h1{font-size:20px;overflow:hidden;text-overflow:ellipsis}.top:has(.homebtn) .small{white-space:normal;text-align:right;line-height:1.25;max-width:64px}}
+@media (max-width:360px){.top:has(.homebtn) h1{font-size:20px}.top:has(.homebtn) .small{white-space:normal;text-align:right;line-height:1.25;max-width:64px}}
 /* v3: Unknown, basis, findings, assessment bar */
 .seg button{min-width:40px}
 .yn3{grid-template-columns:1fr 1fr .8fr}

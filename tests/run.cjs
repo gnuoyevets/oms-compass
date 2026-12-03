@@ -1413,7 +1413,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await c38.close()}
  {const hit=[];for(const w of [320,330,340,350,360,375,390,414,430]){const c=await browser.newContext({viewport:{width:w,height:700},isMobile:true,hasTouch:true,deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','author');localStorage.setItem('omsCompassOnCall','1')}catch(e){}});
   const p=await c.newPage();await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');
-  for(const v of ['home','calc','ref','emergency','handouts','new']){await p.evaluate(v=>v==='home'?home():view(v),v);const o=await p.evaluate(()=>{const h=document.querySelector('.top h1'),s=document.querySelector('.top .small');if(!h||!s)return 0;const r=document.createRange();r.selectNodeContents(h);return r.getBoundingClientRect().right-s.getBoundingClientRect().left});if(o>0)hit.push(w+' '+v)}
+  for(const v of ['home','calc','ref','emergency','handouts','new']){await p.evaluate(v=>v==='home'?home():view(v),v);const o=await p.evaluate(()=>{const h=document.querySelector('.top h1'),s=document.querySelector('.top .small');if(!h||!s)return 0;const r=document.createRange();r.selectNodeContents(h);const cs=getComputedStyle(h),clip=cs.overflow==='hidden'||cs.overflowX==='hidden';const right=clip?Math.min(r.getBoundingClientRect().right,h.getBoundingClientRect().right):r.getBoundingClientRect().right;return right-s.getBoundingClientRect().left});if(o>0)hit.push(w+' '+v)}
   await c.close()}
   ok(hit.length===0,'Header: OMS Compass title never runs into DRAFT · version (320–430 px)'+(hit.length?': '+hit.join(', '):''))}
 
