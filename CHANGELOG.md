@@ -2,6 +2,16 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.30.0 — Dec 6, 2026 (push approved by Steven Dec 6, 2026; monthly guideline review) — asundexian finding; ADA implant antibiotic draft noted
+
+- **New finding: Factor XIa inhibitor (asundexian · Sunharbo).** FDA approved Nov 9, 2026; taken once daily with antiplatelet therapy after a recent non-cardioembolic ischemic stroke or high-risk TIA. From the FDA label (revised Nov 2026): interrupt at least 24 h before elective surgery or an invasive procedure, restart once hemostasis is adequate; no specific reversal therapy. From the FDA release: major bleeding higher over age 75 and in the first 90 days. The label does not say which dental procedures count, so that line is tagged [verify]. Plan for procedures likely to bleed: plan any interruption with the prescriber; local hemostatic bundle; anticoagulant + antiplatelet bleeding note; acetaminophen rather than NSAIDs [verify: carried over from the DOAC finding]. **Author protocol left blank** for Steven to decide.
+- **Pre-op clearance → Antithrombotic plan:** added "Factor XIa inhibitor (asundexian): label says interrupt at least 24 h before elective invasive procedures; plan with the prescriber."
+- **Wiring:** asundexian is in the antithrombotic list (assessment cross-checks) and the patient-handout NSAID guard, like DOACs.
+- **Implant antibiotic prophylaxis Ref card:** new line on the ADA living-guideline draft (Nov 18, 2026) for healthy patients having implants placed without same-day ridge or sinus grafting; comments closed Nov 27, final expected spring 2027. Not final: no change yet [verify when published].
+- **Sources added (checked Dec 6, 2026):** FDA label (DailyMed), FDA press release Nov 9, 2026, ADA News Nov 18, 2026.
+- **Guideline sweep since Nov 1:** AAOMS and ITI posted nothing that changes Compass.
+- Tests: finding-count check updated to 23. Software checks only; they do not establish clinical validity.
+
 ## v3.29.3 — Dec 2, 2026 (merge approved by Steven Dec 2, 2026; layout only, no clinical content changed) — SOS fits a phone; header fits small phones
 
 - **Fix: SOS dose ran off the screen.** Dose chips were set never to wrap. With the LAST card open, "250 mL over 15–20 min if >70 kg; 0.25 mL/kg/min if ≤70 kg" ran 87 px past the right edge on an iPhone 13 and 156 px on an iPhone SE, so the page scrolled sideways. Dose chips now wrap inside the chip when they don't fit (`white-space:normal; max-width:100%`); short doses still stay on one line.
