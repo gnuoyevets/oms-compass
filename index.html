@@ -637,6 +637,9 @@ binder:{n:'Your Office Emergency Binder',v:'May 2026 · cites ACLS 2020 · needs
 lee:{n:'Revised Cardiac Risk Index (Lee et al.)',v:'Circulation 1999',u:'https://pubmed.ncbi.nlm.nih.gov/10477528/'},
 malamed:{n:'Maximum recommended LA doses (Malamed, Handbook of Local Anesthesia; FDA labels)',v:'Textbook values · verify vs label',u:'https://pubmed.ncbi.nlm.nih.gov/?term=Malamed+maximum+recommended+dose+local+anesthetic'},
 aha:{n:'AHA · Prevention of viridans group streptococcal IE (Wilson et al.)',v:'Circulation 2021;143:e963',u:'https://www.ahajournals.org/doi/10.1161/CIR.0000000000000969'},
+sunharboPI:{n:'FDA label · Sunharbo (asundexian) prescribing information',v:'Revised Nov 2026',u:'https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f48aee87-69a8-45a6-afa5-0917807efb70',chk:'2026-12-06'},
+fdaAsx:{n:'FDA press release · FDA approves first factor XIa inhibitor to help prevent stroke in certain adults at high risk',v:'Nov 9, 2026',u:'https://www.fda.gov/news-events/press-announcements/fda-approves-first-factor-xla-inhibitor-help-prevent-stroke-certain-adults-high-risk',chk:'2026-12-06'},
+adaImpDraft:{n:'ADA News · 5 resources to help dentists prescribe antibiotics responsibly (implant prophylaxis draft, not final)',v:'Nov 18, 2026',u:'https://adanews.ada.org/ada-news/2026/november/5-resources-to-help-dentists-prescribe-antibiotics-responsibly/',chk:'2026-12-06'},
 adaPro:{n:'ADA · Antibiotic prophylaxis prior to dental procedures',v:'Updated Jul 15, 2026',u:'https://www.ada.org/resources/ada-library/oral-health-topics/antibiotic-prophylaxis/'},
 sdcep:{n:'SDCEP · Anticoagulants & antiplatelets, quick reference',v:'2nd ed., Mar 2022 · UK',chk:'2026-10-23',u:'https://www.SDCEP.org.uk/media/imrflqss/sdcep-anticoagulants-quick-reference-guide-2nd-edition.pdf'},
 aaoms:{n:'AAOMS · MRONJ position paper (Ruggiero et al.)',v:'J Oral Maxillofac Surg 2022',u:'https://aaoms.org/wp-content/uploads/2024/03/mronj_position_paper.pdf',chk:'2026-10-23'},
@@ -715,7 +718,7 @@ const MODS=[
  ieProcedure:{q:'Planned procedure manipulates gingiva/periapical tissue or perforates oral mucosa?',h:['Exams, radiographs and local anesthetic through uninfected tissue do not qualify.'],yes:'nIE',no:'c'},
  nIE:{note:1,t:'Endocarditis prophylaxis',x:'30–60 min pre-op, one dose: amoxicillin 2 g PO (child 50 mg/kg). Penicillin allergy without anaphylaxis, angioedema or urticaria: cephalexin 2 g (child 50 mg/kg). Otherwise azithromycin or clarithromycin 500 mg (child 15 mg/kg), or doxycycline 100 mg (<45 kg: 2.2 mg/kg). Pediatric doses must not exceed the corresponding adult dose. Verify an appropriate alternative class if already receiving an antibiotic. Clindamycin is no longer recommended (C. difficile risk). Missed dose: give up to 2 h after. Prosthetic joints alone: no routine prophylaxis (ADA).',src:'aha',next:'c'},
  c:{q:'Taking an anticoagulant or antiplatelet?',yes:'nBleed',no:'d'},
- nBleed:{note:1,t:'Antithrombotic plan',get x(){return 'Low-bleed dental work (1–3 extractions, I&D): continue warfarin, DOACs and antiplatelets (CHEST 2022). Intermediate (>3 extractions, implants, grafts, biopsy): usually continue; local hemostasis. High (orthognathic, reconstruction, open trauma): plan with the prescriber (Allyn 2024). Heparin bridging is generally harmful; reserve for mechanical mitral valve, recent LV thrombus, or AF with recent stroke (2024 AHA/ACC). Warfarin: INR within 24 h (72 h if stable); '+(colleague()?'proceed if <4 (SDCEP). DOACs (SDCEP, UK): for higher-risk work, skip the morning dose of a twice-daily agent or delay a morning once-daily dose until 4 h after hemostasis.':'proceed if <3.5 (author’s protocol; SDCEP allows <4). DOACs: no interruption for extractions, alveoloplasty or routine implants (author’s protocol; SDCEP retimes one dose for higher-risk work).')+' Never stop dual antiplatelets after a stent without cardiology. Operate early. '+HEMO},src:'chest',next:'d'},
+ nBleed:{note:1,t:'Antithrombotic plan',get x(){return 'Low-bleed dental work (1–3 extractions, I&D): continue warfarin, DOACs and antiplatelets (CHEST 2022). Intermediate (>3 extractions, implants, grafts, biopsy): usually continue; local hemostasis. High (orthognathic, reconstruction, open trauma): plan with the prescriber (Allyn 2024). Heparin bridging is generally harmful; reserve for mechanical mitral valve, recent LV thrombus, or AF with recent stroke (2024 AHA/ACC). Warfarin: INR within 24 h (72 h if stable); '+(colleague()?'proceed if <4 (SDCEP). DOACs (SDCEP, UK): for higher-risk work, skip the morning dose of a twice-daily agent or delay a morning once-daily dose until 4 h after hemostasis.':'proceed if <3.5 (author’s protocol; SDCEP allows <4). DOACs: no interruption for extractions, alveoloplasty or routine implants (author’s protocol; SDCEP retimes one dose for higher-risk work).')+' Factor XIa inhibitor (asundexian): label says interrupt at least 24 h before elective invasive procedures; plan with the prescriber. Never stop dual antiplatelets after a stent without cardiology. Operate early. '+HEMO},src:'chest',next:'d'},
  d:{q:'Antiresorptive/antiangiogenic drug, or head-and-neck radiation to the site?',h:['Bisphosphonate, denosumab, bevacizumab, TKIs','Oncologic dosing carries far higher risk than osteoporosis dosing'],yes:'nBone',no:'d2'},
  d2:{q:'Taking an SGLT2 inhibitor or GLP-1 receptor agonist?',h:['SGLT2: -gliflozin (empagliflozin, dapagliflozin…)','GLP-1 RA: semaglutide, tirzepatide, liraglutide, dulaglutide'],yes:'nMeds',no:'e'},
  nMeds:{note:1,t:'SGLT2 / GLP-1',x:'SGLT2 inhibitor: hold 3–4 days before elective surgery (ketoacidosis risk); coordinate urgent care with the prescriber. '+GLP_POLICY.summary,src:'glp1',next:'e'},
@@ -1812,10 +1815,11 @@ const REF=[
  'Cluster headache: young male, periorbital, tearing and rhinorrhea; high-flow oxygen aborts attacks [verify: flow and duration]',
  'Post-surgical neuropathic pain: gabapentin or TCA, topical capsaicin; refer early',
  'Splints: hard, flat-plane, full coverage. Avoid long-term anterior-only (NTI) or posterior-only appliances']},
-{t:'Implant antibiotic prophylaxis',k:'implant antibiotic amoxicillin prophylaxis failure cochrane',src:['cochimp','eaoelf'],i:[
+{t:'Implant antibiotic prophylaxis',k:'implant antibiotic amoxicillin prophylaxis failure cochrane',src:['cochimp','eaoelf','adaImpDraft'],i:[
  'Cochrane (6 RCTs, 1,162 patients): amoxicillin 2 g PO 1 h before placement reduced implant failure; NNT 25 at a 6% baseline failure rate',
  'No evidence that post-op courses add benefit; best agent unknown',
  'EAO 2015 consensus: no routine prophylaxis for straightforward placement in healthy patients (resistance, adverse events)',
+ 'ADA living guideline (draft, Nov 18, 2026): recommendations for healthy patients having implants placed without same-day ridge or sinus grafting. Comments closed Nov 27; final expected spring 2027. Not final: no change yet. [verify when published]',
  'Commonly used when grafting, placing into infected sites, for long procedures or medically compromised patients [verify: practice consensus, not trial-tested]',
  'Endocarditis prophylaxis is a separate decision (AHA)']}
 ];
@@ -2045,8 +2049,9 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.29.3';
+const VER='3.30.0';
 const CHANGES=[
+{v:'3.30.0',d:'Dec 6, 2026',i:['New finding: Factor XIa inhibitor (asundexian · Sunharbo), FDA approved Nov 9, 2026. Taken with an antiplatelet. The FDA label says interrupt at least 24 h before elective surgery or an invasive procedure, and there is no specific reversal therapy; any interruption is planned with the prescriber. The label does not say which dental procedures count [verify]. No author protocol yet.','Pre-op clearance, Antithrombotic plan: one line on asundexian. Asundexian also turns on the avoid-NSAIDs guard, like DOACs.','Implant antibiotic prophylaxis Ref card: the ADA draft (Nov 18, 2026) for healthy patients with no same-day grafting is noted as not final; no change yet.']},
 {v:'3.29.3',d:'Dec 2, 2026',i:['SOS on a phone: a long dose (the LAST lipid infusion) now wraps inside its chip instead of running off the right edge; no more sideways scrolling. Short doses still stay on one line.','SOS emergency buttons (Cardiac arrest, Anaphylaxis …) are taller, 44 px, for gloved taps.','Small phones (320–340 px, e.g. first-generation iPhone SE): the OMS Compass title no longer runs under “DRAFT · version” in the header; DRAFT and the version stack on two lines.','No clinical text changed.']},
 {v:'3.29.2',d:'Dec 1, 2026',i:['Search no longer shows the previous patient’s weight-based doses after New patient: the search index is built from content only, with SOS doses in per-kg wording. The index is prepared in the background after launch, so the first search is instant. Nothing is stored on the device.']},
 {v:'3.29.1',d:'Nov 21, 2026',i:['Offline cache: local JS/CSS assets (such as handouts/v2.js) now fetch network-first with cache fallback, staying in lockstep with index.html during app updates.','Engineering guardrails: added AGENTS.md contributor handbook and tests/preflight.cjs one-command version-sync and test verifier. No clinical content changed.']},
@@ -2263,7 +2268,7 @@ function patientMedicationRisk(){const ids=new Set([...(S.asmt||[]),...(S.fid?[S
  /* Lithium or methotrexate on the prescribing check (or not yet answered No) withholds routine NSAID dosing, as in the clinician plan. */
  const rxN=ids.has('rxint')&&(S.pf.rxLi!=='n'||S.pf.rxMtx!=='n');
  const organ=Object.keys(S.ans.liver||{}).length>0,pregnancy=Object.keys(S.ans.preg||{}).length>0;
- const nsaid=pregnancy||['renal','tx','bleeddx','doac','warfarin','antiplatelet'].some(id=>ids.has(id))||rxN||S.ans.preop?.c===true||S.ans.pain?.a===true;
+ const nsaid=pregnancy||['renal','tx','bleeddx','doac','fxia','warfarin','antiplatelet'].some(id=>ids.has(id))||rxN||S.ans.preop?.c===true||S.ans.pain?.a===true;
  return{nsaid,organ,withhold:organ||nsaid||ids.has('bupe')||(a!=null&&a<18)||(S.wt!=null&&S.wt<50)}
 }
 function hoItems(h,l){const risk=patientMedicationRisk(),u=PATIENT_UI[l]||PATIENT_UI.en;
@@ -2534,7 +2539,7 @@ function searchHitsHTML(q){const terms=q.toLowerCase().split(/\s+/).filter(Boole
 /* ===== Basis labels (descriptive, not evidence grades) ===== */
 const BASIS={gl:'Guideline / label',ev:'Evidence-informed',au:'Author’s practice',un:'Unverified draft'};
 const BASIS_RANK={gl:0,ev:1,au:2,un:3};
-const SRC_GL=['acc','chest','glp1','glp1k','aapdsed','aapdla','palsca','palsbr','flumaped','glucaped','bupilabel','giai','parcare','aha25','aha25s','anaph','brady','adahypo','asaps','fast','asamon','preg','nsaidpreg','orn','ada24','atls','dysp','aha','adaPro','sdcep','sdcepFull','sdcepDoac','aaoms','third','iti18','iti13','adaAbx','sdcepAbs','oralca','rcs','bmj','choke','aaem','aha26','efp','aapdav','iadtfx','aae26','dctmd','dcscore','asthma','apsf','nalox','fluma','d50','ntg','dant','epipen','sglt2','ada16','apapFDA','sux','wfhdent','kohan','tetcdc'];
+const SRC_GL=['acc','chest','glp1','glp1k','aapdsed','aapdla','palsca','palsbr','flumaped','glucaped','bupilabel','giai','parcare','aha25','aha25s','anaph','brady','adahypo','asaps','fast','asamon','preg','nsaidpreg','orn','ada24','atls','dysp','aha','adaPro','sdcep','sdcepFull','sdcepDoac','aaoms','third','iti18','iti13','adaAbx','sdcepAbs','oralca','rcs','bmj','choke','aaem','aha26','efp','aapdav','iadtfx','aae26','dctmd','dcscore','asthma','apsf','nalox','fluma','d50','ntg','dant','epipen','sglt2','ada16','apapFDA','sunharboPI','fdaAsx','sux','wfhdent','kohan','tetcdc'];
 const SRC_AU=['apnotes','pathimg','rwax','mysed','fa6','mynotes','lect','board','pathdeck','quickp'];
 const SRC_UN=['binder'];
 function basisOf(keys,text){
@@ -2602,6 +2607,19 @@ const FIND=[
   else{p.d='refer';p.src=['chest','allyn'];p.basis='gl';p.act='Plan any interruption with the prescriber; timing depends on agent and renal function.';p.miss.push('Renal function (CrCl), if interruption is planned');p.steps=['Heparin bridging is generally harmful; reserve it for specific high-risk cases (2024 AHA/ACC).'];if(pfNum('egfr')!=null)p.steps.push('A recorded eGFR is not substituted for CrCl. Where the agent’s label or the prescriber’s interruption plan uses CrCl, obtain CrCl separately.')}
   if(c.ap==='y'){p.d=DRANK[p.d]<2?'investigate':p.d;p.tags.push('combo');p.steps.unshift('Anticoagulant + antiplatelet: higher bleeding risk. Consult the prescriber about the combination before procedures likely to bleed (SDCEP §9).');if(!p.src.includes('sdcepFull'))p.src.push('sdcepFull')}
   else if(!has(c.ap)&&BLEEDP.includes(c.proc)){p.miss.push('Antiplatelet co-therapy, including OTC aspirin');p.prov=true}
+  return p}},
+
+{id:'fxia',kind:'Medication',t:'Factor XIa inhibitor (asundexian · Sunharbo)',cls:'Anticoagulant, taken with an antiplatelet',
+ syn:['asundexian','sunharbo','factor xia','fxia','factor xia inhibitor','anticoagulant','blood thinner'],
+ what:['New class, FDA approved Nov 9, 2026. Once daily, always with antiplatelet therapy, after a recent non-cardioembolic ischemic stroke or high-risk TIA (label).','Label: interrupt at least 24 h before elective surgery or an invasive procedure; restart once hemostasis is adequate. The label does not say which dental procedures count. [verify]','No specific reversal therapy (label). Major bleeding is higher over age 75 and in the first 90 days of treatment (FDA).','Recent stroke or TIA is the indication: check the deferral window in Pre-op clearance, step 1.'],
+ ctx:['proc'],
+ qs:[],
+ link:[['preop','nBleed'],['bleed',null]],
+ plan(c){const p=mk();p.src=['sunharboPI','fdaAsx'];p.esc=[BLEED_ESC];
+  if(!needCtx(p,c,'proc','sets whether an interruption is planned')){p.d='modify';p.act='Confirm the planned procedure first. Label: interrupt at least 24 h before elective invasive procedures.';return p}
+  if(c.proc==='none'){p.act='No change.';return p}
+  p.d='refer';p.tags.push('combo');p.act='Plan any interruption with the prescriber; the label says interrupt at least 24 h before elective invasive procedures.';
+  p.steps.push(HEMO,'Anticoagulant + antiplatelet: higher bleeding risk.','Analgesia: acetaminophen rather than NSAIDs [verify: carried over from the DOAC finding, not from this label].');
   return p}},
 
 {id:'warfarin',kind:'Medication',t:'Warfarin (Coumadin, Jantoven)',cls:'Vitamin K antagonist',
@@ -3075,7 +3093,7 @@ const FIND=[
 
 ];
 const FX=Object.fromEntries(FIND.map(f=>[f.id,f]));
-const ANTITHROMB=['doac','warfarin','antiplatelet'];
+const ANTITHROMB=['doac','fxia','warfarin','antiplatelet'];
 /* Author protocols vs guidance. Author mode applies the author's rule and says where it differs;
    Colleague mode applies the guideline rule (where one exists). */
 const AUTHOR={
