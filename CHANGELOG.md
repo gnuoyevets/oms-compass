@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.31.0 — Dec 7, 2026 (pending Steven's review; no clinical content added) — Readiness: drill logbook and crash-cart check
+## v3.31.0 — Dec 7, 2026 (merge approved by Steven Dec 7, 2026; no clinical content added) — Readiness: drill logbook and crash-cart check
 
 Roadmap phase 1 (readiness wedge), first slice, chosen by Steven Dec 7, 2026. It sits behind a closed panel at the bottom of SOS, so the emergency cards and the 30-second note path do not change.
 - **Drill logbook.** When a drill started with **Start drill** is ended, it is saved on this device: date, start time, duration, number of entries, time to the simulated 911 call, and the SOS cards opened. Up to 60 drills; the newest 12 show on screen. Real (non-drill) runs are not saved to the logbook. No names.
