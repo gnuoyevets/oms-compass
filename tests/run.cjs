@@ -1433,8 +1433,10 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>!localStorage.getItem('oms_compass_drill_log')),'A real (non-drill) run is not added to the drill logbook');
   await p.click('[data-sr="clear"]');await p.click('[data-sr="clear"]');
   await p.click('[data-sr="drill"]');await p.click('.sr-top [data-sr="911"]');await p.waitForSelector('#sr-script');await p.locator('#em-anaph summary').click();await p.waitForFunction(()=>JSON.parse(localStorage.getItem('oms_compass_sos_run')).ev.some(e=>e[1]==='Opened card: Anaphylaxis'));
+  await p.fill('#sr-note','typed-entry-xyz');await p.click('[data-sr="add"]');await X(()=>sosLog('Opened card: typed-card-xyz'));
   await X(()=>{document.querySelector('.sr-log').open=true});await p.click('[data-sr="end"]');await p.click('[data-sr="end"]');
-  ok(await X(()=>{const a=JSON.parse(localStorage.getItem('oms_compass_drill_log'));return a.length===1&&a[0].end>a[0].t0&&a[0].ev.some(e=>e[1]==='DRILL: 911 call simulated')}),'Ending a drill saves it to the logbook');
+  ok(await X(()=>{const a=JSON.parse(localStorage.getItem('oms_compass_drill_log'));return a.length===1&&a[0].end>a[0].t0&&typeof a[0].t911==='number'&&a[0].c.includes('Anaphylaxis')}),'Ending a drill saves it to the logbook');
+  ok(await X(()=>!/typed-entry-xyz/.test(localStorage.getItem('oms_compass_drill_log'))&&!('ev' in JSON.parse(localStorage.getItem('oms_compass_drill_log'))[0])),'Drill logbook keeps metadata only, never typed log text');
   await p.click('#ready summary');
   ok(/Last drill \d{4}-\d\d-\d\d · 1 in 90 days/.test(await p.locator('#rd-sum').innerText())&&/911 at \+\d\d:\d\d/.test(await p.locator('#rd-drills').innerText())&&/Anaphylaxis/.test(await p.locator('#rd-drills').innerText()),'Logbook shows date, 911 time and cards opened');
   await X(()=>srRender());ok(await X(()=>JSON.parse(localStorage.getItem('oms_compass_drill_log')).length)===1,'Re-rendering does not save the same drill twice');
@@ -1464,7 +1466,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p.click('[data-rd="dclear"]');ok(await X(()=>!localStorage.getItem('oms_compass_drill_log')),'Second tap erases the drill log');
   await p.click('[data-rd="cclear"]');await p.click('[data-rd="cclear"]');ok(await X(()=>!localStorage.getItem('oms_compass_cart')),'Clear cart list erases it after two taps');
   await c39.close()}
- {const c=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true,deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_cart',JSON.stringify({items:[{n:'A very long cart item name that might wrap on a small phone screen',x:'2020-01'}],checks:[Date.now()]}));localStorage.setItem('oms_compass_drill_log',JSON.stringify([{t0:Date.now()-6e5,end:Date.now(),ev:[[Date.now()-6e5,'DRILL started'],[Date.now()-5e5,'Opened card: Local anesthetic systemic toxicity (LAST)'],[Date.now(),'Ended']]}]))}catch(e){}});
+ {const c=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true,deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_cart',JSON.stringify({items:[{n:'A very long cart item name that might wrap on a small phone screen',x:'2020-01'}],checks:[Date.now()]}));localStorage.setItem('oms_compass_drill_log',JSON.stringify([{t0:Date.now()-6e5,end:Date.now(),n:3,t911:6e4,c:['Local anesthetic systemic toxicity (LAST)']}]))}catch(e){}});
   const p=await c.newPage();await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');await p.evaluate(()=>{view('emergency');document.getElementById('ready').open=true});await p.waitForTimeout(30);
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'Readiness at 320 px: no sideways scroll');
   ok(await p.evaluate(()=>[...document.querySelectorAll('#ready button, #ready input')].every(e=>e.getBoundingClientRect().height>=44)),'Readiness at 320 px: buttons and inputs at least 44 px tall');

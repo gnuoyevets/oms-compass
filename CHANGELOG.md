@@ -5,12 +5,12 @@ Newest first. Every change is reviewed by Steven before publishing. The app show
 ## v3.31.0 — Dec 7, 2026 (merge approved by Steven Dec 7, 2026; no clinical content added) — Readiness: drill logbook and crash-cart check
 
 Roadmap phase 1 (readiness wedge), first slice, chosen by Steven Dec 7, 2026. It sits behind a closed panel at the bottom of SOS, so the emergency cards and the 30-second note path do not change.
-- **Drill logbook.** When a drill started with **Start drill** is ended, it is saved on this device: date, start time, duration, number of entries, time to the simulated 911 call, and the SOS cards opened. Up to 60 drills; the newest 12 show on screen. Real (non-drill) runs are not saved to the logbook. No names.
+- **Drill logbook.** When a drill started with **Start drill** is ended, it is saved on this device: date, start time, duration, number of entries, time to the simulated 911 call, and the SOS cards opened (matched to SOS card titles). **Typed log entries are never copied into the logbook**, so a name typed during a drill is not kept after the run is cleared. Up to 60 drills; the newest 12 show on screen. Real (non-drill) runs are not saved to the logbook. No names.
 - **Crash cart and drug expiry.** The office types its own items and an expiry month (`YYYY-MM`). **Compass supplies no items, quantities, concentrations or required list.** Status is calendar arithmetic only: Expired (before this month), Expires this month, Expires next month, or No expiry entered (flagged, not passed). **Cart checked today** logs a dated check. Remove an item with two taps.
 - **For the binder.** **Print or save PDF** prints only the readiness record: a drill table with a blank Debrief / initials column, the cart list with status, and the check dates. **Copy as text** gives the same in plain text. Each list clears with two taps.
 - **Storage:** two new device-only keys, `oms_compass_drill_log` and `oms_compass_cart`. AGENTS.md's storage allowlist is updated to name them. Neither holds patient data.
 - **Not built yet (later slices):** scored drill scenarios and debriefs (need Steven's scenario steps and scoring), annual "protocol reviewed by" attestation per SOS card.
-- Tests: browser section 39 covers drill archiving, the logbook, cart add/expiry status/remove, checks, copy, print view, clearing, staff view, storage keys and no sideways scroll at 320 px. Software checks only; they do not establish clinical validity.
+- Tests: browser section 39 covers drill archiving (metadata only, no typed text), the logbook, cart add/expiry status/remove, checks, copy, print view, clearing, staff view, storage keys and no sideways scroll at 320 px. Software checks only; they do not establish clinical validity.
 
 ## v3.30.0 — Dec 6, 2026 (push approved by Steven Dec 6, 2026; monthly guideline review) — asundexian finding; ADA implant antibiotic draft noted
 
