@@ -538,6 +538,8 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  {const fs=require('fs'),os=require('os'),http=require('http');const root=fs.mkdtempSync(path.join(os.tmpdir(),'compass-'));const app=path.join(root,'oms-compass');fs.mkdirSync(app);
   for(const f of fs.readdirSync(path.resolve(__dirname,'..')))if(/\.(html|js|css|png|webmanifest)$/.test(f))fs.copyFileSync(path.resolve(__dirname,'..',f),path.join(app,f));
   fs.mkdirSync(path.join(app,'handouts'));for(const f of ['index.html','v2.js'])fs.copyFileSync(path.resolve(__dirname,'..','handouts',f),path.join(app,'handouts',f));
+  /* Search-cache staleness: a test-only Ref card in the served copy (the repository file is unchanged); the update swaps it. */
+  {const f=path.join(app,'index.html'),h=fs.readFileSync(f,'utf8'),h2=h.replace('const REF=[\n',"const REF=[\n{t:'Cache test card',k:'zqxoldsentinel',src:[],i:['zqxoldsentinel line used only by the search-cache test']},\n");if(h2===h){fail++;fails.push('search-cache sentinel not injected')}fs.writeFileSync(f,h2)}
   const T={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'};
   const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const f=path.join(root,u);if(!f.startsWith(root)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[f.split('.').pop()]||'application/octet-stream','cache-control':'no-cache'});fs.createReadStream(f).pipe(r)});
   await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${srv.address().port}/oms-compass/`;
@@ -547,9 +549,10 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   const v1=await op.evaluate(()=>caches.keys());ok(v1.length===1&&v1[0].endsWith('v'+(await op.evaluate(()=>VER))),'Service worker installs one versioned cache ('+v1+')');
   await oc.setOffline(true);await op.reload();ok(await op.locator('#in-q').count()===1&&await op.evaluate(()=>VER)===await page.evaluate(()=>VER),'Offline reload serves the cached app');
   await op.evaluate(()=>{openFind('doac');S.pf.proc='high'});ok(await op.evaluate(()=>!!fPlan(FX.doac).act),'Offline: findings compute');
+  ok(await op.evaluate(()=>idx().some(e=>e.x.includes('zqxoldsentinel'))&&kwHTML(['zqxoldsentinel']).includes('zqxoldsentinel')),'Search cache: old version indexed (memo warm before update)');
   await oc.setOffline(false);
   fs.writeFileSync(path.join(app,'sw.js'),fs.readFileSync(path.join(app,'sw.js'),'utf8').replace(/const VERSION = '[^']+'/,"const VERSION = 'compass-test-update'"));
-  fs.writeFileSync(path.join(app,'index.html'),fs.readFileSync(path.join(app,'index.html'),'utf8').replace(/const VER='[^']+'/,"const VER='9.9.9-test'"));
+  fs.writeFileSync(path.join(app,'index.html'),fs.readFileSync(path.join(app,'index.html'),'utf8').replace(/const VER='[^']+'/,"const VER='9.9.9-test'").split('zqxoldsentinel').join('zqxnewsentinel'));
   fs.writeFileSync(path.join(app,'handouts','v2.js'),fs.readFileSync(path.join(app,'handouts','v2.js'),'utf8').replace(/const V2_VERSION = '[^']+'/,"const V2_VERSION = '9.9.9-v2test'"));
   await op.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.update()));
   await op.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
@@ -560,7 +563,10 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   let upd=[];for(let i=0;i<30;i++){upd=await op.evaluate(()=>caches.keys());if(upd.length===1&&upd[0]==='compass-test-update')break;await op.waitForTimeout(100)}
   ok(JSON.stringify(upd)==='["compass-test-update"]','Update activates after old clients close and deletes old cache ('+upd+')');
   await op.reload();ok(await op.evaluate(()=>VER==='9.9.9-test'&&V2.V2_VERSION==='9.9.9-v2test'),'Update: online open serves the new version and v2.js');
+  ok(await op.evaluate(()=>kwHTML(['zqxoldsentinel'])===''&&!idx().some(e=>e.x.includes('zqxoldsentinel'))&&idx().some(e=>e.x.includes('zqxnewsentinel'))&&kwHTML(['zqxnewsentinel']).includes('zqxnewsentinel')),'Search cache: after a content + VER update, search shows only the new content');
+  ok(await op.evaluate(async()=>{const dbs=indexedDB.databases?await indexedDB.databases():[];const ls=Object.keys(localStorage).concat(Object.keys(sessionStorage));return dbs.length===0&&!ls.some(k=>/idx|index|search|zqx/i.test(k))&&!Object.values(localStorage).some(v=>/zqx/.test(v))}),'Search cache: no index in IndexedDB, localStorage or sessionStorage');
   await oc.setOffline(true);await op.reload();ok(await op.evaluate(()=>VER==='9.9.9-test'&&V2.V2_VERSION==='9.9.9-v2test'),'Update: new version and v2.js available offline');
+  ok(await op.evaluate(()=>kwHTML(['zqxoldsentinel'])===''&&kwHTML(['zqxnewsentinel']).includes('zqxnewsentinel')),'Search cache: offline after the update, search shows only the new content');
   await op.goto(base+'handouts/?site=bayside#v-ext3-r-sed-en-d');await op.waitForSelector('.v2');ok(await op.locator('[data-pane="rec"]').isVisible()&&/508/.test(await op.locator('a.call').innerText()),'Offline: patient page and v2 draft open from the cache');
   await oc.close();srv.close();fs.rmSync(root,{recursive:true,force:true})}
 
