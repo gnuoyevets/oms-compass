@@ -1417,6 +1417,53 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await c.close()}
   ok(hit.length===0,'Header: OMS Compass title never runs into DRAFT · version (320–430 px)'+(hit.length?': '+hit.join(', '):''))}
 
+ console.log('39. v3.31.0: readiness · drill logbook and crash-cart check');
+ {const c39=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c39.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','author')}catch(e){};window.__clip='';try{navigator.clipboard.writeText=async t=>{window.__clip=t}}catch(e){}});
+  const p=await c39.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.31 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  await X(()=>view('emergency'));
+  ok(await p.locator('details#ready').count()===1&&!(await X(()=>document.getElementById('ready').open))&&await X(()=>{const r=document.getElementById('ready'),c=[...document.querySelectorAll('details.em')].pop();return !!(c.compareDocumentPosition(r)&Node.DOCUMENT_POSITION_FOLLOWING)}),'Readiness panel is closed and sits below every SOS card');
+  ok(/No drills logged/.test(await p.locator('#rd-sum').innerText())&&await X(()=>!localStorage.getItem('oms_compass_drill_log')&&!localStorage.getItem('oms_compass_cart')),'Nothing stored before use');
+  await p.click('[data-sr="start"]');await X(()=>{document.querySelector('.sr-log').open=true});await p.click('[data-sr="end"]');await p.click('[data-sr="end"]');
+  ok(await X(()=>!localStorage.getItem('oms_compass_drill_log')),'A real (non-drill) run is not added to the drill logbook');
+  await p.click('[data-sr="clear"]');await p.click('[data-sr="clear"]');
+  await p.click('[data-sr="drill"]');await p.click('.sr-top [data-sr="911"]');await p.waitForSelector('#sr-script');await p.locator('#em-anaph summary').click();await p.waitForFunction(()=>JSON.parse(localStorage.getItem('oms_compass_sos_run')).ev.some(e=>e[1]==='Opened card: Anaphylaxis'));
+  await X(()=>{document.querySelector('.sr-log').open=true});await p.click('[data-sr="end"]');await p.click('[data-sr="end"]');
+  ok(await X(()=>{const a=JSON.parse(localStorage.getItem('oms_compass_drill_log'));return a.length===1&&a[0].end>a[0].t0&&a[0].ev.some(e=>e[1]==='DRILL: 911 call simulated')}),'Ending a drill saves it to the logbook');
+  await p.click('#ready summary');
+  ok(/Last drill \d{4}-\d\d-\d\d · 1 in 90 days/.test(await p.locator('#rd-sum').innerText())&&/911 at \+\d\d:\d\d/.test(await p.locator('#rd-drills').innerText())&&/Anaphylaxis/.test(await p.locator('#rd-drills').innerText()),'Logbook shows date, 911 time and cards opened');
+  await X(()=>srRender());ok(await X(()=>JSON.parse(localStorage.getItem('oms_compass_drill_log')).length)===1,'Re-rendering does not save the same drill twice');
+  await p.click('[data-sr="clear"]');await p.click('[data-sr="clear"]');ok(await X(()=>JSON.parse(localStorage.getItem('oms_compass_drill_log')).length)===1,'Clearing the run keeps the logbook');
+  const ym=o=>X(o=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')},o);
+  for(const[n,o]of[['Item A',-1],['Item B',0],['Item C',1],['Item D',6]]){await p.fill('#rd-name',n);await p.fill('#rd-exp',await ym(o));await p.click('[data-rd="cadd"]')}
+  await p.fill('#rd-name','Item E');await p.press('#rd-name','Enter');
+  const ct=await p.locator('#rd-cart').innerText();
+  ok(/Item A[\s\S]*Expired/.test(ct)&&/Item B\s*Expires this month/.test(ct)&&/Item C\s*Expires next month/.test(ct)&&/Item D\s*Expires \d{4}-\d\d/.test(ct)&&/Item E\s*No expiry entered/.test(ct),'Cart: expired, this month, next month, later and no-date statuses');
+  ok(/Cart: 1 expired, 3 to check/.test(await p.locator('#rd-sum').innerText()),'Summary counts expired and due items');
+  await p.click('[data-rd="cdel"][data-i="0"]');ok(await X(()=>cart().items.length)===5,'Remove needs a second tap');
+  await p.click('[data-rd="cdel"][data-i="0"]');ok(await X(()=>cart().items.length)===4,'Second tap removes the item');
+  await p.click('[data-rd="ccheck"]');ok(/Last checked \d{4}-\d\d-\d\d \d\d:\d\d · 1 check logged/.test(await p.locator('#rd-checks').innerText()),'Cart check is logged with date and time');
+  await p.click('[data-rd="copy"]');const rt=await X(()=>window.__clip);
+  ok(/Readiness record/.test(rt)&&/no patient identifiers/.test(rt)&&/DRILL LOGBOOK/.test(rt)&&/Item B · Expires this month/.test(rt)&&/CART CHECKS\n\d{4}-/.test(rt),'Copy gives the drill log, cart and checks as text');
+  await X(()=>{window.print=()=>{window.__printed=document.body.classList.contains('rd-printing')&&document.getElementById('rd-print').innerHTML}});await p.click('[data-rd="print"]');
+  ok(await X(()=>/Debrief \/ initials/.test(window.__printed||'')&&/Item C/.test(window.__printed)),'Print builds the binder record (drill table with debrief column, cart list)');
+  await p.emulateMedia({media:'print'});await X(()=>document.body.classList.add('rd-printing'));
+  ok(await X(()=>getComputedStyle(document.getElementById('rd-print')).display!=='none'&&getComputedStyle(document.getElementById('app')||document.querySelector('.tabs')).display==='none'),'Printing shows only the readiness record');
+  await X(()=>document.body.classList.remove('rd-printing'));await p.emulateMedia({media:'screen'});
+  await X(()=>newPatient());await p.reload();await p.waitForSelector('#in-q');await X(()=>view('emergency'));
+  ok(await X(()=>drills().length===1&&cart().items.length===4&&cart().checks.length===1),'Logbook and cart survive New patient and reload');
+  ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_drill_log','oms_compass_cart','oms_compass_recents'].includes(k))&&sessionStorage.length===0),'Storage holds only settings, the drill log and the cart list');
+  await X(()=>{LS.set('oms_compass_staff','1');document.body.classList.add('staff');view('emergency')});ok(await p.locator('details#ready').count()===1,'Staff view: readiness panel available in SOS');
+  await X(()=>{LS.set('oms_compass_staff',null);document.body.classList.remove('staff');view('emergency');document.getElementById('ready').open=true});
+  await p.click('[data-rd="dclear"]');ok(await X(()=>drills().length)===1,'Clear drill log needs a second tap');
+  await p.click('[data-rd="dclear"]');ok(await X(()=>!localStorage.getItem('oms_compass_drill_log')),'Second tap erases the drill log');
+  await p.click('[data-rd="cclear"]');await p.click('[data-rd="cclear"]');ok(await X(()=>!localStorage.getItem('oms_compass_cart')),'Clear cart list erases it after two taps');
+  await c39.close()}
+ {const c=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true,deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_cart',JSON.stringify({items:[{n:'A very long cart item name that might wrap on a small phone screen',x:'2020-01'}],checks:[Date.now()]}));localStorage.setItem('oms_compass_drill_log',JSON.stringify([{t0:Date.now()-6e5,end:Date.now(),ev:[[Date.now()-6e5,'DRILL started'],[Date.now()-5e5,'Opened card: Local anesthetic systemic toxicity (LAST)'],[Date.now(),'Ended']]}]))}catch(e){}});
+  const p=await c.newPage();await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');await p.evaluate(()=>{view('emergency');document.getElementById('ready').open=true});await p.waitForTimeout(30);
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'Readiness at 320 px: no sideways scroll');
+  ok(await p.evaluate(()=>[...document.querySelectorAll('#ready button, #ready input')].every(e=>e.getBoundingClientRect().height>=44)),'Readiness at 320 px: buttons and inputs at least 44 px tall');
+  await c.close()}
+
  await browser.close();
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}

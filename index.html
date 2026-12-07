@@ -180,6 +180,21 @@ body.staff #abar,body.staff .fx-tools [data-goasmt],body.staff .fx-tools [data-a
 .sr-script ol{margin:6px 0 8px;padding-left:20px;line-height:1.5}
 .sr-log{margin-top:10px}.sr-log ol{margin:6px 0 0;padding-left:0;list-style:none;font-size:13.5px;line-height:1.6;font-variant-numeric:tabular-nums}
 .sr-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+details.rd{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;margin:14px 0 8px}
+details.rd>summary{list-style:none;padding:13px 14px;min-height:50px;display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 16px var(--display)}
+details.rd>summary::-webkit-details-marker{display:none}
+details.rd>summary span{font:500 12px var(--sans);color:var(--muted);display:block;margin-top:2px}
+details.rd>summary::after{content:'+';color:var(--accent);font-size:20px}
+details.rd[open]>summary::after{content:'−'}
+.rd-in{padding:0 12px 12px}.rd-in h3{font:800 14px var(--display);margin:14px 0 6px}
+.rd-list{list-style:none;margin:0;padding:0}.rd-list li{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+.rd-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.rd-st{font:700 12px var(--sans);border-radius:8px;padding:2px 6px;white-space:nowrap}
+.rd-st.x{background:var(--red-bg);color:var(--red-ink);border:1px solid var(--red-line)}.rd-st.w{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}.rd-st.ok{background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-line)}
+.rd-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9.5em);gap:8px;margin-top:8px}.rd-add input{min-width:0;width:100%;min-height:44px;box-sizing:border-box}
+.rd-del{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13px var(--sans);padding:0 10px}
+#rd-print{display:none}
+@media print{body.rd-printing>*:not(#rd-print){display:none!important}body.rd-printing #rd-print{display:block!important;font:12pt/1.4 -apple-system,sans-serif;color:#000}#rd-print table{border-collapse:collapse;width:100%}#rd-print td,#rd-print th{border:1px solid #888;padding:4px 6px;text-align:left;vertical-align:top}}
 .askbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:10px;border:1px solid currentColor;background:none;color:inherit;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px}
 .askrow{margin:4px 0 12px}
 .fx-all{width:100%;min-height:56px;margin-top:14px;border-radius:12px;background:var(--accent);border:2px solid var(--accent);color:#fff;font:800 16px var(--display);padding:8px 12px;text-align:center}
@@ -2049,8 +2064,9 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.30.0';
+const VER='3.31.0';
 const CHANGES=[
+{v:'3.31.0',d:'Dec 7, 2026',i:['SOS, at the bottom: Readiness · drill log and crash cart. Every drill you end is saved to a drill logbook on this device: date, time, duration, entries, time to the simulated 911 call and the cards opened. No names.','Crash cart and drug expiry: your office types its own items and expiry months. Compass adds no items, quantities or concentrations. Items show Expired, Expires this month, Expires next month or No expiry entered. Cart checked today logs a dated check.','For the binder: Print or save PDF (a drill table with a blank debrief and initials column, the cart list and the checks), or Copy as text. Each list clears with two taps.']},
 {v:'3.30.0',d:'Dec 6, 2026',i:['New finding: Factor XIa inhibitor (asundexian · Sunharbo), FDA approved Nov 9, 2026. Taken with an antiplatelet. The FDA label says interrupt at least 24 h before elective surgery or an invasive procedure, and there is no specific reversal therapy; any interruption is planned with the prescriber. The label does not say which dental procedures count [verify]. No author protocol yet.','Pre-op clearance, Antithrombotic plan: one line on asundexian. Asundexian also turns on the avoid-NSAIDs guard, like DOACs.','Implant antibiotic prophylaxis Ref card: the ADA draft (Nov 18, 2026) for healthy patients with no same-day grafting is noted as not final; no change yet.']},
 {v:'3.29.3',d:'Dec 2, 2026',i:['SOS on a phone: a long dose (the LAST lipid infusion) now wraps inside its chip instead of running off the right edge; no more sideways scrolling. Short doses still stay on one line.','SOS emergency buttons (Cardiac arrest, Anaphylaxis …) are taller, 44 px, for gloved taps.','Small phones (320–340 px, e.g. first-generation iPhone SE): the OMS Compass title no longer runs under “DRAFT · version” in the header; DRAFT and the version stack on two lines.','No clinical text changed.']},
 {v:'3.29.2',d:'Dec 1, 2026',i:['Search no longer shows the previous patient’s weight-based doses after New patient: the search index is built from content only, with SOS doses in per-kg wording. The index is prepared in the background after launch, so the first search is instant. Nothing is stored on the device.']},
@@ -4249,6 +4265,57 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-sr-addr]')){LS.set(AD_KEY+sosSite(),t.value.trim().slice(0,160)||null)}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.id==='sr-note'){e.preventDefault();if(t.value.trim()){sosLog(t.value);t.value='';srRender();const i=document.getElementById('sr-note');i&&i.focus()}}},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('em')&&d.open&&d.id){const r=sosRun();if(r&&!r.end){const c=EMS.find(x=>'em-'+x.id===d.id);if(c){const last=r.ev[r.ev.length-1];if(last[1]!=='Opened card: '+c.t){sosLog('Opened card: '+c.t);srTick()}}}}},true);
+/* ===== v3.31.0 (Steven chose this slice Dec 7, 2026): Readiness · drill logbook and crash-cart check =====
+   Saved on this device: ended drills (times and log lines; no names) and the office's own cart items with expiry months and dated checks.
+   No patient data. Compass supplies no cart list or drill standard of its own: the office enters its items. */
+const DL_KEY='oms_compass_drill_log',CART_KEY='oms_compass_cart';
+function jget(k,d){try{const v=JSON.parse(LS.get(k)||'null');return v==null?d:v}catch(e){return d}}
+const ymd=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const hm=ms=>clk(ms).slice(0,5);
+function drills(){const a=jget(DL_KEY,[]);return Array.isArray(a)?a.filter(r=>r&&typeof r.t0==='number'&&typeof r.end==='number'&&Array.isArray(r.ev)):[]}
+function drillArchive(r){if(!r||!r.drill||!r.end)return;const a=drills();if(a.some(x=>x.t0===r.t0))return;a.unshift({t0:r.t0,end:r.end,ev:r.ev.slice(0,300)});a.sort((x,y)=>y.t0-x.t0);LS.set(DL_KEY,JSON.stringify(a.slice(0,60)))}
+function drillSum(r){const c=[...new Set(r.ev.map(e=>e[1]).filter(x=>/^Opened card: /.test(x)).map(x=>x.slice(13)))],c911=r.ev.find(e=>e[1]==='DRILL: 911 call simulated');
+ return{c,t911:c911?mmss(c911[0]-r.t0):'',dur:mmss(r.end-r.t0),n:r.ev.length}}
+function cart(){const c=jget(CART_KEY,{})||{};return{items:Array.isArray(c.items)?c.items.filter(i=>i&&typeof i.n==='string'&&(!i.x||/^\d{4}-\d{2}$/.test(i.x))):[],checks:Array.isArray(c.checks)?c.checks.filter(x=>typeof x==='number'):[]}}
+function cartSave(c){LS.set(CART_KEY,(c.items.length||c.checks.length)?JSON.stringify({items:c.items.slice(0,80),checks:c.checks.slice(0,60)}):null)}
+function ymNow(off){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+(off||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+/* Status is calendar arithmetic only: before this month = expired; this month or next = due soon. Items without a month are flagged, not passed. */
+function expSt(x){if(!x)return['w','No expiry entered'];const n=ymNow(0);if(x<n)return['x','Expired '+x];if(x===n)return['w','Expires this month'];if(x===ymNow(1))return['w','Expires next month'];return['ok','Expires '+x]}
+function rdSummary(){const d=drills(),c=cart(),since=Date.now()-90*864e5,n90=d.filter(r=>r.t0>=since).length,ex=c.items.filter(i=>expSt(i.x)[0]==='x').length,soon=c.items.filter(i=>expSt(i.x)[0]==='w').length;
+ return[d.length?`Last drill ${ymd(d[0].t0)} · ${n90} in 90 days`:'No drills logged',c.items.length?`Cart: ${ex} expired, ${soon} to check`+(c.checks.length?` · checked ${ymd(c.checks[0])}`:''):'Cart list empty'].join(' · ')}
+function rdHTML(){const d=drills(),c=cart();
+ const dl=d.length?`<ul class="rd-list" id="rd-drills">${d.slice(0,12).map(r=>{const s=drillSum(r);return`<li><b>${ymd(r.t0)} ${hm(r.t0)}</b> · ${s.dur} · ${s.n} entries${s.t911?' · 911 at +'+s.t911:''}${s.c.length?`<br><span class="small">Cards: ${esc(s.c.join(', '))}</span>`:''}</li>`}).join('')}</ul>${d.length>12?`<p class="small">${d.length-12} older drills are in the copy and the printout.</p>`:''}`:'<p class="small" id="rd-drills">No drills yet. Tap <b>Start drill</b> at the top of SOS; when you end it, it is saved here.</p>';
+ const it=c.items.map((i,k)=>{const[s,l]=expSt(i.x);return`<li class="rd-item"><div><b>${esc(i.n)}</b><br><span class="rd-st ${s}">${esc(l)}</span></div><button class="rd-del" data-rd="cdel" data-i="${k}" aria-label="Remove ${esc(i.n)}">${S.rdDel===k?'Tap again':'Remove'}</button></li>`}).join('');
+ return`<details class="rd" id="ready"${S.rdOpen?' open':''}><summary><div>Readiness · drill log and crash cart<span id="rd-sum">${esc(rdSummary())}</span></div></summary><div class="rd-in">
+ <h3>Drill logbook</h3>${dl}
+ <h3>Crash cart and drug expiry</h3><p class="small">Your office’s own list. Compass adds no items, quantities or concentrations; follow your office protocol and your AAOMS office anesthesia evaluation requirements.</p>
+ ${c.items.length?`<ul class="rd-list" id="rd-cart">${it}</ul>`:'<p class="small" id="rd-cart">No items yet.</p>'}
+ <div class="rd-add"><input id="rd-name" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Item, as labeled on your cart" aria-label="Cart item"><input id="rd-exp" type="month" aria-label="Expiry month"></div>
+ <div class="sr-row"><button class="sr-btn" data-rd="cadd">Add item</button><button class="sr-btn" data-rd="ccheck">Cart checked today</button></div>
+ <p class="small" id="rd-checks">${c.checks.length?`Last checked ${ymd(c.checks[0])} ${hm(c.checks[0])} · ${c.checks.length} check${c.checks.length===1?'':'s'} logged`:'No cart checks logged yet.'}</p>
+ <h3>For the binder</h3><div class="sr-row"><button class="sr-btn pri" data-rd="print">Print or save PDF</button><button class="sr-btn" data-rd="copy">Copy as text</button></div>
+ <div class="sr-row"><button class="sr-btn" data-rd="dclear">${S.rdClr?'Tap again to erase drills':'Clear drill log'}</button><button class="sr-btn" data-rd="cclear">${S.rdCclr?'Tap again to erase cart':'Clear cart list'}</button></div>
+ <p class="small">Saved on this device only, until cleared. Times come from this phone’s clock. No names or patient details.</p></div></details>`}
+function rdText(){const d=drills(),c=cart();
+ return[`OMS Compass v${VER} · Readiness record · printed ${ymd(Date.now())} · no patient identifiers`,'','DRILL LOGBOOK',...(d.length?d.map(r=>{const s=drillSum(r);return`${ymd(r.t0)} ${hm(r.t0)} · ${s.dur} · ${s.n} entries${s.t911?' · 911 at +'+s.t911:''}${s.c.length?' · cards: '+s.c.join(', '):''}`}):['No drills logged']),'','CRASH CART (office list)',...(c.items.length?c.items.map(i=>`${i.n} · ${expSt(i.x)[1]}`):['No items entered']),'','CART CHECKS',...(c.checks.length?c.checks.map(t=>ymd(t)+' '+hm(t)):['None logged']),'',"Times are from this device's clock."].join('\n')}
+function rdPrintHTML(){const d=drills(),c=cart();
+ return`<h2>Readiness record</h2><p>OMS Compass v${esc(VER)} · printed ${ymd(Date.now())} · no patient identifiers</p><h3>Drill logbook</h3>${d.length?`<table><tr><th>Date</th><th>Duration</th><th>Entries</th><th>911</th><th>Cards opened</th><th>Debrief / initials</th></tr>${d.map(r=>{const s=drillSum(r);return`<tr><td>${ymd(r.t0)} ${hm(r.t0)}</td><td>${s.dur}</td><td>${s.n}</td><td>${s.t911?'+'+s.t911:''}</td><td>${esc(s.c.join(', '))}</td><td></td></tr>`}).join('')}</table>`:'<p>No drills logged.</p>'}<h3>Crash cart (office list)</h3>${c.items.length?`<table><tr><th>Item</th><th>Status</th></tr>${c.items.map(i=>`<tr><td>${esc(i.n)}</td><td>${esc(expSt(i.x)[1])}</td></tr>`).join('')}</table>`:'<p>No items entered.</p>'}<h3>Cart checks</h3><p>${c.checks.length?c.checks.map(t=>ymd(t)+' '+hm(t)).join(' · '):'None logged.'}</p><p>Times are from this device's clock.</p>`}
+function rdRender(){const el=document.getElementById('ready');if(!el)return;S.rdOpen=!!el.open;const nm=(document.getElementById('rd-name')||{}).value,ex=(document.getElementById('rd-exp')||{}).value;el.outerHTML=rdHTML();if(nm)document.getElementById('rd-name').value=nm;if(ex)document.getElementById('rd-exp').value=ex}
+function rdAdd(){const i=document.getElementById('rd-name'),x=document.getElementById('rd-exp');const n=(i&&i.value||'').trim().slice(0,60);if(!n){i&&i.focus();return false}const v=x&&/^\d{4}-\d{2}$/.test(x.value)?x.value:'';const c=cart();c.items.push({n,x:v});c.items.sort((a,b)=>(a.x||'0000')<(b.x||'0000')?-1:(a.x||'0000')>(b.x||'0000')?1:0);cartSave(c);i.value='';if(x)x.value='';return true}
+const em331=emHTML;emHTML=function(){return em331()+rdHTML()};
+const srR331=srRender;srRender=function(){const r=sosRun();if(r&&r.drill&&r.end)drillArchive(r);srR331();rdRender()};
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-rd]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-rd');
+ if(k!=='cdel')S.rdDel=null;if(k!=='dclear')S.rdClr=false;if(k!=='cclear')S.rdCclr=false;
+ if(k==='cadd')rdAdd();
+ else if(k==='cdel'){const i=+b.getAttribute('data-i');if(S.rdDel!==i){S.rdDel=i}else{const c=cart();c.items.splice(i,1);cartSave(c);S.rdDel=null}}
+ else if(k==='ccheck'){const c=cart();c.checks.unshift(Date.now());cartSave(c)}
+ else if(k==='dclear'){if(!S.rdClr)S.rdClr=true;else{LS.set(DL_KEY,null);S.rdClr=false}}
+ else if(k==='cclear'){if(!S.rdCclr)S.rdCclr=true;else{LS.set(CART_KEY,null);S.rdCclr=false}}
+ else if(k==='copy'){const txt=rdText();const ok=()=>{b.textContent='Copied'};const fail=()=>{let x=document.getElementById('rd-copybox');if(!x){x=document.createElement('textarea');x.id='rd-copybox';x.className='copybox';x.setAttribute('aria-label','Readiness record');b.closest('.rd-in').appendChild(x)}x.value=txt;x.focus();x.select()};try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(x){fail()}return}
+ else if(k==='print'){let p=document.getElementById('rd-print');if(!p){p=document.createElement('div');p.id='rd-print';document.body.appendChild(p)}p.innerHTML=rdPrintHTML();document.body.classList.add('rd-printing');const done=()=>{document.body.classList.remove('rd-printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);try{window.print()}catch(x){}setTimeout(done,1000);return}
+ rdRender()},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&(t.id==='rd-name'||t.id==='rd-exp')){e.preventDefault();if(rdAdd()){rdRender();const i=document.getElementById('rd-name');i&&i.focus()}}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='ready')S.rdOpen=!!d.open},true);
 /* The first screen is drawn before this section loads; redraw home once so the Recent row or Staff view shows at launch. */
 try{if(staff())document.body.classList.add('staff');if(acked()){if(staff()){if(S.view==='mod'&&S.mod==='calltri'){}else if(STAFF_VIEWS.includes(S.view))view(S.view);else home()}else if(S.view==='decide'&&!S.mod&&!S.q&&recents().length)home()}}catch(e){}
 </script>
