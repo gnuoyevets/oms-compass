@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // One-command preflight verifier for OMS Compass (zero external dependencies).
-// Checks release/cache consistency and runs all four dependency-free test suites.
+// Checks release/cache consistency and runs all five dependency-free test suites.
 // Software checks only; they do not establish clinical validity.
 'use strict';
 
@@ -73,12 +73,13 @@ if (failures.length) {
 }
 console.log(`Preflight metadata: ${okCount} checks passed (v${ver}, cache ${swVer}).`);
 
-// 4. Run all four dependency-free test suites
+// 4. Run all dependency-free test suites
 const suites = [
   'tests/reconciliation.cjs',
   'tests/clinical-workflow.cjs',
   'tests/v2.cjs',
   'tests/graph.cjs',
+  'tests/search-cache.cjs',
 ];
 
 for (const suite of suites) {

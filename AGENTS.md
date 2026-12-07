@@ -32,7 +32,7 @@ This file defines the non-negotiable rules every AI coding partner and contribut
   - `handouts/index.html` — Standalone patient handout & FAQ page.
   - `handouts/qr/make_qr_sheets.py` — Regenerates front-desk PDF QR sheets (`handouts/qr/*.pdf`) whenever handout topics or languages change.
   - `sw.js` — Offline Service Worker. HTML pages and same-origin `.js`/`.css` files are **network-first with cache fallback** so code stays in lockstep during updates; icons, manifest, and fonts are cache-first.
-  - `tests/preflight.cjs` — One-command local & CI verifier (version sync, Service Worker checks, plus all 4 dependency-free test suites).
+  - `tests/preflight.cjs` — One-command local & CI verifier (version sync, Service Worker checks, plus all 5 dependency-free test suites).
   - `tests/run.cjs` — Playwright iPhone 13 browser suite (runs in GitHub Actions on every PR).
   - `tests/feature-baseline.json` — Baseline preservation contract; do not modify unless removing/renaming a baseline feature with explicit approval.
 
