@@ -2,6 +2,12 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.32.0 — Dec 8, 2026 (pending Steven's review; no clinical content changed) — Back to the previous screen
+
+- **Visible back.** SOS, Calc, Ref, Patient, Assessment and finding screens show **‹** next to **⌂** whenever there is a previous screen. Inside a decision the existing ‹ still undoes one answer; with no answers left it now returns to the screen you came from (e.g., Assessment) instead of always Home.
+- **Swipe and system back.** A right swipe, Android back, or the browser back button returns to the previous screen. In the installed home-screen app (no browser edge swipe), a swipe from the left edge counts too. Swipes starting on a sideways-scrolling table or chip row are ignored.
+- **Privacy.** The back trail is a memory-only list of screen names (module or tab ids), capped at 20, cleared on Home. Nothing is written to storage. One history entry at most is added, so back from Home still leaves the app.
+
 ## v3.31.0 — Dec 7, 2026 (merge approved by Steven Dec 7, 2026; no clinical content added) — Readiness: drill logbook and crash-cart check
 
 Roadmap phase 1 (readiness wedge), first slice, chosen by Steven Dec 7, 2026. It sits behind a closed panel at the bottom of SOS, so the emergency cards and the 30-second note path do not change.

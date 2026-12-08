@@ -1472,6 +1472,26 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await p.evaluate(()=>[...document.querySelectorAll('#ready button, #ready input')].every(e=>e.getBoundingClientRect().height>=44)),'Readiness at 320 px: buttons and inputs at least 44 px tall');
   await c.close()}
 
+ console.log('40. v3.32.0: back to the previous screen (button, swipe, system back)');
+ {const c40=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c40.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
+  const p=await c40.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.32 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  ok(await p.locator('[data-navback]').count()===0,'Home: no back button (Home is the root)');
+  await p.click('.tabs [data-view="emergency"]');ok(await p.locator('.top [data-navback]').count()===1,'SOS from Home: ‹ shown next to ⌂');
+  await p.click('.tabs [data-view="calc"]');await p.click('[data-navback]');ok(await X(()=>S.view==='emergency'),'‹ on Calc returns to SOS');
+  await p.click('[data-navback]');ok(await X(()=>S.view==='decide')&&await p.locator('[data-navback]').count()===0,'‹ on SOS returns Home; no ‹ there');
+  await X(()=>{asmtView()});ok(await p.locator('.bar [data-navback]').count()===1,'Assessment shows ‹');
+  await X(()=>open('preop'));await p.click('.fx-hd [data-back]');ok(await X(()=>S.view==='asmt'),'Decision ‹ with no answers returns to the screen it came from (Assessment)');
+  await X(()=>history.back());await p.waitForFunction(()=>S.view==='decide');ok(await X(()=>!NAV.armed&&NAV.st.length===0),'System back from Assessment goes Home; no leftover history entry');
+  await p.click('.tabs [data-view="ref"]');ok(await X(()=>NAV.armed&&history.state&&history.state.cs===1),'Leaving Home adds one history entry');
+  const sw=(x0,x1,sel)=>X(([x0,x1,sel])=>{const el=document.querySelector(sel),mk=x=>new Touch({identifier:1,target:el,clientX:x,clientY:300});
+   el.dispatchEvent(new TouchEvent('touchstart',{touches:[mk(x0)],changedTouches:[mk(x0)],bubbles:true}));el.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[mk(x1)],bubbles:true}))},[x0,x1,sel]);
+  await sw(220,60,'#vbody');ok(await X(()=>S.view==='ref'),'Swipe left on Ref does nothing');
+  await sw(60,220,'#vbody');ok(await X(()=>S.view==='decide'),'Swipe right on Ref returns to the previous screen');
+  await p.click('.tabs [data-view="calc"]');await p.click('.tabs [data-view="emergency"]');await p.click('.tabs [data-view="calc"]');
+  ok(await X(()=>JSON.stringify(NAV.st)==='["h","v:emergency"]'),'Revisiting a screen does not grow a loop in the back trail');
+  ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_recents'].includes(k))&&sessionStorage.length===0&&!/[?]/.test(location.href)),'Back trail is memory-only (no storage, no query string)');
+  await c40.close()}
+
  await browser.close();
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}

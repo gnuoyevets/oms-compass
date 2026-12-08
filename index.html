@@ -2064,8 +2064,9 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.31.0';
+const VER='3.32.0';
 const CHANGES=[
+{v:'3.32.0',d:'Dec 8, 2026',i:['Back to the previous screen everywhere. SOS, Calc, Ref, Patient, Assessment and finding screens now show ‹ next to ⌂ when there is somewhere to go back to. A right swipe, Android back or the browser back button does the same. Inside a decision, back still undoes one answer first, then returns to the screen you came from (for example Assessment) instead of always going Home.','Installed on the home screen (no browser swipe), a swipe from the left edge also goes back. Swipes that start on a sideways-scrolling table or chip row are left to that element.','Home clears the back trail. Only screen names are remembered, in memory; nothing is stored. No clinical content changed.']},
 {v:'3.31.0',d:'Dec 7, 2026',i:['SOS, at the bottom: Readiness · drill log and crash cart. Every drill you end is saved to a drill logbook on this device: date, time, duration, number of entries, time to the simulated 911 call and the cards opened. Typed log entries are not kept in the logbook.','Crash cart and drug expiry: your office types its own items and expiry months. Compass adds no items, quantities or concentrations. Items show Expired, Expires this month, Expires next month or No expiry entered. Cart checked today logs a dated check.','For the binder: Print or save PDF (a drill table with a blank debrief and initials column, the cart list and the checks), or Copy as text. Each list clears with two taps.']},
 {v:'3.30.0',d:'Dec 6, 2026',i:['New finding: Factor XIa inhibitor (asundexian · Sunharbo), FDA approved Nov 9, 2026. Taken with an antiplatelet. The FDA label says interrupt at least 24 h before elective surgery or an invasive procedure, and there is no specific reversal therapy; any interruption is planned with the prescriber. The label does not say which dental procedures count [verify]. No author protocol yet.','Pre-op clearance, Antithrombotic plan: one line on asundexian. Asundexian also turns on the avoid-NSAIDs guard, like DOACs.','Implant antibiotic prophylaxis Ref card: the ADA draft (Nov 18, 2026) for healthy patients with no same-day grafting is noted as not final; no change yet.']},
 {v:'3.29.3',d:'Dec 2, 2026',i:['SOS on a phone: a long dose (the LAST lipid infusion) now wraps inside its chip instead of running off the right edge; no more sideways scrolling. Short doses still stay on one line.','SOS emergency buttons (Cardiac arrest, Anaphylaxis …) are taller, 44 px, for gloved taps.','Small phones (320–340 px, e.g. first-generation iPhone SE): the OMS Compass title no longer runs under “DRAFT · version” in the header; DRAFT and the version stack on two lines.','No clinical text changed.']},
@@ -3608,7 +3609,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-iodock],[d
  if(b.hasAttribute('data-iodock')){S.atab='io';return asmtView()}
  if(ioArm){ioArm=0;S.io={};S.ioSig={};delete S.ioReset;const ib=document.getElementById('iobody');if(ib)ib.innerHTML=ioHTML();return updBar()}
  ioArm=1;updDock();setTimeout(()=>{if(ioArm){ioArm=0;updDock()}},3500)},true);
-function updBar(){updDock();document.body.classList.toggle('focus',S.view==='mod');let b=document.getElementById('abar');if(!b){b=document.createElement('div');b.id='abar';b.className='abar';document.body.appendChild(b)}
+function updBar(){updDock();navTrack();document.body.classList.toggle('focus',S.view==='mod');let b=document.getElementById('abar');if(!b){b=document.createElement('div');b.id='abar';b.className='abar';document.body.appendChild(b)}
  if(S.io&&Object.keys(S.io).length)ioSync();const n=(S.asmt||[]).length,io=Object.values(S.io||{}).filter(v=>v===true||v==='done').length,on=(hasPatient()||S.view==='mod'||S.view==='asmt')&&S.view!=='gate';b.hidden=!on;document.body.classList.toggle('hasbar',on);b.classList.add('three');
  const cur=t=>S.view==='asmt'&&(S.atab||'find')===t?' aria-current="page"':'';
  b.innerHTML=`<button class="abtn" data-asmt${cur('find')}>Assessment${n?` · <b>${n}</b>`:''}</button><button class="abtn" data-ioopen${cur('io')}>Intraop${io?` · <b>${io}</b>`:''}</button><button class="abtn np${npArm?' arm':''}" data-newpt>${npArm?'Tap again':'New patient'}</button>`}
@@ -3910,8 +3911,19 @@ function setDrawer(on,sec){S.drOpen=!!on;const sh=document.getElementById('fxshe
 /* Back one node: undo the most recent answer the clinician gave on the current path (auto-answered steps are recomputed, not undone). No answers left → module list. */
 function backStep(){const id=S.mod;if(!id||S.view!=='mod')return false;const m=M(id),w=walk(m);
  const man=w.steps.filter(s=>!s.note&&s.val!==undefined&&!s.auto),last=man[man.length-1];
- if(!last){home();return false}
+ if(!last){navBack();return false}
  const before=planBeforeEdit();delete (S.ans[id]||{})[last.id];recordPlanEdit(before,'screen:'+id+':'+last.id);refresh();return true}
+/* v3.32 screen back: a memory-only stack of screen ids (module or tab names, never patient data). Home is the root and clears it. ‹ in the header, a right swipe, Android back or the browser's back return to the previous screen; inside a decision they first step back one answer. */
+var NAV={st:[],cur:null,back:false,armed:false};
+function navKey(){const v=S.view;return v==='mod'&&S.mod?'m:'+S.mod:v==='find'&&S.fid?'f:'+S.fid:v==='asmt'?'a':!v||v==='decide'?'h':'v:'+v}
+function navArm(){if(NAV.armed||(navKey()==='h'&&!NAV.st.length))return;try{history.pushState({cs:1},'',location.href);NAV.armed=true}catch(e){}}
+function navTrack(){if(!NAV)return;const k=navKey();
+ if(k!==NAV.cur){if(k==='h')NAV.st=[];else{NAV.st=NAV.st.filter(x=>x!==k);if(NAV.cur&&!NAV.back){NAV.st.push(NAV.cur);if(NAV.st.length>20)NAV.st.shift()}}NAV.cur=k}
+ navArm();
+ if(S.view!=='mod'&&NAV.st.length&&!app.querySelector('[data-navback]')){const h=app.querySelector('.top [data-home],.bar [data-home]');if(h)h.insertAdjacentHTML('beforebegin','<button class="icon-btn back navback" data-navback aria-label="Back to previous screen">‹</button>')}}
+function navBack(){if(!NAV.st.length){if(navKey()!=='h')home();return}
+ const k=NAV.st.pop();NAV.back=true;
+ try{k==='h'?home():k==='a'?asmtView():k[0]==='m'?open(k.slice(2)):k[0]==='f'?openFind(k.slice(2)):view(k.slice(2))}finally{NAV.back=false}}
 function calcs(m){
  const r=R(m.id);const sb=document.getElementById('calc-sb');
  if(sb){sb.hidden=r.sb==null;sb.textContent=r.sb!=null?`STOP-Bang ${r.sb}/8 · ${r.sbCat} OSA risk`:''}
@@ -3927,7 +3939,7 @@ function open(id){
  S.view='mod';refresh();window.scrollTo(0,0);S.fid=null;
  /* A triage message (error or old-link notice) opens the drawer at the paste box so it is not hidden. */
  if(id==='preop'&&S.triErr)setDrawer(true,'tri');
- try{history.replaceState(null,'','#'+id);history.pushState({cs:1},'','#'+id)}catch(e){}updBar();
+ try{history.replaceState(null,'','#'+id)}catch(e){}updBar();
 }
 
 /* v3.11 Today's plan: pre-op screen ends on one actionable panel (ASA, LA maximum for weight, analgesic plan, handouts). Reuses existing Calc and Post-op analgesia content; adds no new dose or threshold. Held in memory only. */
@@ -4021,6 +4033,7 @@ app.addEventListener('click',e=>{
  if(b.hasAttribute('data-patient-confirm')){const text=patientPreviewText();if(!text)return;const done=()=>{b.textContent='Copied — paste into the office phone or texting system'};try{navigator.clipboard.writeText(text).then(done,()=>showCopy(text))}catch(e){showCopy(text)}return}
  if(b.hasAttribute('data-d7')){const l=S.lang||'en';return shareTxt('Check-in',d7Text(D7[l]?l:'en'),b)}
  if(b.hasAttribute('data-reg'))return regCopy(b);
+ if(b.hasAttribute('data-navback'))return navBack();
  if(b.hasAttribute('data-home')){try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}return home()}
  if(b.hasAttribute('data-triload')){const x=document.getElementById('in-tri');loadTri(x&&x.value);return open('preop')}
  if(b.hasAttribute('data-triclear')){S.tri=null;S.triErr='';TRI_MODS.forEach(k=>{S.ans[k]={}});return open(S.mod||'preop')}
@@ -4041,19 +4054,26 @@ app.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id=
 app.addEventListener('change',e=>{const el=e.target;if(el.dataset.pfu){const before=planBeforeEdit();if(el.value)S.pf[el.dataset.pfu]=el.value;else delete S.pf[el.dataset.pfu];recordPlanEdit(before,el.dataset.pfu);return redraw()}if(el.tagName==='SELECT'&&el.dataset.in&&S.mod){const i=S.inp[S.mod]=S.inp[S.mod]||{};i[el.dataset.in]=el.value;S.autoOverrides={};refresh()}});
 
 
-/* ===== v3.6 gestures: swipe right = back one node; drawer swipe up/down; system back (Android button, Safari edge swipe) = back one node ===== */
+/* ===== v3.6 gestures (v3.32: outside a decision, swipe right = previous screen): swipe right = back one node; drawer swipe up/down; system back (Android button, Safari edge swipe) = back one node ===== */
 document.addEventListener('click',e=>{if(e.target.closest('.fx-scrim'))setDrawer(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.drOpen)setDrawer(false)});
 let fxT=null;
-document.addEventListener('touchstart',e=>{if(S.view!=='mod'||e.touches.length!==1)return;const t=e.touches[0];
- fxT={x:t.clientX,y:t.clientY,t:Date.now(),h:!!e.target.closest('.fx-handle'),sheet:!!e.target.closest('.fx-sheet'),field:!!e.target.closest('input,select,textarea,.fx-chips')}},{passive:true});
-document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0||S.view!=='mod')return;const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y,dt=Date.now()-s0.t;
+const navSA=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
+/* A touch that starts in something that scrolls sideways (tables, chip rows) belongs to that element, not to back. */
+const hScroll=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return true}return false};
+document.addEventListener('touchstart',e=>{if((S.view!=='mod'&&!NAV.st.length)||e.touches.length!==1)return;const t=e.touches[0];
+ fxT={x:t.clientX,y:t.clientY,t:Date.now(),h:!!e.target.closest('.fx-handle'),sheet:!!e.target.closest('.fx-sheet'),field:!!e.target.closest('input,select,textarea,.fx-chips')||(S.view!=='mod'&&hScroll(e.target))}},{passive:true});
+document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0)return;
+ if(S.view!=='mod'){const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y;if(!s0.field&&NAV.st.length&&(s0.x>=16||navSA())&&dx>70&&Math.abs(dy)<dx*.6&&Date.now()-s0.t<800)navBack();return}const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y,dt=Date.now()-s0.t;
  if(s0.h){if(dy<-30)setDrawer(true);else if(dy>30)setDrawer(false);return}
  if(s0.sheet||s0.field||S.drOpen)return;
- /* x<16: leave the screen edge to the browser's own back swipe, which arrives as popstate below. */
- if(s0.x>=16&&dx>70&&Math.abs(dy)<dx*.6&&dt<800)backStep()},{passive:true});
-addEventListener('popstate',()=>{if(S.view!=='mod'||!S.mod)return;if(S.drOpen){setDrawer(false)}else backStep();
- if(S.view==='mod'&&S.mod)try{history.pushState({cs:1},'','#'+S.mod)}catch(x){}});
+ /* x<16: leave the screen edge to the browser's own back swipe, which arrives as popstate below. An installed (home-screen) app has no browser swipe, so the edge counts there. */
+ if((s0.x>=16||navSA())&&dx>70&&Math.abs(dy)<dx*.6&&dt<800)backStep()},{passive:true});
+addEventListener('popstate',()=>{NAV.armed=false;
+ if(S.view==='mod'&&S.mod){if(S.drOpen)setDrawer(false);else backStep()}
+ else if(navKey()!=='h'||NAV.st.length)navBack();
+ else{try{history.back()}catch(x){}return}
+ navArm()});
 applyHC();
 function migratePmode(){try{if(localStorage.getItem(PM_KEY)==null)setPmode('colleague')}catch(e){S.pm='colleague'}}
 migratePmode();
