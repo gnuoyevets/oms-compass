@@ -1489,6 +1489,9 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await sw(60,220,'#vbody');ok(await X(()=>S.view==='decide'),'Swipe right on Ref returns to the previous screen');
   await p.click('.tabs [data-view="calc"]');await p.click('.tabs [data-view="emergency"]');await p.click('.tabs [data-view="calc"]');
   ok(await X(()=>JSON.stringify(NAV.st)==='["h","v:emergency"]'),'Revisiting a screen does not grow a loop in the back trail');
+  await X(()=>open('preop'));await p.click('.cur [data-a="a"][data-v="0"]');await X(()=>history.back());await p.waitForFunction(()=>S.ans.preop.a===undefined);
+  ok(await X(()=>S.view==='mod'&&location.hash==='#preop'&&NAV.armed),'System back inside a module re-arms with the module URL, not the previous tab');
+  await X(()=>home());
   ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_recents'].includes(k))&&sessionStorage.length===0&&!/[?]/.test(location.href)),'Back trail is memory-only (no storage, no query string)');
   console.log('41. v3.32.0: plan-step resources (how, sources, related; collapsed by default)');
   await X(()=>{newPatient();open('extraction')});
