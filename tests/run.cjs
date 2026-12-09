@@ -1501,6 +1501,8 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>{const h=document.querySelector('.plan').innerHTML;return /Consent · discuss · DRAFT \[verify\]/.test(h)&&/Dry socket/.test(h)&&/OMSNIC-format/.test(h)}),'Draft mode: consent talking list (paraphrased, [verify], source named) in the expander');
   ok(await X(()=>{const t=planText(M(S.mod),walk(M(S.mod)));return !/Consent · discuss|Dry socket \(pain rising/.test(t)}),'Consent list is not in the copied note');
   ok(await X(()=>Object.keys(CONSENT).every(k=>M(k))&&!Object.keys(localStorage).some(k=>/consent/i.test(k))),'Consent lists map to real modules; nothing stored');
+  ok(await X(()=>Object.entries(HOW).every(([k,v])=>M(k)&&v.every(([x,s])=>SRC[s]&&!/\d\s?(mg|mcg|mL|units?)\b/i.test(x)))),'How lists: real modules, every point sourced, no doses');
+  await X(()=>{open('infection')});ok(await X(()=>{const h=howHTML('infection');return /How · technique · DRAFT \[verify\]/.test(h)&&/MSD Manual|Powers/.test(h)}),'Draft mode: sourced How points render');
   await X(()=>{S.draftMode=false});
   ok(await X(()=>{let bad=[];MODS.filter(m=>!m.hidden).forEach(m=>Object.values(m.nodes||{}).forEach(n=>{if(n.out||n.note){const h=stepX(m.id,[n.src,n.src2],{how:!!n.out,go:[n.go,n.go2]});if(h&&!/<details class="sx">/.test(h))bad.push(m.id)}}));return bad.length===0}),'Every outcome and note renders a valid expander or none');
   await c40.close()}
