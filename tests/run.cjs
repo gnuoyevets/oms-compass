@@ -1490,6 +1490,13 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p.click('.tabs [data-view="calc"]');await p.click('.tabs [data-view="emergency"]');await p.click('.tabs [data-view="calc"]');
   ok(await X(()=>JSON.stringify(NAV.st)==='["h","v:emergency"]'),'Revisiting a screen does not grow a loop in the back trail');
   ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_recents'].includes(k))&&sessionStorage.length===0&&!/[?]/.test(location.href)),'Back trail is memory-only (no storage, no query string)');
+  console.log('41. v3.32.0: plan-step resources (how, sources, related; collapsed by default)');
+  await X(()=>{newPatient();open('extraction')});
+  for(let i=0;i<14;i++){const n=await p.locator('.cur .fx-b').count();if(!n)break;await p.click('.cur .fx-b')}
+  const sx=await X(()=>{const d=[...document.querySelectorAll('.plan details.sx')];return{n:d.length,closed:d.every(x=>!x.open),src:d.some(x=>/Sources/.test(x.textContent)&&x.querySelector('a[target="_blank"][rel="noopener"]'))}});
+  ok(sx.n>=1&&sx.closed&&sx.src,`Plan steps carry a collapsed How & sources expander with source links (${JSON.stringify(sx)})`);
+  ok(await X(()=>{const w=walk(M(S.mod)),t=planText(M(S.mod),w);return !/How & sources|Related ·/.test(t)}),'Copied note does not include the expanders');
+  ok(await X(()=>{let bad=[];MODS.filter(m=>!m.hidden).forEach(m=>Object.values(m.nodes||{}).forEach(n=>{if(n.out||n.note){const h=stepX(m.id,[n.src,n.src2],{how:!!n.out,go:[n.go,n.go2]});if(h&&!/<details class="sx">/.test(h))bad.push(m.id)}}));return bad.length===0}),'Every outcome and note renders a valid expander or none');
   await c40.close()}
 
  await browser.close();
