@@ -4433,6 +4433,9 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  else if(k==='clear'){if(!S.rvClr)S.rvClr=true;else{LS.set(RV_KEY,null);S.rvClr=false}}
  rdRender()},true);
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='rv-by'){const v=rvData();v.by=t.value.trim().slice(0,40);rvSave(v)}},true);
+/* A pending two-tap confirmation never outlives the panel: closing Readiness or leaving SOS resets it. */
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='ready'&&!d.open){S.rvAll=false;S.rvClr=false}},true);
+const view333=view;view=function(v){S.rvAll=false;S.rvClr=false;return view333(v)};
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.id==='rv-by'){e.preventDefault();t.blur()}},true);
 /* The first screen is drawn before this section loads; redraw home once so the Recent row or Staff view shows at launch. */
 try{if(staff())document.body.classList.add('staff');if(acked()){if(staff()){if(S.view==='mod'&&S.mod==='calltri'){}else if(STAFF_VIEWS.includes(S.view))view(S.view);else home()}else if(S.view==='decide'&&!S.mod&&!S.q&&recents().length)home()}}catch(e){}

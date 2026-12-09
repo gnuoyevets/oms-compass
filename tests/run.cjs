@@ -1524,6 +1524,9 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>rvSt({d:Date.now()-364*864e5,by:'x'})[0]!=='x'&&rvSt({d:Date.now()-367*864e5,by:'x'})[0]==='x'),'Overdue boundary is 12 months');
   await X(()=>{document.getElementById('ready').open=true});
   await p.click('[data-rv="all"]');ok(await X(()=>Object.keys(rvData().r).length)===3,'Mark all needs a second tap');
+  await X(()=>{view('decide');view('emergency');document.getElementById('ready').open=true});ok(/Mark all cards reviewed today/.test(await p.locator('[data-rv="all"]').innerText()),'Leaving SOS cancels a pending Mark all');
+  await p.click('[data-rv="all"]');await X(()=>{document.getElementById('ready').open=false});await p.waitForTimeout(50);await X(()=>{document.getElementById('ready').open=true});await p.click('[data-rv="all"]');ok(await X(()=>Object.keys(rvData().r).length)===3,'Closing Readiness cancels a pending Mark all');
+  await p.click('[data-rv="all"]');
   await p.click('[data-rv="all"]');ok(await X(()=>Object.keys(rvData().r).length===EMS.length&&EMS.every(e=>rvSt(rvData().r[e.id])[0]==='ok')),'Second tap records every card as reviewed today');
   ok(/Protocol review: all 16 current/.test(await p.locator('#rd-sum').innerText()),'Summary shows all current');
   await p.click('[data-rd="copy"]');const rt=await X(()=>window.__clip);
