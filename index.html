@@ -4394,7 +4394,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  rdRender()},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&(t.id==='rd-name'||t.id==='rd-exp')){e.preventDefault();if(rdAdd()){rdRender();const i=document.getElementById('rd-name');i&&i.focus()}}},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='ready')S.rdOpen=!!d.open},true);
-/* ===== v3.33.0 (roadmap phase 1, Steven approved Dec 9, 2026): yearly "protocol reviewed by" sign-off for each SOS card =====
+/* ===== v3.33.0 (roadmap phase 1, Dec 9, 2026; pending Steven's review): yearly "protocol reviewed by" sign-off for each SOS card =====
    Saved on this device: for each SOS card, the date it was last reviewed and the reviewer's name or role as typed. No patient data.
    A review is due 12 calendar months after it was recorded. This records that the office reviewed its protocol; it does not change any card. */
 const RV_KEY='oms_compass_sos_review';
