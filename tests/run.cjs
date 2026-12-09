@@ -1496,13 +1496,12 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   const sx=await X(()=>{const d=[...document.querySelectorAll('.plan details.sx')];return{n:d.length,closed:d.every(x=>!x.open),src:d.some(x=>/Sources/.test(x.textContent)&&x.querySelector('a[target="_blank"][rel="noopener"]'))}});
   ok(sx.n>=1&&sx.closed&&sx.src,`Plan steps carry a collapsed How & sources expander with source links (${JSON.stringify(sx)})`);
   ok(await X(()=>{const w=walk(M(S.mod)),t=planText(M(S.mod),w);return !/How & sources|Related ·/.test(t)}),'Copied note does not include the expanders');
-  await p.click('.plan details.sx summary');await p.fill('#cf-extraction','http://not-https.example');await p.click('[data-cf-save="extraction"]');
-  ok(await X(()=>!localStorage.getItem('oms_compass_consent')),'Consent link: non-https rejected, nothing stored');
-  await p.fill('#cf-extraction','https://example.org/office-extraction-consent');await p.click('[data-cf-save="extraction"]');
-  ok(await X(()=>JSON.parse(localStorage.getItem('oms_compass_consent')).extraction==='https://example.org/office-extraction-consent'&&!!document.querySelector('.plan a[href="https://example.org/office-extraction-consent"][target="_blank"][rel="noopener"]')&&document.querySelector('.plan details.sx').open),'Consent link: saved to the device key and shown on the plan');
-  ok(await X(()=>{newPatient();return !!localStorage.getItem('oms_compass_consent')}),'Consent link is a device setting (survives New patient)');
-  await X(()=>{open('extraction')});for(let i=0;i<14;i++){if(!await p.locator('.cur .fx-b').count())break;await p.click('.cur .fx-b')}
-  await p.click('.plan details.sx summary');await p.click('[data-cf-del="extraction"]');ok(await X(()=>!localStorage.getItem('oms_compass_consent')),'Remove link clears the key');
+  ok(await X(()=>!/Consent · discuss/.test(document.querySelector('.plan').innerHTML)),'Colleague default: draft consent list hidden');
+  await X(()=>{S.draftMode=true;refresh()});
+  ok(await X(()=>{const h=document.querySelector('.plan').innerHTML;return /Consent · discuss · DRAFT \[verify\]/.test(h)&&/Dry socket/.test(h)&&/OMSNIC-format/.test(h)}),'Draft mode: consent talking list (paraphrased, [verify], source named) in the expander');
+  ok(await X(()=>{const t=planText(M(S.mod),walk(M(S.mod)));return !/Consent · discuss|Dry socket \(pain rising/.test(t)}),'Consent list is not in the copied note');
+  ok(await X(()=>Object.keys(CONSENT).every(k=>M(k))&&!Object.keys(localStorage).some(k=>/consent/i.test(k))),'Consent lists map to real modules; nothing stored');
+  await X(()=>{S.draftMode=false});
   ok(await X(()=>{let bad=[];MODS.filter(m=>!m.hidden).forEach(m=>Object.values(m.nodes||{}).forEach(n=>{if(n.out||n.note){const h=stepX(m.id,[n.src,n.src2],{how:!!n.out,go:[n.go,n.go2]});if(h&&!/<details class="sx">/.test(h))bad.push(m.id)}}));return bad.length===0}),'Every outcome and note renders a valid expander or none');
   await c40.close()}
 
