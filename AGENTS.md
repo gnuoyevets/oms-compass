@@ -18,7 +18,7 @@ This file defines the non-negotiable rules every AI coding partner and contribut
    - Keep `V2_LIVE = false` in `handouts/v2.js` until Steven explicitly approves the English v2 content for publication.
 5. **Zero PHI & zero telemetry:**
    - Clinical encounter data stays in memory only and resets on reload or **New patient**.
-   - Never persist patient facts to `localStorage`, `sessionStorage`, cookies, URLs, or QR codes. Only device settings (acknowledgment, practice mode, on-call switch, recent module IDs, staff view, office address/phone, anonymous SOS event log, anonymous drill logbook, and the office-entered crash-cart list with expiry months and check dates) may be stored locally.
+   - Never persist patient facts to `localStorage`, `sessionStorage`, cookies, URLs, or QR codes. Only device settings (acknowledgment, practice mode, on-call switch, recent module IDs, staff view, office address/phone, anonymous SOS event log, anonymous drill logbook, the office-entered crash-cart list with expiry months and check dates, and office consent-form links per decision module (https only)) may be stored locally.
    - Patient page links (`handouts/`) allow only `?site=` or `?ph=` in the query string and strictly coded hashes (`#...`).
 
 ---
