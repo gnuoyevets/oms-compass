@@ -2,6 +2,14 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.33.0 — Dec 9, 2026 (merge approved by Steven Dec 9, 2026; no clinical content added) — Yearly SOS protocol review sign-off
+
+Roadmap phase 1 (readiness wedge), annual "protocol reviewed by" attestation per SOS card. Approved for build and merge by Steven Dec 9, 2026.
+- **Card footer.** Every SOS card ends with one muted line: `Protocol reviewed YYYY-MM-DD by <name or role> · next due YYYY-MM-DD`, `Review due …` (last 30 days, amber), `Review overdue since …` (12 months or more, red), or `Office review not recorded`. It sits below the sources, so the steps and the 30-second flow do not move.
+- **Readiness › Yearly protocol review.** A reviewer name-or-role field (saved on this device), one **Reviewed today** button per card, **Mark all cards reviewed today** (two taps) and **Clear reviews** (two taps). Recording needs a reviewer. The Readiness summary line adds `Protocol review: N of 16 current, X overdue, Y due soon`.
+- **Due rule.** A review is due 12 calendar months after the date it was recorded (date arithmetic only). Recording a review never changes card content.
+- **For the binder.** Print and Copy as text add an SOS protocol review table (card, last reviewed, reviewer, next due, blank signature column).
+- **Storage:** one new device-only key, `oms_compass_sos_review` (`{by, r:{cardId:{d, by}}}`). AGENTS.md's storage allowlist names it. No patient data.
 ## v3.32.0 — Dec 8, 2026 (merge approved by Steven Dec 9, 2026; draft consent and How content stays draft-gated and [verify] pending clinical review) — Back to the previous screen; plan-step resources
 
 - **Visible back.** SOS, Calc, Ref, Patient, Assessment and finding screens show **‹** next to **⌂** whenever there is a previous screen. Inside a decision the existing ‹ still undoes one answer; with no answers left it now returns to the screen you came from (e.g., Assessment) instead of always Home.
