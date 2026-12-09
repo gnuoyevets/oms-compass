@@ -2,6 +2,10 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.32.1 — Dec 9, 2026 (pending Steven's review; no clinical content changed) — Back keeps the right address
+
+- Codex review of PR 43 (P2): system back inside a decision re-armed history with the restored previous-tab URL, so a reload could open that tab instead of the visible decision. History is now re-armed with the visible screen's own hash.
+
 ## v3.32.0 — Dec 8, 2026 (merge approved by Steven Dec 9, 2026; draft consent and How content stays draft-gated and [verify] pending clinical review) — Back to the previous screen; plan-step resources
 
 - **Visible back.** SOS, Calc, Ref, Patient, Assessment and finding screens show **‹** next to **⌂** whenever there is a previous screen. Inside a decision the existing ‹ still undoes one answer; with no answers left it now returns to the screen you came from (e.g., Assessment) instead of always Home.
