@@ -1472,6 +1472,41 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await p.evaluate(()=>[...document.querySelectorAll('#ready button, #ready input')].every(e=>e.getBoundingClientRect().height>=44)),'Readiness at 320 px: buttons and inputs at least 44 px tall');
   await c.close()}
 
+ console.log('40. v3.32.0: back to the previous screen (button, swipe, system back)');
+ {const c40=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c40.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
+  const p=await c40.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.32 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  ok(await p.locator('[data-navback]').count()===0,'Home: no back button (Home is the root)');
+  await p.click('.tabs [data-view="emergency"]');ok(await p.locator('.top [data-navback]').count()===1,'SOS from Home: ‹ shown next to ⌂');
+  await p.click('.tabs [data-view="calc"]');await p.click('[data-navback]');ok(await X(()=>S.view==='emergency'),'‹ on Calc returns to SOS');
+  await p.click('[data-navback]');ok(await X(()=>S.view==='decide')&&await p.locator('[data-navback]').count()===0,'‹ on SOS returns Home; no ‹ there');
+  await X(()=>{asmtView()});ok(await p.locator('.bar [data-navback]').count()===1,'Assessment shows ‹');
+  await X(()=>open('preop'));await p.click('.fx-hd [data-back]');ok(await X(()=>S.view==='asmt'),'Decision ‹ with no answers returns to the screen it came from (Assessment)');
+  await X(()=>history.back());await p.waitForFunction(()=>S.view==='decide');ok(await X(()=>!NAV.armed&&NAV.st.length===0),'System back from Assessment goes Home; no leftover history entry');
+  await p.click('.tabs [data-view="ref"]');ok(await X(()=>NAV.armed&&history.state&&history.state.cs===1),'Leaving Home adds one history entry');
+  const sw=(x0,x1,sel)=>X(([x0,x1,sel])=>{const el=document.querySelector(sel),mk=x=>new Touch({identifier:1,target:el,clientX:x,clientY:300});
+   el.dispatchEvent(new TouchEvent('touchstart',{touches:[mk(x0)],changedTouches:[mk(x0)],bubbles:true}));el.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[mk(x1)],bubbles:true}))},[x0,x1,sel]);
+  await sw(220,60,'#vbody');ok(await X(()=>S.view==='ref'),'Swipe left on Ref does nothing');
+  await sw(60,220,'#vbody');ok(await X(()=>S.view==='decide'),'Swipe right on Ref returns to the previous screen');
+  await p.click('.tabs [data-view="calc"]');await p.click('.tabs [data-view="emergency"]');await p.click('.tabs [data-view="calc"]');
+  ok(await X(()=>JSON.stringify(NAV.st)==='["h","v:emergency"]'),'Revisiting a screen does not grow a loop in the back trail');
+  ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_recents'].includes(k))&&sessionStorage.length===0&&!/[?]/.test(location.href)),'Back trail is memory-only (no storage, no query string)');
+  console.log('41. v3.32.0: plan-step resources (how, sources, related; collapsed by default)');
+  await X(()=>{newPatient();open('extraction')});
+  for(let i=0;i<14;i++){const n=await p.locator('.cur .fx-b').count();if(!n)break;await p.click('.cur .fx-b')}
+  const sx=await X(()=>{const d=[...document.querySelectorAll('.plan details.sx')];return{n:d.length,closed:d.every(x=>!x.open),src:d.some(x=>/Sources/.test(x.textContent)&&x.querySelector('a[target="_blank"][rel="noopener"]'))}});
+  ok(sx.n>=1&&sx.closed&&sx.src,`Plan steps carry a collapsed How & sources expander with source links (${JSON.stringify(sx)})`);
+  ok(await X(()=>{const w=walk(M(S.mod)),t=planText(M(S.mod),w);return !/How & sources|Related ·/.test(t)}),'Copied note does not include the expanders');
+  ok(await X(()=>!/Consent · discuss/.test(document.querySelector('.plan').innerHTML)),'Colleague default: draft consent list hidden');
+  await X(()=>{S.draftMode=true;refresh()});
+  ok(await X(()=>{const h=document.querySelector('.plan').innerHTML;return /Consent · discuss · DRAFT \[verify\]/.test(h)&&/Dry socket/.test(h)&&/OMSNIC-format/.test(h)}),'Draft mode: consent talking list (paraphrased, [verify], source named) in the expander');
+  ok(await X(()=>{const t=planText(M(S.mod),walk(M(S.mod)));return !/Consent · discuss|Dry socket \(pain rising/.test(t)}),'Consent list is not in the copied note');
+  ok(await X(()=>Object.keys(CONSENT).every(k=>M(k))&&!Object.keys(localStorage).some(k=>/consent/i.test(k))),'Consent lists map to real modules; nothing stored');
+  ok(await X(()=>Object.entries(HOW).every(([k,v])=>M(k)&&v.every(([x,s])=>SRC[s]&&!/\d\s?(mg|mcg|mL|units?)\b/i.test(x)))),'How lists: real modules, every point sourced, no doses');
+  await X(()=>{open('infection')});ok(await X(()=>{const h=howHTML('infection');return /How · technique · DRAFT \[verify\]/.test(h)&&/MSD Manual|Powers/.test(h)}),'Draft mode: sourced How points render');
+  await X(()=>{S.draftMode=false});
+  ok(await X(()=>{let bad=[];MODS.filter(m=>!m.hidden).forEach(m=>Object.values(m.nodes||{}).forEach(n=>{if(n.out||n.note){const h=stepX(m.id,[n.src,n.src2],{how:!!n.out,go:[n.go,n.go2]});if(h&&!/<details class="sx">/.test(h))bad.push(m.id)}}));return bad.length===0}),'Every outcome and note renders a valid expander or none');
+  await c40.close()}
+
  await browser.close();
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}

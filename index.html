@@ -249,6 +249,7 @@ a.pin{display:block;text-decoration:none}
 .pin{min-height:60px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:700 16px var(--sans)}
 .pin span{display:block;font-weight:500;font-size:13px;opacity:.75;margin-top:2px}
 .pin.wide{grid-column:1/-1}
+details.sx{margin:4px 0 2px;font-size:12.5px;font-weight:400}details.sx>summary{cursor:pointer;opacity:.8;font-weight:600;list-style:none;min-height:28px;display:inline-flex;align-items:center}details.sx>summary::-webkit-details-marker{display:none}details.sx>summary::before{content:'▸ ';white-space:pre}details.sx[open]>summary::before{content:'▾ '}details.sx .sxb{border-left:2px solid currentColor;padding:2px 0 2px 10px;margin:4px 0}details.sx h5{margin:6px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;opacity:.8}details.sx ul{margin:0;padding-left:16px}details.sx li{margin:2px 0}details.sx a{color:inherit;font-weight:600}details.sx .go{margin:4px 4px 0 0}
 details.more{margin-top:10px;font-size:13px}details.more summary{cursor:pointer;opacity:.85}
 .today{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.today h4{margin:12px 0 6px;font-size:14px}
 .today .asab{display:flex;gap:8px}.today .asab .tg{flex:1;min-height:44px}
@@ -654,6 +655,11 @@ malamed:{n:'Maximum recommended LA doses (Malamed, Handbook of Local Anesthesia;
 aha:{n:'AHA · Prevention of viridans group streptococcal IE (Wilson et al.)',v:'Circulation 2021;143:e963',u:'https://www.ahajournals.org/doi/10.1161/CIR.0000000000000969'},
 sunharboPI:{n:'FDA label · Sunharbo (asundexian) prescribing information',v:'Revised Nov 2026',u:'https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f48aee87-69a8-45a6-afa5-0917807efb70',chk:'2026-12-06'},
 fdaAsx:{n:'FDA press release · FDA approves first factor XIa inhibitor to help prevent stroke in certain adults at high risk',v:'Nov 9, 2026',u:'https://www.fda.gov/news-events/press-announcements/fda-approves-first-factor-xla-inhibitor-help-prevent-stroke-certain-adults-high-risk',chk:'2026-12-06'},
+parkin17:{n:'Parkin et al. · Open vs closed exposure of palatally displaced canines (Cochrane CD006966)',v:'Cochrane review 2017',u:'https://cochranelibrary.com/cdsr/doi/10.1002/14651858.CD006966.pub3/information/ro',chk:'2026-12-09'},
+pass06:{n:'Wang & Boyapati · “PASS” principles for predictable bone regeneration',v:'Implant Dent 2006;15:8–17 (checked via secondary citation)',u:'https://decisionsindentistry.com/article/achieving-predictable-bone-regeneration-without-autogenous-grafts/',chk:'2026-12-09'},
+aaomsLes:{n:'AAOMS · Oral lesion evaluation, biopsy techniques and referral criteria (position paper)',v:'AAOMS © 2023',u:'https://aaoms.org/wp-content/uploads/2024/03/oral_lesion_position_paper.pdf',chk:'2026-12-09'},
+msdId:{n:'Powers · How to drain a tooth abscess (MSD Manual Professional)',v:'Reviewed May 2025',u:'https://www.msdmanuals.com/professional/dental-disorders/how-to-do-dental-procedures/how-to-drain-a-tooth-abscess',chk:'2026-12-09'},
+yjnl:{n:'Your surgical journal pearls (Apr–Jul 2026, from your Drive notes)',v:'Personal technique notes',u:'https://drive.google.com/'},
 adaImpDraft:{n:'ADA News · 5 resources to help dentists prescribe antibiotics responsibly (implant prophylaxis draft, not final)',v:'Nov 18, 2026',u:'https://adanews.ada.org/ada-news/2026/november/5-resources-to-help-dentists-prescribe-antibiotics-responsibly/',chk:'2026-12-06'},
 adaPro:{n:'ADA · Antibiotic prophylaxis prior to dental procedures',v:'Updated Jul 15, 2026',u:'https://www.ada.org/resources/ada-library/oral-health-topics/antibiotic-prophylaxis/'},
 sdcep:{n:'SDCEP · Anticoagulants & antiplatelets, quick reference',v:'2nd ed., Mar 2022 · UK',chk:'2026-10-23',u:'https://www.SDCEP.org.uk/media/imrflqss/sdcep-anticoagulants-quick-reference-guide-2nd-edition.pdf'},
@@ -2064,8 +2070,9 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.31.0';
+const VER='3.32.0';
 const CHANGES=[
+{v:'3.32.0',d:'Dec 8, 2026',i:['Back to the previous screen everywhere. SOS, Calc, Ref, Patient, Assessment and finding screens now show ‹ next to ⌂ when there is somewhere to go back to. A right swipe, Android back or the browser back button does the same. Inside a decision, back still undoes one answer first, then returns to the screen you came from (for example Assessment) instead of always going Home.','Installed on the home screen (no browser swipe), a swipe from the left edge also goes back. Swipes that start on a sideways-scrolling table or chip row are left to that element.','Home clears the back trail. Only screen names are remembered, in memory; nothing is stored.','Plan steps: tap ▸ How & sources under a step. The outcome step shows the module’s existing look-for checklist (How); every step shows its sources in full with check date and a link, and up to 3 other modules that cite the same source. Collapsed by default; not added to the copied note. Reuses existing Compass content only; no clinical text added or changed.','DRAFT consent talking list (Author or draft mode only until reviewed): under ▸ How & sources, the risks to discuss for extraction, implant, grafting, sinus lift, oroantral closure, canine exposure, biopsy, mucosal lesion, cysts/tumors, I&D and sedation, paraphrased from OMSNIC-format consent forms (2015 office copies) [verify]. The signed form remains the consent; the list is not in the copied note.','DRAFT How · technique (same draft gate, [verify]): short sourced points for canine exposure (Cochrane 2017), ridge grafting and sinus lift (PASS principles), implants, biopsy and mucosal lesions (AAOMS position paper), and incision and drainage (MSD Manual, 2025), plus your own journal pearls labelled as author notes. No doses.']},
 {v:'3.31.0',d:'Dec 7, 2026',i:['SOS, at the bottom: Readiness · drill log and crash cart. Every drill you end is saved to a drill logbook on this device: date, time, duration, number of entries, time to the simulated 911 call and the cards opened. Typed log entries are not kept in the logbook.','Crash cart and drug expiry: your office types its own items and expiry months. Compass adds no items, quantities or concentrations. Items show Expired, Expires this month, Expires next month or No expiry entered. Cart checked today logs a dated check.','For the binder: Print or save PDF (a drill table with a blank debrief and initials column, the cart list and the checks), or Copy as text. Each list clears with two taps.']},
 {v:'3.30.0',d:'Dec 6, 2026',i:['New finding: Factor XIa inhibitor (asundexian · Sunharbo), FDA approved Nov 9, 2026. Taken with an antiplatelet. The FDA label says interrupt at least 24 h before elective surgery or an invasive procedure, and there is no specific reversal therapy; any interruption is planned with the prescriber. The label does not say which dental procedures count [verify]. No author protocol yet.','Pre-op clearance, Antithrombotic plan: one line on asundexian. Asundexian also turns on the avoid-NSAIDs guard, like DOACs.','Implant antibiotic prophylaxis Ref card: the ADA draft (Nov 18, 2026) for healthy patients with no same-day grafting is noted as not final; no change yet.']},
 {v:'3.29.3',d:'Dec 2, 2026',i:['SOS on a phone: a long dose (the LAST lipid infusion) now wraps inside its chip instead of running off the right edge; no more sideways scrolling. Short doses still stay on one line.','SOS emergency buttons (Cardiac arrest, Anaphylaxis …) are taller, 44 px, for gloved taps.','Small phones (320–340 px, e.g. first-generation iPhone SE): the OMS Compass title no longer runs under “DRAFT · version” in the header; DRAFT and the version stack on two lines.','No clinical text changed.']},
@@ -2556,7 +2563,7 @@ function searchHitsHTML(q){const terms=q.toLowerCase().split(/\s+/).filter(Boole
 const BASIS={gl:'Guideline / label',ev:'Evidence-informed',au:'Author’s practice',un:'Unverified draft'};
 const BASIS_RANK={gl:0,ev:1,au:2,un:3};
 const SRC_GL=['acc','chest','glp1','glp1k','aapdsed','aapdla','palsca','palsbr','flumaped','glucaped','bupilabel','giai','parcare','aha25','aha25s','anaph','brady','adahypo','asaps','fast','asamon','preg','nsaidpreg','orn','ada24','atls','dysp','aha','adaPro','sdcep','sdcepFull','sdcepDoac','aaoms','third','iti18','iti13','adaAbx','sdcepAbs','oralca','rcs','bmj','choke','aaem','aha26','efp','aapdav','iadtfx','aae26','dctmd','dcscore','asthma','apsf','nalox','fluma','d50','ntg','dant','epipen','sglt2','ada16','apapFDA','sunharboPI','fdaAsx','sux','wfhdent','kohan','tetcdc'];
-const SRC_AU=['apnotes','pathimg','rwax','mysed','fa6','mynotes','lect','board','pathdeck','quickp'];
+const SRC_AU=['yjnl','apnotes','pathimg','rwax','mysed','fa6','mynotes','lect','board','pathdeck','quickp'];
 const SRC_UN=['binder'];
 function basisOf(keys,text){
  const ks=(keys||[]).filter(Boolean);let b=ks.length?'gl':'un';
@@ -2566,6 +2573,52 @@ function basisChip(b){return`<span class="bas b-${b}" title="Descriptive label, 
 function reviewLine(keys){const ks=(keys||[]).filter((k,i,a)=>k&&SRC[k]&&a.indexOf(k)===i);
  const chk=ks.filter(k=>SRC[k].chk).map(k=>`${SRC[k].n.split(' · ')[0]} ${SRC[k].chk}`);
  return`Source check: ${chk.length?chk.join('; ')+(chk.length<ks.length?'; others not recorded':''):'dates not recorded'}. Independent clinician review: not recorded.`}
+
+/* v3.32 Plan-step resources: each plan step expands (collapsed by default) to show How (the module's existing look-for checklist, outcome step only), its Sources in full (with check date and basis), and Related modules (other modules citing the same source; the plan's own module links stay on the card). Reuses existing Compass content only; adds no clinical text. Not part of the copied note. */
+let SRC_MODS=null;
+function srcMods(k){if(!SRC_MODS){SRC_MODS={};MODS.filter(m=>!m.hidden).forEach(m=>{const ks=new Set(m.refs||[]);Object.values(m.nodes||{}).forEach(n=>{['src','src2'].forEach(f=>{if(typeof n[f]==='string')ks.add(n[f])})});ks.forEach(x=>{(SRC_MODS[x]=SRC_MODS[x]||[]).push(m.id)})})}return SRC_MODS[k]||[]}
+function srcFull(k){const s=SRC[k];if(!s)return'';const t=SRC_AU.includes(k)?'author’s protocol / personal notes':SRC_UN.includes(k)?'not source-verified':'';
+ return`<li>${esc(s.n)}${s.v?` · ${esc(s.v)}`:''}${t?` · <i>${t}</i>`:''}${s.chk?` · checked ${esc(s.chk)}`:''} <a href="${s.u}" target="_blank" rel="noopener">Open ↗</a></li>`}
+/* v3.32 DRAFT How · technique: short, sourced technique points per procedure (Steven, Dec 9, 2026: reputable web sources plus his Drive notes). Draft-gated like the consent list; no doses; [verify] until Steven reviews. */
+const HOW={
+ canine:[['Open vs closed exposure: neither technique shown superior for success, aesthetics, periodontal health or duration; low-certainty evidence (3 trials, 146 patients). Choose with the orthodontist.','parkin17']],
+ graft:[['PASS: primary tension-free wound closure, angiogenesis (e.g., cortical perforation), space maintenance and clot/graft stability (e.g., fixed membrane).','pass06'],['Locking horizontal mattress: pass the needle through the loop. Compression is the key hemostasis variable for graft sites.','yjnl']],
+ sinus:[['Do not overfill the sinus graft.','yjnl'],['Graft principles still apply: stable, contained graft and tension-free closure (PASS).','pass06']],
+ implant:[['Immediate placement: a horizontal incision exposing the buccal plate helps control angulation.','yjnl'],['Phenotype the buccal plate on CBCT before an esthetic-zone immediate; thicker phenotypes are safer.','mynotes']],
+ biopsy:[['Incisional biopsy of the most representative area when malignancy is possible; excise only clearly benign lesions (e.g., irritation fibroma).','aaomsLes'],['Avoid ulcerated or necrotic areas (non-diagnostic); periphery not required for a representative sample.','aaomsLes'],['Handle gently (no crush), label each site separately, fix in 10% neutral buffered formalin; immunofluorescence needs a separate medium (e.g., Michel’s). Send history and imaging.','aaomsLes'],['Brush cytology is a screening adjunct, not a substitute for biopsy.','aaomsLes']],
+ lesion:[['Red, white, mixed or mass lesions not resolving in about 2 weeks: consider biopsy.','aaomsLes'],['Incisional biopsy when malignancy is possible; avoid ulcerated or necrotic areas; handle without crushing; formalin fixation.','aaomsLes']],
+ infection:[['Radiograph to find the source and extent first.','msdId'],['Incise 1–2 cm near the most fluctuant point, perpendicular to bone and deep enough (to the swelling or bone).','msdId'],['Open a hemostat inside the space in several directions to break loculations; never close it inside the space.','msdId'],['Suction, gentle saline irrigation; drain larger spaces (e.g., Penrose) secured with one suture.','msdId'],['Culture only if immunocompromised, recurrent or failed prior treatment. Review in 1–2 days for drain removal.','msdId']]
+};
+function howHTML(mid){const h=HOW[mid];if(!h||!cwDraftOpen())return'';
+ return`<h5>How · technique · DRAFT [verify]</h5><ul>${h.map(([t,k])=>`<li>${esc(t)}${SRC[k]?` <span class="small">(${esc(SRC[k].n.split(' · ')[0])})</span>`:''}</li>`).join('')}</ul>`}
+/* v3.32 DRAFT consent checklist: risks to discuss, paraphrased (not copied) from the OMSNIC-format procedure consent forms in Steven's files (2015 edition). Draft-gated: shown only in Author mode or clinician-selected draft mode until Steven approves. The signed form, not this list, is the consent. Not in the copied note. */
+const CONSENT_SRC='OMSNIC-format procedure consent forms, 2015 edition (office copies) [verify against the current OMSNIC edition]';
+const CONSENT_BASE=['General surgical risks: pain, swelling, bleeding, bruising, infection, delayed healing, scarring','Damage to adjacent teeth, roots, restorations or appliances; lip-corner stretching or small cuts','Jaw fracture; TMJ strain, limited opening or chewing difficulty','Reaction to medications or materials','Nerve injury from surgery or the injection: altered sensation or pain of lip, chin, cheek, teeth, gums or tongue (incl. taste); may be permanent','Further visits, treatment, surgery or hospitalization may be needed; results are not guaranteed','Patient duties: complete history, follow instructions, avoid tobacco and alcohol, keep appointments'];
+const CONSENT_ANES=['Sedation/GA: reaction to drugs; IV-site pain, bruising or numbness (rarely lasting)','Nausea, vomiting, confusion, prolonged drowsiness; possible recall of events','Rare heart or breathing complications, including brain damage, stroke, cardiac arrest or death','Sore throat or hoarseness if an airway tube is used','Fasting per the form, a responsible adult escort, no driving or important decisions for 24 h'];
+const CONSENT={
+ extraction:{f:'Tooth extraction',r:['Dry socket (pain rising a few days after)','Sharp bone edges or fragments that may need removal','Root fragment may be left deliberately to protect a nerve or other structure','Opening into the sinus or nose','Grafting may become necessary (graft failure or loss; rare disease transmission with banked or substitute bone)']},
+ implant:{f:'Dental implant with grafting',r:['Implant may not be placeable because of anatomy, or may fail','Gum discoloration or an unsatisfactory cosmetic result','Bone loss around the implant or adjacent teeth','Opening into the sinus or nose','If grafted: graft or membrane failure, loss or infection; donor- or recipient-site nerve injury; rare disease transmission with banked or substitute bone']},
+ graft:{f:'Soft and/or hard tissue grafting',r:['Graft or membrane failure, loss, infection or rejection','Nerve injury at the donor or recipient site','Opening into the sinus or nose','Rare disease transmission with banked or substitute bone','Soft-tissue graft: a lost dressing lowers the chance the graft takes; call the office']},
+ sinus:{f:'Dental implant with grafting (graft / sinus lift section)',r:['Graft or membrane failure, loss, infection or rejection','Opening into the sinus or nose','Nerve injury at the donor or recipient site','Rare disease transmission with banked or substitute bone','Implant may not be placeable or may fail']},
+ oac:{f:'Sinus surgery',r:['Nasal discharge; with packing, short-term difficult nasal breathing and odor','Blood clot or fluid collection','Eye complications: dry eye, tear-flow change, lid eversion, corneal abrasion, orbital infection, rarely blindness','Repair materials (wires, screws, membranes) may need later removal; more than one closure attempt may be needed; rarely the opening persists','Sinus precautions: no open-mouth-closed sneezing, forceful nose-blowing, straws, smoking or heavy work until healed']},
+ canine:{f:'Surgical exposure and/or bracketing of impacted teeth',r:['Bracket may debond and need re-bonding; bracket, wire or chain may irritate tongue, lips or cheek','The tooth may not move and may be left or removed','Change in tooth appearance','Opening into the sinus or nose']},
+ biopsy:{f:'Biopsy',r:['Visible or enlarged scars, possibly needing revision','Facial muscle weakness; changes in speech, chewing or swallowing (may be permanent)','Opening into the sinus or nose','Lesion may recur even if fully removed','Further treatment depends on the pathology; follow-up is needed even if the result is negative; bone biopsy heals and reports more slowly']},
+ lesion:{f:'Biopsy',r:['Visible or enlarged scars, possibly needing revision','Facial muscle weakness; changes in speech, chewing or swallowing (may be permanent)','Lesion may recur even if fully removed','Further treatment depends on the pathology; follow-up is needed even if the result is negative']},
+ rl:{f:'Treatment of cysts or tumors',r:['Final diagnosis rests on histopathology','Permanent numbness or pain if part or all of a nerve must be removed','Severe bleeding that may need transfusion','Facial muscle weakness; speech, chewing or swallowing changes; facial deformity','Reduced smell, nasal discharge or packing (upper jaw/midface); opening into the sinus or nose','Jaw fracture; recurrence even after apparently complete removal; long-term follow-up']},
+ infection:{f:'Incision and drainage',r:['Visible or enlarged scars, possibly needing revision','Facial muscle weakness; speech, chewing or swallowing changes (may be permanent)','Infection may continue or worsen and need more treatment']},
+ sed:{f:'Anesthesia section (common to every procedure form)',r:[],anes:1}
+};
+function consentHTML(mid){const c=CONSENT[mid];if(!c||!cwDraftOpen())return'';
+ const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ return`<h5>Consent · discuss · DRAFT [verify]</h5><p><i>${esc(c.f)}</i> form. Paraphrased from ${esc(CONSENT_SRC)}. The signed form is the consent; this is a talking list.</p>${c.r.length?li(c.r):''}${c.anes?li(CONSENT_ANES):`<details><summary>Common to every form</summary>${li(CONSENT_BASE)}<p>Sedation or GA: also the anesthesia risks (see Office sedation plan).</p></details>`}`}
+function stepX(mid,keys,o){o=o||{};const ks=(keys||[]).filter((k,i,a)=>k&&SRC[k]&&a.indexOf(k)===i),m=M(mid);
+ const go=(o.go||[]).filter(g=>M(g)),rel=[];ks.forEach(k=>srcMods(k).forEach(x=>{if(x!==mid&&!go.includes(x)&&!rel.includes(x))rel.push(x)}));
+ const hw=o.how?howHTML(mid):'';if(hw)HOW[mid].forEach(([,k])=>{if(SRC[k]&&!ks.includes(k))ks.push(k)});
+ const how=o.how&&m&&m.look?m.look.map(([h,l])=>`<h5>${esc(h)}</h5><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join(''):'';
+ const links=(rel.slice(0,3).map(g=>`<button class="go" data-open="${g}">${esc(M(g).title)} ›</button>`)).join('');
+ const cf=o.how?consentHTML(mid):'';
+ if(!how&&!hw&&!ks.length&&!links&&!cf)return'';
+ return`<details class="sx"><summary>${how||hw?'How & sources':o.how&&CONSENT[mid]&&cwDraftOpen()?'Sources & consent':'Sources'}</summary><div class="sxb">${hw}${how?`<h5>How · ${esc(m.title)} checklist</h5>${how}`:''}${ks.length?`<h5>Sources</h5><ul>${ks.map(srcFull).join('')}</ul>`:'<h5>Sources</h5><p>No source recorded for this step.</p>'}${links?`<h5>Related · cites the same source</h5><div>${links}</div>`:''}${cf}</div></details>`}
 
 /* ===== Findings: medication, lab or history → surgical implications =====
  One source of truth: findings reuse module nodes (link) and SRC. Patient facts live in S.pf (memory only).
@@ -3608,7 +3661,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-iodock],[d
  if(b.hasAttribute('data-iodock')){S.atab='io';return asmtView()}
  if(ioArm){ioArm=0;S.io={};S.ioSig={};delete S.ioReset;const ib=document.getElementById('iobody');if(ib)ib.innerHTML=ioHTML();return updBar()}
  ioArm=1;updDock();setTimeout(()=>{if(ioArm){ioArm=0;updDock()}},3500)},true);
-function updBar(){updDock();document.body.classList.toggle('focus',S.view==='mod');let b=document.getElementById('abar');if(!b){b=document.createElement('div');b.id='abar';b.className='abar';document.body.appendChild(b)}
+function updBar(){updDock();navTrack();document.body.classList.toggle('focus',S.view==='mod');let b=document.getElementById('abar');if(!b){b=document.createElement('div');b.id='abar';b.className='abar';document.body.appendChild(b)}
  if(S.io&&Object.keys(S.io).length)ioSync();const n=(S.asmt||[]).length,io=Object.values(S.io||{}).filter(v=>v===true||v==='done').length,on=(hasPatient()||S.view==='mod'||S.view==='asmt')&&S.view!=='gate';b.hidden=!on;document.body.classList.toggle('hasbar',on);b.classList.add('three');
  const cur=t=>S.view==='asmt'&&(S.atab||'find')===t?' aria-current="page"':'';
  b.innerHTML=`<button class="abtn" data-asmt${cur('find')}>Assessment${n?` · <b>${n}</b>`:''}</button><button class="abtn" data-ioopen${cur('io')}>Intraop${io?` · <b>${io}</b>`:''}</button><button class="abtn np${npArm?' arm':''}" data-newpt>${npArm?'Tap again':'New patient'}</button>`}
@@ -3826,13 +3879,14 @@ function flowHTML(m){
  if(w.unk){const items=[[`<li>Unknown is not treated as No. Verify it, then step back and answer.</li>`,0],...notes.map(s=>[`<li><b>${esc(s.n.t)}:</b> ${escV(s.n.x)}</li>`,isAu(s.n.src)])];
   return`<div class="plan action" role="region" aria-label="Plan pending"><div class="pbody"><div class="lab">Plan pending · verify first</div><div class="pt">Can’t finalize: “${esc(w.unk.n.q)}” is unknown.</div>${split(items)}<textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-back>‹ Answer it</button><button class="p2" data-copy>Copy note</button></div></div>`}
  if(w.out){const o=w.out,items=[];
-  if(o.ex)items.push([`<li>${escV(o.ex)}</li>`,isAu(o.src)&&(!o.src2||isAu(o.src2))]);
-  notes.forEach(s=>items.push([`<li><b>${esc(s.n.t)}:</b> ${escV(s.n.x)}${s.n.src?` <span class="small">(${esc(SRC[s.n.src].n.split(' · ')[0])})</span>`:''}</li>`,isAu(s.n.src)]));
+  if(o.ex)items.push([`<li>${escV(o.ex)}${stepX(m.id,[o.src,o.src2],{how:1,go:[o.go,o.go2]})}</li>`,isAu(o.src)&&(!o.src2||isAu(o.src2))]);
+  notes.forEach(s=>items.push([`<li><b>${esc(s.n.t)}:</b> ${escV(s.n.x)}${s.n.src?` <span class="small">(${esc(SRC[s.n.src].n.split(' · ')[0])})</span>`:''}${stepX(m.id,[s.n.src])}</li>`,isAu(s.n.src)]));
   const srcs=[o.src,o.src2,...notes.map(s=>s.n.src)].filter((v,i,a)=>v&&a.indexOf(v)===i);
   if(o.scr)items.push([`<li><b>Not covered by this screen:</b> ${escV(o.scr)}</li>`,0]);
   const go=[o.go,o.go2].filter(Boolean).map(g=>`<button class="go" data-open="${g}">Open ${esc(M(g).title)} ›</button>`).join(' ');
+  const ox=o.ex?'':stepX(m.id,[o.src,o.src2],{how:1,go:[o.go,o.go2]});
   const bas=basisOf([o.src,o.src2,...notes.map(s=>s.n.src)],[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '));
-  return`<div class="plan ${o.tone||''}" role="region" aria-label="Plan"><div class="pbody"><div class="lab">${o.tone==='urgent'?'Stop · act now':o.tone==='action'?'Plan · with conditions':o.scr?'Screen result · not a clearance':'Plan'} ${bas==='un'&&cwScreenOnly(o,[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '))?'':basisChip(bas)}</div>${col&&bas==='au'?auWrap(`<div class="pt">${esc(o.out)}</div>${items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''}`):`<div class="pt">${esc(o.out)}</div>${split(items)}`}${go?`<div>${go}</div>`:''}${m.id==='biopsy'?bxHTML():''}${HANDOUTS_LIVE&&(HO_FOR[m.id]||FAQ_FOR[m.id])?`<div>${HO_FOR[m.id]?`<button class="go" data-ho="${HO_FOR[m.id]}">Patient handout ›</button> `:''}${FAQ_FOR[m.id]?`<button class="go" data-ho="${FAQ_FOR[m.id]}">Patient FAQ ›</button>`:''}${(OG_FOR[m.id]||[]).map(g=>` <button class="go" data-ho="${g}">Option grid: ${esc(OG.find(x=>x.id===g).o.en.join(' vs '))} ›</button>`).join('')}</div>`:''}${colleague()?'':`<div><button class="go" data-reg>Log to outcomes registry ›</button></div>`}${m.id==='preop'?todayHTML(w):''}${askBtn()}<details class="more"><summary>More · sources and review status</summary>${srcs.length?`<div class="meta">${srcs.map(srcLink).join('')}</div>`:''}<div class="rev">${esc(reviewLine(srcs))}</div></details><textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-copy>Copy note</button><button class="p2" data-endsess>Close this decision</button></div></div>`}
+  return`<div class="plan ${o.tone||''}" role="region" aria-label="Plan"><div class="pbody"><div class="lab">${o.tone==='urgent'?'Stop · act now':o.tone==='action'?'Plan · with conditions':o.scr?'Screen result · not a clearance':'Plan'} ${bas==='un'&&cwScreenOnly(o,[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '))?'':basisChip(bas)}</div>${col&&bas==='au'?auWrap(`<div class="pt">${esc(o.out)}</div>${ox}${items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''}`):`<div class="pt">${esc(o.out)}</div>${ox}${split(items)}`}${go?`<div>${go}</div>`:''}${m.id==='biopsy'?bxHTML():''}${HANDOUTS_LIVE&&(HO_FOR[m.id]||FAQ_FOR[m.id])?`<div>${HO_FOR[m.id]?`<button class="go" data-ho="${HO_FOR[m.id]}">Patient handout ›</button> `:''}${FAQ_FOR[m.id]?`<button class="go" data-ho="${FAQ_FOR[m.id]}">Patient FAQ ›</button>`:''}${(OG_FOR[m.id]||[]).map(g=>` <button class="go" data-ho="${g}">Option grid: ${esc(OG.find(x=>x.id===g).o.en.join(' vs '))} ›</button>`).join('')}</div>`:''}${colleague()?'':`<div><button class="go" data-reg>Log to outcomes registry ›</button></div>`}${m.id==='preop'?todayHTML(w):''}${askBtn()}<details class="more"><summary>More · sources and review status</summary>${srcs.length?`<div class="meta">${srcs.map(srcLink).join('')}</div>`:''}<div class="rev">${esc(reviewLine(srcs))}</div></details><textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-copy>Copy note</button><button class="p2" data-endsess>Close this decision</button></div></div>`}
  return'<div class="plan action"><div class="pbody"><div class="pt">Path incomplete — step back.</div></div></div>';
 }
 /* Biopsy result tracking: a copy-ready EHR block. Owner is a role, never a name; the due date is an interval, never a calendar date. */
@@ -3910,8 +3964,19 @@ function setDrawer(on,sec){S.drOpen=!!on;const sh=document.getElementById('fxshe
 /* Back one node: undo the most recent answer the clinician gave on the current path (auto-answered steps are recomputed, not undone). No answers left → module list. */
 function backStep(){const id=S.mod;if(!id||S.view!=='mod')return false;const m=M(id),w=walk(m);
  const man=w.steps.filter(s=>!s.note&&s.val!==undefined&&!s.auto),last=man[man.length-1];
- if(!last){home();return false}
+ if(!last){navBack();return false}
  const before=planBeforeEdit();delete (S.ans[id]||{})[last.id];recordPlanEdit(before,'screen:'+id+':'+last.id);refresh();return true}
+/* v3.32 screen back: a memory-only stack of screen ids (module or tab names, never patient data). Home is the root and clears it. ‹ in the header, a right swipe, Android back or the browser's back return to the previous screen; inside a decision they first step back one answer. */
+var NAV={st:[],cur:null,back:false,armed:false};
+function navKey(){const v=S.view;return v==='mod'&&S.mod?'m:'+S.mod:v==='find'&&S.fid?'f:'+S.fid:v==='asmt'?'a':!v||v==='decide'?'h':'v:'+v}
+function navArm(){if(NAV.armed||(navKey()==='h'&&!NAV.st.length))return;try{history.pushState({cs:1},'',location.href);NAV.armed=true}catch(e){}}
+function navTrack(){if(!NAV)return;const k=navKey();
+ if(k!==NAV.cur){if(k==='h')NAV.st=[];else{NAV.st=NAV.st.filter(x=>x!==k);if(NAV.cur&&!NAV.back){NAV.st.push(NAV.cur);if(NAV.st.length>20)NAV.st.shift()}}NAV.cur=k}
+ navArm();
+ if(S.view!=='mod'&&NAV.st.length&&!app.querySelector('[data-navback]')){const h=app.querySelector('.top [data-home],.bar [data-home]');if(h)h.insertAdjacentHTML('beforebegin','<button class="icon-btn back navback" data-navback aria-label="Back to previous screen">‹</button>')}}
+function navBack(){if(!NAV.st.length){if(navKey()!=='h')home();return}
+ const k=NAV.st.pop();NAV.back=true;
+ try{k==='h'?home():k==='a'?asmtView():k[0]==='m'?open(k.slice(2)):k[0]==='f'?openFind(k.slice(2)):view(k.slice(2))}finally{NAV.back=false}}
 function calcs(m){
  const r=R(m.id);const sb=document.getElementById('calc-sb');
  if(sb){sb.hidden=r.sb==null;sb.textContent=r.sb!=null?`STOP-Bang ${r.sb}/8 · ${r.sbCat} OSA risk`:''}
@@ -3927,7 +3992,7 @@ function open(id){
  S.view='mod';refresh();window.scrollTo(0,0);S.fid=null;
  /* A triage message (error or old-link notice) opens the drawer at the paste box so it is not hidden. */
  if(id==='preop'&&S.triErr)setDrawer(true,'tri');
- try{history.replaceState(null,'','#'+id);history.pushState({cs:1},'','#'+id)}catch(e){}updBar();
+ try{history.replaceState(null,'','#'+id)}catch(e){}updBar();
 }
 
 /* v3.11 Today's plan: pre-op screen ends on one actionable panel (ASA, LA maximum for weight, analgesic plan, handouts). Reuses existing Calc and Post-op analgesia content; adds no new dose or threshold. Held in memory only. */
@@ -4021,6 +4086,7 @@ app.addEventListener('click',e=>{
  if(b.hasAttribute('data-patient-confirm')){const text=patientPreviewText();if(!text)return;const done=()=>{b.textContent='Copied — paste into the office phone or texting system'};try{navigator.clipboard.writeText(text).then(done,()=>showCopy(text))}catch(e){showCopy(text)}return}
  if(b.hasAttribute('data-d7')){const l=S.lang||'en';return shareTxt('Check-in',d7Text(D7[l]?l:'en'),b)}
  if(b.hasAttribute('data-reg'))return regCopy(b);
+ if(b.hasAttribute('data-navback'))return navBack();
  if(b.hasAttribute('data-home')){try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}return home()}
  if(b.hasAttribute('data-triload')){const x=document.getElementById('in-tri');loadTri(x&&x.value);return open('preop')}
  if(b.hasAttribute('data-triclear')){S.tri=null;S.triErr='';TRI_MODS.forEach(k=>{S.ans[k]={}});return open(S.mod||'preop')}
@@ -4041,19 +4107,26 @@ app.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id=
 app.addEventListener('change',e=>{const el=e.target;if(el.dataset.pfu){const before=planBeforeEdit();if(el.value)S.pf[el.dataset.pfu]=el.value;else delete S.pf[el.dataset.pfu];recordPlanEdit(before,el.dataset.pfu);return redraw()}if(el.tagName==='SELECT'&&el.dataset.in&&S.mod){const i=S.inp[S.mod]=S.inp[S.mod]||{};i[el.dataset.in]=el.value;S.autoOverrides={};refresh()}});
 
 
-/* ===== v3.6 gestures: swipe right = back one node; drawer swipe up/down; system back (Android button, Safari edge swipe) = back one node ===== */
+/* ===== v3.6 gestures (v3.32: outside a decision, swipe right = previous screen): swipe right = back one node; drawer swipe up/down; system back (Android button, Safari edge swipe) = back one node ===== */
 document.addEventListener('click',e=>{if(e.target.closest('.fx-scrim'))setDrawer(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.drOpen)setDrawer(false)});
 let fxT=null;
-document.addEventListener('touchstart',e=>{if(S.view!=='mod'||e.touches.length!==1)return;const t=e.touches[0];
- fxT={x:t.clientX,y:t.clientY,t:Date.now(),h:!!e.target.closest('.fx-handle'),sheet:!!e.target.closest('.fx-sheet'),field:!!e.target.closest('input,select,textarea,.fx-chips')}},{passive:true});
-document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0||S.view!=='mod')return;const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y,dt=Date.now()-s0.t;
+const navSA=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
+/* A touch that starts in something that scrolls sideways (tables, chip rows) belongs to that element, not to back. */
+const hScroll=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return true}return false};
+document.addEventListener('touchstart',e=>{if((S.view!=='mod'&&!NAV.st.length)||e.touches.length!==1)return;const t=e.touches[0];
+ fxT={x:t.clientX,y:t.clientY,t:Date.now(),h:!!e.target.closest('.fx-handle'),sheet:!!e.target.closest('.fx-sheet'),field:!!e.target.closest('input,select,textarea,.fx-chips')||(S.view!=='mod'&&hScroll(e.target))}},{passive:true});
+document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0)return;
+ if(S.view!=='mod'){const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y;if(!s0.field&&NAV.st.length&&(s0.x>=16||navSA())&&dx>70&&Math.abs(dy)<dx*.6&&Date.now()-s0.t<800)navBack();return}const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y,dt=Date.now()-s0.t;
  if(s0.h){if(dy<-30)setDrawer(true);else if(dy>30)setDrawer(false);return}
  if(s0.sheet||s0.field||S.drOpen)return;
- /* x<16: leave the screen edge to the browser's own back swipe, which arrives as popstate below. */
- if(s0.x>=16&&dx>70&&Math.abs(dy)<dx*.6&&dt<800)backStep()},{passive:true});
-addEventListener('popstate',()=>{if(S.view!=='mod'||!S.mod)return;if(S.drOpen){setDrawer(false)}else backStep();
- if(S.view==='mod'&&S.mod)try{history.pushState({cs:1},'','#'+S.mod)}catch(x){}});
+ /* x<16: leave the screen edge to the browser's own back swipe, which arrives as popstate below. An installed (home-screen) app has no browser swipe, so the edge counts there. */
+ if((s0.x>=16||navSA())&&dx>70&&Math.abs(dy)<dx*.6&&dt<800)backStep()},{passive:true});
+addEventListener('popstate',()=>{NAV.armed=false;
+ if(S.view==='mod'&&S.mod){if(S.drOpen)setDrawer(false);else backStep()}
+ else if(navKey()!=='h'||NAV.st.length)navBack();
+ else{try{history.back()}catch(x){}return}
+ navArm()});
 applyHC();
 function migratePmode(){try{if(localStorage.getItem(PM_KEY)==null)setPmode('colleague')}catch(e){S.pm='colleague'}}
 migratePmode();
