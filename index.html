@@ -4399,9 +4399,12 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='ready')S.r
    A review is due 12 calendar months after it was recorded. This records that the office reviewed its protocol; it does not change any card.
    Steven, Dec 9, 2026: keep the 30-day due-soon warning, no "Mark all" shortcut, and a review resets when the card's protocol text changes. */
 const RV_KEY='oms_compass_sos_review';
-/* Card fingerprint: the card's title, summary, sources and step source text (adult and pediatric), independent of the patient's weight.
+/* Card fingerprint: the card's title, summary, sources, step source and step text as shown with no weight entered (adult and pediatric), independent of the patient's weight.
    Any edit to a card's protocol in a later release changes it, so that card's review no longer counts. */
-function rvHash(e){const p=PEDS[e.id],t=[e.t,e.s,JSON.stringify(e.src),String(e.steps),p==null?'':typeof p==='string'?p:String(p.steps)+JSON.stringify(p.src)].join('\u0001');let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
+function rvHash(e){const p=PEDS[e.id],had='wt' in S,w=S.wt;let r1='',r2='';delete S.wt;
+ /* Render the steps with no weight entered (per-kg wording), so a change to a shared dose helper also counts as a change to the card. */
+ try{r1=e.steps().join('\u0002');if(p&&typeof p!=='string')r2=p.steps().join('\u0002')}catch(x){r1+='!'}finally{if(had)S.wt=w}
+ const t=[e.t,e.s,JSON.stringify(e.src),String(e.steps),r1,p==null?'':typeof p==='string'?p:String(p.steps)+r2+JSON.stringify(p.src)].join('\u0001');let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
 function rvData(){const v=jget(RV_KEY,{})||{},ids=new Set(EMS.map(e=>e.id)),r={};const src=v&&typeof v.r==='object'&&v.r?v.r:{};
  for(const k of Object.keys(src)){const x=src[k];if(ids.has(k)&&x&&typeof x.d==='number'&&typeof x.by==='string')r[k]={d:x.d,by:x.by.slice(0,40),h:typeof x.h==='string'?x.h:''}}
  return{by:typeof v.by==='string'?v.by.slice(0,40):'',r}}

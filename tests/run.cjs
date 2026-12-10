@@ -1527,6 +1527,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   for(const id of await X(()=>EMS.map(e=>e.id)))await p.click(`[data-rv="one"][data-id="${id}"]`);
   ok(await X(()=>Object.keys(rvData().r).length===EMS.length&&EMS.every(e=>rvSt(rvData().r[e.id],0,e)[0]==='ok')),'Reviewing each card records every card as current');
   ok(await X(()=>{const e=EMS.find(x=>x.id==='anaph'),h=rvHash(e),ps=rvHash(EMS.find(x=>x.id==='arrest')),w0=rvHash(e);S.wt=70;const w1=rvHash(e);delete S.wt;return h===w0&&w0===w1&&h!==ps&&/^[0-9a-z]+$/.test(h)}),'Card fingerprint is stable, per card, and independent of patient weight');
+  ok(await X(()=>{const e=EMS.find(x=>x.id==='arrest'),h=rvHash(e),o=DR;DR=(...a)=>'<span class="dose">changed</span>';const h2=rvHash(e);DR=o;return h2!==h&&rvHash(e)===h}),'A change to a shared dose helper also resets the review');
   ok(await X(()=>{const e=EMS.find(x=>x.id==='hypo'),o=e.steps;e.steps=()=>['changed protocol text'];const a=rvSt(rvData().r.hypo,0,e)[0];e.steps=o;return a==='chg'&&rvSt(rvData().r.hypo,0,e)[0]==='ok'}),'Changing a card\'s protocol text resets its review');
   await X(()=>{const v=rvData();v.r.seizure.h='oldfingerprint';rvSave(v);view('emergency')});
   ok(await X(()=>document.getElementById('rvf-seizure').classList.contains('w')&&/Card updated since the review on \d{4}-\d\d-\d\d by Office surgeon · review again/.test(document.getElementById('rvf-seizure').textContent)),'A card updated since its review shows Card updated · review again');
