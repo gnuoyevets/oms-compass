@@ -1506,6 +1506,47 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await X(()=>{S.draftMode=false});
   ok(await X(()=>{let bad=[];MODS.filter(m=>!m.hidden).forEach(m=>Object.values(m.nodes||{}).forEach(n=>{if(n.out||n.note){const h=stepX(m.id,[n.src,n.src2],{how:!!n.out,go:[n.go,n.go2]});if(h&&!/<details class="sx">/.test(h))bad.push(m.id)}}));return bad.length===0}),'Every outcome and note renders a valid expander or none');
   await c40.close()}
+ console.log('42. v3.33.0: yearly SOS protocol review sign-off');
+ {const c42=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c42.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','author')}catch(e){};window.__clip='';try{navigator.clipboard.writeText=async t=>{window.__clip=t}}catch(e){}});
+  const p=await c42.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.33 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  await X(()=>view('emergency'));
+  ok(await X(()=>document.querySelectorAll('details.em .rv-foot').length===EMS.length&&[...document.querySelectorAll('.rv-foot')].every(f=>/Office review not recorded/.test(f.textContent))),'Every SOS card has a quiet review footer (not recorded yet)');
+  ok(await X(()=>{const d=document.getElementById('em-anaph'),f=d.querySelector('.rv-foot'),o=d.querySelector('ol');return !!(o.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING)}),'Review footer sits below the card steps');
+  ok(/Protocol review: 0 of 16 current/.test(await p.locator('#rd-sum').innerText())&&await X(()=>!localStorage.getItem('oms_compass_sos_review')),'Summary shows review status; nothing stored before use');
+  await p.click('#ready summary');
+  await p.click('[data-rv="one"][data-id="anaph"]');ok(await X(()=>!localStorage.getItem('oms_compass_sos_review'))&&/reviewer name or role first/.test(await p.locator('#rv-msg').innerText()),'Recording a review needs a reviewer');
+  await p.fill('#rv-by','Office surgeon');await p.click('[data-rv="one"][data-id="anaph"]');
+  ok(await X(()=>{const v=JSON.parse(localStorage.getItem('oms_compass_sos_review'));return v.by==='Office surgeon'&&v.r.anaph.by==='Office surgeon'&&typeof v.r.anaph.d==='number'&&Object.keys(v.r).length===1}),'Reviewed today stores the date and reviewer for that card only');
+  ok(await X(()=>/Protocol reviewed \d{4}-\d\d-\d\d by Office surgeon · next due \d{4}-\d\d-\d\d/.test(document.getElementById('rvf-anaph').textContent)),'Card footer updates at once');
+  await X(()=>{const v=rvData(),y=new Date();y.setFullYear(y.getFullYear()-1);y.setDate(y.getDate()-1);v.r.arrest={d:y.getTime(),by:'Dr. A',h:rvHash(EMS[0])};const s=new Date();s.setFullYear(s.getFullYear()-1);s.setDate(s.getDate()+10);v.r.last={d:s.getTime(),by:'Dr. B',h:rvHash(EMS.find(e=>e.id==='last'))};rvSave(v);view('emergency')});
+  ok(await X(()=>document.getElementById('rvf-arrest').classList.contains('x')&&/Review overdue since/.test(document.getElementById('rvf-arrest').textContent)&&document.getElementById('rvf-last').classList.contains('w')&&/Review due/.test(document.getElementById('rvf-last').textContent)),'After 12 months the review is overdue; in the last 30 days it is due soon');
+  ok(/Protocol review: 1 of 16 current, 1 overdue, 1 due soon/.test(await p.locator('#rd-sum').innerText()),'Summary counts current, overdue and due-soon reviews');
+  ok(await X(()=>rvSt({d:Date.now()-364*864e5,by:'x'})[0]!=='x'&&rvSt({d:Date.now()-367*864e5,by:'x'})[0]==='x'),'Overdue boundary is 12 months');
+  await X(()=>{document.getElementById('ready').open=true});
+  ok(await p.locator('[data-rv="all"]').count()===0&&!/Mark all/.test(await p.locator('#ready').innerText()),'No review-all shortcut (Steven, Dec 10, 2026)');
+  for(const id of await X(()=>EMS.map(e=>e.id)))await p.click(`[data-rv="one"][data-id="${id}"]`);
+  ok(await X(()=>Object.keys(rvData().r).length===EMS.length&&EMS.every(e=>rvSt(rvData().r[e.id],0,e)[0]==='ok')),'Reviewing each card records every card as current');
+  ok(await X(()=>{const e=EMS.find(x=>x.id==='anaph'),h=rvHash(e),ps=rvHash(EMS.find(x=>x.id==='arrest')),w0=rvHash(e);S.wt=70;const w1=rvHash(e);delete S.wt;return h===w0&&w0===w1&&h!==ps&&/^[0-9a-z]+$/.test(h)}),'Card fingerprint is stable, per card, and independent of patient weight');
+  ok(await X(()=>{const e=EMS.find(x=>x.id==='arrest'),h=rvHash(e),o=DR;DR=(...a)=>'<span class="dose">changed</span>';const h2=rvHash(e);DR=o;return h2!==h&&rvHash(e)===h}),'A change to a shared dose helper also resets the review');
+  ok(await X(()=>{const e=EMS.find(x=>x.id==='hypo'),o=e.steps;e.steps=()=>['changed protocol text'];const a=rvSt(rvData().r.hypo,0,e)[0];e.steps=o;return a==='chg'&&rvSt(rvData().r.hypo,0,e)[0]==='ok'}),'Changing a card\'s protocol text resets its review');
+  await X(()=>{const v=rvData();v.r.seizure.h='oldfingerprint';rvSave(v);view('emergency')});
+  ok(await X(()=>document.getElementById('rvf-seizure').classList.contains('w')&&/Card updated since the review on \d{4}-\d\d-\d\d by Office surgeon · review again/.test(document.getElementById('rvf-seizure').textContent)),'A card updated since its review shows Card updated · review again');
+  ok(/Protocol review: 15 of 16 current, 1 updated since review/.test(await p.locator('#rd-sum').innerText()),'Summary counts cards updated since review');
+  await X(()=>{document.getElementById('ready').open=true});await p.click('[data-rv="one"][data-id="seizure"]');ok(await X(()=>rvSt(rvData().r.seizure,0,EMS.find(e=>e.id==='seizure'))[0]==='ok'),'Reviewing again clears the updated flag');
+  await p.click('[data-rv="clear"]');await X(()=>{view('decide');view('emergency');document.getElementById('ready').open=true});ok(/Clear reviews/.test(await p.locator('[data-rv="clear"]').innerText())&&await X(()=>!!localStorage.getItem('oms_compass_sos_review')),'Leaving SOS cancels a pending Clear');
+  ok(/Protocol review: all 16 current/.test(await p.locator('#rd-sum').innerText()),'Summary shows all current');
+  await p.click('[data-rd="copy"]');const rt=await X(()=>window.__clip);
+  ok(/SOS PROTOCOL REVIEW/.test(rt)&&/Anaphylaxis · reviewed \d{4}-\d\d-\d\d by Office surgeon · due \d{4}-/.test(rt),'Copy includes the review list');
+  await X(()=>{window.print=()=>{window.__printed=document.getElementById('rd-print').innerHTML}});await p.click('[data-rd="print"]');
+  ok(await X(()=>/SOS protocol review/.test(window.__printed||'')&&/Signature/.test(window.__printed)),'Print includes the review table with a signature column');
+  await X(()=>newPatient());await p.reload();await p.waitForSelector('#in-q');await X(()=>view('emergency'));
+  ok(await X(()=>Object.keys(rvData().r).length===EMS.length),'Reviews survive New patient and reload');
+  ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_sos_review','oms_compass_recents'].includes(k))&&sessionStorage.length===0),'Storage holds only settings and the review dates');
+  await X(()=>{LS.set(RV_KEY,JSON.stringify({by:'<img src=x onerror=window.__xss=1>',r:{anaph:{d:Date.now(),by:'<b>x</b>'},bogus:{d:1,by:'y'}}}));view('emergency');document.getElementById('ready').open=true});
+  ok(await X(()=>!window.__xss&&!document.querySelector('#rvf-anaph b')&&!('bogus' in rvData().r)),'Reviewer text is escaped; unknown card ids are ignored');
+  await p.click('[data-rv="clear"]');ok(await X(()=>!!localStorage.getItem('oms_compass_sos_review')),'Clear reviews needs a second tap');
+  await p.click('[data-rv="clear"]');ok(await X(()=>!localStorage.getItem('oms_compass_sos_review'))&&await X(()=>/Office review not recorded/.test(document.getElementById('rvf-anaph').textContent)),'Second tap erases reviews and footers reset');
+  await c42.close()}
 
  await browser.close();
  
