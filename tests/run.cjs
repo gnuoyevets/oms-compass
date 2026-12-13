@@ -4,6 +4,12 @@
  Existing-content fixtures explicitly select draft mode. New tests cover its default and reset. */
 const path=require('path');const {chromium,devices}=require('playwright');
 const FILE=process.env.COMPASS_TEST_URL||'file://'+path.resolve(__dirname,'..','index.html');
+/* Chromium does not reliably keep file:// localStorage across a reload (about 1 in 4 runs loses every key the page wrote,
+ even after waiting). Real users load over https, so sections that check device settings survive a reload use a local http server. */
+let persistSrv=null;
+async function persistURL(){if(/^https?:/.test(FILE))return FILE;if(!persistSrv){const http=require('http'),fs=require('fs'),root=path.resolve(__dirname,'..'),T={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'};
+ persistSrv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const f=path.join(root,u);if(!f.startsWith(root)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[f.split('.').pop()]||'application/octet-stream','cache-control':'no-cache'});fs.createReadStream(f).pipe(r)});
+ await new Promise(r=>persistSrv.listen(0,'127.0.0.1',r))}return `http://127.0.0.1:${persistSrv.address().port}/index.html`}
 const localOnly=r=>/^(127\.0\.0\.1|localhost)$/.test(new URL(r.request().url()).hostname)?r.continue():r.abort();
 let pass=0,fail=0;const fails=[];
 function ok(c,msg){if(c){pass++}else{fail++;fails.push(msg);console.log('  ✗ '+msg)}}
@@ -907,7 +913,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
 
  console.log('21. Clinical workflow fixes — negation, result selection, first-use mode, patient export preview');
  {const cn=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});
-  const p=await cn.newPage();await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);
+  const p=await cn.newPage();await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());
   await p.click('[data-ack]');await p.waitForSelector('#in-q');
   ok(await p.evaluate(()=>pmode()==='colleague'),'First acknowledgment starts Colleague');
   await p.reload();await p.waitForSelector('#in-q');
@@ -1425,7 +1431,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
 
  console.log('39. v3.31.0: readiness · drill logbook and crash-cart check');
  {const c39=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c39.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','author')}catch(e){};window.__clip='';try{navigator.clipboard.writeText=async t=>{window.__clip=t}}catch(e){}});
-  const p=await c39.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.31 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  const p=await c39.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.31 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
   await X(()=>view('emergency'));
   ok(await p.locator('details#ready').count()===1&&!(await X(()=>document.getElementById('ready').open))&&await X(()=>{const r=document.getElementById('ready'),c=[...document.querySelectorAll('details.em')].pop();return !!(c.compareDocumentPosition(r)&Node.DOCUMENT_POSITION_FOLLOWING)}),'Readiness panel is closed and sits below every SOS card');
   ok(/No drills logged/.test(await p.locator('#rd-sum').innerText())&&await X(()=>!localStorage.getItem('oms_compass_drill_log')&&!localStorage.getItem('oms_compass_cart')),'Nothing stored before use');
@@ -1508,7 +1514,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await c40.close()}
  console.log('42. v3.33.0: yearly SOS protocol review sign-off');
  {const c42=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c42.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','author')}catch(e){};window.__clip='';try{navigator.clipboard.writeText=async t=>{window.__clip=t}}catch(e){}});
-  const p=await c42.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.33 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  const p=await c42.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.33 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
   await X(()=>view('emergency'));
   ok(await X(()=>document.querySelectorAll('details.em .rv-foot').length===EMS.length&&[...document.querySelectorAll('.rv-foot')].every(f=>/Office review not recorded/.test(f.textContent))),'Every SOS card has a quiet review footer (not recorded yet)');
   ok(await X(()=>{const d=document.getElementById('em-anaph'),f=d.querySelector('.rv-foot'),o=d.querySelector('ol');return !!(o.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING)}),'Review footer sits below the card steps');
@@ -1548,7 +1554,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p.click('[data-rv="clear"]');ok(await X(()=>!localStorage.getItem('oms_compass_sos_review'))&&await X(()=>/Office review not recorded/.test(document.getElementById('rvf-anaph').textContent)),'Second tap erases reviews and footers reset');
   await c42.close()}
 
- await browser.close();
+ await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}
 })();
