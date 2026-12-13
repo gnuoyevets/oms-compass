@@ -2,6 +2,19 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.38.0 — Dec 13, 2026 (pending Steven's review) — Streamline: fewer taps, fewer repeats
+
+From the Dec 13 subtraction brainstorm; Steven asked for all ten items. The wrapper-layer refactor ships separately.
+
+- Pre-op clearance: the "Healthy adult 18+ · No to all 6" shortcut now shows in Colleague mode too (Steven's call, Dec 13, 2026). Same rules as Author: only before the first answer, never overrides entered data or photo triage, ASA I and the one-tap adult line only when every step ended No; age <18 or weight <50 kg still withholds the adult analgesic plan. Home → Pre-op → shortcut → Copy is 3 taps.
+- Plan card: one Copy button. With more than one decision used it copies the whole-encounter SOAP note. Removed "Close this decision", the second "Copy SOAP note · whole encounter" button and the in-plan Ask Claude button.
+- Home: Pre-op clearance shown once (pinned row); removed the Start here section, the Photo triage pin and the Post-op handouts pin (the Patient tab does the same). On-call, mode and high-contrast switches are in Settings only; Author mode shows an AUTHOR badge in the header. Footer cut from five sentences to two (draft status, not a standard of care, nothing clinical saved except the anonymous SOS log, no identifiers).
+- Decision screens: the Ask Claude and Photo triage chips left the header; each appears once in the Reference drawer (a "Triage loaded" chip still shows when a code is loaded). The drawer no longer repeats the current question ("This step"), and the chairside quick reference no longer links to the module you are in. High contrast moved to Settings.
+- Removed the Author-mode outcomes registry button and its CR1 line.
+- What's new keeps the last 5 releases and links the full CHANGELOG.
+- Repo: review records moved to docs/reviews/; README publish/update steps replaced by a pointer to AGENTS.md.
+- Baseline contract (tests/feature-baseline.json): removed pins `tri` and `ho` and the functions `regLine`, `regCopy`, `critHTML` (Steven asked for these cuts Dec 13, 2026). No clinical text, dose, cutoff or patient instruction changed.
+
 ## v3.37.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026, with threshold changes removed) — Evidence audit fixes
 
 From the Dec 13 evidence audit (private artifact "OMS Compass evidence audit"). Steven chose: all S1 items, all S2 items, and his six judgment calls (DOAC split shown, prosthetic-joint immunocompromised note, articaine label note, adult sedation 13+ (the sedation card already gates at 13), TXA one 5% strength; ibuprofen handout wording goes in a later handout PR). Every change cites a primary source re-opened on Dec 13, 2026 unless tagged [verify].
@@ -258,7 +271,7 @@ From the Nov 12 audit. Steven's choices: optimize for himself and office staff; 
 - Correct airway/imaging order, analgesic reconciliation, adult sedation scope, unanswered exports, ongoing implant nerve injury, jaw differential/biopsy routing, MRONJ eligibility, avulsion dry time, BMJ attribution, qualifying IE procedure, dialysis scheduling, numeric conflicts and off-anticoagulant INR currency. Keep detailed source-unverified recommendations behind explicit encounter draft selection.
 - Add distinct NY/CT/RI/MA/NH source/verification prompts without claiming compliance. Keep clinical data session-only and EMR continuity vendor-neutral.
 - Preserve current handouts, languages, sharing, QR assets, calculations, SOS, intraoperative records and exports. Version and cache the additive assets; wait for existing clients to close before worker activation.
-- Add full graph/preservation and browser acceptance checks. See IMPLEMENTATION-REVIEW.md for evidence, exact scope and pending independent source/clinical/state/device review. No full-text or clinical validation of all cited books/apps is claimed.
+- Add full graph/preservation and browser acceptance checks. See docs/reviews/IMPLEMENTATION-REVIEW.md for evidence, exact scope and pending independent source/clinical/state/device review. No full-text or clinical validation of all cited books/apps is claimed.
 
 Independent validation before merge (Claude, Nov 6, 2026):
 - **Draft gate narrowed (defect fixed).** As delivered, the gate hid content whenever a cited source had no “checked” date in the source list. That hid 37 of 39 modules by default, all 25 Ref cards and 10 of 22 findings, including the ADA 2024 analgesic guidance, AHA 2021, ITI consensus content and the call-triage 911 script. Now gated: the 12 listed specialty modules, the dysplasia branch, and content the app already labels “Unverified draft” ([verify] text, binder source, or none). Default now: 5 Ref cards, 3 findings and some non-urgent outcomes in those modules.
@@ -394,7 +407,7 @@ Layout fixes from an audit against a page-design checklist, limited to what help
 - First acknowledgment no longer changes Colleague to Author on reload; explicit saved modes remain intact.
 - Patient exports preview current text, carry medication precautions/version/translation status, and withhold generic adult analgesic schedules when recorded risks apply.
 - Decision criteria shown inline; redundant criteria control removed. Sedation instructions use elapsed 24 hours; unreachable opioid-step wording removed.
-- Validation: 78 reconciliation checks (720 combined cases), 34 clinical-workflow checks, 532 browser checks; all passed. Software checks, not clinical validation. See CLINICAL-WORKFLOW-REVIEW.md for sources, limits and remaining review.
+- Validation: 78 reconciliation checks (720 combined cases), 34 clinical-workflow checks, 532 browser checks; all passed. Software checks, not clinical validation. See docs/reviews/CLINICAL-WORKFLOW-REVIEW.md for sources, limits and remaining review.
 
 ## v3.15.0 — Nov 2, 2026 (approved by Steven Nov 2, 2026; merged to main)
 
@@ -562,7 +575,7 @@ Fast path and clean-up from the Oct 30–31 audit. Goal: a healthy patient to a 
 - Rank unanswered questions using existing branches; preview approach changes in isolated state with explicit Apply.
 - Add in-memory change explanations and a de-identified, copy-only consultation draft.
 - Preserve Author/Colleague protocols, existing modules, calculations, handouts and offline support.
-- Add deterministic software checks; see RECONCILIATION-REVIEW.md for clinical scope and limitations.
+- Add deterministic software checks; see docs/reviews/RECONCILIATION-REVIEW.md for clinical scope and limitations.
 - Independent review fixes: age-restricted LA advice withholds only the restricted drug (hemophilia intraligamentary alternative and buprenorphine acetaminophen kept); missing age no longer escalates; age field keeps focus; no duplicate IDs; Author protocol visible in the reconciled plan; Context panel no longer collapses on New patient; INR recency window off anticoagulants tagged verify. Browser suite 314/314 including new offline/update, accessibility and phone-width checks.
 
 ## v3.3.3 — Oct 24, 2026 (approved by Steven after the Oct 24 audit)
