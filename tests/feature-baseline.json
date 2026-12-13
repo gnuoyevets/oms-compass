@@ -1411,10 +1411,6 @@
       "title": "Pre-op clearance"
     },
     {
-      "id": "tri",
-      "title": "Photo triage"
-    },
-    {
       "id": "implant",
       "title": "Implants"
     },
@@ -1425,10 +1421,6 @@
     {
       "id": "calltri",
       "title": "Post-op call triage"
-    },
-    {
-      "id": "ho",
-      "title": "Post-op handouts"
     }
   ],
   "onCall": [
@@ -1642,7 +1634,6 @@
     "patientPreviewText",
     "patientFullText",
     "patientShortText",
-    "regLine",
     "d7Text"
   ],
   "settings": [
@@ -1844,7 +1835,6 @@
     "ioHTML",
     "atabsHTML",
     "asmtBody",
-    "qsetHTML",
     "pinsHTML",
     "home",
     "inputsHTML",
@@ -1856,7 +1846,6 @@
     "fxRemain",
     "fxCount",
     "fxChips",
-    "critHTML",
     "hcOn",
     "applyHC",
     "toggleHC",
@@ -1875,10 +1864,6 @@
     "tdAnalg",
     "todayHTML",
     "todayText",
-    "regProc",
-    "regBand",
-    "regLine",
-    "regCopy",
     "todaySync",
     "planText",
     "showCopy",

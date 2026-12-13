@@ -237,7 +237,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  ok(await page.locator('#settings [data-oncall][aria-checked="true"]').count()===1,'On-call switch turns on');
  ok(await E(page,()=>document.querySelector('#groups .lab.group').textContent==='Hospital on-call'),'On-call group listed first');
  ok(await E(page,()=>{const g=[...document.querySelectorAll('#groups .lab.group')].find(x=>x.textContent==='Hospital on-call');return !!g&&!!g.nextElementSibling.querySelector('[data-open="lac"]')}),'On-call on: facial laceration listed under Hospital on-call');
- ok(await page.locator('#groups [data-open]').count()===await E(page,()=>MODS.filter(m=>!m.hidden).length),'On-call on: every visible module listed exactly once');
+ ok(await page.locator('#groups [data-open]').count()===await E(page,()=>MODS.filter(m=>!m.hidden&&homeGroup(m,true)!=='Start here').length)&&await page.locator('#pins [data-open="preop"]').count()===1,'On-call on: every visible module listed exactly once (Pre-op clearance in the pinned row, v3.38.0)');
  ok(await E(page,()=>localStorage.getItem('omsCompassOnCall')==='1'),'On-call preference remembered');
  await E(page,()=>{delete S.oc;home()});/* re-read from storage (file:// reloads in headless Chromium can drop unflushed storage) */
  ok(await page.locator('#settings [data-oncall][aria-checked="true"]').count()===1,'On-call preference re-read from storage');
@@ -266,7 +266,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  const pr=await E(page,r=>{const t=parseTri(r);return{err:t.err||'',asa:t.asa,sb:t.sb,b:t.mods&&t.mods.preop&&t.mods.preop.b,d2:t.mods&&t.mods.preop&&t.mods.preop.d2,sb3:t.mods&&t.mods.sed&&t.mods.sed.c}},rep);
  ok(!pr.err&&pr.asa===3&&pr.sb===4&&pr.b===true&&pr.d2===false&&pr.sb3===true,'A whole pasted report (code in a code block) loads correctly');
  ok(/nothing could be read/.test(await E(page,()=>parseTri('Report… CT1;none').err)),'CT1;none explains that nothing was readable');
- await E(page,()=>{newPatient();S.draftMode=true;open('preop')});await page.click('.fx-chip[data-drawer="tri"]');await page.fill('#in-tri',rep);await page.click('[data-triload]');
+ await E(page,()=>{newPatient();S.draftMode=true;open('preop')});await page.click('.fx-handle');await page.fill('#in-tri',rep);await page.click('[data-triload]');
  ok(await E(page,()=>!!S.tri&&S.tri.asa===3),'Report pasted into the box loads through the UI');
  await E(page,()=>{newPatient();S.draftMode=true});
 
@@ -628,9 +628,9 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(lat.max<100&&lat.t.length>=3&&lat.out,`Node-to-node update <100 ms (max ${lat.max.toFixed(1)} ms over ${lat.t.length} steps)`);
   ok(lat.nav===1&&lat.flag===1,'No page reload between nodes');
   // Terminal card
-  const tc=await fp.evaluate(()=>{const p=document.querySelector('.plan'),pa=p.querySelector('.pact');return{copy:!!pa.querySelector('[data-copy]'),end:!!pa.querySelector('[data-endsess]'),vis:pa.getBoundingClientRect().bottom<=innerHeight-56+1,scroll:document.documentElement.scrollHeight<=innerHeight+1}});
-  ok(tc.copy&&tc.end&&tc.vis&&tc.scroll,'Terminal card: Copy note and End session pinned on screen '+JSON.stringify(tc));
-  await fp.click('.pact [data-endsess]');ok(await fp.evaluate(()=>S.view==='decide'&&!Object.keys(S.ans.preop||{}).length),'End session clears this decision and returns to the list');
+  const tc=await fp.evaluate(()=>{const p=document.querySelector('.plan'),pa=p.querySelector('.pact');return{copy:!!pa.querySelector('[data-copy]'),one:pa.querySelectorAll('button').length===1&&!p.querySelector('[data-soap],[data-endsess],[data-ask],[data-reg]'),vis:pa.getBoundingClientRect().bottom<=innerHeight-56+1,scroll:document.documentElement.scrollHeight<=innerHeight+1}});
+  ok(tc.copy&&tc.one&&tc.vis&&tc.scroll,'Terminal card: one Copy note button pinned on screen; no Close, SOAP, Ask Claude or registry button on the plan (v3.38.0) '+JSON.stringify(tc));
+  ok(await fp.evaluate(()=>{open('dm');const m=M('dm');S.ans.dm={};let w=walk(m),n=0;while(w.cur&&n<20){S.ans.dm[w.cur.id]=false;w=walk(m);n++}refresh();const b=document.querySelector('.plan .pact [data-soap]');return!!b&&!document.querySelector('.plan .pact [data-copy]')&&/Copy SOAP note/.test(b.textContent)}),'Two decisions used: the one Copy button copies the whole-encounter SOAP note');
   // Drawer
   await fp.evaluate(()=>{newPatient();S.draftMode=true;open('extraction')});
   ok(await fp.evaluate(()=>{const b=document.getElementById('fxbody');return b.hasAttribute('inert')&&!document.getElementById('fxsheet').classList.contains('open')}),'Drawer starts collapsed and inert');
@@ -639,7 +639,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await fp.locator('#fxbody #fxpath').count()===1&&await fp.locator('#fxbody [data-reset]').count()===1&&await fp.locator('#fxbody details.box').count()>=1,'Drawer holds answers, sources/look-fors and reset');
   await fp.keyboard.press('Escape');ok(await fp.evaluate(()=>!S.drOpen),'Escape closes the drawer');
   const crit=await fp.evaluate(()=>{for(const m of MODS)for(const [id,n] of Object.entries(m.nodes))if(n.h&&m.start===id)return m.id;return null});
-  if(crit){await fp.evaluate(id=>{newPatient();S.draftMode=true;open(id)},crit);ok(await fp.locator('.cur .fx-inline-criteria').isVisible(),'Criteria are visible inline without a drawer tap');await fp.click('.fx-handle');ok(await fp.evaluate(()=>S.drOpen&&document.querySelectorAll('#fxcrit .h li').length>0),'Reference drawer retains current-step criteria')}
+  if(crit){await fp.evaluate(id=>{newPatient();S.draftMode=true;open(id)},crit);ok(await fp.locator('.cur .fx-inline-criteria').isVisible(),'Criteria are visible inline without a drawer tap');await fp.click('.fx-handle');ok(await fp.evaluate(()=>S.drOpen&&!document.getElementById('fxcrit')&&!document.getElementById('sec-crit')),'Reference drawer no longer repeats the current step (v3.38.0)')}
   ok(await fp.evaluate(()=>{const m=MODS.find(x=>x.inputs&&x.inputs.includes('cbct'));newPatient();S.draftMode=true;open(m.id);return!!document.querySelector('.fx-chip[data-drawer="inputs"]')&&!!document.querySelector('#fxbody #in-rbh')}),'Data inputs (e.g. CBCT) live in the drawer, reached from a chip');
   // SOS from a module and back
   await fp.evaluate(()=>{newPatient();S.draftMode=true;open('preop')});await fp.click('.cur [data-a="a"][data-v="0"]');await fp.click('.fx-sos');
@@ -754,15 +754,15 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  {const c18=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});
   await c18.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
   const p=await fresh(c18),X=f=>p.evaluate(f);
-  ok(await p.locator('#pins .pin').count()===6,'Pinned row has 6 entries');
-  ok(await X(()=>[...document.querySelectorAll('#pins .pin')].map(b=>b.dataset.open||b.dataset.view||(b.hasAttribute('data-triage')?'triage':'')).join()==='preop,triage,implant,extraction,calltri,handouts'),'Pinned: pre-op, photo triage, implants, extractions, call triage, handouts');
+  ok(await p.locator('#pins .pins .pin').count()===4,'Pinned row has 4 entries');
+  ok(await X(()=>[...document.querySelectorAll('#pins .pin')].map(b=>b.dataset.open||b.dataset.view||(b.hasAttribute('data-triage')?'triage':'')).join()==='preop,implant,extraction,calltri'),'Pinned: pre-op, implants, extractions, call triage (photo triage and handouts removed, v3.38.0)');
   ok(await X(()=>{const m=[...document.querySelectorAll('#groups .mods')].pop(),s=document.getElementById('settings');return !!(m.compareDocumentPosition(s)&Node.DOCUMENT_POSITION_FOLLOWING)}),'Settings sit below the module list');
   await p.fill('#in-q','Eliquis');ok(await X(()=>document.getElementById('pins').hidden),'Pinned row hides while searching');await p.fill('#in-q','');
   ok(await X(()=>{home();return document.getElementById('pins').hidden===false}),'Pinned row returns when search clears');
   await X(()=>{S.pf.age='40';S.ans.pain={a:false,b:false}});await p.click('.pin[data-open="preop"]');
   const st=await X(()=>{const a=getComputedStyle(document.querySelector('.fx-a')),b=getComputedStyle(document.querySelector('.fx-b'));return a.backgroundColor===b.backgroundColor&&a.color===b.color});
   ok(st,'Yes and No have equal visual weight');
-  ok(/Photo triage/.test(await p.locator('#fxchips').innerText()),'Photo triage chip on the first question');
+  ok(!/Photo triage/.test(await p.locator('#fxchips').innerText())&&await p.locator('#fxbody #sec-tri a[data-triage]').count()===1,'Photo triage lives in the drawer only, no header chip (v3.38.0)');
   await p.click('.fx-b');
   ok(!/Photo triage|Data inputs/.test(await p.locator('#fxchips').innerText()),'Triage and inputs chips hidden after the first answer');
   ok(await p.locator('#sec-tri').count()===1&&await p.locator('#sec-inputs').count()===1,'Triage and inputs remain in the drawer');
@@ -822,17 +822,10 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await p.locator('.plan [data-ho="ogcoro"]').count()===1&&await p.locator('.plan [data-ho="oggraft"]').count()===1,'Extraction plan links both option grids');
   await p.click('.plan [data-ho="ogcoro"]');ok(await X(()=>S.view==='handouts'&&document.getElementById('ho-ogcoro').open),'Option-grid button opens that grid');
   await X(()=>{newPatient();S.draftMode=true;open('preop');S.ans.preop={a:false,b:false,c:true,d:false,d2:false,e:true,f:false,g:false};S.today={asa:2};S.pf.age='52';open('implant');const m=M('implant');let w=walk(m),n=0;S.ans.implant={};while(w.cur&&n<20){S.ans.implant[w.cur.id]=false;w=walk(m);n++}refresh()});
-  const line=await X(()=>{const m=M('implant');return regLine(m,walk(m))});
-  ok(/^CR1;proc=(Implant%20placement|Immediate%20implant);anes=IV%20sedation;asa=II;age=45%E2%80%9364;rf=ac;plan=/.test(line),'Registry line: procedure, anesthesia, ASA, age band, anticoagulant, plan ('+line.slice(0,90)+')');
-  ok(!/[A-Za-z]+%20\d{1,2}%2C|\d{4}-\d{2}-\d{2}/.test(line),'Registry line carries no dates');
-  ok(await p.locator('.plan [data-reg]').count()===1,'Author mode: registry button on the plan');
-  await p.click('.plan [data-reg]');await p.waitForTimeout(200);
-  ok(await p.locator('#regl a[href*="CYcfCKQHUD67fTtnb9GF3g"]').count()===1,'Tapping the registry button shows the registry link');
-  ok(await X(()=>{const b=document.querySelector('.plan [data-reg]'),x=document.getElementById('copybox');return /Copied/.test(b.textContent)||(x&&!x.hidden&&/^CR1;/.test(x.value))}),'Tapping the registry button copies the CR1 line (or shows it to copy)');
+  ok(await p.locator('.plan [data-reg]').count()===0&&await X(()=>typeof regLine==='undefined'),'Author mode: outcomes registry button removed (v3.38.0)');
   await X(()=>home());
-  ok(await p.locator('#pins .qset [data-oncall]').count()===1&&await p.locator('#pins .qset [data-pm]').count()===1,'Quick settings: on-call and mode switches above the pinned row');
-  const oc0=await X(()=>onCall());await p.click('#pins .qset [data-oncall]');ok(await X(()=>onCall())!==oc0&&/On-call · (On|Off)/.test(await p.locator('#pins .qset [data-oncall]').innerText()),'Quick on-call switch toggles');await p.click('#pins .qset [data-oncall]');
-  const m0=await X(()=>pmode());await p.click('#pins .qset [data-pm]');ok(await X(()=>pmode())!==m0,'Quick mode switch toggles Author/Colleague');await p.click('#pins .qset [data-pm]');ok(await X(()=>pmode())===m0,'and back');
+  ok(await p.locator('.qset').count()===0&&await p.locator('#settings [data-oncall]').count()===1&&await p.locator('#settings [data-hc]').count()===1,'On-call, mode and high contrast live in Settings only (v3.38.0)');
+  ok(await X(()=>{setPmode('author');home();const a=/AUTHOR/.test(document.querySelector('.top').innerText);setPmode('colleague');home();return a&&!/AUTHOR/.test(document.querySelector('.top').innerText)}),'Author mode shows an AUTHOR badge in the header; Colleague does not');
   // v3.14 nerve-risk signs and phone triage
   await X(()=>{newPatient();S.draftMode=true;open('extraction');S.ans.extraction={a:false,b:true};refresh()});
   ok(/Panoramic sign/.test(await p.locator('.cur').innerText()),'Extraction reaches the panoramic-sign step');
@@ -1100,8 +1093,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  {const c27=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});
   await c27.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
   const p=await fresh(c27),X=(f,a)=>p.evaluate(f,a);
-  ok(await p.locator('.pins a[data-triage]').count()===1&&await p.locator('.pins [data-open="sed"]').count()===0,'Pinned row: photo triage replaces the sedation plan');
-  ok(await X(()=>/^https:\/\/claude\.ai\/new\?q=/.test(document.querySelector('.pins a[data-triage]').href)),'Photo triage pin opens Claude with the prompt');
+  ok(await p.locator('.pins a[data-triage]').count()===0&&await p.locator('.pins [data-open="sed"]').count()===0,'Pinned row: no photo triage or sedation pin (photo triage is in the Pre-op drawer, v3.38.0)');
   ok(await X(()=>['rl','dysplasia'].every(id=>!document.querySelector(`#groups [data-open="${id}"]`))&&!!document.querySelector('#groups [data-open="lesion"]')&&!!document.querySelector('#groups [data-open="jaw"]')),'Home lists the combined pathways only');
   const run=async(id,ans)=>{await X(i=>{newPatient();S.draftMode=true;open(i)},id);for(const a of ans)await p.locator(`.cur [data-v="${a}"]`).click();return X(i=>{const m=M(i);return planText(m,walk(m))},id)};
   ok(/Biopsy now/.test(await run('lesion',[0,1])),'Mucosal lesion: new suspicious lesion → biopsy now');
@@ -1248,7 +1240,10 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await p.locator('[data-allno]').count()===0,'Shortcut only before the first answer');
   ok(await X(()=>{newPatient();return !S.fast&&!S.adultOK}),'New patient clears the shortcut state');
   await X(()=>{setPmode('colleague');newPatient();open('preop')});
-  ok(await p.locator('[data-allno]').count()===0,'Colleague: no shortcut');
+  ok(await p.locator('[data-allno]').count()===1,'Colleague: shortcut offered too (v3.38.0, Steven Dec 13, 2026)');
+  await p.click('[data-allno]');
+  ok(await X(()=>{const m=M('preop'),t=planText(m,walk(m));return !!document.querySelector('.plan')&&/Clinician confirmed in one tap: adult 18 or older/.test(t)&&/Practice mode: Colleague/.test(t)&&!document.querySelector('.plan .b-un')}),'Colleague shortcut: one-tap plan and note line, no draft label');
+  await X(()=>{newPatient();open('preop')});
   for(const [id,v] of [['a',0],['b',0],['c',0],['d',0],['d2',0],['e',0]])await p.click(`.cur [data-a="${id}"][data-v="${v}"]`);
   ok(await p.locator('[data-cw-enable-draft]').count()===0&&await p.locator('.plan').count()===1&&await p.locator('.plan .b-un').count()===0,'Colleague: healthy screen result shown, no draft label');
   await X(()=>{newPatient();S.pf.age='40';S.ans.oac={a:false,b:false,c:false};open('oac')});
@@ -1256,9 +1251,9 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await X(()=>{setPmode('author');newPatient();S.pf.age='40';S.ans.oac={a:false,b:false,c:false};open('oac')});
   ok(await X(()=>{const m=M('oac'),w=walk(m);return !w.out||(!flowHTML(m).includes('Enable draft material')&&flowHTML(m).includes('plan'))}),'Author: listed specialty module plan shown without the gate');
   await X(()=>{newPatient();S.pf.age='52';S.wt=80;open('preop')});await p.click('.cur [data-a="a"][data-v="0"]');
-  ok(await p.locator('.fx-chip[data-ask]').count()===1,'Ask Claude chip on a module question');
-  ok(await X(()=>{const h=document.querySelector('.fx-hd').getBoundingClientRect(),b=document.querySelector('.fx-sos').getBoundingClientRect(),c=document.querySelector('.fx-chip').getBoundingClientRect();return b.bottom<=h.bottom+1&&b.top>=h.top-1&&c.top>=b.bottom}),'SOS stays inside the top bar and clear of the chips');
-  await p.click('.fx-chip[data-ask]');await p.fill('#askq','Does a drug-eluting stent 4 months ago change this?');
+  ok(await p.locator('.fx-chip[data-ask]').count()===0&&await p.locator('#fxbody .fx-tools [data-ask]').count()===1,'Ask Claude: one button, in the drawer tools row, not a header chip (v3.38.0)');
+  ok(await X(()=>{const h=document.querySelector('.fx-hd').getBoundingClientRect(),b=document.querySelector('.fx-sos').getBoundingClientRect(),c=document.querySelector('.fx-chip');return b.bottom<=h.bottom+1&&b.top>=h.top-1&&(!c||c.getBoundingClientRect().top>=b.bottom)}),'SOS stays inside the top bar and clear of the chips');
+  await p.click('.fx-handle');await p.click('#fxbody [data-ask]');await p.fill('#askq','Does a drug-eluting stent 4 months ago change this?');
   const prev=await p.inputValue('#askprev');
   ok(/OMS Compass v3\.\d+\.\d+/.test(prev)&&/Pre-op clearance/.test(prev)&&/Unstable or unoptimized medical condition\? No/.test(prev)&&/Open question: High-risk cardiac/.test(prev)&&/age 52, weight 80 kg/.test(prev)&&/drug-eluting stent/.test(prev)&&/Do not recalculate doses/.test(prev),'Handoff prompt: version, module, answers, open question, age/weight, question, dose rule');
   const hrefs=await p.locator('#asksheet [data-ask-go]').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
@@ -1289,7 +1284,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   const rc=await p.locator('#recents .pin').allInnerTexts();
   ok(rc.length===4&&/Pregnancy/.test(rc[0])&&/Liver/.test(rc[1])&&!rc.some(x=>/Diabetes/.test(x)),'Recent row: last four opened, newest first');
   ok(await X(()=>document.getElementById('recents').getBoundingClientRect().height<=60&&document.querySelector('#groups .mod').getBoundingClientRect().top<760),'Recent row is one line; first module still on the first screen');
-  ok(await X(()=>{const a=[...document.querySelectorAll('#groups .mod b')].map(b=>b.textContent);return a[0]==='Pre-op clearance'&&a.indexOf('Diabetes')<a.indexOf('Hypertension')}),'Module list order unchanged');
+  ok(await X(()=>{const a=[...document.querySelectorAll('#groups .mod b')].map(b=>b.textContent);return a[0]==='Office sedation plan'&&!a.includes('Pre-op clearance')&&document.querySelector('#pins .pins .pin').dataset.open==='preop'&&a.indexOf('Diabetes')<a.indexOf('Hypertension')}),'Module list order unchanged; Pre-op clearance leads the pinned row, not repeated below (v3.38.0)');
   await p.reload();await p.waitForSelector('#recents');ok(await p.locator('#recents .pin').count()===4,'Recent row survives reload');
   ok(await X(()=>!/eliquis|INR|age/i.test(localStorage.getItem('oms_compass_recents'))&&JSON.parse(localStorage.getItem('oms_compass_recents')).every(x=>typeof x==='string'&&!!M(x))),'Recent list stores module ids only');
   await X(()=>{S.setOpen=true;home()});await p.click('[data-staff="1"]');
@@ -1378,7 +1373,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await chk('assessment',()=>{newPatient();S.asmt=['renal'];document.querySelector('[data-asmt]').click()});
   await chk('intraop',()=>{document.querySelector('[data-ioopen]').click()});
   ok(miss.length===0,'Every view, module, finding, Assessment and Intraop screen shows Home'+(miss.length?': missing on '+miss.join(', '):''));
-  await p.evaluate(()=>{newPatient();open('extraction')});await p.click('button[data-ask]');await p.click('[data-ask-home]');
+  await p.evaluate(()=>{newPatient();open('extraction')});await p.click('.fx-handle');await p.click('#fxbody button[data-ask]');await p.click('[data-ask-home]');
   ok(await p.evaluate(()=>S.view==='decide'&&document.getElementById('asksheet').hidden),'Ask Claude sheet: Home closes it and goes home');
   const hp=await c36.newPage();await hp.route(/^https?:\/\//,localOnly);await hp.goto(FILE.replace(/index\.html$/,'handouts/index.html')+'#v-ext3-r-en-d');await hp.waitForSelector('.v2');
   ok(await hp.locator('.v2').evaluate(v=>{const b=document.querySelector('button.back[data-home]');return!!b&&b.getBoundingClientRect().top<v.getBoundingClientRect().top}),'v2 patient page: All topics button at the top');

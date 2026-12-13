@@ -473,6 +473,7 @@ body.focus .abar{display:none!important}
 .fx-flow .plan .pt{font-size:19px;font-weight:800}
 .plan .pact{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 14px;border-top:1.5px solid currentColor}
 .pact button{min-height:52px;border-radius:12px;font:800 16px var(--display)}
+.pact button:only-child{grid-column:1/-1}
 .pact .p1{background:var(--ink);color:var(--bg);border:2px solid var(--ink)}
 .pact .p2{background:var(--surface);color:var(--ink);border:2px solid var(--ink)}
 .fx-lock{flex:1;min-height:0;overflow:auto}
@@ -2077,7 +2078,7 @@ function auWrap(inner){if(!colleague())return inner;const id='au'+(++AUN);return
 /* Offline badge: lit once the service worker controls the page. */
 function swOK(){try{return!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){return false}}
 function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} title="Cached on this device; works without a connection"><i aria-hidden="true">●</i> Offline Ready</span>`}
-function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
+function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
 const VER='3.35.0';
@@ -3835,20 +3836,18 @@ function ioHTML(){ioSync();
  `<button class="go" data-ioclear>Clear checklist</button><p class="caveat">Cognitive aid for the team; the circulating assistant can read it aloud. Done, Pending and N/A record team steps only — never a clinical answer or a change in disposition. Adapted from the WHO Surgical Safety Checklist (2009) — author’s draft, clinician review. Held in memory only; New patient clears it. ${srcLink('who')}</p>`}
 function atabsHTML(){const t=S.atab||'find';return`<div class="tabs atabs" role="tablist"><button role="tab" aria-selected="${t==='find'}" class="${t==='find'?'on':''}" data-atab="find">Findings</button><button role="tab" aria-selected="${t==='io'}" class="${t==='io'?'on':''}" data-atab="io">Intraop checklist</button></div>`}
 function asmtBody(){return atabsHTML()+(S.atab==='io'?`<div id="iobody">${ioHTML()}</div>`:asmtHTML())}
-const PINS=[['preop','Pre-op clearance','Start here'],['tri','Photo triage','Opens Claude · paste code in Pre-op'],['implant','Implants','Placement & augment'],['extraction','Extractions','Remove · coronectomy'],['calltri','Post-op call triage','Staff phone script'],['ho','Post-op handouts','Share with patient']];
-function qsetHTML(on){const c=colleague();return`<div class="qset" role="group" aria-label="Quick settings"><button class="tg${on?' on':''}" data-oncall role="switch" aria-checked="${on}">On-call · ${on?'On':'Off'}</button><button class="tg" data-pm="${c?'author':'colleague'}" aria-label="Switch to ${c?'Author':'Colleague'} mode">Mode · ${c?'Colleague':'Author'} ⇄</button></div>`}
+/* v3.38.0: Photo triage (now in Pre-op's drawer) and Post-op handouts (the Patient tab) left the pinned row. */
+const PINS=[['preop','Pre-op clearance','Start here'],['implant','Implants','Placement & augment'],['extraction','Extractions','Remove · coronectomy'],['calltri','Post-op call triage','Staff phone script']];
 function pinsHTML(){return`<div class="lab group">Pinned</div><div class="pins">${PINS.map(([id,t,d],i)=>{const cl=`pin${i===PINS.length-1&&PINS.length%2?' wide':''}`;
- /* Photo triage opens Claude with the full prompt (also copied); the CT1 code is pasted back in Pre-op clearance. */
- if(id==='tri')return`<a class="${cl}" data-triage href="https://claude.ai/new?q=${encodeURIComponent(TRIAGE_PROMPT)}" target="_blank" rel="noopener">📷 ${esc(t)}<span>${esc(d)}</span></a>`;
- return`<button class="${cl}" ${id==='ho'?'data-view="handouts"':`data-open="${id}"`}>${esc(t)}<span>${esc(d)}</span></button>`}).join('')}</div>`}
+ return`<button class="${cl}" data-open="${id}">${esc(t)}<span>${esc(d)}</span></button>`}).join('')}</div>`}
 const OC_QUICK=[['trauma','Facial trauma'],['mandfx','Mandible fracture'],['infection','Infection · deep space'],['bleed','Bleeding']];
 function ocQuickHTML(){return`<div class="lab group">On-call quick access</div><div class="pins ocq" id="ocq">${OC_QUICK.filter(([id])=>M(id)).map(([id,t])=>`<button class="pin" data-open="${id}">${esc(t)}</button>`).join('')}<button class="pin" data-view="emergency">SOS protocols</button><button class="pin" data-soap>Copy SOAP note</button></div>`}
 function home(){
- S.mod=null;S.retMod=null;S.view='decide';try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}const ORDER=['Start here','Anesthesia & medical','Dentoalveolar & acute','Post-op & complications','Trauma','Implants','Pathology & pain'];const on=onCall(),GO=['Hospital on-call',...ORDER],gm=MODS.map(m=>[m,homeGroup(m,on)]).filter(x=>x[1]);const groups=[...new Set(gm.map(x=>x[1]))].sort((x,y)=>GO.indexOf(x)-GO.indexOf(y));
+ S.mod=null;S.retMod=null;S.view='decide';try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}const ORDER=['Start here','Anesthesia & medical','Dentoalveolar & acute','Post-op & complications','Trauma','Implants','Pathology & pain'];const on=onCall(),GO=['Hospital on-call',...ORDER],gm=MODS.map(m=>[m,homeGroup(m,on)]).filter(x=>x[1]&&x[1]!=='Start here');const groups=[...new Set(gm.map(x=>x[1]))].sort((x,y)=>GO.indexOf(x)-GO.indexOf(y));
  app.innerHTML=topHTML(1)+tabsHTML('decide')+
- `<div class="srch"><input id="in-q" data-q type="search" enterkeyhint="search" autocomplete="off" placeholder="Drug, lab or topic: Eliquis, INR, dry socket" aria-label="Search everything" value="${esc(S.q||'')}"></div><div id="hits">${S.q?hitsHTML(S.q):''}</div><div id="pins"${S.q?' hidden':''}>${qsetHTML(on)}${on?ocQuickHTML():''}${pinsHTML()}</div><div id="groups"${S.q?' hidden':''}>`+
+ `<div class="srch"><input id="in-q" data-q type="search" enterkeyhint="search" autocomplete="off" placeholder="Drug, lab or topic: Eliquis, INR, dry socket" aria-label="Search everything" value="${esc(S.q||'')}"></div><div id="hits">${S.q?hitsHTML(S.q):''}</div><div id="pins"${S.q?' hidden':''}>${on?ocQuickHTML():''}${pinsHTML()}</div><div id="groups"${S.q?' hidden':''}>`+
  groups.map(g=>`<div class="lab group${g==='Hospital on-call'?' oc':''}">${esc(g)}</div><div class="mods">${gm.filter(x=>x[1]===g).map(x=>x[0]).map(m=>`<button class="mod" data-open="${m.id}"><div><b>${esc(m.title)}</b><span>${esc(m.d)}</span></div><i aria-hidden="true">›</i></button>`).join('')}</div>`).join('')+`<details class="box sets" id="settings"${S.setOpen?' open':''}><summary><span>Settings <em class="setsum">On-call ${on?'on':'off'} · ${colleague()?'Colleague':'Author'} mode</em></span></summary><div class="inner">${oncallHTML(on)}${pmodeHTML()}<div class="toggles" style="margin-top:10px">${hcHTML()}</div></div></details>`+`</div>`+
- `<p class="foot">Search shows a finding’s implications first. Coverage map: AAOMS Parameters of Care (2023). Clinician-review draft for decision support. Answer the questions; the plan appears when the path settles. Nothing clinical you enter is saved, except the SOS event log (this device, until cleared). No patient identifiers.<br><b>Shared for colleague discussion.</b> Not an institutional protocol or standard of care; follow your institution’s policies and current guidelines.</p>`+fbHTML('Home');
+ `<p class="foot">Clinician-review draft for colleague discussion; not a standard of care or institutional protocol. Nothing clinical you enter is saved, except the anonymous SOS event log on this device. No patient identifiers.</p>`+fbHTML('Home');
  window.scrollTo(0,0);S.fid=null;updBar();
 }
 function inputsHTML(m){
@@ -3900,7 +3899,7 @@ function flowHTML(m){
   const go=[o.go,o.go2].filter(Boolean).map(g=>`<button class="go" data-open="${g}">Open ${esc(M(g).title)} ›</button>`).join(' ');
   const ox=o.ex?'':stepX(m.id,[o.src,o.src2],{how:1,go:[o.go,o.go2]});
   const bas=basisOf([o.src,o.src2,...notes.map(s=>s.n.src)],[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '));
-  return`<div class="plan ${o.tone||''}" role="region" aria-label="Plan"><div class="pbody"><div class="lab">${o.tone==='urgent'?'Stop · act now':o.tone==='action'?'Plan · with conditions':o.scr?'Screen result · not a clearance':'Plan'} ${bas==='un'&&cwScreenOnly(o,[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '))?'':basisChip(bas)}</div>${col&&bas==='au'?auWrap(`<div class="pt">${esc(o.out)}</div>${ox}${items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''}`):`<div class="pt">${esc(o.out)}</div>${ox}${split(items)}`}${go?`<div>${go}</div>`:''}${m.id==='biopsy'?bxHTML():''}${HANDOUTS_LIVE&&(HO_FOR[m.id]||FAQ_FOR[m.id])?`<div>${HO_FOR[m.id]?`<button class="go" data-ho="${HO_FOR[m.id]}">Patient handout ›</button> `:''}${FAQ_FOR[m.id]?`<button class="go" data-ho="${FAQ_FOR[m.id]}">Patient FAQ ›</button>`:''}${(OG_FOR[m.id]||[]).map(g=>` <button class="go" data-ho="${g}">Option grid: ${esc(OG.find(x=>x.id===g).o.en.join(' vs '))} ›</button>`).join('')}</div>`:''}${colleague()?'':`<div><button class="go" data-reg>Log to outcomes registry ›</button></div>`}${m.id==='preop'?todayHTML(w):''}${askBtn()}<details class="more"><summary>More · sources and review status</summary>${srcs.length?`<div class="meta">${srcs.map(srcLink).join('')}</div>`:''}<div class="rev">${esc(reviewLine(srcs))}</div></details><textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-copy>Copy note</button><button class="p2" data-endsess>Close this decision</button></div></div>`}
+  return`<div class="plan ${o.tone||''}" role="region" aria-label="Plan"><div class="pbody"><div class="lab">${o.tone==='urgent'?'Stop · act now':o.tone==='action'?'Plan · with conditions':o.scr?'Screen result · not a clearance':'Plan'} ${bas==='un'&&cwScreenOnly(o,[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '))?'':basisChip(bas)}</div>${col&&bas==='au'?auWrap(`<div class="pt">${esc(o.out)}</div>${ox}${items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''}`):`<div class="pt">${esc(o.out)}</div>${ox}${split(items)}`}${go?`<div>${go}</div>`:''}${m.id==='biopsy'?bxHTML():''}${HANDOUTS_LIVE&&(HO_FOR[m.id]||FAQ_FOR[m.id])?`<div>${HO_FOR[m.id]?`<button class="go" data-ho="${HO_FOR[m.id]}">Patient handout ›</button> `:''}${FAQ_FOR[m.id]?`<button class="go" data-ho="${FAQ_FOR[m.id]}">Patient FAQ ›</button>`:''}${(OG_FOR[m.id]||[]).map(g=>` <button class="go" data-ho="${g}">Option grid: ${esc(OG.find(x=>x.id===g).o.en.join(' vs '))} ›</button>`).join('')}</div>`:''}${m.id==='preop'?todayHTML(w):''}<details class="more"><summary>More · sources and review status</summary>${srcs.length?`<div class="meta">${srcs.map(srcLink).join('')}</div>`:''}<div class="rev">${esc(reviewLine(srcs))}</div></details><textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-copy>Copy note</button></div></div>`}
  return'<div class="plan action"><div class="pbody"><div class="pt">Path incomplete — step back.</div></div></div>';
 }
 /* Biopsy result tracking: a copy-ready EHR block. Owner is a role, never a name; the due date is an interval, never a calendar date. */
@@ -3931,12 +3930,9 @@ function fxChips(m){const id=m.id,c=[];
  if(GATED.includes(id)){const g=gateModel(),am=asmtModel(),tone=am.od?{ok:'ok',mod:'mod',inv:'mod',ref:'def',def:'def'}[DISP[am.od][1]]:g.tone;c.push(`<button class="fx-chip c-${tone}" data-drawer="gate">${am.od?`Overall: ${esc(DISP[am.od][0])}${am.prov?' · provisional':''}`:`Gate: ${esc(g.t)}`}</button>`)}
  if(m.red)c.push('<button class="fx-chip c-red" data-drawer="red">⚠ Red flags</button>');
  const w0=walk(m),first=!w0.steps.some(s=>!s.note&&s.val!==undefined&&!s.auto),autoStep=!!(w0.cur&&w0.cur.n.auto);
- if(TRI_MODS.includes(id)&&(first||S.tri))c.push(`<button class="fx-chip${S.tri?' c-mod':''}" data-drawer="tri">📷 ${S.tri?'Triage loaded':'Photo triage'}</button>`);
+ if(TRI_MODS.includes(id)&&S.tri)c.push(`<button class="fx-chip${S.tri?' c-mod':''}" data-drawer="tri">📷 ${S.tri?'Triage loaded':'Photo triage'}</button>`);
  if((m.inputs||[]).length){const i=S.inp[id]||{},set=Object.keys(i).some(k=>i[k]!==''&&i[k]!=null&&i[k]!==false);if(first||set||autoStep)c.push(`<button class="fx-chip${set?' c-ok':''}" data-drawer="inputs">${set?'✓ ':''}Data inputs</button>`)}
- if(!(typeof staff==='function'&&staff()))c.push('<button class="fx-chip" data-ask>Ask Claude ↗</button>');
  return c.join('')}
-function critHTML(m,w){const n=w.cur&&w.cur.n;if(!n)return'<p class="small">No open question.</p>';const r=w.r,ah=n.ah?n.ah(r):'';
- return`<div class="q" style="font-weight:700;margin-bottom:6px">${esc(n.q)}</div>${ah?`<div class="autohint">${esc(ah)}</div>`:''}${n.h?`<div class="h"><ul>${n.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p class="small">No extra criteria for this step.</p>'}`}
 function hcOn(){const a=document.documentElement&&document.documentElement.dataset&&document.documentElement.dataset.contrast;if(a)return a==='high';try{return matchMedia('(prefers-contrast: more)').matches}catch(e){return false}}
 const HC_KEY='omsCompassContrast';
 function applyHC(){const r=document.documentElement;if(!r||!r.dataset)return;let v=null;try{v=localStorage.getItem(HC_KEY)}catch(e){v=S.hcv||null}if(v)r.dataset.contrast=v;else delete r.dataset.contrast}
@@ -3945,11 +3941,10 @@ function hcHTML(){const on=hcOn();return`<button class="tg${on?' on':''}" data-h
 /* v3.29 drawer leads with the setting: on-call shows red flags reused from the trauma, fracture and infection modules plus SOS; outpatient shows chairside limits. No new clinical text. */
 const OC_RED=['trauma','mandfx','infection'];
 function modeRefHTML(id){if(onCall())return`<div class="fx-sec" id="sec-oncall"><div class="lab">On-call · red flags and escalation</div>${OC_RED.filter(k=>k!==id&&M(k)&&M(k).red).map(k=>`<details class="box"><summary>${esc(M(k).title)}</summary><div class="inner"><div class="red">${M(k).red}</div><button class="go" data-open="${k}">Open ${esc(M(k).title)} ›</button></div></details>`).join('')}<div class="fx-qr"><button class="go" data-view="emergency">SOS protocols ›</button>${OC_RED.filter(k=>k!==id&&M(k)&&!M(k).red).map(k=>`<button class="go" data-open="${k}">${esc(M(k).title)} ›</button>`).join('')}<button class="go" data-open="bleed">Bleeding ›</button></div></div>`;
- return`<div class="fx-sec" id="sec-outpt"><div class="lab">Chairside quick reference</div><div class="fx-qr"><button class="go" data-view="calc">Local anesthetic maximum · Calc ›</button><button class="go" data-open="preop">Pre-op clearance ›</button><button class="go" data-open="sed">Office sedation ›</button></div></div>`}
+ return`<div class="fx-sec" id="sec-outpt"><div class="lab">Chairside quick reference</div><div class="fx-qr"><button class="go" data-view="calc">Local anesthetic maximum · Calc ›</button>${id!=='preop'?'<button class="go" data-open="preop">Pre-op clearance ›</button>':''}${id!=='sed'?'<button class="go" data-open="sed">Office sedation ›</button>':''}</div></div>`}
 function drawerHTML(m){const id=m.id;
  return`<div class="fx-scrim" data-drclose${S.drOpen?'':' hidden'}></div><section class="fx-sheet${S.drOpen?' open':''}" id="fxsheet" aria-label="Reference drawer"><button class="fx-handle" data-drawer aria-expanded="${!!S.drOpen}" aria-controls="fxbody"><span class="grip" aria-hidden="true"></span><span>Reference · answers</span><span class="chev" aria-hidden="true">${S.drOpen?'▾':'▴'}</span></button><div class="fx-body" id="fxbody"${S.drOpen?'':' inert'}>
  ${modeRefHTML(id)}
- <div class="fx-sec" id="sec-crit"><div class="lab">This step</div><div id="fxcrit"></div></div>
  <div class="fx-sec" id="sec-path"><div class="lab">Your answers · tap to change</div><div id="fxpath"></div></div>
  ${GATED.includes(id)?'<div class="fx-sec" id="sec-gate"><div id="fxgate"></div></div>':''}
  ${m.red?`<div class="fx-sec" id="sec-red"><div class="lab">Red flags</div><div class="red">${m.red}</div></div>`:''}
@@ -3958,11 +3953,10 @@ function drawerHTML(m){const id=m.id;
  ${m.look?`<div class="fx-sec"><details class="box"><summary>What to look for</summary><div class="inner look">${m.look.map(([h,l])=>`<h4>${esc(h)}</h4><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div></details></div>`:''}
  ${m.refs.length?`<div class="fx-sec"><details class="box"><summary>Sources <em>${m.refs.length}</em></summary><div class="inner">${m.refs.map(k=>{const s=SRC[k];return`<div class="src"><a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a><span>${esc(s.v)}</span></div>`}).join('')}</div></details></div>`:''}
  <div class="fx-sec"><p class="caveat" style="margin:0">${esc(m.caveat)}</p></div>
- <div class="fx-sec fx-tools"><span id="fxhc">${hcHTML()}</span><button data-reset>Reset this decision</button><button data-goasmt>Assessment${(S.asmt||[]).length?` · ${S.asmt.length}`:''}</button><button data-atab="io">Intraop</button><button data-newpt>New patient</button></div>
+ <div class="fx-sec fx-tools">${typeof askBtn==='function'?askBtn():''}<button data-reset>Reset this decision</button><button data-goasmt>Assessment${(S.asmt||[]).length?` · ${S.asmt.length}`:''}</button><button data-atab="io">Intraop</button><button data-newpt>New patient</button></div>
  ${fbHTML(m.title)}</div></section>`}
 function fxSync(m){const w=walk(m),c=document.getElementById('fxc');if(c)c.textContent=fxCount(m,w);
  const ch=document.getElementById('fxchips');if(ch)ch.innerHTML=fxChips(m);
- const cr=document.getElementById('fxcrit');if(cr)cr.innerHTML=critHTML(m,w);
  const pa=document.getElementById('fxpath');if(pa)pa.innerHTML=pathHTML(m,w);
  const g=document.getElementById('fxgate');if(g)g.innerHTML=gateHTML(m.id);
  /* Keep a number field mounted while it is being typed in; the top question advances only when the entry is finished (blur). */
@@ -4030,14 +4024,6 @@ function todayText(w){if(!tdShow(w))return[];const t=S.today||{},L=['Today’s p
  L.push(`- ASA class: ${t.asa?TD_ASA[t.asa]:'not recorded'}`);
  if(S.wt)L.push(`- LA maximum (${wtLine()}): `+laRows(S.wt,laKid()).map(r=>r.blocked?`${r.n} not under ${r.minAge} y`:`${r.n} ${r.mg} mg (${r.carp} carps)`).join('; '));
  L.push('- Analgesia: '+tdAnalg(w).replace(/<[^>]+>/g,''));if(S.fast&&S.adultOK)L.push('- Clinician confirmed in one tap: adult 18 or older; all six screen questions No.');return L}
-/* v3.12 Registry link: a de-identified CR1 line for the Surgical Outcomes Registry (paste there). Copied only; nothing is sent. */
-const REG_URL='https://claude.ai/artifact/CYcfCKQHUD67fTtnb9GF3g';
-function regProc(m,w){const o=w.out?w.out.out:'';return{extraction:'Third molar extraction',implant:/^Immediate/i.test(o)?'Immediate implant':'Implant placement',graft:'Ridge augmentation',sinus:/Transcrestal/i.test(o)?'Sinus lift – crestal':/Lateral/i.test(o)?'Sinus lift – lateral':'',arch:'Full-arch (All-on-X)',biopsy:'Biopsy',lesion:'Biopsy'}[m.id]||''}
-function regBand(){const a=ageNum();if(a==null)return'';return a<18?'<18':a<30?'18–29':a<45?'30–44':a<65?'45–64':a<80?'65–79':'80+'}
-function regLine(m,w){const pa=S.ans.preop||{},t=S.today||{},kv=[['proc',regProc(m,w)],['anes',pa.e===true?'IV sedation':pa.e===false?'Local':''],['asa',t.asa?['I','II','III','IV'][t.asa-1]:''],['age',regBand()],['rf',pa.c===true?'ac':''],['plan',(m.title+': '+(w.out?w.out.out:w.unk?'pending, verify first':'incomplete')).slice(0,200)]];
- return'CR1;'+kv.filter(([,v])=>v).map(([k,v])=>k+'='+encodeURIComponent(v)).join(';')}
-async function regCopy(b){const m=M(S.mod),w=walk(m),t=regLine(m,w);try{await navigator.clipboard.writeText(t);b.textContent='Copied · paste in the registry'}catch(e){showCopy(t)}
- if(!document.getElementById('regl')){b.insertAdjacentHTML('afterend',`<p class="small" id="regl">Open the <a href="${REG_URL}" target="_blank" rel="noopener">Surgical Outcomes Registry ↗</a> and paste into “From Compass”. Carries procedure, anesthesia, ASA, age band, anticoagulant flag and the plan; no identifiers or dates.</p>`)}}
 function todaySync(){const el=document.getElementById('today-la');if(el)el.innerHTML=tdLA()}
 function planText(m,w){const L=[`OMS Compass v${VER} · ${m.title} (decision support)`,`Practice mode: ${colleague()?'Colleague':'Author'}`];
  w.steps.forEach(s=>{if(s.note)return;L.push(`- ${s.n.q} ${s.val==='u'?'Unknown — verify':s.val===true?'Yes':s.val===false?'No':'Not answered'}${s.auto?' (from entered data)':''}${s.tri?(s.triFlip?' (changed from photo triage)':' (photo triage, confirmed)'):''}`)});
@@ -4101,7 +4087,6 @@ app.addEventListener('click',e=>{
  if(b.hasAttribute('data-patient-share')){const t=patientPreviewText();if(!t)return;return shareTxt('Patient instructions',t,b)}
  if(b.hasAttribute('data-patient-confirm')){const text=patientPreviewText();if(!text)return;const done=()=>{b.textContent='Copied — paste into the office phone or texting system'};try{navigator.clipboard.writeText(text).then(done,()=>showCopy(text))}catch(e){showCopy(text)}return}
  if(b.hasAttribute('data-d7')){const l=S.lang||'en';return shareTxt('Check-in',d7Text(D7[l]?l:'en'),b)}
- if(b.hasAttribute('data-reg'))return regCopy(b);
  if(b.hasAttribute('data-navback'))return navBack();
  if(b.hasAttribute('data-home')){try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}return home()}
  if(b.hasAttribute('data-triload')){const x=document.getElementById('in-tri');loadTri(x&&x.value);return open('preop')}
@@ -4111,7 +4096,6 @@ app.addEventListener('click',e=>{
  if(b.dataset.autoOverride){const reason=document.getElementById('auto-reason')?.value.trim();if(!reason||reason.length<3){b.textContent='Enter a reason first';return}S.autoOverrides=S.autoOverrides||{};S.autoOverrides[id+':'+b.dataset.autoOverride]={reason,fact:JSON.stringify(R(id))};return refresh()}
  if(b.hasAttribute('data-copy')){const m=M(id),w=walk(m),t=planText(m,w);try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>showCopy(t))}catch(x){showCopy(t)}return}
  if(b.hasAttribute('data-reset')){S.ans[id]={};S.inp[id]={};return open(id)}
- if(b.hasAttribute('data-endsess')){S.ans[id]={};S.inp[id]={};return home()}
  if(b.dataset.a){const before=planBeforeEdit();const a=S.ans[id]=S.ans[id]||{};const v=b.dataset.v==='1'?true:b.dataset.v==='u'?'u':false;a[b.dataset.a]=v;recordPlanEdit(before,'screen:'+id+':'+b.dataset.a);refresh();return}
  const i=S.inp[id]=S.inp[id]||{};
  if(b.dataset.sb){const k='sb_'+b.dataset.sb;i[k]=!i[k];i.sbTouched=true;b.classList.toggle('on',i[k]);b.setAttribute('aria-pressed',i[k]);refresh();return}
@@ -4215,7 +4199,8 @@ function czHTML(m,w){const n=w.unk.n,z=czVal(m.id,w.unk.id),yn=v=>v?'Yes':'No';
  return h+'</div>'}
 const czOldFlow=flowHTML;flowHTML=function(m){let h=czOldFlow(m);const w=walk(m);
  if(w.unk&&!(m.id==='sed'&&!adultSedationEligible()))h=h.replace('<textarea id="copybox"',czHTML(m,w)+'<textarea id="copybox"');
- if((w.unk||w.out)&&h.includes('id="copybox"'))h=h.replace('<textarea id="copybox"','<button class="go" data-soap>Copy SOAP note · whole encounter</button><textarea id="copybox"');
+ /* v3.38.0: one Copy button. With more than one decision used it copies the whole-encounter SOAP note. */
+ if((w.unk||w.out)&&soapMods().length>1)h=h.replace(/<button class="(p[12])" data-copy>Copy note<\/button>/,'<button class="$1" data-soap>Copy SOAP note</button>');
  return h};
 const czOldPlanText=planText;planText=function(m,w){const t=czOldPlanText(m,w);if(!w.unk||(m.id==='sed'&&!adultSedationEligible()))return t;
  const p=walkProv(m);if(!p.assumed.length)return t+'\nNo safer default for this question; verify it to continue.';
@@ -4249,11 +4234,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-soap]');if
  const fb=()=>{let x=document.getElementById('copybox');if(!x){b.insertAdjacentHTML('afterend','<textarea id="copybox" class="copybox" aria-label="SOAP note"></textarea>');x=document.getElementById('copybox')}x.hidden=false;x.value=t;x.focus();x.select()};
  try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied SOAP note'},fb)}catch(x){fb()}},true);
 /* ===== v3.25.0: healthy-adult shortcut and Ask-Claude handoff (Steven, Nov 12, 2026) =====
-   Shortcut: Author mode only, Pre-op clearance, first question, nothing answered and no photo triage loaded.
+   Shortcut: both modes since v3.38.0 (Steven, Dec 13, 2026; Author only before), Pre-op clearance, first question, nothing answered and no photo triage loaded.
    It answers No only where the walk is waiting for a manual answer; entered data that auto-answers a step, or a
    triage suggestion, is never overridden. ASA I and the adult analgesic plan follow only when every step ended No.
    Handoff: the prompt is copied to the clipboard; the link carries no clinical data. */
-function cwAllNoEligible(m,w){return m.id==='preop'&&!colleague()&&!!w.cur&&w.cur.id===m.start&&w.cur.sug===undefined&&!S.tri&&!Object.keys(S.ans.preop||{}).length}
+function cwAllNoEligible(m,w){return m.id==='preop'&&!!w.cur&&w.cur.id===m.start&&w.cur.sug===undefined&&!S.tri&&!Object.keys(S.ans.preop||{}).length}
 function cwFastValid(){if(!S.fast)return false;const w=walk(M('preop'));return !!w.out&&w.out.tone!=='urgent'&&w.steps.filter(s=>!s.note).every(s=>s.val===false)}
 function cwAllNo(){const m=M('preop'),before=planBeforeEdit(),a=S.ans.preop=S.ans.preop||{};
  for(let g=0;g<12;g++){const w=walk(m);if(!w.cur||w.cur.sug!==undefined)break;a[w.cur.id]=false}
