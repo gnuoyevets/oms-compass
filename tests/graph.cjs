@@ -36,6 +36,16 @@ check('source gates render every finding without bypassing risk state',`FIND.eve
 check('unverified treatment gated without removing original',`newPatient();S.ans.oac={a:false,b:false,c:false};const m=M('oac');const w=walk(m);!w.out||flowHTML(m).includes('Enable draft material')`);
 check('no clinical persistence introduced',`[...storage.keys()].every(k=>['omsCompassAck','oms_compass_practice_mode'].includes(k))`);
 
+// v3.34.0 clinical review queue: every [verify] tag the app carries is listed, and nothing else is written.
+{const scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');sandbox.__rqsrc=scripts;
+ const raw=run('rqLits(__rqsrc.replace(/\\/\\* ===== v3\\.34\\.0[\\s\\S]*?end review queue ===== \\*\\//,"")).map(l=>l.t)');
+ sandbox.__rqraw=raw;
+ check('review queue lists every [verify] claim in the app (not CHANGES, labels or code)',`const it=rqItems(__rqsrc),seen=it.flatMap(x=>(x.lits||[]).concat([x.full,x.text])).map(rqNorm),cs=CHANGES.flatMap(c=>c.i).map(rqNorm);
+  __rqraw.length>=50&&__rqraw.filter(t=>!RQ_LABEL.test(t)).map(rqNorm).filter(k=>k&&!cs.some(c=>c.includes(k))).every(k=>seen.some(s=>s.includes(k)))`);
+ check('review queue ids are unique and stable across runs',`const a=rqItems(__rqsrc).map(x=>x.id),b=rqItems(__rqsrc).map(x=>x.id);new Set(a).size===a.length&&a.join()===b.join()&&a.length>=90`);
+ check('review queue covers every draft-gated module, How and Consent list',`const ids=new Set(rqItems(__rqsrc).map(x=>x.id));[...CW_DRAFT_MODULES].filter(id=>M(id)&&!M(id).hidden).every(id=>ids.has('g:'+id))&&Object.keys(HOW).every(k=>ids.has('h:'+k))&&Object.keys(CONSENT).every(k=>ids.has('c:'+k))`);
+ check('review decisions touch only their own device key',`const k0=[...storage.keys()];const v=rqData();v.by='T';v.r['h:graft']={s:'ok',d:1,by:'T',h:'x'};rqSave(v);const k1=[...storage.keys()].filter(k=>!k0.includes(k));const ok=k1.length===1&&k1[0]==='oms_compass_content_review';LS.set(RQ_KEY,null);ok`)}
+
 // v3.24.0 provisional safer assumption and SOAP note.
 check('every CZ key is a real question node',`Object.entries(CZ).every(([mid,o])=>M(mid)&&Object.keys(o).every(id=>M(mid).nodes[id]&&M(mid).nodes[id].q))`);
 check('Unknown still halts walk; provisional walk does not mutate answers',`newPatient();S.pf.age='40';S.ans.pain={a:'u'};const before=JSON.stringify(S.ans);const p=walkProv(M('pain'));!walk(M('pain')).out&&!!walk(M('pain')).unk&&JSON.stringify(S.ans)===before&&p.assumed[0].v===true&&/Acetaminophen/.test(p.out.out)`);
