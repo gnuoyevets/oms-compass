@@ -2,6 +2,17 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.39.0 — Dec 13, 2026 (pending Steven's review; not approved) — Handout wording from the evidence audit
+
+Steven chose these in the Dec 13 audit (P7-03, P7-04, P7-05; his call on the ibuprofen wording). Extraction, implant and full-arch handouts, in English, Español, Kriolu and 中文 (clinician app and patient page).
+- **Ibuprofen daily maximum:** "1,600 mg (no more than this sheet says unless we tell you)" replaces "2,400 mg (only if your surgeon directs)". 2,400 mg is a prescriber ceiling (ADA 2024); the sheet's schedule is 400 mg every 6 h. The clinician caveat keeps 2,400 mg.
+- **Ask us first before ibuprofen:** heart disease or heart failure, past heart attack or stroke, high blood pressure, past stomach bleeding, asthma, age over 60, steroid or diuretic (FDA OTC ibuprofen Drug Facts warnings).
+- **Antibiotics:** hives with lip, face or tongue swelling, or trouble breathing → call 911.
+- **Layout:** the antibiotic line stays in its place (not promoted to the red warning block); the Call-us and main 911 lines stay first.
+- **Translations:** Spanish, Kriolu and Chinese wording is new and needs a native-speaker check before merge, Kriolu above all.
+
+**Tests.** `node tests/preflight.cjs` passes; browser suite 950/950 locally (handout order and daily-maximum checks updated). Software checks only; they do not establish clinical validity.
+
 ## v3.37.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026, with threshold changes removed) — Evidence audit fixes
 
 From the Dec 13 evidence audit (private artifact "OMS Compass evidence audit"). Steven chose: all S1 items, all S2 items, and his six judgment calls (DOAC split shown, prosthetic-joint immunocompromised note, articaine label note, adult sedation 13+ (the sedation card already gates at 13), TXA one 5% strength; ibuprofen handout wording goes in a later handout PR). Every change cites a primary source re-opened on Dec 13, 2026 unless tagged [verify].

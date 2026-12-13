@@ -802,7 +802,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   const p=await fresh(c19),X=f=>p.evaluate(f);await X(()=>setPmode('author'));
   ok(await X(()=>HO.every(h=>(HO_ICON[h.id]||[]).length===h.i.en.length)),'Every handout line has a pictogram');
   ok(await X(()=>HO.every(h=>['en','es','kea','zh'].every(l=>{const a=h.i[l].filter(HO_WARN).length,b=h.i.en.filter(HO_WARN).length;return a===b}))),'Red-flag lines detected in all four languages, same count as English');
-  ok(await X(()=>{const it=hoItems(HO.find(h=>h.id==='ext'),'en');return it[0].w&&it[1].w&&/^Call us/.test(it[0].t)&&/911/.test(it[1].t)&&!it[2].w}),'Extraction handout: call-us and 911 lines first');
+  ok(await X(()=>{const it=hoItems(HO.find(h=>h.id==='ext'),'en');return it[0].w&&it[1].w&&/^Call us/.test(it[0].t)&&/911/.test(it[1].t)&&!it[2].w&&it.some(x=>/hives.*911/i.test(x.t))}),'Extraction handout: call-us and 911 lines first; antibiotic hives → 911 kept in place');
   ok(await X(()=>{const t=hoText(HO.find(h=>h.id==='ext'),'es');return t.indexOf('911')<t.indexOf('🩸')}),'Shared text (Español): red flags before bleeding care');
   ok(await X(()=>HO.every(h=>hoItems(h,'en').length===h.i.en.length)),'Reordering keeps every line');
   await X(()=>{view('handouts')});
