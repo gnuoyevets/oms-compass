@@ -85,7 +85,7 @@ jobs:
           GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}'
         with:
           gemini_api_key: '${{ secrets.GEMINI_API_KEY }}'
-          gemini_model: '${{ vars.GEMINI_MODEL }}'
+          gemini_model: "${{ vars.GEMINI_MODEL || 'gemini-3.5-flash' }}"
           workflow_name: 'gemini-review'
           github_pr_number: '${{ github.event.pull_request.number || github.event.issue.number }}'
           settings: |-
