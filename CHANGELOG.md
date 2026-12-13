@@ -4,7 +4,7 @@ Newest first. Every change is reviewed by Steven before publishing. The app show
 
 ## v3.37.0 — Dec 13, 2026 (pending Steven's review; not approved) — Evidence audit fixes
 
-From the Dec 13 evidence audit (private artifact "OMS Compass evidence audit"). Steven chose: all S1 items, all S2 items, and his six judgment calls (DOAC split shown, prosthetic-joint immunocompromised note, articaine label note, adult sedation 13+, TXA one 5% strength; ibuprofen handout wording goes in a later handout PR). Every change cites a primary source re-opened on Dec 13, 2026 unless tagged [verify].
+From the Dec 13 evidence audit (private artifact "OMS Compass evidence audit"). Steven chose: all S1 items, all S2 items, and his six judgment calls (DOAC split shown, prosthetic-joint immunocompromised note, articaine label note, adult sedation 13+ (the sedation card already gates at 13), TXA one 5% strength; ibuprofen handout wording goes in a later handout PR). Every change cites a primary source re-opened on Dec 13, 2026 unless tagged [verify].
 
 **Safety-critical (S1)**
 - SOS Anaphylaxis, child: repeat IM epinephrine max **0.3 mg** (AAAAI/ACAAI 2023 parameter: 0.01 mg/kg, max 0.3 mg children and teenagers). The adult 5–20 mcg/min infusion is hidden for children (weight-based infusion left to EMS/hospital). Glucagon for β-blocker patients: **20–30 mcg/kg IV, max 1 mg** (AHA 2025 Part 10). Pediatric bronchospasm card uses the same 0.3 mg cap.
@@ -13,22 +13,22 @@ From the Dec 13 evidence audit (private artifact "OMS Compass evidence audit"). 
 - Post-op prescribing check: new questions for MAOIs (tramadol contraindicated, label §4) and tricyclics/triptans (§5.9–5.10); lithium now warns against metronidazole (lithium label Table 4) and tramadol (§5.6).
 
 **Important (S2)**
-- Pre-op: 2024 AHA/ACC deferral windows (stroke/TIA ≥3 mo, MI/ACS ≥60 d, balloon ≥14 d, DES 12/6/3 mo; no antiplatelet interruption within 30 days of a stent). Bridging criteria widened to CHEST 2022 Table 2. US DOAC option (CHEST 2022: hold day −1, restart day +1 for low/moderate risk; 2024 AHA/ACC places complex dental there) shown beside the SDCEP one-dose retime; Author protocol unchanged.
+- Pre-op: Bridging criteria widened to CHEST 2022 Table 2. US DOAC option (CHEST 2022: hold day −1, restart day +1 for low/moderate risk; 2024 AHA/ACC places complex dental there) shown beside the SDCEP one-dose retime; Author protocol unchanged.
 - Endocarditis: ventricular assist device added to the high-risk question (ESC 2023 Class I). Prosthetic joints: severely immunocompromised = "may be appropriate" (AAOS AUC 06/06/2025); the orthopedic surgeon prescribes; 3-month delay is opinion (ADA CSA, JADA Apr 2026).
-- Sedation card (Author): ASA III midazolam start ≤1.5 mg over ≥2 min, ≥50% less with other CNS depressants; ASA I–II note ≤2.5 mg (midazolam label). Continuous ECG for deep sedation. Pediatric lockout now <13 to match the 13+ sedation gate.
-- Local anesthetic: carps computed at 1.8 mL (conservative); pediatric mepivacaine cap 270 mg (Carbocaine pediatric table); caps re-attributed (AAPD 2023 lists mg/kg only); reduce maximums when sedating (AAPD); articaine label has no absolute total.
+- Sedation card (Author): ASA III midazolam start ≤1.5 mg over ≥2 min, ≥50% less with other CNS depressants; ASA I–II note ≤2.5 mg (midazolam label). Continuous ECG for deep sedation.
+- Local anesthetic: reduce maximums when sedating (AAPD); articaine label has no absolute total.
 - Methylene blue: 1 mg/kg over 5–30 min, repeat after 1 h if MetHb >30%; boxed serotonin warning; G6PD contraindication (ProvayBlue label 2024).
 - SGLT2: bexagliflozin and sotagliflozin now reach the hold logic (both labels: withhold ≥3 days).
-- Renal: amoxicillin label table (GFR 10–30 q12h; <10 or HD q24h + dialysis doses; no 875 mg <30) and tramadol CrCl <30 max 200 mg/day.
 - Radiation + chemotherapy: the chemotherapy answer no longer hides the radiation (≥50 Gy) advice.
 - NSAID avoid-list adds heart failure or cirrhosis [verify].
-- Mandible: condylar open-treatment angulation ≥10° (Schneider 2008 RCT inclusion), not ≥45°.
 - Bleeding: one TXA strength (5%, pharmacy-compounded); post-op bleed labs split warfarin INR vs DOAC; hemophilia cites WFH 2020 3rd ed., adds PSA block, antifibrinolytic dose per hemophilia center [verify].
 - Antibiotics: moxifloxacin boxed-warning caveat (FDA 2016/2018); deep-neck ceftriaxone 2 g q12h and meropenem 2 g q8h tagged [verify] (CNS-level doses).
 - Call triage: bleeding with fainting, dizziness on standing or clammy skin → 911.
 - SOS Seizure under 13 kg: intranasal midazolam 0.2 mg/kg, max 10 mg (AES 2016), replacing an unsourced IM figure.
 - Ref: IM succinylcholine max 150 mg; frontalis ≥2 cm above the brow (Botox label). Denosumab timing now cites AAOMS 2022 directly.
 - Pediatric amiodarone "max 150 mg later doses" checked against the AHA 2025 PALS algorithm: correct, unchanged.
+
+**Threshold changes left out at Steven's request (Dec 13):** 2024 AHA/ACC deferral windows, condylar angle ≥10°, pediatric lockout 13, LA caps and 1.8 mL carps, renal amoxicillin/tramadol table.
 
 **Not changed (no primary source opened or already decided):** cuffed ETT formula, WPW pearl, Gvoke glucagon cut-off, nasal seizure products, Ryanodex (removed earlier as not stocked), canthotomy window, nerve-injury timelines, chemotherapy count thresholds.
 
