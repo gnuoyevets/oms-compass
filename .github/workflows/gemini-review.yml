@@ -1,6 +1,7 @@
 # Free AI pull request review with Gemini CLI (Google's run-gemini-cli action).
 # Adapted from google-github-actions/run-gemini-cli examples (pr-review + dispatch),
 # trimmed to review only: no issue triage, no code-writing commands.
+# The review prompt is .gemini/commands/gemini-review.toml (Google's example, unmodified).
 #
 # Needs one repository secret: GEMINI_API_KEY (a free Google AI Studio key).
 # Without it, the job exits cleanly and posts nothing.
@@ -9,7 +10,7 @@ name: 'Gemini review'
 
 on:
   pull_request:
-    types: ['opened', 'reopened']
+    types: ['opened', 'reopened', 'ready_for_review']
   issue_comment:
     types: ['created']
 
@@ -101,8 +102,5 @@ jobs:
               },
               "tools": { "core": [] }
             }
-          extensions: |
-            [
-              "https://github.com/gemini-cli-extensions/code-review"
-            ]
-          prompt: '/pr-code-review'
+          gemini_debug: 'true'
+          prompt: '/gemini-review'
