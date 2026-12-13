@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.34.0 — Dec 13, 2026 (pending Steven's review; no clinical content added or changed) — Clinical review queue
+## v3.34.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; no clinical content added or changed) — Clinical review queue
 
 Top pick #1 from the Dec 13 brainstorm (Steven approved building it). One place to clear the verification backlog.
 - **Where.** Home › Settings (collapsed, bottom of Home) › **Clinical review queue · N to review**. Not on the 30-second path. Hidden in Staff view.
