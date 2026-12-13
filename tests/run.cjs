@@ -1557,6 +1557,48 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p.click('[data-rv="clear"]');ok(await X(()=>!localStorage.getItem('oms_compass_sos_review'))&&await X(()=>/Office review not recorded/.test(document.getElementById('rvf-anaph').textContent)),'Second tap erases reviews and footers reset');
   await c42.close()}
 
+ console.log('43. v3.34.0: clinical review queue');
+ {const c43=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c43.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){};window.__clip='';try{navigator.clipboard.writeText=async t=>{window.__clip=t}}catch(e){}});
+  const p=await c43.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.34 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  ok(await p.locator('#rq-open').count()===0||!(await p.locator('#rq-open').isVisible()),'Review queue is not on the Home fast path (inside collapsed Settings)');
+  ok(await X(()=>RQ_CACHE===null),'Home does not scan content for the queue at launch');
+  await openSet(p);await p.waitForFunction(()=>/Clinical review queue · \d+ to review/.test(document.getElementById('rq-open').textContent),null,{timeout:3000}).catch(()=>{});ok(/Clinical review queue · \d+ to review/.test(await p.locator('#rq-open').innerText()),'Settings shows the review queue with an open count once opened');
+  const before=await X(()=>{S.draftMode=false;return JSON.stringify([flowHTML(M('lac')),FIND.map(f=>{newPatient();return JSON.stringify(fPlan(f))}),refHTML(),howHTML('graft'),consentHTML('extraction')]).replace(/\bau\d+\b/g,"au")});
+  await p.click('#rq-open');await p.waitForSelector('#rq');
+  ok(await X(()=>location.hash==='#review'&&document.querySelectorAll('details.rq-area').length>=6&&[...document.querySelectorAll('details.rq-area')].every(d=>!d.open)),'Queue opens with areas collapsed');
+  const n=await X(()=>rqAll().length);ok(n>=90,'Queue lists every unverified item ('+n+')');
+  ok(await X(()=>new Set(rqAll().map(i=>i.id)).size===rqAll().length&&rqAll().every(i=>i.area&&i.where&&i.text&&i.why&&Array.isArray(i.src))),'Every item has a unique id, place, text, reason and source list');
+  ok(await X(()=>rqAll().some(i=>i.id==='f:warfarin:1'||i.id.startsWith('f:warfarin:'))&&rqAll().some(i=>i.area==='Consent · discuss drafts')&&rqAll().some(i=>i.area==='How · technique drafts')&&rqAll().some(i=>i.where==='Discharge readiness')&&rqAll().some(i=>i.where==='Calc')),'Findings, consent and How drafts, PADSS and Calc tags are all listed');
+  await X(()=>{document.querySelector('details.rq-area').open=true});const first=await X(()=>document.querySelector('.rq-item [data-rq="ok"]').getAttribute('data-id'));
+  await p.click(`[data-rq="ok"][data-id="${first}"]`);ok(/Type the reviewer name or role first/.test(await p.locator('#rq-msg').innerText())&&await X(()=>!localStorage.getItem('oms_compass_content_review')),'Approve needs a reviewer name or role');
+  await p.fill('#rq-by','Dr. Test');await p.click(`[data-rq="ok"][data-id="${first}"]`);
+  ok(await X(id=>rqData().r[id]&&rqData().r[id].s==='ok'&&rqData().r[id].by==='Dr. Test',first),'Approve as written is recorded with date and reviewer');
+  ok(await X(id=>!document.querySelector(`[data-rq="ok"][data-id="${id}"]`),first),'Approved item leaves the To review list');
+  await p.click('[data-rq-f="ok"]');ok(await p.locator('.rq-item').count()===0||await X(()=>{document.querySelectorAll('details.rq-area').forEach(d=>d.open=true);return document.querySelectorAll('.rq-item').length===1}),'Approved filter shows the approved item');
+  await p.click('[data-rq-f="open"]');await X(()=>{document.querySelector('details.rq-area').open=true});
+  const second=await X(()=>document.querySelector('.rq-item [data-rq="edit"]').getAttribute('data-id'));
+  await p.click(`[data-rq="edit"][data-id="${second}"]`);await p.click(`[data-rq="save"][data-id="${second}"]`);ok(/Say what should change/.test(await p.locator('#rq-msg').innerText()),'An edit request needs a note');
+  await p.fill('#rq-note','Cite the primary source <b>x</b>');await p.click(`[data-rq="save"][data-id="${second}"]`);
+  ok(await X(id=>rqData().r[id].s==='edit'&&/Cite the primary/.test(rqData().r[id].n),second),'Edit request is recorded with its note');
+  await p.click('[data-rq-f="edit"]');await X(()=>{document.querySelectorAll('details.rq-area').forEach(d=>d.open=true)});ok(await X(()=>!!document.querySelector('.rq-note')&&!document.querySelector('.rq-note b')),'Edit request note shows, escaped');
+  await p.click('[data-rq="copy"]');const t=await X(()=>window.__clip);
+  ok(/Clinical review list/.test(t)&&/no patient identifiers/.test(t)&&/APPROVED AS WRITTEN \(1\)/.test(t)&&/EDIT REQUESTED \(1\)/.test(t)&&/Request: Cite the primary/.test(t)&&new RegExp('NOT YET REVIEWED \\('+(n-2)+'\\)').test(t),'Copy gives approved, edit-requested and not-yet-reviewed lists');
+  const after=await X(()=>{S.draftMode=false;return JSON.stringify([flowHTML(M('lac')),FIND.map(f=>{newPatient();return JSON.stringify(fPlan(f))}),refHTML(),howHTML('graft'),consentHTML('extraction')]).replace(/\bau\d+\b/g,"au")});
+  ok(before===after,'Decisions change no clinical content and un-gate nothing');
+  ok(await X(id=>{const it=rqAll().find(x=>x.id===id),h=it.h;it.h='changed';const s=rqSt(it,rqData().r[id]);it.h=h;return s==='chg'&&rqSt(it,rqData().r[id])==='ok'},first),'A decision resets when the item text changes');
+  await X(()=>view('review'));await p.click('[data-rq="clear"]');ok(await X(()=>!!localStorage.getItem('oms_compass_content_review')),'Clear decisions needs a second tap');
+  await X(()=>{view('decide');view('review')});ok(/Clear decisions/.test(await p.locator('[data-rq="clear"]').innerText()),'Leaving the queue cancels a pending Clear');
+  await X(()=>{newPatient()});await p.reload();await p.waitForSelector('#in-q');ok(await X(()=>Object.keys(rqData().r).length===2&&rqData().by==='Dr. Test'),'Decisions survive New patient and reload');
+  ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_content_review','oms_compass_recents'].includes(k))&&sessionStorage.length===0),'Storage holds only settings and review decisions');
+  await X(()=>{LS.set(RQ_KEY,JSON.stringify({by:'<img src=x onerror=window.__xss=1>',r:{bogus:{s:'nope',d:1,by:'y'}}}));view('review')});
+  ok(await X(()=>!window.__xss&&!('bogus' in rqData().r)),'Reviewer text is escaped; malformed decisions are ignored');
+  await X(()=>{LS.set('oms_compass_staff','1');view('review')});ok(await p.locator('#rq').count()===0,'Staff view cannot open the review queue');await X(()=>LS.set('oms_compass_staff',null));
+  await p.setViewportSize({width:320,height:640});await X(()=>{view('review');S.rqF='all';rqRender();document.querySelectorAll('details.rq-area').forEach(d=>d.open=true)});
+  {const w=await X(()=>{const W=document.documentElement.clientWidth;return document.documentElement.scrollWidth<=W+1?'':[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>W+1).slice(0,4).map(e=>e.tagName+'.'+e.className+' '+Math.round(e.getBoundingClientRect().right)+': '+e.textContent.slice(0,40)).join(' | ')});
+  ok(!w,'Review queue at 320 px: no sideways scroll'+(w?' (wide: '+w+')':''))}
+  ok(await X(()=>[...document.querySelectorAll('#rq .rq-acts button, #rq .sr-row button, #rq input')].every(e=>e.getBoundingClientRect().height>=44)),'Review queue at 320 px: buttons and inputs at least 44 px tall');
+  await c43.close()}
+
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}

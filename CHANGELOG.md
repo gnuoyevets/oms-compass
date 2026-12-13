@@ -2,6 +2,15 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.34.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; no clinical content added or changed) — Clinical review queue
+
+Top pick #1 from the Dec 13 brainstorm (Steven approved building it). One place to clear the verification backlog.
+- **Where.** Home › Settings (collapsed, bottom of Home) › **Clinical review queue · N to review**. Not on the 30-second path. Hidden in Staff view.
+- **What it lists (computed from the app's own content, never typed twice).** Every `[verify]` tag in Decide modules, findings (plan rules and text), Ref cards, SOS cards and other screens (Calc DOAC half-lives, PADSS); module outcomes the app labels Unverified draft (no source or binder-only); the 10 specialty modules behind the draft gate; the draft How · technique lists (7) and Consent · discuss lists (12). Currently 98 items. Each shows where it is, why it is listed, its sources (with links) and an **Open ›** button.
+- **Decisions.** Reviewer name or role (required), then **Approve as written** or **Request edit** (a short note, no patient details). Filters: To review, Edit requested, Approved, All. **Copy review list** gives approved, edit-requested and not-yet-reviewed items as text. **Clear decisions** needs two taps.
+- **Safety.** A decision never changes, adds or un-gates clinical content: approved wording goes live only in a tested release. Each decision stores a fingerprint of the item's text and resets to *Text changed · review again* if a later release edits it.
+- **Tests.** Node: every `[verify]` literal in the app (excluding the change log, section labels and code) is on the list; ids are unique and stable; every draft-gated module, How and Consent list is covered; decisions write only their own key. Browser (section 43): reviewer required, approve/edit/notes/filters/copy, decisions leave all plan, Ref, How and Consent output unchanged, reset on text change, two-tap clear, reload, storage allowlist, escaping, Staff view, 320 px layout and 44 px targets.
+- **Storage:** one new device-only key, `oms_compass_content_review` (`{by, r:{itemId:{s, d, by, h, n}}}`; s = ok or edit, h = item fingerprint, n = edit note). AGENTS.md's storage allowlist names it. No patient data.
 ## v3.33.1 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; no clinical content changed) — Back keeps the right address
 
 - Codex review of PR 43 (P2): system back inside a decision re-armed history with the restored previous-tab URL, so a reload could open that tab instead of the visible decision. History is now re-armed with the visible screen's own hash.

@@ -510,6 +510,12 @@ html:root[data-contrast="high"]{
 html[data-contrast="high"] :focus-visible{outline:3px solid #000;outline-offset:2px}
 html[data-contrast="high"] .fx-chip,html[data-contrast="high"] .fx-ib,html[data-contrast="high"] .fx-u{border-width:2px}
 html[data-contrast="high"] .fx-sheet{box-shadow:none;border:2px solid #000;border-bottom:0}
+.rq-h{font:800 20px var(--display);margin:6px 0 4px}.rq-list{list-style:none;margin:0;padding:0}.rq-item{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.rq-item:first-child{border-top:0}
+.rq-where{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rq-text{margin:6px 0 4px;line-height:1.45}.rq-meta{margin:4px 0}.rq-note{margin:4px 0;color:var(--red-ink)}
+.rq-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.rq-acts .sr-btn{flex:1 1 auto;min-height:44px}.rq-ed textarea{width:100%;box-sizing:border-box;font:inherit;min-height:66px;margin-top:4px}
+.rq-f{margin:10px 0}#rq{min-width:0;overflow-wrap:anywhere}#rq .rd-st{white-space:normal}.rq-where b{min-width:0}#rq .sr-row>*{min-width:0}
+/* Narrow top bar: Offline Ready sits on its own line, so it and DRAFT never run together past the edge. */
+.top:has(.homebtn) .offl{display:block;margin-right:0}.rq-full{margin:2px 0}.rq-area>summary em{font-style:normal;color:var(--muted);margin-left:6px}
 </style>
 
 <div class="wrap" id="app"></div>
@@ -2073,8 +2079,9 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.33.1';
+const VER='3.34.0';
 const CHANGES=[
+{v:'3.34.0',d:'Dec 13, 2026',i:['Settings, at the bottom of Home: new Clinical review queue. One screen lists every item Compass itself marks as not yet verified (about 100): [verify] tags in modules, findings, Ref cards and Calc, outcomes with no source or a binder-only source, the specialty modules behind the draft gate, and the draft How and Consent lists. Each item shows where it is, why it is listed and its sources, with Approve as written, Request edit (with a note) and Open.','Decisions are saved on this device with the date and reviewer, and Copy review list gives approved, edit-requested and not-yet-reviewed items as text to send to whoever maintains Compass. A decision never changes, adds or un-gates clinical content; approved wording goes live only in a tested release. A decision resets if the item’s text changes in a later release.']},
 {v:'3.33.1',d:'Dec 13, 2026',i:['Back fix: after Android or browser back inside a decision, the address now stays on that decision instead of the previous tab, so a reload no longer opens the wrong screen. No clinical content changed.']},
 {v:'3.33.0',d:'Dec 10, 2026',i:['SOS cards: each card now ends with a quiet line showing when your office last reviewed it and by whom, or that the review is overdue or not recorded yet.','SOS, at the bottom, Readiness: new Yearly protocol review. Type the reviewer name or role, then tap Reviewed today on each card; there is no review-all shortcut. A review is due again 12 months later; it shows Due soon in the last 30 days and Overdue after. If a Compass update changes a card’s protocol text, that card’s review resets and shows Card updated · review again. The print and copy record include the review table with a blank signature column.','Saved on this device only: the review date and the reviewer name or role for each card. No patient data. No card content changed.']},
 {v:'3.32.0',d:'Dec 8, 2026',i:['Back to the previous screen everywhere. SOS, Calc, Ref, Patient, Assessment and finding screens now show ‹ next to ⌂ when there is somewhere to go back to. A right swipe, Android back or the browser back button does the same. Inside a decision, back still undoes one answer first, then returns to the screen you came from (for example Assessment) instead of always going Home.','Installed on the home screen (no browser swipe), a swipe from the left edge also goes back. Swipes that start on a sideways-scrolling table or chip row are left to that element.','Home clears the back trail. Only screen names are remembered, in memory; nothing is stored.','Plan steps: tap ▸ How & sources under a step. The outcome step shows the module’s existing look-for checklist (How); every step shows its sources in full with check date and a link, and up to 3 other modules that cite the same source. Collapsed by default; not added to the copied note. Reuses existing Compass content only; no clinical text added or changed.','DRAFT consent talking list (Author or draft mode only until reviewed): under ▸ How & sources, the risks to discuss for extraction, implant, grafting, sinus lift, oroantral closure, canine exposure, biopsy, mucosal lesion, cysts/tumors, I&D and sedation, paraphrased from OMSNIC-format consent forms (2015 office copies) [verify]. The signed form remains the consent; the list is not in the copied note.','DRAFT How · technique (same draft gate, [verify]): short sourced points for canine exposure (Cochrane 2017), ridge grafting and sinus lift (PASS principles), implants, biopsy and mucosal lesions (AAOMS position paper), and incision and drainage (MSD Manual, 2025), plus your own journal pearls labelled as author notes. No doses.']},
@@ -4446,6 +4453,134 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='rv-by'){co
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='ready'&&!d.open)S.rvClr=false},true);
 const view333=view;view=function(v){S.rvClr=false;return view333(v)};
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.id==='rv-by'){e.preventDefault();t.blur()}},true);
+/* ===== v3.34.0 (Steven approved building it Dec 13, 2026): Clinical review queue =====
+   One screen, reached from Settings at the bottom of Home, that lists every item the app itself marks as not yet verified:
+   [verify] tags, outcomes and Ref cards with no source or a binder-only source, the specialty modules behind the draft gate,
+   and the draft How and Consent lists. The list is computed from the app's own content each time, so nothing is typed twice.
+   Approve and Request edit record a decision on this device (and in the copied list) only. They never change, add or un-gate
+   clinical content: reviewed wording ships in a tested release. A decision resets when the item's text changes. No patient data. */
+const RQ_KEY='oms_compass_content_review';
+function rqHash(t){t=String(t);let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
+/* String literals in a piece of source text that carry a [verify] tag: regex uses (\[verify) and comments are skipped. */
+function rqLits(src){src=String(src||'');const out=[],Q='\'"`';let i=0;
+ while((i=src.indexOf('[verify',i))>=0){if(src[i-1]==='\\'){i+=7;continue}
+  const ob=src.lastIndexOf('/*',i),cb=src.lastIndexOf('*/',i),ls=src.lastIndexOf('\n',i)+1,line=src.slice(ls,i);
+  if(ob>cb||/^\s*\/\//.test(line)){i+=7;continue}
+  let a=i;while(a>0&&!(Q.includes(src[a-1])&&src[a-2]!=='\\')&&src[a-1]!=='}'&&src[a-1]!=='\n')a--;
+  const q=Q.includes(src[a-1])?src[a-1]:"'";let b=i;while(b<src.length&&!(src[b]===q&&src[b-1]!=='\\')&&src[b]!=='`'&&src.slice(b,b+2)!=='${'&&src[b]!=='\n')b++;
+  out.push({t:src.slice(a,b).replace(/\\'/g,"'").replace(/\\"/g,'"').trim(),at:i});i=b+1}
+ return out}
+const rqNorm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+/* A tag inside text that only describes the tag, or labels a section that is listed on its own (How, Consent), is not a claim to review. */
+const RQ_LABEL=/tagged \[verify\]|DRAFT \[verify\]|\[verify against the current OMSNIC edition\]/;
+const rqSrcNames=ks=>[...new Set((ks||[]).filter(k=>k&&SRC[k]))].map(k=>({k,n:SRC[k].n.split(' · ')[0],u:SRC[k].u}));
+const rqShort=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t};
+/* Sentences that hold a [verify] tag, so the reviewer sees the claim first; the full text stays one tap away. */
+function rqClaims(t){const s=String(t||'').replace(/([.!?])\s+(?=[A-Z(•])/g,'$1\u0000').split('\u0000');const hit=s.filter(x=>/\[verify/.test(x));return hit.length?hit.join(' … '):''}
+function rqItems(srcText){const it=[];srcText=String(srcText||'').replace(/\/\* ===== v3\.34\.0[\s\S]*?end review queue ===== \*\//,'');
+ const add=(o)=>{o.h=rqHash(o.full||o.text);it.push(o)};
+ /* 1. Decide modules: [verify] text, unsourced or binder-only outcomes, and the specialty modules behind the draft gate. */
+ MODS.filter(m=>!m.hidden).forEach(m=>{
+  if(CW_DRAFT_MODULES.has(m.id)){const ks=new Set(m.refs||[]);Object.values(m.nodes||{}).forEach(n=>{['src','src2'].forEach(f=>{if(typeof n[f]==='string')ks.add(n[f])})});
+   add({id:'g:'+m.id,area:'Specialty modules (draft gate)',where:m.title,why:'Whole module is draft-gated until reviewed',text:m.d||m.title,full:[m.title,m.d,m.caveat].filter(Boolean).join(' · '),src:rqSrcNames([...ks]),open:{mod:m.id}})}
+  /* The dysplasia branch absorbed into Lesion (d_ nodes) is draft-gated even though its module is hidden (Codex, PR 51). */
+  if(m.id==='lesion'&&Object.keys(m.nodes||{}).some(k=>k.startsWith('d_'))){const dn=Object.entries(m.nodes).filter(([k])=>k.startsWith('d_')).map(([,n])=>n),ks=[...new Set(dn.flatMap(n=>[n.src,n.src2]).filter(Boolean))];
+   add({id:'g:lesion-dysplasia',area:'Specialty modules (draft gate)',where:m.title+' · dysplasia branch',why:'Branch is draft-gated until reviewed',text:rqShort(dn.map(n=>n.out||n.q).filter(Boolean).join(' • '),300),full:dn.map(n=>[n.q,n.out,n.ex].filter(Boolean).join(' · ')).join(' • '),src:rqSrcNames(ks),open:{mod:m.id}})}
+  Object.entries(m.nodes||{}).forEach(([id,n])=>{const full=[n.q,...(Array.isArray(n.h)?n.h:[]),n.t,n.out,n.ex,n.x].filter(x=>typeof x==='string'&&x).join(' · ');
+   const tag=/\[verify/.test(full),keys=[n.src,n.src2].filter(Boolean);let why='';
+   if(tag)why='Tagged [verify]';else if(n.out&&!(n.scr&&!n.src&&!n.src2)){const b=basisOf(keys,'');if(b==='un')why=keys.some(k=>SRC_UN.includes(k))?'Binder source only (not verified)':'No source recorded'}
+   if(!why)return;const kind=n.out?'Outcome':n.note?'Note':'Question';
+   add({id:'m:'+m.id+':'+id,area:'Decide modules',where:`${m.title} · ${kind}: ${rqShort(n.out||n.t||n.q,70)}`,why,text:tag?rqClaims(full):rqShort(n.out||full,300),full,src:rqSrcNames(keys),open:{mod:m.id}})})});
+ /* 2. Findings: tagged lines in a finding's text or in its plan rules. */
+ FIND.forEach(f=>{const code=[...Object.values(f).filter(v=>typeof v==='function').map(String),JSON.stringify({what:f.what,qs:f.qs,cls:f.cls})].join('\n');
+  const ks=[...code.matchAll(/src=\[([^\]]*)\]/g)].flatMap(x=>[...x[1].matchAll(/'([A-Za-z0-9]+)'/g)].map(y=>y[1]));
+  rqLits(code).forEach((l,i)=>{if(RQ_LABEL.test(l.t))return;add({id:'f:'+f.id+':'+i,area:'Findings',where:f.t,why:'Tagged [verify]',text:l.t,full:l.t,src:rqSrcNames(ks),open:{find:f.id},lits:[l.t]})})});
+ /* 3. Reference cards labelled Unverified draft. */
+ REF.forEach(r=>{const all=r.i.join(' ');if(basisOf(r.src,all)!=='un')return;const tagged=r.i.filter(x=>/\[verify/.test(x));
+  add({id:'r:'+rqNorm(r.t).slice(0,40),area:'Reference cards',where:r.t,why:tagged.length?'Tagged [verify]':(r.src||[]).some(k=>SRC_UN.includes(k))?'Binder source only (not verified)':'No source recorded',text:tagged.length?tagged.join(' … '):rqShort(all,300),full:all,src:rqSrcNames(r.src),open:{ref:r.t},lits:tagged})});
+ /* 4. SOS cards (none tagged today; listed automatically if one ever is). */
+ EMS.forEach(e=>{const p=PEDS[e.id],code=[e.t,e.s,String(e.steps),p&&typeof p!=='string'?String(p.steps):p||''].join('\n');
+  rqLits(code).forEach((l,i)=>{if(RQ_LABEL.test(l.t))return;add({id:'e:'+e.id+':'+i,area:'SOS cards',where:e.t,why:'Tagged [verify]',text:l.t,full:l.t,src:rqSrcNames(e.src),open:{em:e.id},lits:[l.t]})})});
+ /* 5. Draft How · technique and Consent · discuss lists (draft-gated as a whole). */
+ Object.entries(HOW).forEach(([mid,h])=>{const m=M(mid),full=h.map(x=>x[0]).join(' • ');add({id:'h:'+mid,area:'How · technique drafts',where:m?m.title:mid,why:'Draft list, gated until reviewed',text:rqShort(full,300),full,src:rqSrcNames(h.map(x=>x[1])),open:M(mid)?{mod:mid}:null})});
+ Object.entries(CONSENT).forEach(([mid,c])=>{const m=M(mid),full=[c.f,...c.r,...(c.anes?CONSENT_ANES:[])].join(' • ');add({id:'c:'+mid,area:'Consent · discuss drafts',where:(m?m.title:mid)+' · '+c.f+' form',why:'Draft list, gated until reviewed',text:rqShort(full,300),full,src:[{k:'',n:CONSENT_SRC,u:''}],open:M(mid)?{mod:mid}:null})});
+ {const full=CONSENT_BASE.join(' • ');add({id:'c:_base',area:'Consent · discuss drafts',where:'Common to every form',why:'Draft list, gated until reviewed',text:rqShort(full,300),full,src:[{k:'',n:CONSENT_SRC,u:''}],open:null})}
+ /* 6. Anything else in the app's own code that carries a tag (calculator text, for example): nothing tagged is left off the list. */
+ if(srcText){const seen=it.flatMap(x=>(x.lits||[]).concat([x.full||''])).map(rqNorm),cs=new Set(CHANGES.flatMap(c=>c.i).map(rqNorm));
+  rqLits(srcText).forEach(l=>{if(RQ_LABEL.test(l.t))return;const k=rqNorm(l.t);if(!k||seen.some(s=>s.includes(k))||[...cs].some(c=>c.includes(k)))return;
+   const fi=srcText.lastIndexOf('function ',l.at),fn=fi<0?'':(srcText.slice(fi+9,fi+60).match(/^([A-Za-z0-9_$]+)\(/)||[])[1]||'';
+   if(it.some(x=>x.area==='Other screens'&&rqNorm(x.text)===k))return;
+   const si=srcText.lastIndexOf('<summary>',l.at),sm=si>=0&&l.at-si<4000?(srcText.slice(si+9,si+200).match(/^([^<]+)/)||[])[1]:'',tx=l.t.replace(/<[^>]*>|^[^<]*>/g,'').trim();
+   add({id:'o:'+rqHash(l.t),area:'Other screens',where:fn==='cxBody'?'Calc':sm?sm.trim():fn?'Screen built by '+fn+'()':'Other screen',why:'Tagged [verify]',text:tx,full:tx,src:[],open:fn==='cxBody'?{view:'calc'}:null,lits:[l.t]})})}
+ return it}
+let RQ_CACHE=null;
+function rqSource(){try{return[...document.scripts].map(s=>s.text||'').join('\n')}catch(e){return''}}
+function rqAll(){if(!RQ_CACHE)RQ_CACHE=rqItems(rqSource());return RQ_CACHE}
+function rqData(){const v=jget(RQ_KEY,{})||{},r={},src=v&&typeof v.r==='object'&&v.r?v.r:{};
+ for(const k of Object.keys(src)){const x=src[k];if(typeof k==='string'&&k.length<=80&&x&&(x.s==='ok'||x.s==='edit')&&typeof x.d==='number'&&typeof x.by==='string')r[k]={s:x.s,d:x.d,by:x.by.slice(0,40),h:typeof x.h==='string'?x.h:'',n:typeof x.n==='string'?x.n.slice(0,240):''}}
+ return{by:typeof v.by==='string'?v.by.slice(0,40):'',r}}
+function rqSave(v){LS.set(RQ_KEY,(Object.keys(v.r).length||v.by)?JSON.stringify({by:v.by,r:v.r}):null)}
+/* Status: none = not reviewed; chg = the item's text changed after the decision (review again); ok = approved as written; edit = edit requested. */
+function rqSt(it,rec){if(!rec)return'none';if(rec.h!==it.h)return'chg';return rec.s}
+function rqCounts(){const v=rqData(),c={none:0,chg:0,ok:0,edit:0};rqAll().forEach(it=>c[rqSt(it,v.r[it.id])]++);return c}
+const RQ_ST={none:['w','Not reviewed'],chg:['w','Text changed · review again'],ok:['ok','Approved as written'],edit:['x','Edit requested']};
+const RQ_FILTERS=[['open','To review'],['edit','Edit requested'],['ok','Approved'],['all','All']];
+function rqItemHTML(it,v){const rec=v.r[it.id],s=rqSt(it,rec),[c,l]=RQ_ST[s],ed=S.rqEdit===it.id;
+ const op=it.open?it.open.mod&&M(it.open.mod)?`data-open="${it.open.mod}"`:it.open.find?`data-find="${esc(it.open.find)}"`:it.open.ref?`data-reff="${esc(it.open.ref)}"`:it.open.em?`data-em="${esc(it.open.em)}"`:it.open.view?`data-view="${esc(it.open.view)}"`:'':'';
+ return`<li class="rq-item" id="rq-${esc(it.id.replace(/[^A-Za-z0-9_-]/g,'_'))}"><div class="rq-where"><b>${esc(it.where)}</b> <span class="rd-st ${c}">${esc(l)}</span></div>
+ <p class="rq-text">${esc(it.text)}</p>${it.full&&it.full!==it.text?`<details class="rq-full"><summary class="small">Full text</summary><p class="small">${esc(it.full)}</p></details>`:''}
+ <p class="small rq-meta">Why listed: ${esc(it.why)} · Source: ${it.src.length?it.src.map(x=>x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.n)} ↗</a>`:esc(x.n)).join(' · '):'none recorded'}${rec?` · ${s==='chg'?'Earlier decision':'Decision'} ${ymd(rec.d)} by ${esc(rec.by)}`:''}</p>
+ ${rec&&rec.s==='edit'&&rec.n?`<p class="small rq-note">Request: ${esc(rec.n)}</p>`:''}
+ ${ed?`<div class="rq-ed"><label class="small" for="rq-note">What should change? No patient details.</label><textarea id="rq-note" maxlength="240" rows="3">${esc(rec&&rec.s==='edit'?rec.n:'')}</textarea><div class="sr-row"><button class="sr-btn pri" data-rq="save" data-id="${esc(it.id)}">Save request</button><button class="sr-btn" data-rq="cancel">Cancel</button></div></div>`
+ :`<div class="rq-acts"><button class="sr-btn" data-rq="ok" data-id="${esc(it.id)}">Approve as written</button><button class="sr-btn" data-rq="edit" data-id="${esc(it.id)}">Request edit</button>${op?`<button class="sr-btn" ${op}>Open ›</button>`:''}</div>`}</li>`}
+function rqHTML(){const v=rqData(),all=rqAll(),c=rqCounts(),f=S.rqF||'open';
+ const keep=it=>{const s=rqSt(it,v.r[it.id]);return f==='all'||(f==='open'?s==='none'||s==='chg':s===f)};
+ const areas=[...new Set(all.map(x=>x.area))];
+ const body=areas.map(a=>{const xs=all.filter(x=>x.area===a&&keep(x));if(!xs.length)return'';return`<details class="box rq-area"${S.rqOpen&&S.rqOpen[a]||xs.some(x=>x.id===S.rqEdit)?' open':''} data-rq-area="${esc(a)}"><summary><span>${esc(a)} <em>${xs.length}</em></span></summary><div class="inner"><ul class="rq-list">${xs.map(x=>rqItemHTML(x,v)).join('')}</ul></div></details>`}).join('');
+ return`<div id="rq"><h2 class="rq-h">Clinical review queue</h2>
+ <p class="small" id="rq-sum">${all.length} items the app marks as not yet verified · ${c.none+c.chg} to review · ${c.edit} edit requested · ${c.ok} approved</p>
+ <p class="caveat">Approving records your decision on this device and in the copied list. It does not change, add or un-gate any clinical content; approved wording goes live only in a tested release. A decision resets if the item’s text changes.</p>
+ <label class="small" for="rq-by">Reviewer name or role (saved on this device)</label><input id="rq-by" class="rv-by" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="e.g. Dr. Young" value="${esc(v.by)}">
+ <p class="small" id="rq-msg" role="status">${S.rqMsg?esc(S.rqMsg):''}</p>
+ <div class="toggles rq-f" role="group" aria-label="Show">${RQ_FILTERS.map(([k,l])=>`<button class="tg${f===k?' on':''}" data-rq-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+ ${body||`<p class="small" id="rq-empty">${f==='open'?'Nothing left to review.':'No items here.'}</p>`}
+ <div class="sr-row"><button class="sr-btn pri" data-rq="copy">Copy review list</button><button class="sr-btn" data-rq="clear">${S.rqClr?'Tap again to erase decisions':'Clear decisions'}</button></div>
+ <p class="small">Send the copied list to whoever maintains Compass. Saved on this device only, until cleared. No patient details.</p></div>`}
+function rqText(){const v=rqData(),all=rqAll(),g=s=>all.filter(it=>rqSt(it,v.r[it.id])===s);
+ const line=it=>`- [${it.id}] ${it.area} · ${it.where}: ${rqShort(it.text,240)}`;
+ const ok=g('ok'),ed=g('edit'),open=all.filter(it=>['none','chg'].includes(rqSt(it,v.r[it.id])));
+ return[`OMS Compass v${VER} · Clinical review list · ${ymd(Date.now())}${v.by?' · reviewer '+v.by:''} · no patient identifiers`,'Decisions only: nothing in the app changes until a tested release.','',
+  `APPROVED AS WRITTEN (${ok.length})`,...ok.map(it=>line(it)+` · ${ymd(v.r[it.id].d)} by ${v.r[it.id].by}`),'',
+  `EDIT REQUESTED (${ed.length})`,...ed.flatMap(it=>[line(it)+` · ${ymd(v.r[it.id].d)} by ${v.r[it.id].by}`,`  Request: ${v.r[it.id].n||'(no note)'}`]),'',
+  `NOT YET REVIEWED (${open.length})`,...open.map(it=>`- [${it.id}] ${it.area} · ${it.where}${rqSt(it,v.r[it.id])==='chg'?' (text changed since the last decision)':''}`)].join('\n')}
+function rqRender(){const el=document.getElementById('rq');if(!el)return;const y=window.scrollY;el.outerHTML=rqHTML();try{window.scrollTo(0,y)}catch(e){}}
+function rqView(){S.mod=null;S.view='review';
+ app.innerHTML=`${topHTML(1)}${tabsHTML('review')}<div id="vbody">${rqHTML()}</div>${fbHTML('Review queue')}`;
+ window.scrollTo(0,0);try{history.replaceState(null,'','#review')}catch(e){}updBar()}
+const view334=view;view=function(v){S.rqClr=false;S.rqEdit=null;S.rqMsg='';if(v==='review'){if(staff())return home();return rqView()}return view334(v)};
+/* The counts need a scan of the app's content (a few ms), so Home never pays for it: they fill in when Settings is opened. */
+function rqBtnLabel(){if(!RQ_CACHE)return'Clinical review queue';const c=rqCounts();return`Clinical review queue · ${c.none+c.chg} to review${c.edit?` · ${c.edit} edit requested`:''}`}
+function rqBtnHTML(){return`<div class="toggles" style="margin-top:10px"><button class="tg" data-view="review" id="rq-open">${esc(rqBtnLabel())}</button></div>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='settings'&&d.open){rqAll();const b=document.getElementById('rq-open');if(b)b.textContent=rqBtnLabel()}},true);
+const pmode334=pmodeHTML;pmodeHTML=function(){return pmode334()+rqBtnHTML()};
+/* Home is drawn before this section loads: add the entry to an already-drawn Settings panel without redrawing Home. */
+try{const si=document.querySelector('#settings .inner');if(si&&!document.getElementById('rq-open'))si.insertAdjacentHTML('beforeend',rqBtnHTML())}catch(e){}
+function rqBy(){const i=document.getElementById('rq-by');const by=(i&&i.value||'').trim().slice(0,40);if(!by){S.rqMsg='Type the reviewer name or role first.';i&&i.focus();return''}return by}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+ const fb=t.closest('[data-rq-f]');if(fb){e.preventDefault();e.stopImmediatePropagation();S.rqF=fb.getAttribute('data-rq-f');S.rqEdit=null;S.rqMsg='';rqRender();return}
+ const b=t.closest('[data-rq]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-rq'),id=b.getAttribute('data-id'),it=id&&rqAll().find(x=>x.id===id);
+ if(k!=='clear')S.rqClr=false;S.rqMsg='';
+ if(k==='ok'&&it){const by=rqBy();if(by){const v=rqData();v.by=by;v.r[id]={s:'ok',d:Date.now(),by,h:it.h};rqSave(v);S.rqEdit=null;S.rqMsg=`Approved as written: ${rqShort(it.where,60)}.`}}
+ else if(k==='edit'&&it){if(rqBy())S.rqEdit=id}
+ else if(k==='save'&&it){const by=rqBy(),n=((document.getElementById('rq-note')||{}).value||'').trim().slice(0,240);if(by){if(!n){S.rqMsg='Say what should change.';rqRender();const x=document.getElementById('rq-note');x&&x.focus();return}const v=rqData();v.by=by;v.r[id]={s:'edit',d:Date.now(),by,h:it.h,n};rqSave(v);S.rqEdit=null;S.rqMsg=`Edit requested: ${rqShort(it.where,60)}.`}}
+ else if(k==='cancel')S.rqEdit=null;
+ else if(k==='clear'){if(!S.rqClr)S.rqClr=true;else{LS.set(RQ_KEY,null);S.rqClr=false}}
+ else if(k==='copy'){const txt=rqText();const ok=()=>{b.textContent='Copied'};const fail=()=>{let x=document.getElementById('rq-copybox');if(!x){x=document.createElement('textarea');x.id='rq-copybox';x.className='copybox';x.setAttribute('aria-label','Clinical review list');b.closest('#rq').appendChild(x)}x.value=txt;x.focus();x.select()};try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(x){fail()}return}
+ rqRender();if(S.rqEdit){const x=document.getElementById('rq-note');x&&x.focus()}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.rqArea){S.rqOpen=S.rqOpen||{};S.rqOpen[d.dataset.rqArea]=!!d.open}},true);
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='rq-by'){const v=rqData();v.by=t.value.trim().slice(0,40);rqSave(v)}},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.id==='rq-by'){e.preventDefault();t.blur()}},true);
+/* ===== end review queue ===== */
 /* The first screen is drawn before this section loads; redraw home once so the Recent row or Staff view shows at launch. */
 try{if(staff())document.body.classList.add('staff');if(acked()){if(staff()){if(S.view==='mod'&&S.mod==='calltri'){}else if(STAFF_VIEWS.includes(S.view))view(S.view);else home()}else if(S.view==='decide'&&!S.mod&&!S.q&&recents().length)home()}}catch(e){}
 </script>
