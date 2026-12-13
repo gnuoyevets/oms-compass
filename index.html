@@ -515,8 +515,10 @@ html[data-contrast="high"] .fx-sheet{box-shadow:none;border:2px solid #000;borde
 .rq-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.rq-acts .sr-btn{flex:1 1 auto;min-height:44px}.rq-ed textarea{width:100%;box-sizing:border-box;font:inherit;min-height:66px;margin-top:4px}
 .rq-f{margin:10px 0}#rq{min-width:0;overflow-wrap:anywhere}#rq .rd-st{white-space:normal}.rq-where b{min-width:0}#rq .sr-row>*{min-width:0}
 /* Narrow top bar: Offline Ready sits on its own line, so it and DRAFT never run together past the edge. */
-.top:has(.homebtn) .offl{display:block;margin-right:0}.rq-full{margin:2px 0}.rq-area>summary em{font-style:normal;color:var(--muted);margin-left:6px}
+.top:has(.homebtn) .offl{display:block;margin-right:0}@media (max-width:400px){.top .offl{display:block;margin-right:0}.top .small{text-align:right}}.rq-full{margin:2px 0}.rq-area>summary em{font-style:normal;color:var(--muted);margin-left:6px}
 .bk-pick{display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center}
+.due{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:10px 0 0}.due-go{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;min-height:48px;border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:6px 12px;font:inherit;overflow-wrap:anywhere}
+.due-go b{grid-column:1;font:800 13px var(--sans)}.due-go span{grid-column:1;font-size:13px}.due-go i{grid-column:2;grid-row:1/3;font-style:normal;font-size:20px}.due-x{min-height:48px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0 10px;font-size:12.5px;color:var(--muted)}
 </style>
 
 <div class="wrap" id="app"></div>
@@ -2080,8 +2082,9 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.35.0';
+const VER='3.36.0';
 const CHANGES=[
+{v:'3.36.0',d:'Dec 13, 2026',i:['Home: a Readiness due line appears below the pinned row only when something your office tracks is due: a crash-cart item expired or expiring this month, the last logged drill more than 30 days ago, or an SOS protocol review overdue or reset by a card update. Offices that have not started a list never see it.','Tap it to open SOS with Readiness open. Not now hides it until the app is reopened. Staff view Home shows it too.']},
 {v:'3.35.0',d:'Dec 13, 2026',i:['SOS, at the bottom, Readiness: new Backup · this office’s records. Save backup file puts the drill logbook, crash-cart list and checks, SOS protocol reviews, clinical review decisions and the office’s 911 address and phone in one file. The SOS event log is never included.','Restore from file checks the whole file first: only Compass fields pass, and text that looks like a patient detail (a name with a title, a date, a record number, an email, or words such as patient, DOB or MRN) blocks it. A preview shows what the file adds; Restore these records merges and never erases what this phone already has. Saving a backup is refused the same way if typed text looks like a patient detail.']},
 {v:'3.34.0',d:'Dec 13, 2026',i:['Settings, at the bottom of Home: new Clinical review queue. One screen lists every item Compass itself marks as not yet verified (about 100): [verify] tags in modules, findings, Ref cards and Calc, outcomes with no source or a binder-only source, the specialty modules behind the draft gate, and the draft How and Consent lists. Each item shows where it is, why it is listed and its sources, with Approve as written, Request edit (with a note) and Open.','Decisions are saved on this device with the date and reviewer, and Copy review list gives approved, edit-requested and not-yet-reviewed items as text to send to whoever maintains Compass. A decision never changes, adds or un-gates clinical content; approved wording goes live only in a tested release. A decision resets if the item’s text changes in a later release.']},
 {v:'3.33.1',d:'Dec 13, 2026',i:['Back fix: after Android or browser back inside a decision, the address now stays on that decision instead of the previous tab, so a reload no longer opens the wrong screen. No clinical content changed.']},
@@ -4662,6 +4665,28 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk-file')return;const f=t.files&&t.files[0];if(!f)return;try{t.value=''}catch(x){}
  if(f.size>BK_MAX){S.bkPend=null;S.bkMsg='The file is too large to be a Compass office backup.';rdRender();return}
  const r=new FileReader();r.onload=()=>{const p=bkParse(String(r.result||''));if(p.err){S.bkPend=null;S.bkMsg=p.err}else{S.bkPend=p;S.bkMsg=''}rdRender()};r.onerror=()=>{S.bkMsg='The file could not be read.';rdRender()};r.readAsText(f)},true);
+/* ===== v3.36.0 (Steven approved building it Dec 13, 2026): Readiness "due" line on Home =====
+   One line, shown only when something the office already tracks is due: a cart item expired or expiring this month, the last
+   logged drill more than 30 days ago, or an SOS protocol review overdue or reset by a card update. Nothing shows for an office that
+   has not started a list. Reads device records only (no clinical data); the SOS review check runs only when reviews exist.
+   "Not now" hides it until the app is reopened (memory only). Tapping it opens SOS with Readiness open. */
+const DUE_DRILL_DAYS=30;
+function dueItems(now){now=now||Date.now();const out=[];
+ const c=cart(),ex=c.items.filter(i=>i.x&&expSt(i.x)[0]==='x').length,mo=c.items.filter(i=>i.x&&i.x===ymNow(0)).length;
+ if(ex)out.push(`${ex} cart item${ex===1?'':'s'} expired`);if(mo)out.push(`${mo} expiring this month`);
+ const d=drills();if(d.length){const days=Math.floor((now-d[0].t0)/864e5);if(days>DUE_DRILL_DAYS)out.push(`last drill ${days} days ago`)}
+ const rv=rvData();if(Object.keys(rv.r).length){let o=0,ch=0;EMS.forEach(e=>{const r=rv.r[e.id];if(!r)return;const s=rvSt(r,now,e)[0];if(s==='x')o++;else if(s==='chg')ch++});
+  if(o)out.push(`${o} SOS review${o===1?'':'s'} overdue`);if(ch)out.push(`${ch} SOS card${ch===1?'':'s'} updated · review again`)}
+ return out}
+function dueHTML(){if(S.dueHide)return'';const it=dueItems();if(!it.length)return'';
+ return`<div class="due" id="due" role="status"><button class="due-go" data-due="go"><b>Readiness due</b><span>${esc(it.join(' · '))}</span><i aria-hidden="true">›</i></button><button class="due-x" data-due="hide" aria-label="Hide until the app is reopened">Not now</button></div>`}
+const pins336=pinsHTML;pinsHTML=function(){return pins336()+dueHTML()};
+/* Home is drawn before this section loads: add the line to the drawn Home once, without redrawing it. */
+try{const pn=document.getElementById('pins');if(pn&&S.view==='decide'&&!S.mod&&!document.getElementById('due'))pn.insertAdjacentHTML('beforeend',dueHTML())}catch(e){}
+const staffHome336=staffHome;staffHome=function(){const r=staffHome336();try{const m=document.querySelector('.staffhome');if(m&&!document.getElementById('due'))m.insertAdjacentHTML('beforebegin',dueHTML())}catch(e){}return r};
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-due]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.getAttribute('data-due')==='hide'){S.dueHide=true;const d=document.getElementById('due');if(d)d.remove();return}
+ S.rdOpen=true;view('emergency');const r=document.getElementById('ready');if(r){r.open=true;try{r.scrollIntoView({block:'start'})}catch(x){}}},true);
 /* The first screen is drawn before this section loads; redraw home once so the Recent row or Staff view shows at launch. */
 try{if(staff())document.body.classList.add('staff');if(acked()){if(staff()){if(S.view==='mod'&&S.mod==='calltri'){}else if(STAFF_VIEWS.includes(S.view))view(S.view);else home()}else if(S.view==='decide'&&!S.mod&&!S.q&&recents().length)home()}}catch(e){}
 </script>
