@@ -2,7 +2,7 @@
 # Adapted from google-github-actions/run-gemini-cli examples (pr-review + dispatch),
 # trimmed to review only: no issue triage, no code-writing commands.
 # The review prompt is .gemini/commands/oms-review.toml (Google's pr-review example prompt,
-# unmodified, renamed so the action's built-in gemini-review command can't overwrite it).
+# with tool names fixed for github-mcp-server v0.27, renamed so the action's built-in gemini-review command can't overwrite it).
 #
 # Needs one repository secret: GEMINI_API_KEY (a free Google AI Studio key).
 # Without it, the job exits cleanly and posts nothing.
