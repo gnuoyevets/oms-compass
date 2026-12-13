@@ -1,1 +1,7 @@
 node_modules/
+
+# Gemini CLI (PR review workflow) generated files
+.gemini/settings.json
+.gemini/context.json
+.gemini/telemetry.log
+gha-creds-*.json
