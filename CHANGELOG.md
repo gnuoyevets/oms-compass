@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.38.1 — Dec 13, 2026 (pending Steven's review) — Code fold, no visible change
+## v3.38.1 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026) — Code fold, no visible change
 
 Item 9 of the Dec 13 subtraction list.
 
@@ -10,7 +10,7 @@ Item 9 of the Dec 13 subtraction list.
 - The first screen is drawn once at the end of the last script, after every feature has loaded. Removed the three "drawn before this section loads" catch-up hacks (Recent/Staff redraw, due line, review-queue Settings button).
 - No clinical text, dose, cutoff, patient instruction, storage key or UI change.
 
-## v3.38.0 — Dec 13, 2026 (pending Steven's review) — Streamline: fewer taps, fewer repeats
+## v3.38.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026) — Streamline: fewer taps, fewer repeats
 
 From the Dec 13 subtraction brainstorm; Steven asked for all ten items. The wrapper-layer refactor ships separately.
 
