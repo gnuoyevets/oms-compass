@@ -1,0 +1,108 @@
+# Free AI pull request review with Gemini CLI (Google's run-gemini-cli action).
+# Adapted from google-github-actions/run-gemini-cli examples (pr-review + dispatch),
+# trimmed to review only: no issue triage, no code-writing commands.
+# The review prompt is .gemini/commands/oms-review.toml (Google's pr-review example prompt,
+# with tool names fixed for github-mcp-server v0.27, renamed so the action's built-in gemini-review command can't overwrite it).
+#
+# Needs one repository secret: GEMINI_API_KEY (a free Google AI Studio key).
+# Without it, the job exits cleanly and posts nothing.
+# Reviews are advisory software feedback only; they never establish clinical validity.
+name: 'Gemini review'
+
+on:
+  pull_request:
+    types: ['opened', 'reopened', 'ready_for_review']
+  issue_comment:
+    types: ['created']
+
+concurrency:
+  group: 'gemini-review-${{ github.event.pull_request.number || github.event.issue.number }}'
+  cancel-in-progress: true
+
+permissions:
+  contents: 'read'
+
+jobs:
+  review:
+    # PRs from this repo (not forks), or "@gemini-cli /review" on a PR from the owner or a collaborator.
+    if: |-
+      (
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.fork == false
+      ) || (
+        github.event_name == 'issue_comment' &&
+        github.event.issue.pull_request &&
+        github.event.sender.type == 'User' &&
+        startsWith(github.event.comment.body, '@gemini-cli /review') &&
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+      )
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 10
+    permissions:
+      contents: 'read'
+      issues: 'write'
+      pull-requests: 'write'
+    steps:
+      - name: 'Check for API key'
+        id: 'key'
+        env:
+          GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}'
+        run: |-
+          if [ -n "${GEMINI_API_KEY}" ]; then
+            echo "present=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "::notice::GEMINI_API_KEY secret is not set; skipping Gemini review."
+            echo "present=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: 'Checkout repository'
+        if: "steps.key.outputs.present == 'true'"
+        uses: 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8' # v6
+        with:
+          persist-credentials: 'false'
+
+      - name: 'Prepare prompt context'
+        if: "steps.key.outputs.present == 'true'"
+        env:
+          REPOSITORY: '${{ github.repository }}'
+          PULL_REQUEST_NUMBER: '${{ github.event.pull_request.number || github.event.issue.number }}'
+          COMMENT_BODY: '${{ github.event.comment.body }}'
+        run: |-
+          mkdir -p .gemini
+          ADDITIONAL_CONTEXT="${COMMENT_BODY#@gemini-cli /review}"
+          jq -n \
+            --arg repo "${REPOSITORY}" \
+            --arg pr "${PULL_REQUEST_NUMBER}" \
+            --arg context "${ADDITIONAL_CONTEXT}" \
+            '{repository: $repo, pull_request_number: $pr, additional_context: $context}' > .gemini/context.json
+
+      - name: 'Run Gemini pull request review'
+        if: "steps.key.outputs.present == 'true'"
+        # Advisory only: a free-tier quota or model error must not turn the PR red.
+        continue-on-error: true
+        uses: 'google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489' # v0.1.22
+        env:
+          GEMINI_CLI_TRUST_WORKSPACE: 'true'
+          GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
+          GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}'
+        with:
+          gemini_api_key: '${{ secrets.GEMINI_API_KEY }}'
+          gemini_model: "${{ vars.GEMINI_MODEL || 'gemini-3.5-flash' }}"
+          workflow_name: 'gemini-review'
+          github_pr_number: '${{ github.event.pull_request.number || github.event.issue.number }}'
+          settings: |-
+            {
+              "model": { "maxSessionTurns": 25 },
+              "context": { "fileName": ["AGENTS.md"] },
+              "telemetry": { "enabled": false },
+              "mcpServers": {
+                "github": {
+                  "command": "docker",
+                  "args": ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "ghcr.io/github/github-mcp-server:v0.27.0"],
+                  "includeTools": ["add_comment_to_pending_review", "pull_request_read", "pull_request_review_write"],
+                  "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}" }
+                }
+              },
+              "tools": { "core": [] }
+            }
+          prompt: '/oms-review'
