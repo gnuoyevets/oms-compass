@@ -1601,9 +1601,58 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>[...document.querySelectorAll('#rq .rq-acts button, #rq .sr-row button, #rq input')].every(e=>e.getBoundingClientRect().height>=44)),'Review queue at 320 px: buttons and inputs at least 44 px tall');
   await c43.close()}
 
- console.log('44. v3.37.0 evidence audit — pediatric SOS, prescribing checks, handouts');
- {const c44=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c44.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
-  const p44=await c44.newPage();p44.on('pageerror',e=>{fail++;fails.push('v3.37 pageerror: '+e.message)});await p44.route(/^https?:\/\//,localOnly);await p44.goto(FILE);await p44.waitForSelector('#in-q');const E4=(f,a)=>p44.evaluate(f,a);
+ console.log('44. v3.35.0: office backup and restore');
+ {const fs=require('fs'),os=require('os');const c44=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1,acceptDownloads:true});await c44.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
+  const p=await c44.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.35 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  await X(()=>{LS.set(DL_KEY,JSON.stringify([{t0:Date.now()-864e5,end:Date.now()-864e5+300000,n:6,t911:60000,c:[EMS[0].t]}]));cartSave({items:[{n:'AED pads',x:'2027-01'}],checks:[Date.now()]});const v=rvData();v.by='Office surgeon';v.r[EMS[0].id]={d:Date.now(),by:'Office surgeon',h:rvHash(EMS[0])};rvSave(v);setOwnPh('4015551212');LS.set(AD_KEY+'own','1 Main St, Town, RI');LS.set(SR_KEY,JSON.stringify({t0:1,ev:[[1,'Typed name here']]}));view('emergency');document.getElementById('ready').open=true});
+  ok(await p.locator('[data-bk="save"]').count()===1&&await p.locator('#bk-file').count()===1,'Readiness has Save backup file and Restore from file');
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-bk="save"]')]);ok(/^oms-compass-office-backup-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()),'Backup downloads as a dated .json file');
+  const fp=path.join(os.tmpdir(),'compass-bk-'+Date.now()+'.json');await dl.saveAs(fp);const txt=fs.readFileSync(fp,'utf8'),o=JSON.parse(txt);
+  ok(o.kind==='oms-compass-office-backup'&&o.data.drills.length===1&&o.data.cart.items[0].n==='AED pads'&&o.data.office.phone==='4015551212'&&!/Typed name here/.test(txt),'File holds drills, cart, reviews and office details, never the SOS event log');
+  const p2=await c44.newPage();await p2.route(/^https?:\/\//,localOnly);await p2.goto(FILE);await p2.waitForSelector('#in-q');const Y=(f,a)=>p2.evaluate(f,a);
+  await Y(()=>{localStorage.clear();localStorage.setItem('omsCompassAck','1');cartSave({items:[{n:'Glucose gel',x:''}],checks:[]});view('emergency');document.getElementById('ready').open=true});
+  await p2.setInputFiles('#bk-file',fp);await p2.waitForSelector('#bk-preview');
+  ok(/1 drill, 1 cart item, 1 cart check, 1 SOS review, the office phone, 1 office address/.test(await p2.locator('#bk-preview').innerText()),'Restore previews what the file adds');
+  ok(await Y(()=>drills().length===0),'Nothing is written before Restore is tapped');
+  await p2.click('[data-bk="apply"]');
+  ok(await Y(()=>drills().length===1&&cart().items.length===2&&cart().items.some(i=>i.n==='Glucose gel')&&ownPh()==='4015551212'&&Object.keys(rvData().r).length===1),'Restore merges the records and keeps what the device had');
+  ok(/Restored\. Added:/.test(await p2.locator('#bk-msg').innerText()),'Restore confirms what was added');
+  const bad=JSON.parse(txt);bad.data.cart.items.push({n:'Bring chart for patient Doe',x:''});const bp=fp.replace('.json','-phi.json');fs.writeFileSync(bp,JSON.stringify(bad));
+  await Y(()=>{document.getElementById('ready').open=true});await p2.setInputFiles('#bk-file',bp);await p2.waitForFunction(()=>/Blocked/.test(document.getElementById('bk-msg').textContent));
+  ok(await p2.locator('#bk-preview').count()===0&&await Y(()=>!cart().items.some(i=>/Doe/.test(i.n))),'A file with a patient detail is blocked and nothing is written');
+  const ex=JSON.parse(txt);ex.data.patients=[{n:'x'}];const ep=fp.replace('.json','-x.json');fs.writeFileSync(ep,JSON.stringify(ex));
+  await p2.setInputFiles('#bk-file',ep);await p2.waitForFunction(()=>/never has/.test(document.getElementById('bk-msg').textContent));ok(true,'A file with unknown fields is rejected');
+  await X(()=>{cartSave({items:[{n:'Mrs. Smith kit',x:''}],checks:[]});view('emergency');document.getElementById('ready').open=true});await p.click('[data-bk="save"]');
+  ok(/Not saved:/.test(await p.locator('#bk-msg').innerText()),'Backup refuses to save typed text that looks like a patient detail');
+  ok(await Y(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_drill_log','oms_compass_cart','oms_compass_sos_review','compass-office-ph','oms_compass_addr_own','oms_compass_site'].includes(k))),'Restore writes only allowlisted device keys');
+  await p2.setViewportSize({width:320,height:640});await Y(()=>{view('emergency');document.getElementById('ready').open=true});
+  ok(await Y(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&[...document.querySelectorAll('[data-bk], .bk-pick')].every(e=>e.getBoundingClientRect().height>=44)),'Backup controls at 320 px: no sideways scroll, 44 px targets');
+  [fp,bp,ep].forEach(f=>{try{fs.unlinkSync(f)}catch(e){}});await c44.close()}
+
+ console.log('45. v3.36.0: readiness due line on Home');
+ {const c45=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c45.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
+  const p=await c45.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.36 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  ok(await p.locator('#due').count()===0,'No due line for an office with no readiness records');
+  await X(()=>{cartSave({items:[{n:'Epinephrine',x:'2000-01'}],checks:[]});LS.set(DL_KEY,JSON.stringify([{t0:Date.now()-45*864e5,end:Date.now()-45*864e5+60000,n:3,c:[]}]))});
+  await p.reload();await p.waitForSelector('#in-q');
+  ok(await p.locator('#due').count()===1&&/1 cart item expired · last drill 45 days ago/.test(await p.locator('#due').innerText()),'Due line shows at launch with what is due');
+  ok(await X(()=>{const d=document.getElementById('due'),q=document.querySelector('.srch'),pins=document.querySelector('.pins');return !!(q.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(pins.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING)}),'Due line sits below search and the pinned row (not in the fast path)');
+  await p.fill('#in-q','INR');ok(!(await p.locator('#due').isVisible()),'Due line hides while searching');await p.fill('#in-q','');
+  await X(()=>home());await p.click('[data-due="go"]');
+  ok(await X(()=>S.view==='emergency'&&document.getElementById('ready').open),'Tapping it opens SOS with Readiness open');
+  await X(()=>home());await p.click('[data-due="hide"]');ok(await p.locator('#due').count()===0,'Not now hides it');
+  await X(()=>home());ok(await p.locator('#due').count()===0,'Stays hidden for this session');
+  ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_cart','oms_compass_drill_log','oms_compass_recents'].includes(k))),'Not now stores nothing');
+  await p.reload();await p.waitForSelector('#in-q');ok(await p.locator('#due').count()===1,'Shows again after the app is reopened');
+  await X(()=>{LS.set('oms_compass_staff','1');home()});ok(await p.locator('#due').count()===1,'Staff view Home shows the due line too');await X(()=>{LS.set('oms_compass_staff',null);home()});
+  await X(()=>{cartSave({items:[{n:'Epinephrine',x:ymNow(6)}],checks:[]});LS.set(DL_KEY,JSON.stringify([{t0:Date.now()-2*864e5,end:Date.now()-2*864e5+60000,n:3,c:[]}]));home()});
+  ok(await p.locator('#due').count()===0,'Due line disappears once nothing is due');
+  await X(()=>{cartSave({items:[{n:'A very long crash cart item name that wraps',x:'2000-01'}],checks:[]});home()});await p.setViewportSize({width:320,height:640});await X(()=>home());
+  ok(await X(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&[...document.querySelectorAll('#due button')].every(b=>b.getBoundingClientRect().height>=44)),'Due line at 320 px: no sideways scroll, 44 px targets');
+  await c45.close()}
+ console.log('46. v3.37.0 evidence audit — pediatric SOS, prescribing checks, handouts');
+ {const c46=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c46.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
+  const p44=await c46.newPage();p44.on('pageerror',e=>{fail++;fails.push('v3.37 pageerror: '+e.message)});await p44.route(/^https?:\/\//,localOnly);await p44.goto(FILE);await p44.waitForSelector('#in-q');const E4=(f,a)=>p44.evaluate(f,a);
  {const x=await E4(()=>{const r={};const txt=id=>{const e=EMS.find(e=>e.id===id);return pedCard(e).replace(/<[^>]+>/g,'')};
    newPatient();S.draftMode=true;S.pf.age='10';S.wt=40;r.kid40=sosKid();
    newPatient();S.draftMode=true;S.pf.age='9';S.wt=35;r.an=txt('anaph');
@@ -1625,7 +1674,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(/tramadol/.test(x.tca.act),'TCA/triptan: no tramadol');
   ok(x.unk.d!=='proceed','Unanswered MAOI/TCA questions never resolve to Proceed')}
  ok(await E4(()=>{const a=HO.find(h=>h.id==='arch');return (JSON.stringify(a).match(/911/g)||[]).length>=4&&HO_ICON.arch.includes('🚑')}),'Full-arch handout has a 911 line in all four languages');
-  await c44.close()}
+  await c46.close()}
 
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  

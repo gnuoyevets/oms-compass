@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.37.0 — Dec 13, 2026 (pending Steven's review; not approved) — Evidence audit fixes
+## v3.37.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026, with threshold changes removed) — Evidence audit fixes
 
 From the Dec 13 evidence audit (private artifact "OMS Compass evidence audit"). Steven chose: all S1 items, all S2 items, and his six judgment calls (DOAC split shown, prosthetic-joint immunocompromised note, articaine label note, adult sedation 13+ (the sedation card already gates at 13), TXA one 5% strength; ibuprofen handout wording goes in a later handout PR). Every change cites a primary source re-opened on Dec 13, 2026 unless tagged [verify].
 
@@ -33,6 +33,25 @@ From the Dec 13 evidence audit (private artifact "OMS Compass evidence audit"). 
 **Not changed (no primary source opened or already decided):** cuffed ETT formula, WPW pearl, Gvoke glucagon cut-off, nasal seizure products, Ryanodex (removed earlier as not stocked), canthotomy window, nerve-injury timelines, chemotherapy count thresholds.
 
 **Tests.** `node tests/preflight.cjs` passes; browser suite section for the new pediatric SOS and prescribing checks added. Software checks only; they do not establish clinical validity.
+## v3.36.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; no clinical content added or changed) — Readiness due line on Home
+
+Top pick #3 from the Dec 13 brainstorm (Steven approved building it). The readiness records get used without anyone opening Readiness.
+- **When it shows.** Only when something the office already tracks is due: a cart item **expired** or **expiring this month** (items without a month and next month's do not trigger it), the **last logged drill more than 30 days ago**, or an SOS protocol review **overdue** or **reset by a card update**. No records, no line.
+- **Where.** Home, below the pinned row (and on Staff view Home); hidden while searching. Never above search or the pins, so the 30-second path is unchanged. One tap opens SOS with Readiness open. **Not now** hides it until the app is reopened (memory only, nothing stored).
+- **Cost.** Reads the device's cart and drill records (well under 1 ms); the SOS review check runs only when reviews exist. No redraw of Home at launch.
+- **Tests.** Node (5): empty for an office with no records; cart, drill and review thresholds; Not now stores nothing. Browser (section 45): shows at launch, placement below search and pins, hidden while searching, opens Readiness, Not now for the session, back after reopening, Staff view, gone when nothing is due, 320 px and 44 px.
+- **Also:** Home top bar at phones ≤400 px puts Offline Ready on its own line, so DRAFT · version is never cut off at 320 px once the app is installed (found by the new 320 px check).
+- **Thresholds:** 30-day drill interval; cart trigger at expired + this month. Steven, Dec 13, 2026: merge with these defaults (no further threshold review).
+
+## v3.35.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; no clinical content added or changed) — Office backup and restore
+
+Top pick #2 from the Dec 13 brainstorm (Steven approved building it). A lost or new phone no longer wipes the office's binder trail.
+- **Where.** SOS › Readiness (collapsed) › **Backup · this office's records**: **Save backup file** and **Restore from file**. Not on the 30-second path.
+- **What the file holds.** Drill logbook, crash-cart items and checks, SOS protocol reviews, clinical review decisions, and the office's 911 address(es), site and call-back phone. Never: the SOS event log (typed entries could hold a name), recents, switches or anything clinical. JSON, named `oms-compass-office-backup-YYYY-MM-DD.json`.
+- **No-PHI check.** Restore parses the whole file before writing anything. Unknown fields, wrong types, oversize values, unknown SOS card ids or non-Compass files are rejected. Typed text (cart items, reviewer names, edit notes) that mentions patient/pt/DOB/MRN/chart/SSN/birth, a name with Mr/Mrs/Ms, a calendar date, an SSN pattern, an email or a 7+ digit number blocks the file. Save is refused by the same screen. Deliberately broad: a false alarm costs one edit.
+- **Merge, never erase.** A preview lists what the file adds; **Restore these records** adds new drills, cart items and checks, keeps the newer of two reviews or decisions, and fills office phone/address only where this phone has none.
+- **Tests.** Node: screen flags patient-like text and passes office items; strict parse rejects other files, extra fields and patient details; merge keeps device records; the SOS event log is never in the file. Browser (section 44): download, round trip to a second page, preview before write, merge, PHI-blocked and unknown-field files write nothing, save refused on patient-like text, allowlisted keys only, 320 px and 44 px targets.
+- **Storage:** no new keys; restore writes only the existing allowlisted ones.
 
 ## v3.34.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; no clinical content added or changed) — Clinical review queue
 
