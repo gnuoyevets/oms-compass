@@ -1,0 +1,22 @@
+# Gemini Code Assist on GitHub — repository settings.
+# Schema: https://docs.cloud.google.com/gemini/docs/code-review/customize-repo-review
+# (checked Dec 13, 2026; page last updated Dec 10, 2026).
+# Review rules for this repo live in .gemini/styleguide.md.
+
+have_fun: false
+
+ignore_patterns:
+  - "handouts/qr/*.pdf"
+  - "*.png"
+
+code_review:
+  disable: false
+  # Comment on MEDIUM, HIGH and CRITICAL findings; skip LOW (style nits).
+  comment_severity_threshold: MEDIUM
+  max_review_comments: -1
+  pull_request_opened:
+    help: false
+    summary: true
+    code_review: true
+    # Claude opens PRs as drafts first, so review drafts too.
+    include_drafts: true
