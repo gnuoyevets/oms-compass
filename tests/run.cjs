@@ -1591,7 +1591,8 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>!window.__xss&&!('bogus' in rqData().r)),'Reviewer text is escaped; malformed decisions are ignored');
   await X(()=>{LS.set('oms_compass_staff','1');view('review')});ok(await p.locator('#rq').count()===0,'Staff view cannot open the review queue');await X(()=>LS.set('oms_compass_staff',null));
   await p.setViewportSize({width:320,height:640});await X(()=>{view('review');S.rqF='all';rqRender();document.querySelectorAll('details.rq-area').forEach(d=>d.open=true)});
-  ok(await X(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'Review queue at 320 px: no sideways scroll');
+  {const w=await X(()=>{const W=document.documentElement.clientWidth;return document.documentElement.scrollWidth<=W+1?'':[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>W+1).slice(0,4).map(e=>e.tagName+'.'+e.className+' '+Math.round(e.getBoundingClientRect().right)+': '+e.textContent.slice(0,40)).join(' | ')});
+  ok(!w,'Review queue at 320 px: no sideways scroll'+(w?' (wide: '+w+')':''))}
   ok(await X(()=>[...document.querySelectorAll('#rq .rq-acts button, #rq .sr-row button, #rq input')].every(e=>e.getBoundingClientRect().height>=44)),'Review queue at 320 px: buttons and inputs at least 44 px tall');
   await c43.close()}
 
