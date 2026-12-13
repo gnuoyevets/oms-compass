@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.35.0 — Dec 13, 2026 (pending Steven's review; no clinical content added or changed) — Office backup and restore
+## v3.35.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; no clinical content added or changed) — Office backup and restore
 
 Top pick #2 from the Dec 13 brainstorm (Steven approved building it). A lost or new phone no longer wipes the office's binder trail.
 - **Where.** SOS › Readiness (collapsed) › **Backup · this office's records**: **Save backup file** and **Restore from file**. Not on the 30-second path.
