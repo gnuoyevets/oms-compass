@@ -1627,6 +1627,28 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await Y(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&[...document.querySelectorAll('[data-bk], .bk-pick')].every(e=>e.getBoundingClientRect().height>=44)),'Backup controls at 320 px: no sideways scroll, 44 px targets');
   [fp,bp,ep].forEach(f=>{try{fs.unlinkSync(f)}catch(e){}});await c44.close()}
 
+ console.log('45. v3.36.0: readiness due line on Home');
+ {const c45=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c45.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
+  const p=await c45.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.36 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  ok(await p.locator('#due').count()===0,'No due line for an office with no readiness records');
+  await X(()=>{cartSave({items:[{n:'Epinephrine',x:'2000-01'}],checks:[]});LS.set(DL_KEY,JSON.stringify([{t0:Date.now()-45*864e5,end:Date.now()-45*864e5+60000,n:3,c:[]}]))});
+  await p.reload();await p.waitForSelector('#in-q');
+  ok(await p.locator('#due').count()===1&&/1 cart item expired · last drill 45 days ago/.test(await p.locator('#due').innerText()),'Due line shows at launch with what is due');
+  ok(await X(()=>{const d=document.getElementById('due'),q=document.querySelector('.srch'),pins=document.querySelector('.pins');return !!(q.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(pins.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING)}),'Due line sits below search and the pinned row (not in the fast path)');
+  await p.fill('#in-q','INR');ok(!(await p.locator('#due').isVisible()),'Due line hides while searching');await p.fill('#in-q','');
+  await X(()=>home());await p.click('[data-due="go"]');
+  ok(await X(()=>S.view==='emergency'&&document.getElementById('ready').open),'Tapping it opens SOS with Readiness open');
+  await X(()=>home());await p.click('[data-due="hide"]');ok(await p.locator('#due').count()===0,'Not now hides it');
+  await X(()=>home());ok(await p.locator('#due').count()===0,'Stays hidden for this session');
+  ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_cart','oms_compass_drill_log','oms_compass_recents'].includes(k))),'Not now stores nothing');
+  await p.reload();await p.waitForSelector('#in-q');ok(await p.locator('#due').count()===1,'Shows again after the app is reopened');
+  await X(()=>{LS.set('oms_compass_staff','1');home()});ok(await p.locator('#due').count()===1,'Staff view Home shows the due line too');await X(()=>{LS.set('oms_compass_staff',null);home()});
+  await X(()=>{cartSave({items:[{n:'Epinephrine',x:ymNow(6)}],checks:[]});LS.set(DL_KEY,JSON.stringify([{t0:Date.now()-2*864e5,end:Date.now()-2*864e5+60000,n:3,c:[]}]));home()});
+  ok(await p.locator('#due').count()===0,'Due line disappears once nothing is due');
+  await X(()=>{cartSave({items:[{n:'A very long crash cart item name that wraps',x:'2000-01'}],checks:[]});home()});await p.setViewportSize({width:320,height:640});await X(()=>home());
+  ok(await X(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&[...document.querySelectorAll('#due button')].every(b=>b.getBoundingClientRect().height>=44)),'Due line at 320 px: no sideways scroll, 44 px targets');
+  await c45.close()}
+
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}
