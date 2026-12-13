@@ -2,6 +2,37 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.37.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026, with threshold changes removed) — Evidence audit fixes
+
+From the Dec 13 evidence audit (private artifact "OMS Compass evidence audit"). Steven chose: all S1 items, all S2 items, and his six judgment calls (DOAC split shown, prosthetic-joint immunocompromised note, articaine label note, adult sedation 13+ (the sedation card already gates at 13), TXA one 5% strength; ibuprofen handout wording goes in a later handout PR). Every change cites a primary source re-opened on Dec 13, 2026 unless tagged [verify].
+
+**Safety-critical (S1)**
+- SOS Anaphylaxis, child: repeat IM epinephrine max **0.3 mg** (AAAAI/ACAAI 2023 parameter: 0.01 mg/kg, max 0.3 mg children and teenagers). The adult 5–20 mcg/min infusion is hidden for children (weight-based infusion left to EMS/hospital). Glucagon for β-blocker patients: **20–30 mcg/kg IV, max 1 mg** (AHA 2025 Part 10). Pediatric bronchospasm card uses the same 0.3 mg cap.
+- SOS Dropped object: infants (age <1) get **5 back blows alternating with 5 chest thrusts, no abdominal thrusts** (AHA 2025 infant FBAO algorithm). A child with no age entered sees both lines.
+- Full-arch patient handout: added the 911 line (reuses the infection FAQ's existing wording in all four languages); 🚑 icon added.
+- Post-op prescribing check: new questions for MAOIs (tramadol contraindicated, label §4) and tricyclics/triptans (§5.9–5.10); lithium now warns against metronidazole (lithium label Table 4) and tramadol (§5.6).
+
+**Important (S2)**
+- Pre-op: Bridging criteria widened to CHEST 2022 Table 2. US DOAC option (CHEST 2022: hold day −1, restart day +1 for low/moderate risk; 2024 AHA/ACC places complex dental there) shown beside the SDCEP one-dose retime; Author protocol unchanged.
+- Endocarditis: ventricular assist device added to the high-risk question (ESC 2023 Class I). Prosthetic joints: severely immunocompromised = "may be appropriate" (AAOS AUC 06/06/2025); the orthopedic surgeon prescribes; 3-month delay is opinion (ADA CSA, JADA Apr 2026).
+- Sedation card (Author): ASA III midazolam start ≤1.5 mg over ≥2 min, ≥50% less with other CNS depressants; ASA I–II note ≤2.5 mg (midazolam label). Continuous ECG for deep sedation.
+- Local anesthetic: reduce maximums when sedating (AAPD); articaine label has no absolute total.
+- Methylene blue: 1 mg/kg over 5–30 min, repeat after 1 h if MetHb >30%; boxed serotonin warning; G6PD contraindication (ProvayBlue label 2024).
+- SGLT2: bexagliflozin and sotagliflozin now reach the hold logic (both labels: withhold ≥3 days).
+- Radiation + chemotherapy: the chemotherapy answer no longer hides the radiation (≥50 Gy) advice.
+- NSAID avoid-list adds heart failure or cirrhosis [verify].
+- Bleeding: one TXA strength (5%, pharmacy-compounded); post-op bleed labs split warfarin INR vs DOAC; hemophilia cites WFH 2020 3rd ed., adds PSA block, antifibrinolytic dose per hemophilia center [verify].
+- Antibiotics: moxifloxacin boxed-warning caveat (FDA 2016/2018); deep-neck ceftriaxone 2 g q12h and meropenem 2 g q8h tagged [verify] (CNS-level doses).
+- Call triage: bleeding with fainting, dizziness on standing or clammy skin → 911.
+- SOS Seizure under 13 kg: intranasal midazolam 0.2 mg/kg, max 10 mg (AES 2016), replacing an unsourced IM figure.
+- Ref: IM succinylcholine max 150 mg; frontalis ≥2 cm above the brow (Botox label). Denosumab timing now cites AAOMS 2022 directly.
+- Pediatric amiodarone "max 150 mg later doses" checked against the AHA 2025 PALS algorithm: correct, unchanged.
+
+**Threshold changes left out at Steven's request (Dec 13):** 2024 AHA/ACC deferral windows, condylar angle ≥10°, pediatric lockout 13, LA caps and 1.8 mL carps, renal amoxicillin/tramadol table.
+
+**Not changed (no primary source opened or already decided):** cuffed ETT formula, WPW pearl, Gvoke glucagon cut-off, nasal seizure products, Ryanodex (removed earlier as not stocked), canthotomy window, nerve-injury timelines, chemotherapy count thresholds.
+
+**Tests.** `node tests/preflight.cjs` passes; browser suite section for the new pediatric SOS and prescribing checks added. Software checks only; they do not establish clinical validity.
 ## v3.36.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; no clinical content added or changed) — Readiness due line on Home
 
 Top pick #3 from the Dec 13 brainstorm (Steven approved building it). The readiness records get used without anyone opening Readiness.
