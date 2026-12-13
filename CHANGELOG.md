@@ -4,8 +4,8 @@ Newest first. Every change is reviewed by Steven before publishing. The app show
 
 ## v3.33.1 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; no clinical content changed) — Back keeps the right address
 
-
 - Codex review of PR 43 (P2): system back inside a decision re-armed history with the restored previous-tab URL, so a reload could open that tab instead of the visible decision. History is now re-armed with the visible screen's own hash.
+
 ## v3.33.0 — Dec 10, 2026 (merge approved by Steven Dec 10, 2026; no clinical content added) — Yearly SOS protocol review sign-off
 
 Roadmap phase 1 (readiness wedge), annual "protocol reviewed by" attestation per SOS card. Design choices confirmed by Steven Dec 10, 2026: keep the 30-day due-soon warning, no "Mark all" shortcut, reset a review when the card's text changes.
