@@ -4,7 +4,7 @@ Offline web app version of OMS Compass. This repo is the canonical copy; the "OM
 
 Clinical information stays in memory and is lost on reload. Saved on the device (v3.26.0): settings, the recent-module list, the staff-view switch, a typed office address, and the SOS event log until it is cleared. v3.23.0 added audit corrections and a draft gate for source-unverified content; its consultation workspace was removed in v3.23.1.
 
-See [IMPLEMENTATION-REVIEW.md](IMPLEMENTATION-REVIEW.md) for corrections, feature preservation, source limits and remaining clinical review (the every-node audit ledger is kept privately). Software checks do not establish clinical validity.
+See [docs/reviews/IMPLEMENTATION-REVIEW.md](docs/reviews/IMPLEMENTATION-REVIEW.md) for corrections, feature preservation, source limits and remaining clinical review (the every-node audit ledger is kept privately). Software checks do not establish clinical validity.
 
 ## Files
 - `index.html` — the app
@@ -18,35 +18,25 @@ See [IMPLEMENTATION-REVIEW.md](IMPLEMENTATION-REVIEW.md) for corrections, featur
 - `tests/run.cjs` — automated checks (software behavior, not clinical validation). Run: `npm i -D playwright && npx playwright install chromium && node tests/run.cjs`
 - `tests/graph.cjs` — all graph paths/Unknown stops, audit regressions, draft gate and v3.22.0 feature-preservation checks (no dependencies)
 
-## Publish (GitHub Pages, free)
-1. Sign in at github.com and create a repo named `oms-compass`.
-2. Choose **Add file → Upload files** and drop in every file from this folder.
-3. Open **Settings → Pages**. Set Source to `main` branch, root folder. Save.
-4. Wait 1–2 minutes. The site appears at `https://<username>.github.io/oms-compass/`.
-
-Note: a public repo makes the site public. It contains no patient data.
+## Publish
+GitHub Pages serves `main` from the repo root at https://gnuoyevets.github.io/oms-compass/. Every change goes through a pull request; see AGENTS.md §3 for version sync and pre-flight. A public repo makes the site public; it contains no patient data.
 
 ## Install on iPhone
 1. Open the site in **Safari**.
 2. Tap **Share → Add to Home Screen → Add**.
 3. Open it once while online so it caches for offline use.
 
-## Update later
-1. Replace `index.html` with the new version.
-2. In `sw.js`, change `VERSION` (e.g., `compass-2026-11-01a`).
-3. Upload both. Phones refresh on the next open while online.
-
 ## Validation
 
 Run `node tests/preflight.cjs` for a single-command preflight check (version sync across `index.html`, `sw.js`, and `CHANGELOG.md`, Service Worker asset checks, plus all five dependency-free suites). Contributor and AI safety rules live in `AGENTS.md`.
-See `RECONCILIATION-REVIEW.md` for scope, source checks and limitations.
+See `docs/reviews/RECONCILIATION-REVIEW.md` for scope, source checks and limitations.
 The existing browser suite remains `node tests/run.cjs` (requires Playwright Chromium).
 Pull requests also get advisory AI reviews (Gemini CLI via `.github/workflows/gemini-review.yml`; comment `@gemini-cli /review` to re-run). AI reviews are software feedback only.
 Software tests do not establish clinical validity.
 
 ## v3.16.0 clinical workflow repair
 
-See `CLINICAL-WORKFLOW-REVIEW.md` for the approved changes, primary sources and validation. Run `node tests/clinical-workflow.cjs` in addition to the existing suites. Set `COMPASS_REVIEW_OUTPUT` to an artifact directory to save the two mobile review screenshots during the browser suite. No patient data is included.
+See `docs/reviews/CLINICAL-WORKFLOW-REVIEW.md` for the approved changes, primary sources and validation. Run `node tests/clinical-workflow.cjs` in addition to the existing suites. Set `COMPASS_REVIEW_OUTPUT` to an artifact directory to save the two mobile review screenshots during the browser suite. No patient data is included.
 
 ## v3.28.0 patient journey (v2, draft)
 
