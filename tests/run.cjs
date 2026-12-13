@@ -279,10 +279,10 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  const calcTxt=await page.locator('#vbody').innerText();
  ok(!/Precedex|Ketamine|Midazolam|Propofol|Glycopyrrolate/.test(calcTxt.replace(/Adult non-pump IV sedation protocol[^.]*\./,'')),'Age 10: no adult sedation drug rows on Calc');
  ok(await E(page,()=>document.activeElement&&document.activeElement.id==='in-age'),'Typing age keeps the field focused');
- ok(/300 mg \(cap\)\s+8\.8\b/.test(calcTxt)&&/AAPD/.test(calcTxt),'Age 10: LA maximum uses AAPD mg/kg and the AAPD 300 mg cap (lidocaine 300 mg = 8.8 carps at 70 kg)');
+ ok(/300 mg \(cap\)\s+8\.3\b/.test(calcTxt)&&/AAPD/.test(calcTxt),'Age 10: LA maximum uses AAPD mg/kg and the 300 mg label cap (lidocaine 300 mg = 8.3 × 1.8 mL carps at 70 kg)');
  ok(/110 mL\/h/.test(await page.locator('#mfluid').textContent()),'Age 10: 4-2-1 fluids still calculated');
  await page.click('[data-view="emergency"]');ok(await page.locator('#peds-sos').count()===1&&await page.locator('details.em').count()===await E(page,()=>EMS.length),'Age 10: SOS active with pediatric banner');
- ok(/0\.5 mg/.test(await E(page,()=>EMS.find(e=>e.id==='anaph').steps().join(' '))),'SOS anaphylaxis repeat dose scales (0.01 mg/kg, max 0.5)');
+ ok(/0\.3 mg/.test(await E(page,()=>EMS.find(e=>e.id==='anaph').steps().join(' '))),'SOS anaphylaxis repeat dose scales (0.01 mg/kg; child max 0.3 mg)');
  await E(page,()=>open('sed'));ok(await page.locator('#adult-sedation-gate').count()===1&&await page.locator('.cur').count()===0,'Age 10: Office sedation screen locked out');
  const lk=await E(page,()=>{const r=[];newPatient();S.draftMode=true;S.wt=35;r.push(pedsLock());S.pf.age='14';r.push(pedsLock());delete S.pf.age;S.wt=45;r.push(pedsLock());S.pf.age='11';r.push(pedsLock());newPatient();S.draftMode=true;return r});
  ok(JSON.stringify(lk)==='[true,false,false,true]','Lockout trigger: no age & <40 kg → on; age 14 → off; 45 kg → off; age 11 → on');
@@ -314,13 +314,13 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  const note=await E(page,()=>{newPatient();S.draftMode=true;S.asmt=['doac','renal'];Object.assign(S.pf,{age:'72',proc:'high',doacAg:'api',ap:'n'});S.wt=70;S.ans.preop={a:false,b:false,c:true};const t=asmtText();newPatient();S.draftMode=true;return t});
  const heads=['HISTORY:','FINDINGS & RISK:','ANESTHESIA & LIMITS:','PLAN & ALERTS:'],pos=heads.map(h=>note.indexOf('\n'+h));
  ok(pos.every(p=>p>0)&&pos.every((p,i)=>!i||p>pos[i-1]),'Note has the four headers in order');
- ok(/Lidocaine 2% \+ epi: 490 mg = 14\.4 carpules/.test(note)&&/Articaine 4% \+ epi: 490 mg = 7\.2 carpules/.test(note),'Note has calculated LA cartridge limits');
+ ok(/Lidocaine 2% \+ epi: 490 mg = 13\.6 carpules/.test(note)&&/Articaine 4% \+ epi: 490 mg = 6\.8 carpules/.test(note),'Note has calculated LA cartridge limits');
  ok(/ALERT - NSAID \/ anticoagulant conflict: avoid NSAIDs/.test(note),'Note has the NSAID–anticoagulant alert');
  ok(/Age: 72 y; Weight: 70 kg \(154 lb\)/.test(note)&&/Pre-op screen: /.test(note),'Note history has age, both weights and pre-op screen answers');
  ok(/^[\x09\x0a\x20-\x7e]*$/.test(note),'Note is plain ASCII (pastes cleanly into Dentrix/Epic)');
  ok(!/\d{1,2}\/\d{1,2}\/\d{2,4}/.test(note),'Note has no dates');
  const kidNote=await E(page,()=>{newPatient();S.draftMode=true;S.pf.age='9';S.wt=30;const t=asmtText();newPatient();S.draftMode=true;return t});
- ok(/PEDIATRIC LOCKOUT/.test(kidNote)&&/Lidocaine 2% \+ epi: 132 mg = 3\.8 carpules/.test(kidNote)&&/Articaine 4% \+ epi: 210 mg/.test(kidNote),'Pediatric note: lockout line and AAPD-scaled LA (lidocaine 4.4 mg/kg)');
+ ok(/PEDIATRIC LOCKOUT/.test(kidNote)&&/Lidocaine 2% \+ epi: 132 mg = 3\.6 carpules/.test(kidNote)&&/Articaine 4% \+ epi: 210 mg/.test(kidNote),'Pediatric note: lockout line and AAPD-scaled LA (lidocaine 4.4 mg/kg)');
  await E(page,()=>{newPatient();S.draftMode=true;S.pf.age='50';S.wt=70;S.atab='find';asmtView()});ok(await page.locator('[data-acopy]').count()===1,'Copy button available with context only (no findings)');
  // Gate 5: no regression + privacy
  await E(page,()=>{newPatient();S.draftMode=true;S.pf.age='10';S.wt=30;S.wtIn={src:'lb',raw:'66'};home()});
@@ -459,7 +459,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  ok(/>70 kg/.test(d.lipNo),'LAST without weight shows both rules');
  ok(/2 mg/.test(d.mz10)&&!/5 mg/.test(d.mz10),'IM midazolam 10 kg = 0.2 mg/kg (got '+d.mz10+')');
  ok(/5 mg IM/.test(d.mz30),'IM midazolam 30 kg = 5 mg');
- ok(d.la16['Lidocaine 2% + epi']===300&&d.la16['Mepivacaine 3% plain']===300&&d.la16['Articaine 4% + epi']===500,'Under 18: AAPD caps 300/300/500 mg');
+ ok(d.la16['Lidocaine 2% + epi']===300&&d.la16['Mepivacaine 3% plain']===270&&d.la16['Articaine 4% + epi']===500,'Under 18: label caps 300/270/500 mg');
  ok(d.la40['Lidocaine 2% + epi']===500&&d.la40['Mepivacaine 3% plain']===400,'Adult caps unchanged');
  const fpairs=[['hemophilia','bleeddx'],['von Willebrand','bleeddx'],['TAVR','ie'],['prosthetic joint','ie'],['pacemaker','cied'],['ICD','cied'],['Suboxone','bupe'],['Sublocade','bupe'],['amitriptyline','epix'],['propranolol','epix'],['cocaine','epix'],['tacrolimus','tx'],['kidney transplant','tx']];
  for(const [q,id] of fpairs)ok((await E(page,q=>findHits(q).map(h=>h.f.id),q)).includes(id),`“${q}” finds ${id}`);
@@ -774,7 +774,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p.fill('#in-wtt','70');
   ok(await X(()=>document.activeElement&&document.activeElement.id==='in-wtt'),'Typing weight keeps focus');
   const la=await p.locator('#today-la').innerText();
-  ok(/Lidocaine 2% \+ epi: 490 mg · 14\.4 carps/.test(la),'70 kg lidocaine maximum matches Calc (490 mg, 14.4 carps)');
+  ok(/Lidocaine 2% \+ epi: 490 mg · 13\.6 carps/.test(la),'70 kg lidocaine maximum matches Calc (490 mg, 13.6 × 1.8 mL carps)');
   ok(await X(()=>{view('calc');const t=document.body.innerText;S.mod=null;return /490 mg/.test(t)}),'Calc shows the same weight-based maximum');
   await X(()=>open('preop'));
   await p.click('[data-tasa="2"]');
@@ -983,9 +983,11 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   m=await plan(['rxint','bupe'],{rxLi:'y'});
   ok(m.sup.some(t=>/ibuprofen/.test(t))&&m.od==='investigate','Lithium suppresses routine ibuprofen advice from another finding and raises a conflict');
   m=await plan(['rxint'],{rxSsri:'y'});
-  ok(/no tramadol/.test(m.P[0].act)&&m.P[0].steps.some(t=>/Not checked: lithium, methotrexate/.test(t)),'SSRI: no tramadol; unanswered drugs listed as not checked');
+  ok(/no tramadol/.test(m.P[0].act)&&m.P[0].steps.some(t=>/Not checked: MAOI, TCA or triptan, lithium, methotrexate/.test(t)),'SSRI: no tramadol; unanswered drugs listed as not checked');
+  m=await plan(['rxint'],{rxSsri:'n',rxMaoi:'n',rxSer:'n',rxLi:'n',rxMtx:'n'});
+  ok(m.od==='proceed'&&!m.prov,'Prescribing check answered No to all five resolves');
   m=await plan(['rxint'],{rxSsri:'n',rxLi:'n',rxMtx:'n'});
-  ok(m.od==='proceed'&&!m.prov,'Prescribing check answered No to all three resolves');
+  ok(m.od!=='proceed','MAOI and TCA/triptan unanswered: not Proceed');
   ok(await X(()=>{newPatient();S.draftMode=true;S.asmt=['rxint'];S.pf={age:'40',rxLi:'y'};const r=patientMedicationRisk();S.pf={age:'40',rxSsri:'n',rxLi:'n',rxMtx:'n'};const r2=patientMedicationRisk();return r.nsaid&&r.withhold&&!r2.nsaid}),'Lithium on the prescribing check withholds NSAID dosing from patient handouts; all-No does not');
   m=await plan(['rxint'],{});
   ok(m.od==='investigate'&&m.prov,'Post-op check with nothing answered stays unresolved');
@@ -1598,6 +1600,32 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(!w,'Review queue at 320 px: no sideways scroll'+(w?' (wide: '+w+')':''))}
   ok(await X(()=>[...document.querySelectorAll('#rq .rq-acts button, #rq .sr-row button, #rq input')].every(e=>e.getBoundingClientRect().height>=44)),'Review queue at 320 px: buttons and inputs at least 44 px tall');
   await c43.close()}
+
+ console.log('44. v3.36.0 evidence audit — pediatric SOS, prescribing checks, handouts');
+ {const c44=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c44.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
+  const p44=await c44.newPage();p44.on('pageerror',e=>{fail++;fails.push('v3.36 pageerror: '+e.message)});await p44.route(/^https?:\/\//,localOnly);await p44.goto(FILE);await p44.waitForSelector('#in-q');const E4=(f,a)=>p44.evaluate(f,a);
+ {const x=await E4(()=>{const r={};const txt=id=>{const e=EMS.find(e=>e.id===id);return pedCard(e).replace(/<[^>]+>/g,'')};
+   newPatient();S.draftMode=true;S.pf.age='10';S.wt=40;r.kid40=sosKid();
+   newPatient();S.draftMode=true;S.pf.age='9';S.wt=35;r.an=txt('anaph');
+   newPatient();S.draftMode=true;S.pf.age='0';S.wt=8;r.inf=txt('fba');r.sz=EMS.find(e=>e.id==='seizure').steps().join(' ').replace(/<[^>]+>/g,'');
+   newPatient();S.draftMode=true;S.pf.age='40';S.wt=80;r.adA=EMS.find(e=>e.id==='anaph').steps().join(' ');r.adF=EMS.find(e=>e.id==='fba').steps().join(' ');
+   newPatient();S.draftMode=true;return r});
+  ok(/0\.3 mg \(max\)/.test(x.an)&&/0\.3 mL IM/.test(x.an)&&!/0\.35/.test(x.an),'Child 35 kg: repeat IM epinephrine capped at 0.3 mg / 0.3 mL');
+  ok(!/5–20 mcg\/min/.test(x.an)&&/weight-based/.test(x.an),'Child: adult epinephrine infusion not shown');
+  ok(/0\.7–1 mg/.test(x.an)&&!/1–5 mg IV/.test(x.an),'Child 35 kg: glucagon 20–30 mcg/kg (0.7–1 mg), no adult 1–5 mg');
+  ok(/5 back blows and 5 chest thrusts/.test(x.inf)&&!/alternate 5 back blows and 5 abdominal/.test(x.inf),'Infant: back blows + chest thrusts, no abdominal thrusts');
+  ok(/1\.6 mg intranasal/.test(x.sz),'Seizure 8 kg: intranasal midazolam 0.2 mg/kg');
+  ok(/0\.5 mg \(max\)|0\.5 mL/.test(x.adA)&&/5–20 mcg\/min/.test(x.adA)&&/1–5 mg IV/.test(x.adA)&&/abdominal thrusts/.test(x.adF)&&!/chest thrusts/.test(x.adF),'Adult anaphylaxis and choking cards unchanged')}
+ {const x=await E4(()=>{const f=FIND.find(f=>f.id==='rxint');const r={};
+   const run=a=>{newPatient();S.draftMode=true;Object.assign(S.pf,a);const p=fPlan(f);return{d:p.d,act:p.act,steps:p.steps.slice()}};
+   r.mao=run({rxSsri:'n',rxMaoi:'y',rxSer:'n',rxLi:'n',rxMtx:'n'});r.li=run({rxSsri:'n',rxMaoi:'n',rxSer:'n',rxLi:'y',rxMtx:'n'});r.tca=run({rxSsri:'n',rxMaoi:'n',rxSer:'y',rxLi:'n',rxMtx:'n'});
+   r.unk=run({rxSsri:'n',rxLi:'n',rxMtx:'n'});newPatient();S.draftMode=true;return r});
+  ok(/contraindicated/.test(x.mao.act+x.mao.steps.join(' ')),'MAOI: tramadol contraindicated');
+  ok(/metronidazole/.test(x.li.steps.join(' '))&&/tramadol/.test(x.li.steps.join(' ')),'Lithium: flags metronidazole and tramadol');
+  ok(/tramadol/.test(x.tca.act),'TCA/triptan: no tramadol');
+  ok(x.unk.d!=='proceed','Unanswered MAOI/TCA questions never resolve to Proceed')}
+ ok(await E4(()=>{const a=HO.find(h=>h.id==='arch');return (JSON.stringify(a).match(/911/g)||[]).length>=4&&HO_ICON.arch.includes('🚑')}),'Full-arch handout has a 911 line in all four languages');
+  await c44.close()}
 
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
