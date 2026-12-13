@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.36.0 — Dec 13, 2026 (pending Steven's review; no clinical content added or changed) — Readiness due line on Home
+## v3.36.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; no clinical content added or changed) — Readiness due line on Home
 
 Top pick #3 from the Dec 13 brainstorm (Steven approved building it). The readiness records get used without anyone opening Readiness.
 - **When it shows.** Only when something the office already tracks is due: a cart item **expired** or **expiring this month** (items without a month and next month's do not trigger it), the **last logged drill more than 30 days ago**, or an SOS protocol review **overdue** or **reset by a card update**. No records, no line.
@@ -10,9 +10,9 @@ Top pick #3 from the Dec 13 brainstorm (Steven approved building it). The readin
 - **Cost.** Reads the device's cart and drill records (well under 1 ms); the SOS review check runs only when reviews exist. No redraw of Home at launch.
 - **Tests.** Node (5): empty for an office with no records; cart, drill and review thresholds; Not now stores nothing. Browser (section 45): shows at launch, placement below search and pins, hidden while searching, opens Readiness, Not now for the session, back after reopening, Staff view, gone when nothing is due, 320 px and 44 px.
 - **Also:** Home top bar at phones ≤400 px puts Offline Ready on its own line, so DRAFT · version is never cut off at 320 px once the app is installed (found by the new 320 px check).
-- **Thresholds to confirm (Steven):** 30-day drill interval; cart trigger at expired + this month.
+- **Thresholds:** 30-day drill interval; cart trigger at expired + this month. Steven, Dec 13, 2026: merge with these defaults (no further threshold review).
 
-## v3.35.0 — Dec 13, 2026 (pending Steven's review; no clinical content added or changed) — Office backup and restore
+## v3.35.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; no clinical content added or changed) — Office backup and restore
 
 Top pick #2 from the Dec 13 brainstorm (Steven approved building it). A lost or new phone no longer wipes the office's binder trail.
 - **Where.** SOS › Readiness (collapsed) › **Backup · this office's records**: **Save backup file** and **Restore from file**. Not on the 30-second path.
