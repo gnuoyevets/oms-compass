@@ -55,6 +55,13 @@ check('backup restore merges and never erases this device',`LS.set(CART_KEY,JSON
  const pl=bkPlan(p.d);bkApply(p.d);const c=cart();const r=pl.items===1&&pl.checks===1&&c.items.length===2&&c.items.some(i=>i.n==='Mine')&&c.checks.length===2;LS.set(CART_KEY,null);r`);
 check('backup file never carries the SOS event log',`LS.set(SR_KEY,JSON.stringify({t0:1,ev:[[1,'Pt John Smith']]}));const t=JSON.stringify(bkFile());LS.set(SR_KEY,null);!/John/.test(t)&&!/sos_run/.test(t)`);
 
+// v3.36.0 readiness due line: shown only for tracked, due items.
+check('due line is empty for an office with no records',`storage.delete(CART_KEY);storage.delete(DL_KEY);storage.delete(RV_KEY);dueItems().length===0&&dueHTML()===''`);
+check('due line flags expired and this-month cart items, not later ones or items without a month',`cartSave({items:[{n:'A',x:'2000-01'},{n:'B',x:ymNow(0)},{n:'C',x:ymNow(1)},{n:'D',x:''}],checks:[]});const d=dueItems().join('|');storage.delete(CART_KEY);d==='1 cart item expired|1 expiring this month'`);
+check('due line flags a drill only after 30 days',`const n=Date.now();LS.set(DL_KEY,JSON.stringify([{t0:n-29*864e5,end:n-29*864e5+1,n:1,c:[]}]));const a=dueItems(n).length;LS.set(DL_KEY,JSON.stringify([{t0:n-31*864e5,end:n-31*864e5+1,n:1,c:[]}]));const b=dueItems(n).join();storage.delete(DL_KEY);a===0&&/last drill 31 days ago/.test(b)`);
+check('due line flags overdue and updated SOS reviews, not current ones',`const e=EMS[0],f=EMS[1],g=EMS[2];rvSave({by:'x',r:{[e.id]:{d:Date.now()-400*864e5,by:'x',h:rvHash(e)},[f.id]:{d:Date.now(),by:'x',h:'old'},[g.id]:{d:Date.now(),by:'x',h:rvHash(g)}}});const d=dueItems().join('|');storage.delete(RV_KEY);d==='1 SOS review overdue|1 SOS card updated · review again'`);
+check('Not now hides the due line for this session only (memory)',`cartSave({items:[{n:'A',x:'2000-01'}],checks:[]});const k0=[...storage.keys()].join();S.dueHide=true;const h=dueHTML();S.dueHide=false;const v=dueHTML();const k1=[...storage.keys()].join();storage.delete(CART_KEY);h===''&&/Readiness due/.test(v)&&k0===k1`);
+
 // v3.24.0 provisional safer assumption and SOAP note.
 check('every CZ key is a real question node',`Object.entries(CZ).every(([mid,o])=>M(mid)&&Object.keys(o).every(id=>M(mid).nodes[id]&&M(mid).nodes[id].q))`);
 check('Unknown still halts walk; provisional walk does not mutate answers',`newPatient();S.pf.age='40';S.ans.pain={a:'u'};const before=JSON.stringify(S.ans);const p=walkProv(M('pain'));!walk(M('pain')).out&&!!walk(M('pain')).unk&&JSON.stringify(S.ans)===before&&p.assumed[0].v===true&&/Acetaminophen/.test(p.out.out)`);
