@@ -41,6 +41,7 @@ Note: a public repo makes the site public. It contains no patient data.
 Run `node tests/preflight.cjs` for a single-command preflight check (version sync across `index.html`, `sw.js`, and `CHANGELOG.md`, Service Worker asset checks, plus all five dependency-free suites). Contributor and AI safety rules live in `AGENTS.md`.
 See `RECONCILIATION-REVIEW.md` for scope, source checks and limitations.
 The existing browser suite remains `node tests/run.cjs` (requires Playwright Chromium).
+Pull requests also get advisory AI reviews (Gemini CLI via `.github/workflows/gemini-review.yml`; comment `@gemini-cli /review` to re-run). AI reviews are software feedback only.
 Software tests do not establish clinical validity.
 
 ## v3.16.0 clinical workflow repair
