@@ -1601,9 +1601,9 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>[...document.querySelectorAll('#rq .rq-acts button, #rq .sr-row button, #rq input')].every(e=>e.getBoundingClientRect().height>=44)),'Review queue at 320 px: buttons and inputs at least 44 px tall');
   await c43.close()}
 
- console.log('44. v3.36.0 evidence audit — pediatric SOS, prescribing checks, handouts');
+ console.log('44. v3.37.0 evidence audit — pediatric SOS, prescribing checks, handouts');
  {const c44=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c44.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
-  const p44=await c44.newPage();p44.on('pageerror',e=>{fail++;fails.push('v3.36 pageerror: '+e.message)});await p44.route(/^https?:\/\//,localOnly);await p44.goto(FILE);await p44.waitForSelector('#in-q');const E4=(f,a)=>p44.evaluate(f,a);
+  const p44=await c44.newPage();p44.on('pageerror',e=>{fail++;fails.push('v3.37 pageerror: '+e.message)});await p44.route(/^https?:\/\//,localOnly);await p44.goto(FILE);await p44.waitForSelector('#in-q');const E4=(f,a)=>p44.evaluate(f,a);
  {const x=await E4(()=>{const r={};const txt=id=>{const e=EMS.find(e=>e.id===id);return pedCard(e).replace(/<[^>]+>/g,'')};
    newPatient();S.draftMode=true;S.pf.age='10';S.wt=40;r.kid40=sosKid();
    newPatient();S.draftMode=true;S.pf.age='9';S.wt=35;r.an=txt('anaph');

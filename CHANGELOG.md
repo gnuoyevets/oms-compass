@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.36.0 — Dec 13, 2026 (pending Steven's review; not approved) — Evidence audit fixes
+## v3.37.0 — Dec 13, 2026 (pending Steven's review; not approved) — Evidence audit fixes
 
 From the Dec 13 evidence audit (private artifact "OMS Compass evidence audit"). Steven chose: all S1 items, all S2 items, and his six judgment calls (DOAC split shown, prosthetic-joint immunocompromised note, articaine label note, adult sedation 13+, TXA one 5% strength; ibuprofen handout wording goes in a later handout PR). Every change cites a primary source re-opened on Dec 13, 2026 unless tagged [verify].
 
