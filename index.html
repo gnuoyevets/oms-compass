@@ -516,6 +516,7 @@ html[data-contrast="high"] .fx-sheet{box-shadow:none;border:2px solid #000;borde
 .rq-f{margin:10px 0}#rq{min-width:0;overflow-wrap:anywhere}#rq .rd-st{white-space:normal}.rq-where b{min-width:0}#rq .sr-row>*{min-width:0}
 /* Narrow top bar: Offline Ready sits on its own line, so it and DRAFT never run together past the edge. */
 .top:has(.homebtn) .offl{display:block;margin-right:0}.rq-full{margin:2px 0}.rq-area>summary em{font-style:normal;color:var(--muted);margin-left:6px}
+.bk-pick{display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center}
 </style>
 
 <div class="wrap" id="app"></div>
@@ -2079,8 +2080,9 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.34.0';
+const VER='3.35.0';
 const CHANGES=[
+{v:'3.35.0',d:'Dec 13, 2026',i:['SOS, at the bottom, Readiness: new Backup · this office’s records. Save backup file puts the drill logbook, crash-cart list and checks, SOS protocol reviews, clinical review decisions and the office’s 911 address and phone in one file. The SOS event log is never included.','Restore from file checks the whole file first: only Compass fields pass, and text that looks like a patient detail (a name with a title, a date, a record number, an email, or words such as patient, DOB or MRN) blocks it. A preview shows what the file adds; Restore these records merges and never erases what this phone already has. Saving a backup is refused the same way if typed text looks like a patient detail.']},
 {v:'3.34.0',d:'Dec 13, 2026',i:['Settings, at the bottom of Home: new Clinical review queue. One screen lists every item Compass itself marks as not yet verified (about 100): [verify] tags in modules, findings, Ref cards and Calc, outcomes with no source or a binder-only source, the specialty modules behind the draft gate, and the draft How and Consent lists. Each item shows where it is, why it is listed and its sources, with Approve as written, Request edit (with a note) and Open.','Decisions are saved on this device with the date and reviewer, and Copy review list gives approved, edit-requested and not-yet-reviewed items as text to send to whoever maintains Compass. A decision never changes, adds or un-gates clinical content; approved wording goes live only in a tested release. A decision resets if the item’s text changes in a later release.']},
 {v:'3.33.1',d:'Dec 13, 2026',i:['Back fix: after Android or browser back inside a decision, the address now stays on that decision instead of the previous tab, so a reload no longer opens the wrong screen. No clinical content changed.']},
 {v:'3.33.0',d:'Dec 10, 2026',i:['SOS cards: each card now ends with a quiet line showing when your office last reviewed it and by whom, or that the review is overdue or not recorded yet.','SOS, at the bottom, Readiness: new Yearly protocol review. Type the reviewer name or role, then tap Reviewed today on each card; there is no review-all shortcut. A review is due again 12 months later; it shows Due soon in the last 30 days and Overdue after. If a Compass update changes a card’s protocol text, that card’s review resets and shows Card updated · review again. The print and copy record include the review table with a blank signature column.','Saved on this device only: the review date and the reviewer name or role for each card. No patient data. No card content changed.']},
@@ -4581,6 +4583,85 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.datas
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='rq-by'){const v=rqData();v.by=t.value.trim().slice(0,40);rqSave(v)}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.id==='rq-by'){e.preventDefault();t.blur()}},true);
 /* ===== end review queue ===== */
+/* ===== v3.35.0 (Steven approved building it Dec 13, 2026): Office backup and restore =====
+   One file holds this device's office records: drill logbook, crash-cart list and checks, SOS protocol reviews, clinical review
+   decisions and the office's 911 address and call-back phone. Never included: the SOS event log (typed entries could hold a name),
+   recent modules, switches, or anything clinical (none is stored). Restore checks the whole file before writing anything: only the
+   known fields, sizes and formats pass, and free text that looks like a patient detail (date of birth, record number, SSN, email,
+   "patient"/"DOB"/"MRN"/"pt") blocks the file. Restore merges: nothing already on this device is erased. */
+const BK_KIND='oms-compass-office-backup',BK_MAX=300000,BK_SITES=['young','bayside','own'];
+/* Patient-detail screen for typed text. Deliberately broad: a false alarm costs one edit; a missed name is the risk. */
+function bkPhi(t){t=String(t||'');
+ if(/\b(patient|pt|dob|d\.o\.b|mrn|chart|ssn|birth|born)\b/i.test(t))return'mentions a patient, chart or birth detail';
+ if(/\b([Mm]rs?|[Mm]s|[Mm]iss)\.?\s+[A-Z][a-z]/.test(t))return'looks like a person’s name with a title';
+ if(/\b\d{1,2}[\/.-]\d{1,2}[\/.-](\d{2}|\d{4})\b/.test(t))return'contains a calendar date';
+ if(/\b\d{3}-\d{2}-\d{4}\b/.test(t))return'looks like an SSN';
+ if(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t))return'contains an email address';
+ if(/\d{7,}/.test(t.replace(/[\s()-]/g,'')))return'contains a long number (record or account number?)';
+ return''}
+const BK_ADDR_OK=t=>!/\b(patient|pt|dob|mrn|chart|ssn)\b/i.test(t)&&!/[^\s@]+@[^\s@]+\./.test(t);
+function bkCollect(){const v={drills:drills(),cart:cart(),sosReview:rvData(),contentReview:rqData(),office:{phone:ownPh()||'',site:LS.get(SITE_KEY)||'',addr:{}}};
+ BK_SITES.forEach(k=>{const a=LS.get(AD_KEY+k);if(a)v.office.addr[k]=a});return v}
+/* Every typed field with where it came from, for the patient-detail screen. */
+function bkTexts(d){const out=[];(d.cart.items||[]).forEach(i=>out.push(['Cart item',i.n]));
+ if(d.sosReview.by)out.push(['SOS reviewer',d.sosReview.by]);Object.entries(d.sosReview.r).forEach(([k,x])=>out.push(['SOS reviewer ('+k+')',x.by]));
+ if(d.contentReview.by)out.push(['Review queue reviewer',d.contentReview.by]);Object.entries(d.contentReview.r).forEach(([k,x])=>{out.push(['Review queue reviewer',x.by]);if(x.n)out.push(['Edit note ('+k+')',x.n])});
+ return out}
+function bkScreen(d){for(const[w,t]of bkTexts(d)){const why=bkPhi(t);if(why)return`${w} “${rqShort(t,40)}” ${why}`}
+ for(const[k,a]of Object.entries(d.office.addr))if(!BK_ADDR_OK(a))return`Office address (${k}) looks like it holds a patient detail`;return''}
+function bkFile(){const d=bkCollect();return{app:'OMS Compass',kind:BK_KIND,v:1,ver:VER,made:ymd(Date.now()),note:'Office records only. No patient data.',data:d}}
+/* Strict parse: unknown fields, wrong types or oversize values reject the whole file; nothing is written until it all passes. */
+function bkParse(text){const bad=m=>({err:m});if(typeof text!=='string'||!text.trim())return bad('The file is empty.');if(text.length>BK_MAX)return bad('The file is too large to be a Compass office backup.');
+ let o;try{o=JSON.parse(text)}catch(e){return bad('This is not a Compass backup file (not readable).')}
+ if(!o||typeof o!=='object'||o.kind!==BK_KIND||o.v!==1||!o.data||typeof o.data!=='object')return bad('This is not a Compass office backup file.');
+ const only=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>keys.includes(k));
+ if(!only(o,['app','kind','v','ver','made','note','data']))return bad('The file has fields a Compass backup never has. Nothing was restored.');
+ const D=o.data;if(!only(D,['drills','cart','sosReview','contentReview','office']))return bad('The file has fields a Compass backup never has. Nothing was restored.');
+ const num=x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<4102444800000,str=(x,n)=>typeof x==='string'&&x.length<=n;
+ const dr=D.drills||[];if(!Array.isArray(dr)||dr.length>200||!dr.every(r=>only(r,['t0','end','n','t911','c'])&&num(r.t0)&&num(r.end)&&r.end>=r.t0&&Number.isInteger(r.n)&&r.n>=0&&r.n<=1000&&(r.t911==null||num(r.t911))&&Array.isArray(r.c)&&r.c.length<=40&&r.c.every(x=>EMS.some(e=>e.t===x))))return bad('The drill logbook in the file is not in Compass format. Nothing was restored.');
+ const ca=D.cart||{items:[],checks:[]};if(!only(ca,['items','checks'])||!Array.isArray(ca.items||[])||!Array.isArray(ca.checks||[])||(ca.items||[]).length>200||(ca.checks||[]).length>200||!(ca.items||[]).every(i=>only(i,['n','x'])&&str(i.n,60)&&i.n.trim()&&(!i.x||/^\d{4}-\d{2}$/.test(i.x)))||!(ca.checks||[]).every(num))return bad('The crash-cart list in the file is not in Compass format. Nothing was restored.');
+ const rv=D.sosReview||{by:'',r:{}};if(!only(rv,['by','r'])||!str(rv.by||'',40)||!only(rv.r||{},EMS.map(e=>e.id))||!Object.values(rv.r||{}).every(x=>only(x,['d','by','h'])&&num(x.d)&&str(x.by,40)&&str(x.h||'',20)))return bad('The SOS reviews in the file are not in Compass format. Nothing was restored.');
+ const cr=D.contentReview||{by:'',r:{}};if(!only(cr,['by','r'])||!str(cr.by||'',40)||!cr.r||typeof cr.r!=='object'||Object.keys(cr.r).length>2000||!Object.entries(cr.r).every(([k,x])=>k.length<=80&&only(x,['s','d','by','h','n'])&&(x.s==='ok'||x.s==='edit')&&num(x.d)&&str(x.by,40)&&str(x.h||'',20)&&str(x.n||'',240)))return bad('The review decisions in the file are not in Compass format. Nothing was restored.');
+ const of=D.office||{};if(!only(of,['phone','site','addr'])||!str(of.phone||'',20)||(of.phone&&!/^\d{10}$/.test(of.phone))||!['','young','bayside','own'].includes(of.site||'')||!only(of.addr||{},BK_SITES)||!Object.values(of.addr||{}).every(a=>str(a,160)))return bad('The office details in the file are not in Compass format. Nothing was restored.');
+ const d={drills:dr,cart:{items:ca.items||[],checks:ca.checks||[]},sosReview:{by:rv.by||'',r:rv.r||{}},contentReview:{by:cr.by||'',r:cr.r||{}},office:{phone:of.phone||'',site:of.site||'',addr:of.addr||{}}};
+ const phi=bkScreen(d);if(phi)return bad(`Blocked: ${phi}. Backups hold office records only. Nothing was restored.`);
+ return{made:str(o.made,10)?o.made:'',ver:str(o.ver,12)?o.ver:'',d}}
+/* What a restore would add; the device keeps everything it already has. */
+function bkPlan(d){const cur=bkCollect(),have=new Set(cur.drills.map(r=>r.t0)),key=i=>i.n.trim().toLowerCase()+'|'+(i.x||''),items=new Set(cur.cart.items.map(key)),chk=new Set(cur.cart.checks);
+ const newer=(a,b)=>Object.entries(a).filter(([k,x])=>!b[k]||b[k].d<x.d).length;
+ return{drills:d.drills.filter(r=>!have.has(r.t0)).length,items:d.cart.items.filter(i=>!items.has(key(i))).length,checks:d.cart.checks.filter(t=>!chk.has(t)).length,
+  rv:newer(d.sosReview.r,cur.sosReview.r),rq:newer(d.contentReview.r,cur.contentReview.r),
+  phone:!cur.office.phone&&!!d.office.phone,addr:Object.keys(d.office.addr).filter(k=>!cur.office.addr[k]).length}}
+function bkApply(d){const cur=bkCollect();
+ const dl=[...cur.drills];d.drills.forEach(r=>{if(!dl.some(x=>x.t0===r.t0))dl.push(r)});dl.sort((a,b)=>b.t0-a.t0);LS.set(DL_KEY,dl.length?JSON.stringify(dl.slice(0,60)):null);
+ const key=i=>i.n.trim().toLowerCase()+'|'+(i.x||''),c=cur.cart;d.cart.items.forEach(i=>{if(!c.items.some(x=>key(x)===key(i)))c.items.push({n:i.n.trim().slice(0,60),x:i.x||''})});
+ c.items.sort((a,b)=>(a.x||'0000')<(b.x||'0000')?-1:(a.x||'0000')>(b.x||'0000')?1:0);c.checks=[...new Set([...c.checks,...d.cart.checks])].sort((a,b)=>b-a);cartSave(c);
+ const mrg=(a,b)=>{const r={...a.r};Object.entries(b.r).forEach(([k,x])=>{if(!r[k]||r[k].d<x.d)r[k]=x});return{by:a.by||b.by,r}};
+ rvSave(mrg(cur.sosReview,d.sosReview));rqSave(mrg(cur.contentReview,d.contentReview));
+ if(!cur.office.phone&&d.office.phone)setOwnPh(d.office.phone);Object.entries(d.office.addr).forEach(([k,a])=>{if(!cur.office.addr[k])LS.set(AD_KEY+k,a.trim().slice(0,160))});
+ if(!LS.get(SITE_KEY)&&d.office.site)LS.set(SITE_KEY,d.office.site)}
+function bkHTML(){const p=S.bkPend;
+ return`<h3>Backup · this office’s records</h3><p class="small">One file with the drill logbook, crash-cart list and checks, SOS protocol reviews, clinical review decisions and the office’s 911 address and phone. Keep it with the office binder or move it to a new phone. No patient data; the SOS event log is not included.</p>
+ <div class="sr-row"><button class="sr-btn" data-bk="save">Save backup file</button><label class="sr-btn bk-pick" for="bk-file">Restore from file</label></div>
+ <p class="small" id="bk-msg" role="status">${S.bkMsg?esc(S.bkMsg):''}</p>
+ ${p?`<div class="cw-card" id="bk-preview"><b>Restore from a backup made ${esc(p.made||'on an unknown date')}${p.ver?' (Compass v'+esc(p.ver)+')':''}</b><p class="small">Adds to this device; nothing here is erased. ${esc(bkPlanText(bkPlan(p.d)))}</p><div class="sr-row"><button class="sr-btn pri" data-bk="apply">Restore these records</button><button class="sr-btn" data-bk="cancel">Cancel</button></div></div>`:''}`}
+function bkPlanText(x){const a=[];if(x.drills)a.push(x.drills+' drill'+(x.drills===1?'':'s'));if(x.items)a.push(x.items+' cart item'+(x.items===1?'':'s'));if(x.checks)a.push(x.checks+' cart check'+(x.checks===1?'':'s'));if(x.rv)a.push(x.rv+' SOS review'+(x.rv===1?'':'s'));if(x.rq)a.push(x.rq+' review decision'+(x.rq===1?'':'s'));if(x.phone)a.push('the office phone');if(x.addr)a.push(x.addr+' office address'+(x.addr===1?'':'es'));
+ return a.length?'New from the file: '+a.join(', ')+'.':'Everything in the file is already on this device.'}
+function bkSave(){const f=bkFile(),phi=bkScreen(f.data);if(phi){S.bkMsg=`Not saved: ${phi}. Edit or remove it first; backups hold office records only.`;return}
+ const txt=JSON.stringify(f,null,1),name=`oms-compass-office-backup-${f.made}.json`;
+ try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);S.bkMsg=`Saved ${name}.`}catch(e){S.bkMsg='This browser could not save the file.'}}
+/* The file picker lives outside the Readiness panel so redraws never drop a chosen file; the label opens it. */
+try{if(!document.getElementById('bk-file')){const i=document.createElement('input');i.type='file';i.id='bk-file';i.accept='.json,application/json';i.hidden=true;i.setAttribute('aria-label','Backup file');document.body.appendChild(i)}}catch(e){}
+const rdH335=rdHTML;rdHTML=function(){return rdH335().replace('<h3>For the binder</h3>',bkHTML()+'<h3>For the binder</h3>')};
+const view335=view;view=function(v){S.bkPend=null;S.bkMsg='';return view335(v)};
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-bk]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-bk');S.bkMsg='';
+ if(k==='save')bkSave();
+ else if(k==='apply'&&S.bkPend){const x=bkPlan(S.bkPend.d);bkApply(S.bkPend.d);S.bkPend=null;S.bkMsg='Restored. '+bkPlanText(x).replace('New from the file: ','Added: ')}
+ else if(k==='cancel')S.bkPend=null;
+ rdRender()},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk-file')return;const f=t.files&&t.files[0];if(!f)return;try{t.value=''}catch(x){}
+ if(f.size>BK_MAX){S.bkPend=null;S.bkMsg='The file is too large to be a Compass office backup.';rdRender();return}
+ const r=new FileReader();r.onload=()=>{const p=bkParse(String(r.result||''));if(p.err){S.bkPend=null;S.bkMsg=p.err}else{S.bkPend=p;S.bkMsg=''}rdRender()};r.onerror=()=>{S.bkMsg='The file could not be read.';rdRender()};r.readAsText(f)},true);
 /* The first screen is drawn before this section loads; redraw home once so the Recent row or Staff view shows at launch. */
 try{if(staff())document.body.classList.add('staff');if(acked()){if(staff()){if(S.view==='mod'&&S.mod==='calltri'){}else if(STAFF_VIEWS.includes(S.view))view(S.view);else home()}else if(S.view==='decide'&&!S.mod&&!S.q&&recents().length)home()}}catch(e){}
 </script>

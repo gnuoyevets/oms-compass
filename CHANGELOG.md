@@ -2,6 +2,16 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.35.0 — Dec 13, 2026 (pending Steven's review; no clinical content added or changed) — Office backup and restore
+
+Top pick #2 from the Dec 13 brainstorm (Steven approved building it). A lost or new phone no longer wipes the office's binder trail.
+- **Where.** SOS › Readiness (collapsed) › **Backup · this office's records**: **Save backup file** and **Restore from file**. Not on the 30-second path.
+- **What the file holds.** Drill logbook, crash-cart items and checks, SOS protocol reviews, clinical review decisions, and the office's 911 address(es), site and call-back phone. Never: the SOS event log (typed entries could hold a name), recents, switches or anything clinical. JSON, named `oms-compass-office-backup-YYYY-MM-DD.json`.
+- **No-PHI check.** Restore parses the whole file before writing anything. Unknown fields, wrong types, oversize values, unknown SOS card ids or non-Compass files are rejected. Typed text (cart items, reviewer names, edit notes) that mentions patient/pt/DOB/MRN/chart/SSN/birth, a name with Mr/Mrs/Ms, a calendar date, an SSN pattern, an email or a 7+ digit number blocks the file. Save is refused by the same screen. Deliberately broad: a false alarm costs one edit.
+- **Merge, never erase.** A preview lists what the file adds; **Restore these records** adds new drills, cart items and checks, keeps the newer of two reviews or decisions, and fills office phone/address only where this phone has none.
+- **Tests.** Node: screen flags patient-like text and passes office items; strict parse rejects other files, extra fields and patient details; merge keeps device records; the SOS event log is never in the file. Browser (section 44): download, round trip to a second page, preview before write, merge, PHI-blocked and unknown-field files write nothing, save refused on patient-like text, allowlisted keys only, 320 px and 44 px targets.
+- **Storage:** no new keys; restore writes only the existing allowlisted ones.
+
 ## v3.34.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; no clinical content added or changed) — Clinical review queue
 
 Top pick #1 from the Dec 13 brainstorm (Steven approved building it). One place to clear the verification backlog.
