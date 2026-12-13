@@ -894,7 +894,7 @@ const MODS=[
  start:'a',refs:['mcgill','hsdm','secrets','andersson'],
  caveat:'For the person taking the call. Ask each question as written. Any doubt: the surgeon calls back. Document time, symptoms, advice given and who called back.',
  nodes:{
- a:{q:'Trouble breathing or swallowing, swelling spreading under the jaw, into the neck or to the eye, chest pain, cannot be woken, hives with lip, tongue or throat swelling, or bleeding with fainting, dizziness on standing, or pale and clammy skin?',h:['Ask: “Are you having any trouble breathing or swallowing?”','Ask: “Is the swelling moving down your neck or up to your eye?”','After IV sedation: very hard to wake = emergency'],yes:'o911',no:'b'},
+ a:{q:'Trouble breathing or swallowing, swelling spreading under the jaw, into the neck or to the eye, chest pain, cannot be woken, hives with lip, tongue or throat swelling, or bleeding with fainting?',h:['Bleeding with fainting, dizziness on standing, or pale clammy skin: 911','Ask: “Are you having any trouble breathing or swallowing?”','Ask: “Is the swelling moving down your neck or up to your eye?”','After IV sedation: very hard to wake = emergency'],yes:'o911',no:'b'},
  o911:{out:'Call 911 now for these emergency symptoms. Then tell the surgeon.',tone:'urgent',src:'secrets',ex:'Stay on the line until help is arranged. Do not wait for a callback.'},
  b:{q:'Bleeding that keeps going after 30 minutes of firm pressure?',h:['Coach first: sit upright, wipe out clots, bite firmly on fresh folded gauze or a moist black tea bag for 30 minutes, no peeking','Oozing or pink saliva for 1–2 days is normal'],yes:'b2',no:'c'},
  b2:{q:'Heavy (mouth filling, repeated large clots), on a blood thinner, or a bleeding disorder?',yes:'oBleedNow',no:'oBleedCall'},
