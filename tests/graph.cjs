@@ -7,8 +7,8 @@ const document={getElementById:id=>{if(!elements.has(id))elements.set(id,element
 const storage=new Map([['omsCompassAck','1']]),sandbox={console,document,navigator:{},window:{scrollTo:noop},location:{hash:'',pathname:'/',search:''},history:{replaceState:noop,pushState:noop},addEventListener:noop,setTimeout:noop,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}};
 sandbox.storage=storage;vm.createContext(sandbox);const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-/* one script block at a time, as a browser runs them, so a call across blocks before the later one loads fails here too */
-[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].forEach(m=>vm.runInContext(m[1],sandbox));
+/* one script at a time (files named by src too), as a browser runs them, so a call across blocks before the later one loads fails here too */
+[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].forEach(m=>{const s=/src="([^"]+)"/.exec(m[1]);vm.runInContext(s?fs.readFileSync(require('node:path').join(__dirname,'..',s[1]),'utf8'):m[2],sandbox)});
 const run=code=>vm.runInContext(code,sandbox);let checks=0;
 function check(name,code){assert.ok(run('{'+code+'}'),name);checks++}
 check('new patient resets draft mode and clinical overrides',`newPatient();S.draftMode=true;S.autoOverrides={x:{reason:'abc'}};newPatient();S.draftMode===false&&!S.autoOverrides`);
@@ -45,6 +45,7 @@ check('no clinical persistence introduced',`[...storage.keys()].every(k=>['omsCo
   __rqraw.length>=50&&__rqraw.filter(t=>!RQ_LABEL.test(t)).map(rqNorm).filter(k=>k&&!cs.some(c=>c.includes(k))).every(k=>seen.some(s=>s.includes(k)))`);
  check('review queue ids are unique and stable across runs',`const a=rqItems(__rqsrc).map(x=>x.id),b=rqItems(__rqsrc).map(x=>x.id);new Set(a).size===a.length&&a.join()===b.join()&&a.length>=90`);
  check('every draft-gated module ID names a real module (no silent typos)',`[...CW_DRAFT_MODULES].every(id=>!!M(id))`);
+check('review queue lists a [verify] tag placed in shared handout text (handouts/data.js)',`(()=>{const h=HO[0],l=h.i.es,was=l[0];l[0]=was+' [verify]';try{return rqItems('').some(x=>x.area==='Patient handouts'&&x.text===l[0])}finally{l[0]=was}})()`);
 check('review queue covers every draft-gated module, How and Consent list',`const ids=new Set(rqItems(__rqsrc).map(x=>x.id));[...CW_DRAFT_MODULES].filter(id=>!M(id).hidden).every(id=>ids.has('g:'+id))&&Object.keys(HOW).every(k=>ids.has('h:'+k))&&Object.keys(CONSENT).every(k=>ids.has('c:'+k))&&ids.has('g:lesion-dysplasia')`);
  check('review decisions touch only their own device key',`const k0=[...storage.keys()];const v=rqData();v.by='T';v.r['h:graft']={s:'ok',d:1,by:'T',h:'x'};rqSave(v);const k1=[...storage.keys()].filter(k=>!k0.includes(k));const ok=k1.length===1&&k1[0]==='oms_compass_content_review';LS.set(RQ_KEY,null);ok`)}
 

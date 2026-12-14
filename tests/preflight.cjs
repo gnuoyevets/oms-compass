@@ -43,9 +43,14 @@ check('CHANGELOG.md top heading matches VER', !!ver && clVer === ver, `CHANGELOG
 const handoutHtml = fs.readFileSync(path.join(ROOT, 'handouts', 'index.html'), 'utf8');
 const cvMatch = handoutHtml.match(/const CONTENT_VERSION='([^']+)'/);
 check('handouts/index.html CONTENT_VERSION matches VER', !!ver && !!cvMatch && cvMatch[1] === ver, `CONTENT_VERSION=${cvMatch && cvMatch[1]}, VER=${ver}`);
-const warnRule = (src, name) => { const m = src.match(new RegExp('const ' + name + '\\s*=\\s*t\\s*=>\\s*([^\\n]*?\\.test\\(t\\))\\s*;')); return m && m[1]; };
-const appWarn = warnRule(indexHtml, 'HO_WARN'), pageWarn = warnRule(handoutHtml, 'isWarn');
-check('patient page red-flag rule matches the app (HO_WARN)', !!appWarn && appWarn === pageWarn, !appWarn || !pageWarn ? `could not find ${!appWarn ? 'HO_WARN in index.html' : 'isWarn in handouts/index.html'}` : `index.html: ${appWarn} | handouts/index.html: ${pageWarn}`);
+// 1b. One copy of patient handout text: handouts/data.js, loaded by both pages, redefined by neither
+const dataJs = fs.readFileSync(path.join(ROOT, 'handouts', 'data.js'), 'utf8');
+const SHARED = ['HO', 'FAQ', 'FAQ_LANGS', 'OG', 'OG_UI', 'PATIENT_UI', 'HO_WARN', 'HO_ICON', 'HO_PAIN_INDEX'];
+const missingShared = SHARED.filter(n => !new RegExp('^const ' + n + '\\s*=', 'm').test(dataJs));
+check('handouts/data.js defines every shared handout constant', missingShared.length === 0, `missing: ${missingShared.join(', ')}`);
+const redefined = [['index.html', indexHtml], ['handouts/index.html', handoutHtml]].flatMap(([f, src]) => SHARED.filter(n => new RegExp('(^|[\\s;,{])(const|let|var)\\s+' + n + '\\s*=', 'm').test(src)).map(n => `${n} in ${f}`));
+check('no page keeps its own copy of shared handout text', redefined.length === 0, `redefined: ${redefined.join(', ')}`);
+check('both pages load handouts/data.js before their own script', /<script src="handouts\/data\.js"><\/script>\s*<script>/.test(indexHtml) && /<script src="data\.js"><\/script>\s*<script>/.test(handoutHtml), 'missing or misplaced <script src> for data.js');
 
 // 2. Service Worker precache integrity & version-skew guard
 const coreMatch = swJs.match(/const CORE\s*=\s*\[([\s\S]*?)\];/);
@@ -64,7 +69,7 @@ check('sw.js fetches same-origin JS/CSS network-first (no version skew)',
   'expected network-first handler for local .js/.css assets');
 
 // 3. No stray git conflict markers in core source files
-const scanFiles = ['index.html', 'sw.js', 'handouts/index.html', 'handouts/v2.js', 'CHANGELOG.md', 'README.md', 'AGENTS.md'];
+const scanFiles = ['index.html', 'sw.js', 'handouts/index.html', 'handouts/v2.js', 'handouts/data.js', 'CHANGELOG.md', 'README.md', 'AGENTS.md'];
 const conflicted = scanFiles.filter(f => {
   const p = path.join(ROOT, f);
   if (!fs.existsSync(p)) return false;

@@ -20,8 +20,8 @@ function load(html,storage){
   setTimeout:(f,ms)=>{timers.push({f,ms});return timers.length},clearTimeout:noop,
   localStorage:store(storage,'localStorage'),sessionStorage:store(new Map(),'sessionStorage'),indexedDB:forbidden('indexedDB'),caches:forbidden('caches')};
  vm.createContext(sandbox);
-  /* one script block at a time, as a browser runs them, so a call across blocks before the later one loads fails here too */
- [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].forEach(m=>vm.runInContext(m[1],sandbox));
+  /* one script at a time (files named by src too), as a browser runs them, so a call across blocks before the later one loads fails here too */
+ [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].forEach(m=>{const s=/src="([^"]+)"/.exec(m[1]);vm.runInContext(s?fs.readFileSync(require('node:path').join(__dirname,'..',s[1]),'utf8'):m[2],sandbox)});
  const run=code=>vm.runInContext(code,sandbox);
  const prebuild=timers.filter(t=>/idx\(\);\s*lineIdx\(\)/.test(String(t.f)));
  return{run,prebuild,touched}}

@@ -29,6 +29,7 @@ This file defines the non-negotiable rules every AI coding partner and contribut
 - **Key files:**
   - `index.html` — Clinician PWA (`Decide`, `SOS`, `Calc`, `Ref`, `Patient`, `Assessment`, `Intraop`, SOAP note).
   - `handouts/v2.js` — Shared deterministic v2 patient-journey engine, link parser, and draft content (loaded by both `index.html` and `handouts/index.html`).
+  - `handouts/data.js` — The one copy of patient handout text (post-op instructions, FAQs, option grids, red-flag rule, pictograms) in all four languages, loaded by both `index.html` and `handouts/index.html`. Edit patient text here only; pre-flight fails if either page keeps its own copy.
   - `handouts/index.html` — Standalone patient handout & FAQ page.
   - `handouts/qr/make_qr_sheets.py` — Regenerates front-desk PDF QR sheets (`handouts/qr/*.pdf`) whenever handout topics or languages change.
   - `sw.js` — Offline Service Worker. HTML pages and same-origin `.js`/`.css` files are **network-first with cache fallback** so code stays in lockstep during updates; icons and manifest are cache-first; no third-party requests.
