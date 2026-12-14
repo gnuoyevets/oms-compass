@@ -2,6 +2,18 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.39.1 — Dec 13, 2026 (pending Steven's review; not approved; translations not yet checked by a native speaker [verify]) — Fixes from the Gemini review of v3.38.1 and v3.39.0
+
+Wording fixes only; no dose, cutoff or instruction changes. English is unchanged except for line breaks.
+- **Kriolu, ibuprofen ask-us-first:** adds heart failure ("o insufisiénsia kardíaka"), which English, Spanish and Chinese already list; "AVC (trombozi)" for stroke; "isteróidi (kortizona)" for a steroid. [verify]
+- **Kriolu, antibiotic 911 line:** "bdjus" (not a word) → "lábiu" (lips), matching the rest of the Kriolu handouts; "Urtikária" for hives, so hives read differently from a rash ("manxa"). [verify]
+- **中文:** 利尿劑 gains the plain gloss （排尿藥）, like "water pill" in English and Spanish. [verify]
+- **All languages:** the ibuprofen paragraph (skip ibuprofen / ask us first / skip Tylenol) is split onto three lines. Same words.
+- **Correction to the v3.39.0 note:** the antibiotic hives → 911 line went into the extraction and implant handouts only; the full-arch handout has no antibiotic line. Whether it needs one is Steven's call.
+- **Patient page version stamp:** `CONTENT_VERSION` in `handouts/index.html` showed v3.22.1; it now follows VER, and pre-flight fails if they drift.
+- **Code (no visible change):** `view()` clears the armed "Clear reviews" state before routing to the review queue; `planText` no longer repeats the Unknown and pediatric-sedation guard that `czProvText` already applies line for line.
+- **Tests:** red-flag lines must sit at the same positions in every language, not just the same count; pre-flight checks the patient page uses the same red-flag rule as the app; the browser suite opens each tab directly from a link (`#emergency`, `#calc`, `#ref`, `#new`, `#handouts`) on a fresh device and fails on any page error.
+
 ## v3.39.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; translations not yet checked by a native speaker [verify]) — Handout wording from the evidence audit
 
 Steven chose these in the Dec 13 audit (P7-03, P7-04, P7-05; his call on the ibuprofen wording). Extraction, implant and full-arch handouts, in English, Español, Kriolu and 中文 (clinician app and patient page).

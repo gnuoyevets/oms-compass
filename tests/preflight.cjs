@@ -40,6 +40,12 @@ check('index.html defines VER', !!ver, 'missing const VER');
 check('index.html CHANGES[0] matches VER', !!ver && changesVer === ver, `CHANGES[0]=${changesVer}, VER=${ver}`);
 check('sw.js VERSION ends with -v<VER>', !!ver && !!swVer && swVer.endsWith('-v' + ver), `sw.js=${swVer}, VER=${ver}`);
 check('CHANGELOG.md top heading matches VER', !!ver && clVer === ver, `CHANGELOG=${clVer}, VER=${ver}`);
+const handoutHtml = fs.readFileSync(path.join(ROOT, 'handouts', 'index.html'), 'utf8');
+const cvMatch = handoutHtml.match(/const CONTENT_VERSION='([^']+)'/);
+check('handouts/index.html CONTENT_VERSION matches VER', !!ver && !!cvMatch && cvMatch[1] === ver, `CONTENT_VERSION=${cvMatch && cvMatch[1]}, VER=${ver}`);
+const warnRule = (src, name) => { const m = src.match(new RegExp('const ' + name + '\\s*=\\s*t\\s*=>\\s*([^\\n]*?\\.test\\(t\\))\\s*;')); return m && m[1]; };
+const appWarn = warnRule(indexHtml, 'HO_WARN'), pageWarn = warnRule(handoutHtml, 'isWarn');
+check('patient page red-flag rule matches the app (HO_WARN)', !!appWarn && appWarn === pageWarn, !appWarn || !pageWarn ? `could not find ${!appWarn ? 'HO_WARN in index.html' : 'isWarn in handouts/index.html'}` : `index.html: ${appWarn} | handouts/index.html: ${pageWarn}`);
 
 // 2. Service Worker precache integrity & version-skew guard
 const coreMatch = swJs.match(/const CORE\s*=\s*\[([\s\S]*?)\];/);

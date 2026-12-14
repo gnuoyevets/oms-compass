@@ -45,6 +45,7 @@ This file defines the non-negotiable rules every AI coding partner and contribut
    - `index.html`: bump `const VER = 'X.Y.Z'` and add a matching top entry in `CHANGES`.
    - `sw.js`: bump `const VERSION = 'compass-YYYY-MM-DD-vX.Y.Z'` (must end with `-v<VER>` so phones refresh their offline cache).
    - `CHANGELOG.md`: add a matching top `## vX.Y.Z — ...` heading.
+   - `handouts/index.html`: set `const CONTENT_VERSION` to the same `X.Y.Z` (shown on every patient handout).
 3. **Run pre-flight before pushing:**
    ```bash
    node tests/preflight.cjs
