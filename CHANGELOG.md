@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.43.0 — Dec 13, 2026 (pending Steven's review; not approved) — [verify] sign-off; v2 patient journey live in English
+## v3.43.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026) — [verify] sign-off; v2 patient journey live in English
 
 Steven's direction (Dec 13, 2026): "Turn on V2 live … the V2 English review, and … I have verified the 58 items." On how to remove the tags he chose: keep each caveat, drop the tag.
 
