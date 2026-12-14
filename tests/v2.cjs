@@ -75,7 +75,8 @@ for (const proc of V.PROCS) {
 
 /* 6. Translation fallback is flagged; draft content is not live. */
 ok(V.composeProtocol({ proc: 'imp', stage: 'r', mods: [], lang: 'zh' }).fallback === 'en', 'missing translation falls back to English and is flagged');
-ok(V.V2_LIVE === false, 'v2 content stays a draft until approved (flip V2_LIVE after review)');
+ok(V.V2_LIVE === true && V.PROCS.every(p => /^\d{4}-\d{2}-\d{2}$/.test(V.P[p].en.meta.last_reviewed)), 'v2 English is live (approved by Dr. Young Dec 13, 2026) and every module records its review date');
+ok(V.PROCS.every(p => Object.keys(V.P[p]).join() === 'en'), 'only English v2 content exists, so other languages keep opening the approved handout (a new v2 language needs review first)');
 
 /* 7. Readability: average Flesch–Kincaid grade of the patient text, target ≤ 8. */
 const texts = []; const walk = o => { if (typeof o === 'string') { if (!o.startsWith('§')) texts.push(o) } else if (o && typeof o === 'object') Object.entries(o).forEach(([k, v]) => k !== 'meta' && k !== 'src' && k !== 'id' && k !== 'window_id' && walk(v)) };

@@ -1,13 +1,14 @@
 /* OMS Compass v2 patient journey (Consult → Risks → Recovery).
    Deterministic: no network calls, no AI, no storage. The link holds only codes:
    procedure, stage, modifier chips, language, and optionally a draft flag. Never patient data.
-   English content is an UNVERIFIED DRAFT written from the existing approved handouts and FAQs,
-   pending Dr. Young's review. Until V2_LIVE is true, patient QR codes open the approved handout
-   and only a "-d" preview link shows this draft. */
+   English content was written from the approved handouts and FAQs and approved for patient use by
+   Dr. Young on Dec 13, 2026 (V2_LIVE). English QR codes open v2; other languages keep opening the
+   approved handout until their v2 translations are written and reviewed. A "-d" link still shows the
+   draft banner (for previewing unreviewed content). */
 (function (G) {
 'use strict';
-const V2_LIVE = false;
-const V2_VERSION = '2.0.0-draft';
+const V2_LIVE = true; /* Dr. Young approved the English v2 content for publication, Dec 13, 2026 */
+const V2_VERSION = '2.0.0';
 const PROCS = ['ext3', 'imp', 'aox'];
 const STAGES = ['c', 'r', 'a'];
 /* Canonical order: modifiers always merge in this order, whatever the link order. nd = no general pain doses. */
@@ -17,10 +18,10 @@ const WIN = ['day0', 'd12', 'd35', 'd614'];
 const LEGACY = { ext3: 'ext', imp: 'imp', aox: 'arch' };
 const DOSE = '§dose', NODOSE = '§nodose';
 
-/* ---------- Procedure modules (English draft) ---------- */
+/* ---------- Procedure modules (English; reviewed by Dr. Young, Dec 13, 2026) ---------- */
 const P = {
 ext3: { en: {
- meta: { id: 'ext3', version: V2_VERSION, lang: 'en', clinical_owner: 'Dr. Steven Young, DDS', last_reviewed: '', reading_grade_target: 8, src: ['mcgill', 'coro22'] },
+ meta: { id: 'ext3', version: V2_VERSION, lang: 'en', clinical_owner: 'Dr. Steven Young, DDS', last_reviewed: '2026-12-13', reading_grade_target: 8, src: ['mcgill', 'coro22'] },
  consult: {
   headline: 'Wisdom tooth or surgical tooth removal',
   summary: 'The tooth is taken out through a small opening in the gum. Sometimes a little bone is removed or the tooth is taken out in pieces. Most people go back to school or work in 3–5 days.',
@@ -62,7 +63,7 @@ ext3: { en: {
  ]
 }},
 imp: { en: {
- meta: { id: 'imp', version: V2_VERSION, lang: 'en', clinical_owner: 'Dr. Steven Young, DDS', last_reviewed: '', reading_grade_target: 8, src: ['mcgill', 'pjet07'] },
+ meta: { id: 'imp', version: V2_VERSION, lang: 'en', clinical_owner: 'Dr. Steven Young, DDS', last_reviewed: '2026-12-13', reading_grade_target: 8, src: ['mcgill', 'pjet07'] },
  consult: {
   headline: 'Dental implant',
   summary: 'An implant is a small titanium or zirconia post placed in the jawbone. It acts like a tooth root and holds a crown. Sometimes bone is added first or at the same time.',
@@ -103,7 +104,7 @@ imp: { en: {
  ]
 }},
 aox: { en: {
- meta: { id: 'aox', version: V2_VERSION, lang: 'en', clinical_owner: 'Dr. Steven Young, DDS', last_reviewed: '', reading_grade_target: 8, src: ['mcgill'] },
+ meta: { id: 'aox', version: V2_VERSION, lang: 'en', clinical_owner: 'Dr. Steven Young, DDS', last_reviewed: '2026-12-13', reading_grade_target: 8, src: ['mcgill'] },
  consult: {
   headline: 'Full-arch implants (fixed teeth in a day)',
   summary: 'Failing teeth are removed and usually 4–6 implants are placed. In most cases a fixed temporary bridge is attached the same day. The final bridge is made after the implants heal.',
@@ -145,7 +146,7 @@ aox: { en: {
 }}
 };
 
-/* ---------- Modifier overlays (English draft) ---------- */
+/* ---------- Modifier overlays (English; reviewed by Dr. Young, Dec 13, 2026) ---------- */
 const M = {
 sed: { en: { label: 'IV sedation', src: ['hsdm', 'fast'],
  risks: [{ risk: 'Sedation', plain_english: 'Drowsiness, nausea or a bruise at the IV site are common. Breathing problems are rare; you are monitored the whole time.' }],
