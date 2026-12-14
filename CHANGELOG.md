@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.40.0 — Dec 13, 2026 (pending Steven's review; not approved) — Fixes from the Gemini audit against Steven's goals
+## v3.40.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; 中文 wording not yet checked by a native speaker [verify]) — Fixes from the Gemini audit against Steven's goals
 
 Steven's calls (Dec 13): draft-gate the adult OSA referral; drop Google Fonts; implement the recommended non-clinical fixes. No dose, cutoff, drug-hold, triage-threshold or English patient-instruction changes.
 - **OSA referral draft gate:** `CW_DRAFT_MODULES` listed `'osa'`, which names no module, so `osaref` was ungated in Colleague mode and missing from the review queue. Now `'osaref'`. `tests/graph.cjs` no longer skips unknown IDs; a new check fails on any draft-gate ID that names no module.
