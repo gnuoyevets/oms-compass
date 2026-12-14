@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.39.1 — Dec 13, 2026 (pending Steven's review; not approved; translations not yet checked by a native speaker [verify]) — Fixes from the Gemini review of v3.38.1 and v3.39.0
+## v3.39.1 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; translations not yet checked by a native speaker [verify]) — Fixes from the Gemini review of v3.38.1 and v3.39.0
 
 Wording fixes only; no dose, cutoff or instruction changes. English is unchanged except for line breaks.
 - **Kriolu, ibuprofen ask-us-first:** adds heart failure ("o insufisiénsia kardíaka"), which English, Spanish and Chinese already list; "AVC (trombozi)" for stroke; "isteróidi (kortizona)" for a steroid. [verify]
