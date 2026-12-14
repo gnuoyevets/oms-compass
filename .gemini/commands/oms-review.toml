@@ -82,6 +82,17 @@ For each identified issue, formulate a review comment adhering to the following 
 
 9. **Error Logging and Monitoring:** Ensure errors are logged effectively, and implement monitoring mechanisms to track application health in production.
 
+#### OMS Compass rules (check every PR against these; see AGENTS.md)
+
+- `Unknown` must never resolve to `Proceed` or finalize a plan. Flag any change to `walk`, gate or plan logic that could let it.
+- Urgent/emergency outcomes (SOS, airway, 911) must never sit behind the draft gate.
+- `Colleague` stays the first-use default; Author protocols stay labeled. `V2_LIVE` stays `false` unless the PR says Steven approved it.
+- No patient facts in `localStorage`, `sessionStorage`, cookies, URLs or QR codes. Patient links allow only `?site=` / `?ph=` and coded hashes.
+- Patient handout text exists in both `index.html` and `handouts/index.html` and in four languages (en, es, kea, zh); flag edits made in one place or one language only.
+- Doses, cutoffs, drug holds, triage thresholds and patient instructions must not change without the PR stating the clinician's direction or a source; unverified content stays `[verify]`. Never write that Steven approved something.
+- Version bump on user-facing releases: `VER` + top `CHANGES` entry in `index.html`, `VERSION` in `sw.js` ending `-v<VER>`, top heading in `CHANGELOG.md`, `CONTENT_VERSION` in `handouts/index.html`.
+- No runtime dependencies, no build step, no third-party requests.
+
 #### Comment Formatting and Content
 
 - **Targeted:** Each comment must address a single, specific issue.

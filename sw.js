@@ -1,6 +1,6 @@
 // OMS Compass offline cache.
 // To publish an update: edit index.html, bump VERSION, push. Phones pick it up on next open.
-const VERSION = 'compass-2026-12-13-v3.39.1';
+const VERSION = 'compass-2026-12-13-v3.40.0';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './handouts/', './handouts/v2.js'];
@@ -23,9 +23,11 @@ self.addEventListener('fetch', e => {
 
   // App page: network first (fresh content when online), cache fallback offline.
   // Only the Compass page itself; /handouts/ is a separate page and must not overwrite it.
-  const isApp = url.pathname.endsWith('/oms-compass/') || url.pathname.endsWith('/oms-compass/index.html');
+  // Paths come from the worker's own scope, so any host or folder works (not only /oms-compass/).
+  const base = new URL(self.registration.scope).pathname;
+  const isApp = url.origin === self.location.origin && (url.pathname === base || url.pathname === base + 'index.html');
   // Patient page: network first, its own cached copy offline (never the app's).
-  const isHandouts = url.pathname.endsWith('/oms-compass/handouts/') || url.pathname.endsWith('/oms-compass/handouts/index.html');
+  const isHandouts = url.origin === self.location.origin && (url.pathname === base + 'handouts/' || url.pathname === base + 'handouts/index.html');
   if (req.mode === 'navigate' && isHandouts) {
     e.respondWith(fetch(req, {cache: 'no-cache'})
       .then(r => { if (!r.ok) throw new Error('Patient page response not usable'); const copy = r.clone(); caches.open(VERSION).then(c => c.put('./handouts/', copy)); return r; })
@@ -50,13 +52,13 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Other own static files (icons, manifest) and Google Fonts: cache first, fill on first use.
-  const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  if (url.origin === self.location.origin || fonts) {
+  // Other own static files (icons, manifest): cache first, fill on first use.
+  // No third-party requests: the app uses the phone's own fonts.
+  if (url.origin === self.location.origin) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
-      if (r.ok || r.type === 'opaque') { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+      if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return r;
-    })));
+    }).catch(() => new Response('', {status: 504, statusText: 'Offline'}))));
   }
   // Source links (PubMed, ADA, etc.) open normally and need a connection.
 });

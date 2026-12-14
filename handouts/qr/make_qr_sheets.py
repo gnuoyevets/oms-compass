@@ -18,9 +18,19 @@ JS = ("const s=require('fs').readFileSync('handouts/index.html','utf8');"
       "eval(s.slice(s.indexOf('const HO=['),s.indexOf('const LANGS=[')).replace(/const /g,'var '));"
       "console.log(JSON.stringify({ho:HO.map(h=>({id:h.id,t:h.t})),faq:FAQ.map(f=>({id:f.id,k:f.k,t:f.t}))}))")
 T = json.loads(subprocess.run(['node', '-e', JS], capture_output=True, text=True, check=True).stdout)
-pdfmetrics.registerFont(TTFont('Sans', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
-pdfmetrics.registerFont(TTFont('SansB', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'))
-pdfmetrics.registerFont(TTFont('CJK', '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', subfontIndex=0))
+def font(name, *paths, **kw):
+    # First font file that exists: Linux (DejaVu / WenQuanYi) or macOS (Arial / Arial Unicode).
+    for p in paths:
+        if os.path.exists(p):
+            pdfmetrics.registerFont(TTFont(name, p, **kw)); return
+    raise SystemExit(f'No font found for {name}; tried: {", ".join(paths)}')
+MAC = '/System/Library/Fonts/Supplemental/'
+font('Sans', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', MAC + 'Arial.ttf')
+font('SansB', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', MAC + 'Arial Bold.ttf')
+if os.path.exists('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'):
+    pdfmetrics.registerFont(TTFont('CJK', '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', subfontIndex=0))
+else:
+    font('CJK', MAC + 'Arial Unicode.ttf')
 BASE = 'https://gnuoyevets.github.io/oms-compass/handouts/'
 SITES = {
  'young': ('Steven H. Young, DDS, OMS', '(401) 273-7802', ''),

@@ -18,7 +18,7 @@ This file defines the non-negotiable rules every AI coding partner and contribut
    - Keep `V2_LIVE = false` in `handouts/v2.js` until Steven explicitly approves the English v2 content for publication.
 5. **Zero PHI & zero telemetry:**
    - Clinical encounter data stays in memory only and resets on reload or **New patient**.
-   - Never persist patient facts to `localStorage`, `sessionStorage`, cookies, URLs, or QR codes. Only device settings (acknowledgment, practice mode, on-call switch, recent module IDs, staff view, office address/phone, anonymous SOS event log, anonymous drill logbook, the office-entered crash-cart list with expiry months and check dates, the per-SOS-card protocol review dates with the reviewer's name or role, and the clinical review queue decisions: item ID, approve or edit request, date, reviewer name or role and a short edit note) may be stored locally.
+   - Never persist patient facts to `localStorage`, `sessionStorage`, cookies, URLs, or QR codes. Only device settings (acknowledgment, practice mode, on-call switch, high-contrast display, chosen practice site, recent module IDs, staff view, office address/phone, anonymous SOS event log, anonymous drill logbook, the office-entered crash-cart list with expiry months and check dates, the per-SOS-card protocol review dates with the reviewer's name or role, and the clinical review queue decisions: item ID, approve or edit request, date, reviewer name or role and a short edit note) may be stored locally.
    - Patient page links (`handouts/`) allow only `?site=` or `?ph=` in the query string and strictly coded hashes (`#...`).
 
 ---
@@ -31,7 +31,7 @@ This file defines the non-negotiable rules every AI coding partner and contribut
   - `handouts/v2.js` — Shared deterministic v2 patient-journey engine, link parser, and draft content (loaded by both `index.html` and `handouts/index.html`).
   - `handouts/index.html` — Standalone patient handout & FAQ page.
   - `handouts/qr/make_qr_sheets.py` — Regenerates front-desk PDF QR sheets (`handouts/qr/*.pdf`) whenever handout topics or languages change.
-  - `sw.js` — Offline Service Worker. HTML pages and same-origin `.js`/`.css` files are **network-first with cache fallback** so code stays in lockstep during updates; icons, manifest, and fonts are cache-first.
+  - `sw.js` — Offline Service Worker. HTML pages and same-origin `.js`/`.css` files are **network-first with cache fallback** so code stays in lockstep during updates; icons and manifest are cache-first; no third-party requests.
   - `tests/preflight.cjs` — One-command local & CI verifier (version sync, Service Worker checks, plus all 5 dependency-free test suites).
   - `tests/run.cjs` — Playwright iPhone 13 browser suite (runs in GitHub Actions on every PR).
   - `tests/feature-baseline.json` — Baseline preservation contract; do not modify unless removing/renaming a baseline feature with explicit approval.

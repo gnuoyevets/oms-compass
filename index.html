@@ -1,5 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>.cw-card{border:1px solid var(--line,#ccd7d3);border-radius:14px;padding:12px;margin:12px 0;background:var(--card,#fff)}.cw-warn{color:var(--warn-ink,#8b4220)}@media print{.cw-card{break-inside:avoid}}</style>
-</head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>.cw-card{border:1px solid var(--line,#ccd7d3);border-radius:14px;padding:12px;margin:12px 0;background:var(--card,#fff)}.cw-warn{color:var(--warn-ink,#8b4220)}@media print{.cw-card{break-inside:avoid}}</style>
 <title>OMS Compass</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -9,9 +8,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f5f7f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1a19" media="(prefers-color-scheme: dark)">
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap">
 <style>
 /* Layout: one phone column. Home = grouped decision list. Module = red flags → inputs → yes/no path → plan card → collapsed look-fors and sources. */
 :root{
@@ -20,7 +16,7 @@
  --warn-bg:#fff4e2;--warn-line:#ecd2a6;--warn-ink:#6f4f1c;
  --red-bg:#fbece8;--red-line:#ebc1b5;--red-ink:#8b3322;
  --ok-bg:#e8f3ea;--ok-line:#c4dcc8;--ok-ink:#25563a;
- --display:'Manrope','DM Sans',system-ui,-apple-system,sans-serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --display:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--sans:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
  --bg:#0f1a19;--surface:#162423;--ink:#e6efeb;--muted:#9db0aa;--line:#28403c;--soft:#1d2f2d;
@@ -58,7 +54,7 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.3px;text-wrap:balance;margi
 .mod b{display:block;font:700 15.5px var(--display)}
 .mod span{display:block;font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:1px}
 .mod i{font-style:normal;color:var(--accent);font-size:18px}
-.foot{margin-top:22px;font-size:11.5px;color:var(--muted);line-height:1.6}
+.foot{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.6}
 
 /* Module */
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:12px}
@@ -66,7 +62,7 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.3px;text-wrap:balance;margi
 .bar h2 .dtag{white-space:nowrap}
 .icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;min-width:44px;height:44px;padding:0 12px;color:var(--accent);font-weight:600;font-size:13px}
 .icon-btn.back,.icon-btn.homebtn{font-size:20px;padding:0}
-.top .homebtn{flex:none;min-width:40px;height:40px;align-self:center;margin-right:-4px}
+.top .homebtn{flex:none;min-width:44px;height:44px;align-self:center;margin-right:-4px}
 .top:has(.homebtn){align-items:center}
 .top:has(.homebtn) h1{flex:1;min-width:0;white-space:nowrap;font-size:22px;overflow:hidden;text-overflow:ellipsis}
 .pcard{border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0 12px}.pct{display:block;font-size:17px;margin-bottom:10px}.pcall{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;margin-bottom:10px}.plink{margin:8px 0 0;color:var(--accent);font-weight:600}.pmeds{margin:8px 0 0;font-weight:600}.qrwrap{text-align:center;margin:4px 0 12px}.qrwrap svg.qr{width:min(220px,70vw);height:auto;display:block;margin:0 auto 6px;border-radius:8px}.oph input{min-height:44px;font-size:16px;width:12em;max-width:100%}.ophset{margin-top:10px}
@@ -147,7 +143,7 @@ details.em[open]>summary::after{content:'−'}
 .em ol{margin:0;padding:0 14px 6px 34px;font-size:14.5px;line-height:1.5}
 .em ol li{margin:6px 0}
 .dose{display:inline-block;background:var(--chip);color:var(--chip-ink);border-radius:6px;padding:1px 7px;font-weight:700;font-variant-numeric:tabular-nums;white-space:normal;max-width:100%}
-.unv{display:inline-block;margin-left:4px;font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:0 5px}
+.unv{display:inline-block;margin-left:4px;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:0 5px}
 .em .meta{padding:0 14px 12px;font-size:12px;display:flex;flex-wrap:wrap;gap:6px 12px}
 .ctab{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .ctab th,.ctab td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
@@ -199,7 +195,7 @@ details.rd[open]>summary::after{content:'−'}
 @media print{body.rd-printing>*:not(#rd-print){display:none!important}body.rd-printing #rd-print{display:block!important;font:12pt/1.4 -apple-system,sans-serif;color:#000}#rd-print table{border-collapse:collapse;width:100%}#rd-print td,#rd-print th{border:1px solid #888;padding:4px 6px;text-align:left;vertical-align:top}}
 .askbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:10px;border:1px solid currentColor;background:none;color:inherit;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px}
 .askrow{margin:4px 0 12px}
-.fx-all{width:100%;min-height:56px;margin-top:14px;border-radius:12px;background:var(--accent);border:2px solid var(--accent);color:#fff;font:800 16px var(--display);padding:8px 12px;text-align:center}
+.fx-all{width:100%;min-height:56px;margin-top:14px;border-radius:12px;background:var(--accent);border:2px solid var(--accent);color:var(--accent-ink);font:800 16px var(--display);padding:8px 12px;text-align:center}
 .fx-all span{display:block;font:500 12.5px/1.35 var(--sans);opacity:.95;margin-top:3px}
 #asksheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 #asksheet[hidden]{display:none}
@@ -251,7 +247,7 @@ a.pin{display:block;text-decoration:none}
 .pin{min-height:60px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:700 16px var(--sans)}
 .pin span{display:block;font-weight:500;font-size:13px;opacity:.75;margin-top:2px}
 .pin.wide{grid-column:1/-1}
-details.sx{margin:4px 0 2px;font-size:12.5px;font-weight:400}details.sx>summary{cursor:pointer;opacity:.8;font-weight:600;list-style:none;min-height:28px;display:inline-flex;align-items:center}details.sx>summary::-webkit-details-marker{display:none}details.sx>summary::before{content:'▸ ';white-space:pre}details.sx[open]>summary::before{content:'▾ '}details.sx .sxb{border-left:2px solid currentColor;padding:2px 0 2px 10px;margin:4px 0}details.sx h5{margin:6px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;opacity:.8}details.sx ul{margin:0;padding-left:16px}details.sx li{margin:2px 0}details.sx a{color:inherit;font-weight:600}details.sx .go{margin:4px 4px 0 0}
+details.sx{margin:4px 0 2px;font-size:12.5px;font-weight:400}details.sx>summary{cursor:pointer;opacity:.8;font-weight:600;list-style:none;min-height:44px;display:inline-flex;align-items:center}details.sx>summary::-webkit-details-marker{display:none}details.sx>summary::before{content:'▸ ';white-space:pre}details.sx[open]>summary::before{content:'▾ '}details.sx .sxb{border-left:2px solid currentColor;padding:2px 0 2px 10px;margin:4px 0}details.sx h5{margin:6px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;opacity:.8}details.sx ul{margin:0;padding-left:16px}details.sx li{margin:2px 0}details.sx a{color:inherit;font-weight:600}details.sx .go{margin:4px 4px 0 0}
 details.more{margin-top:10px;font-size:13px}details.more summary{cursor:pointer;opacity:.85}
 .today{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.today h4{margin:12px 0 6px;font-size:14px}
 .today .asab{display:flex;gap:8px}.today .asab .tg{flex:1;min-height:44px}
@@ -271,7 +267,7 @@ ul.hol li.warn{background:var(--red-bg);border:1px solid var(--red-line);color:v
 .disp .pt{font:600 16px/1.45 var(--sans);margin-top:4px;color:inherit}
 .disp.big .pt{font-size:16.5px}
 .dtag{display:inline-block;font:800 12px var(--display);letter-spacing:.3px;text-transform:uppercase;border:1.5px solid currentColor;border-radius:6px;padding:1px 6px;margin-right:4px;vertical-align:1px}
-.dtag.sm{font-size:10.5px;margin-right:6px}
+.dtag.sm{font-size:12px;margin-right:6px}
 .condr{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
 .condr li{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline;font-size:13px;line-height:1.35}
 .condr li>span:last-child{min-width:0;overflow-wrap:anywhere}
@@ -312,7 +308,7 @@ ul.hol li.warn{background:var(--red-bg);border:1px solid var(--red-line);color:v
 body.hasbar .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #iodock{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);z-index:30;max-width:430px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:4px 8px;background:var(--ink);color:var(--bg);border-radius:12px 12px 0 0}
 #iodock button{min-height:48px;border:0;border-radius:10px;font:600 14px/1.2 var(--body,inherit);font-family:inherit;cursor:pointer;text-align:left;padding:0 10px;background:transparent;color:inherit}
-#iodock .iod-reset{border:2px solid currentColor;text-align:center}#iodock .iod-reset.arm{background:var(--red-ink);border-color:var(--red-ink);color:#fff}
+#iodock .iod-reset{border:2px solid currentColor;text-align:center}#iodock .iod-reset.arm{background:var(--red-ink);border-color:var(--red-ink);color:var(--bg)}
 body.hasbar #iodock{bottom:calc(64px + env(safe-area-inset-bottom,0px))}body.focus #iodock{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
 body.iodock .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}body.iodock.hasbar .wrap{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}body.focus.iodock .wrap,body.focus.iodock.hasbar .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 .fx-qr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fx-qr .go{min-height:48px}
@@ -341,7 +337,7 @@ body.iodock .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}bo
 .mgate .gt .dot{flex:none;width:12px;height:12px;border-radius:50%;background:currentColor}
 .mgate ul{margin:6px 0 0;padding-left:20px;font-size:13.5px;line-height:1.45}
 .mgate .gb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.mgate .go{margin-top:0;min-height:40px}
+.mgate .go{margin-top:0;min-height:44px}
 .oncall{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:56px;margin:4px 0 8px}
 .oncall b{display:block;font:700 15px var(--display)}
 .oncall span{display:block;font-size:12.5px;color:var(--muted)}
@@ -393,7 +389,7 @@ body.iodock .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}bo
 .asteps ul{margin:0 0 4px;padding-left:18px}
 .lablock td{color:var(--red-ink)}
 .pref{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:10px;padding:10px 12px;margin:0 12px 12px;font-size:13.5px;line-height:1.5}
-.pedtag{font:700 10px var(--sans);letter-spacing:.4px;text-transform:uppercase;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:2px}
+.pedtag{font:700 12px var(--sans);letter-spacing:.4px;text-transform:uppercase;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:2px}
 .offl{font-size:12px;font-weight:700;color:var(--ok-ink);margin-right:6px}
 .offl i{font-style:normal}
 .reconciled h3{font-size:14px;margin:14px 0 4px}.reconciled h3:first-child{margin-top:0}
@@ -403,7 +399,7 @@ body.iodock .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}bo
 .unc h4{font-size:13.5px;margin:12px 0 2px}
 .unl{list-style:none;margin:0;padding:0}
 .unl>li{padding:8px 0;border-top:1px solid var(--warn-line);line-height:1.45}.unl>li:first-child{border-top:0}
-.nact{display:inline-block;font:700 11.5px/1.5 var(--sans);letter-spacing:.3px;text-transform:uppercase;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-right:6px;white-space:nowrap}
+.nact{display:inline-block;font:700 12px/1.5 var(--sans);letter-spacing:.3px;text-transform:uppercase;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-right:6px;white-space:nowrap}
 .unl .cond{display:block;font-size:12.5px;margin-top:3px}
 .unl .go{margin-top:6px}
 .unl .fq{margin-top:6px}
@@ -451,7 +447,7 @@ body.focus .abar{display:none!important}
 .fx-chips{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .fx-chips:empty{display:none}
 .fx-chips::-webkit-scrollbar{display:none}
-.fx-chip{flex:none;min-height:36px;border-radius:18px;padding:0 12px;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.fx-chip{flex:none;min-height:44px;border-radius:22px;padding:0 12px;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
 .fx-chip.c-def,.fx-chip.c-red{background:var(--red-bg);border-color:var(--red-line);color:var(--red-ink)}
 .fx-chip.c-mod{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
 .fx-chip.c-ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
@@ -461,7 +457,7 @@ body.focus .abar{display:none!important}
 .fx-flow .cur .q{font:800 20px/1.3 var(--display);margin:6px 0 10px;letter-spacing:-.2px}
 .fx-flow .cur .q.long{font-size:18px}
 .fx-inline-criteria{font-size:14px;line-height:1.4;margin:8px 0}.fx-inline-criteria ul{margin:0;padding-left:19px}.fx-inline-criteria li{margin:4px 0}
-.fx-crit{min-height:40px;border-radius:20px;border:1.5px solid var(--accent);background:none;color:var(--accent);font-weight:700;font-size:14px;padding:0 14px;margin-top:2px}
+.fx-crit{min-height:44px;border-radius:22px;border:1.5px solid var(--accent);background:none;color:var(--accent);font-weight:700;font-size:14px;padding:0 14px;margin-top:2px}
 .fx-act{flex:none;display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .fx-a,.fx-b{width:100%;min-height:56px;border-radius:12px;font:800 19px var(--display);letter-spacing:.2px}
 .fx-a{background:var(--surface);border:2.5px solid var(--ink);color:var(--ink)}
@@ -521,8 +517,9 @@ html[data-contrast="high"] .fx-sheet{box-shadow:none;border:2px solid #000;borde
 .due{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:10px 0 0}.due-go{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;min-height:48px;border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:6px 12px;font:inherit;overflow-wrap:anywhere}
 .due-go b{grid-column:1;font:800 13px var(--sans)}.due-go span{grid-column:1;font-size:13px}.due-go i{grid-column:2;grid-row:1/3;font-style:normal;font-size:20px}.due-x{min-height:48px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0 10px;font-size:12.5px;color:var(--muted)}
 </style>
+</head><body>
 
-<div class="wrap" id="app"></div>
+<div class="wrap" id="app" role="main"></div>
 
 <script src="handouts/v2.js"></script>
 <script>
@@ -1933,7 +1930,7 @@ function calcHTML(){
  ${cxHTML()}
  <details class="box"><summary>Maintenance fluids <em>4-2-1</em></summary><div class="inner"><div class="calc" id="mfluid">${mf!=null?`${mf} mL/h`:'Enter weight in the bar at the top'}</div><p class="caveat" style="margin:10px 0 0">Holliday–Segar: 4 mL/kg/h for the first 10 kg, 2 for the next 10, 1 per kg after. NPO deficit ≈ rate × hours fasting.</p></div></details>`;
 }
-function tabsHTMLCore(v){return`<div class="tabs" role="tablist"><button class="${v==='decide'?'on':''}" data-view="decide">Decide</button><button class="em${v==='emergency'?' on':''}" data-view="emergency">SOS</button><button class="${v==='calc'?'on':''}" data-view="calc">Calc</button><button class="${v==='ref'?'on':''}" data-view="ref">Ref</button>${HANDOUTS_LIVE?`<button class="${v==='handouts'?'on':''}" data-view="handouts" aria-label="Patient info: post-op instructions and FAQs">Patient</button>`:''}</div>`}
+function tabsHTMLCore(v){return`<div class="tabs" role="navigation" aria-label="Sections"><button class="${v==='decide'?'on':''}" aria-current="${v==='decide'?'page':'false'}" data-view="decide">Decide</button><button class="em${v==='emergency'?' on':''}" aria-current="${v==='emergency'?'page':'false'}" data-view="emergency">SOS</button><button class="${v==='calc'?'on':''}" aria-current="${v==='calc'?'page':'false'}" data-view="calc">Calc</button><button class="${v==='ref'?'on':''}" aria-current="${v==='ref'?'page':'false'}" data-view="ref">Ref</button>${HANDOUTS_LIVE?`<button class="${v==='handouts'?'on':''}" aria-current="${v==='handouts'?'page':'false'}" data-view="handouts" aria-label="Patient info: post-op instructions and FAQs">Patient</button>`:''}</div>`}
 function viewCore(v){
  if(v==='decide')return home();
  S.mod=null;S.view=v;
@@ -2091,13 +2088,13 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.39.1';
+const VER='3.40.0';
 const CHANGES=[
+{v:'3.40.0',d:'Dec 13, 2026',i:['Adult OSA referral is now draft-gated in Colleague mode like the other specialty pathways (a typo had left it open) and appears in the review queue.','No more Google Fonts: the app uses your phone’s own fonts, so it makes no outside requests and paints faster on slow Wi-Fi.','Home Screen install: the app icon, name and colors are now read reliably by iPhone Safari.','Dark mode: Show-all and the armed Reset button are readable (4.5:1 contrast). Small labels are at least 12 px; more buttons are at least 44 px tall for gloved taps.','Review queue: a note that looks like a patient detail is refused when you save it, instead of later blocking the office backup; citations (PMID, doi), PT/INR and “patient handout” are fine.','New patient now appears after Calc, biopsy follow-up or patient-journey entries too. A link to #review opens the review queue.','Draft patient journey (not live): non-English links keep the approved handout and its medication hold; the dose line always carries the skip / ask-us-first warnings.','中文 handouts: a few Mainland terms changed to Taiwan usage (回饋, 首頁, 回診追蹤, 植牙).']},
 {v:'3.39.1',d:'Dec 13, 2026',i:['Patient handouts, Kriolu: the ibuprofen ask-us-first list now names heart failure, as the other languages do; the 911 allergy line now says lábiu (lips) instead of a misspelled word, and hives, steroid and stroke use clearer words. 中文 adds a plain gloss for diuretic. Translations still need a native-speaker check.','Patient handouts, all languages: the ibuprofen rules (skip / ask us first / skip Tylenol) now sit on separate lines so none is missed.','The patient handout page shows the current version instead of v3.22.1.','Under the hood: a review-screen reset and a repeated check tidied; new tests open each tab directly from a link.']},
 {v:'3.39.0',d:'Dec 13, 2026',i:['Patient handouts (all four languages): ibuprofen daily maximum now matches the sheet’s own schedule (1,600 mg unless we say otherwise), not the 2,400 mg prescriber ceiling; ask-us-first list for ibuprofen adds heart disease or failure, past heart attack or stroke, high blood pressure, past stomach bleeding, asthma, age over 60, steroids or water pills (FDA OTC ibuprofen label); antibiotic hives with lip, face or tongue swelling or trouble breathing → 911. Spanish, Kriolu and Chinese text needs a native-speaker check.']},
 {v:'3.38.1',d:'Dec 13, 2026',i:['Under the hood: each screen function is now defined once instead of being patched in layers, and the first screen is drawn after every feature has loaded. Nothing you see changes.']},
-{v:'3.38.0',d:'Dec 13, 2026',i:['Faster healthy patient: the Healthy adult 18+ · No to all 6 shortcut on Pre-op clearance now shows in Colleague mode too (Steven, Dec 13, 2026). Home, Pre-op, shortcut, Copy: 3 taps to a copied note. Entered age under 18 or weight under 50 kg still withholds the adult analgesic plan.','One Copy button on every plan. It copies the whole-encounter SOAP note once more than one decision is used. Close this decision is gone (use Home or Reset).','Home: Pre-op clearance appears once (pinned); the Start here section, the Photo triage pin and the Post-op handouts pin (same as the Patient tab) are gone. On-call, mode and high contrast live in Settings only; Author mode shows an AUTHOR badge in the header. Shorter footer.','Decision screens: Ask Claude and Photo triage moved into the Reference drawer (one each). The drawer no longer repeats the current question or links to the module you are in.','Removed: the outcomes registry button (Author mode).','What’s new keeps the last 5 releases; the full history is linked.']},
-{v:'3.37.0',d:'Dec 13, 2026',i:['Evidence audit fixes. Pediatric SOS: anaphylaxis repeat IM epinephrine capped at 0.3 mg; children no longer see the adult epinephrine infusion; pediatric glucagon 20–30 mcg/kg (max 1 mg) for β-blocker patients; infants get back blows with chest thrusts, never abdominal thrusts; seizure under 13 kg uses intranasal midazolam 0.2 mg/kg.','Full-arch handout now has a 911 line; extraction and implant handouts use the fuller 911 line from the infection FAQ (all four languages, existing wording).','Post-op prescribing check: MAOI (tramadol contraindicated), tricyclic and triptan questions; lithium now flags metronidazole and tramadol.','Pre-op: ventricular assist devices added to endocarditis high-risk; prosthetic joints in severely immunocompromised patients (AAOS 2025, ADA 2026); wider warfarin bridging criteria; US (CHEST/AHA-ACC) DOAC option shown beside SDCEP.','Sedation and Calc: ASA III midazolam start ≤1.5 mg (label); continuous ECG for deep sedation; sedation lowers LA maximums (AAPD); articaine label note.','Other: methylene blue 1 mg/kg with serotonin boxed warning; TXA one 5% strength; hemophilia cites WFH 2020 and adds PSA block; DOAC bleed labs; moxifloxacin boxed warnings; call-triage bleeding with fainting goes to 911; deep-neck ceftriaxone and meropenem doses tagged verify.']}];
+{v:'3.38.0',d:'Dec 13, 2026',i:['Faster healthy patient: the Healthy adult 18+ · No to all 6 shortcut on Pre-op clearance now shows in Colleague mode too (Steven, Dec 13, 2026). Home, Pre-op, shortcut, Copy: 3 taps to a copied note. Entered age under 18 or weight under 50 kg still withholds the adult analgesic plan.','One Copy button on every plan. It copies the whole-encounter SOAP note once more than one decision is used. Close this decision is gone (use Home or Reset).','Home: Pre-op clearance appears once (pinned); the Start here section, the Photo triage pin and the Post-op handouts pin (same as the Patient tab) are gone. On-call, mode and high contrast live in Settings only; Author mode shows an AUTHOR badge in the header. Shorter footer.','Decision screens: Ask Claude and Photo triage moved into the Reference drawer (one each). The drawer no longer repeats the current question or links to the module you are in.','Removed: the outcomes registry button (Author mode).','What’s new keeps the last 5 releases; the full history is linked.']}];
 function newHTML(){return CHANGES.map(c=>`<details class="box"${c.v===VER?' open':''}><summary>v${esc(c.v)} <em>${esc(c.d)}</em></summary><div class="inner look"><ul>${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></details>`).join('')+`<p class="caveat">Full history: <a href="https://github.com/gnuoyevets/oms-compass/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md ↗</a></p>`}
 const ACK='omsCompassAck';
 function acked(){try{return localStorage.getItem(ACK)==='1'}catch(e){return false}}
@@ -2118,7 +2115,7 @@ const PHONE='(401) 273-7802';
 const HL=c=>c==='zh'?'zh-Hant-TW':c;
 const HO_LANGS=[['en','English'],['es','Español'],['kea','Kriolu'],['zh','繁體中文']];
 const HO_SITES={young:{ph:'(401) 273-7802',n:'Steven H. Young, DDS, OMS',u:'https://g.page/r/CWM8GLnZutc8EBE/review'},bayside:{ph:'(508) 422-5007',n:'Bayside Oral & Facial Surgery',u:'https://g.page/r/CVPfUjdMh6k6EBM/review'}};
-const HO_UI={en:{rv:'{biz} would love your feedback. Post a review to our profile.',ph:'Phone',sh:'Share',cp:'Copied'},es:{rv:'A {biz} le encantaría conocer su opinión. Publique una reseña en nuestro perfil.',ph:'Teléfono',sh:'Compartir',cp:'Copiado'},kea:{rv:'{biz} ta gosta txeu di obi bu opinion. Poi un komentáriu na nos perfil.',ph:'Telefoni',sh:'Partilha',cp:'Kopiadu'},zh:{rv:'{biz} 期待您的反饋。歡迎在我們的主頁上發表評價。',ph:'電話',sh:'分享',cp:'已複製'}};
+const HO_UI={en:{rv:'{biz} would love your feedback. Post a review to our profile.',ph:'Phone',sh:'Share',cp:'Copied'},es:{rv:'A {biz} le encantaría conocer su opinión. Publique una reseña en nuestro perfil.',ph:'Teléfono',sh:'Compartir',cp:'Copiado'},kea:{rv:'{biz} ta gosta txeu di obi bu opinion. Poi un komentáriu na nos perfil.',ph:'Telefoni',sh:'Partilha',cp:'Kopiadu'},zh:{rv:'{biz} 期待您的回饋。歡迎在我們的首頁上發表評價。',ph:'電話',sh:'分享',cp:'已複製'}};
 const HO=[
 {id:"ext",src:["mcgill"],t:{"en":"After tooth removal","es":"Después de una extracción dental","kea":"Dipôs di tira denti","zh":"拔牙後須知"},i:{
 en:["Bleeding: bite firmly on the gauze for 30 minutes. Oozing for 1–2 days is normal. If heavier, sit up and bite on fresh folded gauze or a damp black tea bag for 30–60 minutes.","Swelling: ice the cheek 20 minutes on, 20 off, for 36 hours, then moist heat. It peaks on day 2–3. Sleep with your head raised for 2 nights.","First 24 hours: no rinsing, spitting or straws; they can dislodge the blood clot.","No smoking or vaping for at least 72 hours, ideally 1 week; it raises the risk of a painful dry socket.","From day 2: rinse gently with warm salt water (½ teaspoon in 1 cup) after meals and at bedtime, and brush gently. Augma Shield graft: prescribed rinse only, no salt water.","Diet: soft foods for 2 weeks; nothing hard, crunchy or seedy (nuts, chips, popcorn) for 3 weeks. Eat protein, don’t skip meals, and drink plenty of fluids.","Pain Medication Instructions\nFirst 24–48 hours: take both together every 6 hours, with food or a snack, ideally starting before the numbness wears off:\n• Advil (ibuprofen) 400 mg — two 200 mg tablets\n• Tylenol (acetaminophen) 500 mg — one Extra Strength tablet\nAfter that, take them only as needed for pain.\nDaily maximum: ibuprofen 1,600 mg (no more than this sheet says unless we tell you); acetaminophen 3,000 mg.\nDo not add other products containing ibuprofen, NSAIDs or acetaminophen without asking us.\nCall us if pain gets much worse after improving, or the medicines do not help enough.","Skip ibuprofen with kidney disease, stomach ulcers, a blood thinner, pregnancy, or an aspirin or ibuprofen allergy.\nAsk us first if you have heart disease or heart failure, a past heart attack or stroke, high blood pressure, past stomach bleeding or asthma, are over 60, or take a steroid or water pill.\nSkip Tylenol with liver disease, heavy drinking, or if your prescription pill already contains acetaminophen (for example, Percocet).","Finish any antibiotic; if you get a rash, stop it and call us. Hives with swelling of the lips, face or tongue, or trouble breathing: call 911. No alcohol for 24 hours or while taking opioids. Sit up for 1 minute before standing.","Nausea: nothing by mouth for 1 hour, then sip ginger ale or tea.","Normal: bruising (day 2–3), stiff jaw, sore throat, sharp bony edges, dry lip corners (use Vaseline). Stitches dissolve; the socket fills in over about 1 month.","Call us: bleeding that pressure won’t stop; pain or swelling worse after day 3, or throbbing pain toward the ear (dry socket); fever over 100.4°F (38°C); pus or bad taste; numbness the next day.","Go to the emergency room or call 911 for trouble breathing or swallowing, swelling under the tongue or in the neck, an eye swelling shut, or a high fever with feeling very ill."],
@@ -2308,7 +2305,7 @@ zh:[['做什麼？',['連同牙根把整顆牙拔出。','去除牙齒上半部�
  ['需要再做手術嗎？',['不需要，牙齒已經拔掉了。','每100人約有4人需要第二次手術取出牙根，多數在頭一兩年內。']],
  ['牙根會移動嗎？',['不適用。','有時會。通常向上移動幾毫米，遠離神經，一般一年內穩定。']],
  ['疼痛、感染、乾槽症？',['疼痛和乾槽症稍多一些（乾槽症每100人約4人）。','感染差不多（每100人約3–4人）；乾槽症每100人約1人。']],
- ['複查？',['術後常規復查。','在之後一年或更長時間內拍X光復查。']],
+ ['複查？',['術後常規回診追蹤。','在之後一年或更長時間內拍X光追蹤。']],
  ['適合誰？',['大多數智齒。','只適用於X光或3D掃描顯示牙根接觸神經、且牙根沒有蛀牙或感染的牙齒。']]]}},
 {id:'ogimp',src:['pjet07','overer'],
 t:{en:'Replacing a missing tooth: implant, bridge, or leave the space?',es:'Reemplazar un diente perdido: ¿implante, puente o dejar el espacio?',kea:'Substitui un denti ki falta: implanti, ponti, o dexa spasu?',zh:'缺了一顆牙：植牙、牙橋，還是留著空隙？'},
@@ -2357,7 +2354,7 @@ kea:[['Kuze ki ta fazedu?',['Ta poi material di enxertu di osu na alvéolu, txeu
  ['Dizvantajen?',['Kustu más. Un xansi pikinoti di infeson di enxertu, o di sai uns graunzinhu.','Nenhun, fora di tira denti.']]],
 zh:[['做什麼？',['在牙槽窩裡放入植骨材料，通常上面蓋一層薄膜。','牙槽窩由您自己的骨頭和牙齦長滿。']],
  ['骨頭會怎樣？',['植骨比自然癒合多保留約2毫米寬度。','6個月內，牙槽嵴寬度減少約3–4毫米，高度減少約1毫米。']],
- ['種植時還需要再補骨嗎？',['可能性較小。在一項前牙和前磨牙的研究中，每9個植骨部位約有1個需要再補骨。','可能性較大。在同一項研究中，每10個部位約有6個需要再補骨。']],
+ ['植牙時還需要再補骨嗎？',['可能性較小。在一項前牙和前磨牙的研究中，每9個植骨部位約有1個需要再補骨。','可能性較大。在同一項研究中，每10個部位約有6個需要再補骨。']],
  ['適合的情況…',['您計劃在這個位置做植牙。','您不打算在那裡做植牙。']],
  ['缺點？',['額外費用。有少許植骨感染的風險，或有幾顆植骨顆粒掉出來。','除了拔牙本身外，沒有其他缺點。']]]}}];
 const OG_UI={en:{h:'Choosing a treatment',c:'Numbers are averages from studies, not a promise for you. Your surgeon will help you choose.'},es:{h:'Elegir un tratamiento',c:'Los números son promedios de estudios, no una promesa para usted. Su cirujano le ayudará a decidir.'},kea:{h:'Skodje un tratamentu',c:'Numeru é média di studu, ka é un promésa pa bo. Bu sirurjion ta djuda-bu skodje.'},zh:{h:'選擇治療方案',c:'數字是研究中的平均值，並不代表對您個人的保證。您的醫師會幫助您做決定。'}};
@@ -2460,9 +2457,10 @@ function v2HTML(){if(!v2ok())return'';const v=v2State(),seg=(xs,k,cur)=>`<div cl
  <p class="small">4 · Language: the buttons above. The QR card follows.</p></section>`}
 function v2Export(l,ph){const v=v2State(),leg=V2.LEGACY[v.proc],h=HO.find(x=>x.id===leg);
  const warn=hoItems(h,l).filter(x=>x.w).slice(0,3).map(x=>({ic:x.ic,t:x.t.replace('[office phone]',ph||'your surgeon’s office')}));
- const v2={live:V2.V2_LIVE,preview:v2URL(true),legacy:h.t[l]};
- if(!V2.V2_LIVE)return{l,L:l,t:h.t[l],ph,warn,hold:patientMedicationRisk().withhold,url:patientURL(leg,l),v2};
- return{l,L:l,t:V2.P[v.proc].en.consult.headline,ph,warn,hold:false,url:v2URL(false),v2}}
+ /* v2 content is English only: other languages keep the approved handout and its medication hold, even once v2 is live */
+ const useV2=V2.V2_LIVE&&!!(V2.P[v.proc]||{})[l],v2={live:useV2,preview:v2URL(true),legacy:h.t[l]};
+ if(!useV2)return{l,L:l,t:h.t[l],ph,warn,hold:patientMedicationRisk().withhold,url:patientURL(leg,l),v2};
+ return{l,L:l,t:V2.P[v.proc][l].consult.headline,ph,warn,hold:false,url:v2URL(false),v2}}
 function shareHO(id){S.hoExport={kind:'handout',id};rebody();document.getElementById('patient-export-preview')?.scrollIntoView({block:'start'})}
 
 
@@ -3598,7 +3596,8 @@ function newPatient(){
  ['pf','ans','inp','rcri','io','bx','cx'].forEach(k=>{S[k]={}});S.asmt=[];S.atab='find';
  ['tri','triErr','wt','wtIn','lkc','asa','today','q','refq','fid','fhit','adultOK','fast','emOpen','hoOpen','mod','ioSig','ioReset','labPick','casePick','v2'].forEach(k=>{delete S[k]});
  home()}
-function hasPatient(){return!!((S.asmt&&S.asmt.length)||Object.keys(S.lkc||{}).length||Object.keys(S.pf||{}).length||Object.values(S.ans||{}).some(o=>o&&Object.keys(o).length)||Object.values(S.inp||{}).some(o=>o&&Object.keys(o).length)||S.tri||S.wt||Object.values(S.rcri||{}).some(Boolean)||Object.values(S.io||{}).some(Boolean))}
+const hpFilled=o=>Object.values(o||{}).some(v=>v&&typeof v==='object'?Object.values(v).some(Boolean):v!==''&&v!=null&&v!==false);
+function hasPatient(){return!!((S.asmt&&S.asmt.length)||Object.keys(S.lkc||{}).length||Object.keys(S.pf||{}).length||Object.values(S.ans||{}).some(o=>o&&Object.keys(o).length)||Object.values(S.inp||{}).some(o=>o&&Object.keys(o).length)||S.tri||S.wt||Object.values(S.rcri||{}).some(Boolean)||Object.values(S.io||{}).some(Boolean)||hpFilled(S.cx)||hpFilled(S.bx)||!!(S.v2&&((S.v2.mods||[]).length||S.v2.proc!=='ext3'||S.v2.stage!=='r')))}
 let npArm=0;
 /* v3.29 docked intraop bar: once any checklist item is set, a slim bar stays on every screen until reset. Memory only. */
 function ioActive(){return Object.keys(S.io||{}).length>0}
@@ -3936,7 +3935,7 @@ function refresh(){const m=M(S.mod);document.getElementById('flow').innerHTML=fl
 function openCore(id){
  const m=M(id);if(!m)return home();S.mod=id;S.drOpen=false;S.retMod=null;
  app.innerHTML=`<header class="bar fx-hd"><button class="fx-ib" data-back aria-label="Back one step">‹</button><button class="fx-ib" data-home aria-label="Home">⌂</button><div class="fx-t"><h2>${esc(m.title)}</h2><div class="fx-c" id="fxc" aria-live="polite"></div></div><button class="fx-sos" data-view="emergency" aria-label="Emergency protocols (SOS)">SOS</button></header>
- <main class="fx" id="fx"><div class="fx-chips" id="fxchips"></div><div id="fxtopq"></div><div id="flow" class="fx-flow"></div></main>${drawerHTML(m)}`;
+ <div class="fx" id="fx"><div class="fx-chips" id="fxchips"></div><div id="fxtopq"></div><div id="flow" class="fx-flow"></div></div>${drawerHTML(m)}`;
  S.view='mod';refresh();window.scrollTo(0,0);S.fid=null;
  /* A triage message (error or old-link notice) opens the drawer at the paste box so it is not hidden. */
  if(id==='preop'&&S.triErr)setDrawer(true,'tri');
@@ -4075,14 +4074,14 @@ if(/^triage=/i.test(start)){try{history.replaceState(null,'',location.pathname+l
 addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(/^triage=/i.test(h)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}S.triErr=TRI_URL_MSG;if(acked())open('preop')}});
 /* Start on Decide. A module left open last time (its #id in the address) is not reopened; deliberate tab links (#handouts, #emergency…) and an old triage link still work. */
 if(M(start)&&!S.triErr){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}start=''}
-const go=()=>start==='emergency'||start==='calc'||start==='ref'||start==='new'||start==='handouts'?view(start):M(start)?open(start):home();
+const go=()=>start==='emergency'||start==='calc'||start==='ref'||start==='new'||start==='handouts'||start==='review'?view(start):M(start)?open(start):home();
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
  const lit=()=>{const o=document.getElementById('offl');if(o)o.hidden=!swOK()};navigator.serviceWorker.addEventListener('controllerchange',lit);navigator.serviceWorker.ready.then(lit).catch(()=>{})}
 </script>
 
 <script>
 /* ===== Draft gate (v3.23.0, kept when the consultation workspace was removed in v3.23.1): source-unverified recommendations need explicit clinician draft selection. Urgent outcomes always render in full. ===== */
-const CW_DRAFT_MODULES=new Set(['mandfx','lac','displaced','oac','canine','dysplasia','tmd','jawom','ods','osa','salivary','onc']);
+const CW_DRAFT_MODULES=new Set(['mandfx','lac','displaced','oac','canine','dysplasia','tmd','jawom','ods','osaref','salivary','onc']);
 /* v3.23.0 review: gate only (a) the specialty modules listed above, (b) the dysplasia branch of Lesion, and (c) content the app itself labels
    Unverified draft ([verify] text, binder source, or no source). A missing "checked" date in source metadata is not by itself unverified content.
    Author's-practice content keeps its existing handling: shown in Author mode, folded behind “Show Author’s Clinical Protocol” in Colleague mode. */
@@ -4230,7 +4229,7 @@ const STAFF_VIEWS=['emergency','handouts'];
 function staffHome(){S.mod=null;S.retMod=null;S.view='decide';S.fid=null;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  app.innerHTML=topHTML(0)+tabsHTML('decide')+`<div class="lab group">Staff view</div>${dueHTML()}<div class="mods staffhome"><button class="mod" data-open="calltri"><div><b>Post-op phone call triage</b><span>Phone script · 911, come in now, same day, or reassure</span></div><i aria-hidden="true">›</i></button><button class="mod" data-view="handouts"><div><b>Patient handouts and QR</b><span>Post-op instructions and FAQs · English, Español, Kriolu, 中文</span></div><i aria-hidden="true">›</i></button><button class="mod" data-view="emergency"><div><b>SOS</b><span>Emergency cards · timer and event log · Call 911</span></div><i aria-hidden="true">›</i></button></div><p class="foot">Staff view shows call triage, handouts and SOS only. Clinical decisions stay with the surgeon. No patient identifiers.</p><p><button class="go" data-staff="0">Clinician view</button></p>`+fbHTML('Staff home');
  window.scrollTo(0,0);updBar()}
-function tabsHTML(v){if(!staff())return tabsHTMLCore(v);return`<div class="tabs" role="tablist"><button class="${v==='decide'?'on':''}" data-view="decide">Home</button><button class="em${v==='emergency'?' on':''}" data-view="emergency">SOS</button><button class="${v==='handouts'?'on':''}" data-view="handouts">Patient</button></div>`}
+function tabsHTML(v){if(!staff())return tabsHTMLCore(v);return`<div class="tabs" role="navigation" aria-label="Sections"><button class="${v==='decide'?'on':''}" aria-current="${v==='decide'?'page':'false'}" data-view="decide">Home</button><button class="em${v==='emergency'?' on':''}" aria-current="${v==='emergency'?'page':'false'}" data-view="emergency">SOS</button><button class="${v==='handouts'?'on':''}" aria-current="${v==='handouts'?'page':'false'}" data-view="handouts">Patient</button></div>`}
 function home(){return staff()?staffHome():homeCore()}
 function open(id){if(staff()&&id!=='calltri')return home();noteRecent(id);return openCore(id)}
 function openFind(id,hit){if(staff())return home();return openFindCore(id,hit)}
@@ -4492,7 +4491,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  if(k!=='clear')S.rqClr=false;S.rqMsg='';
  if(k==='ok'&&it){const by=rqBy();if(by){const v=rqData();v.by=by;v.r[id]={s:'ok',d:Date.now(),by,h:it.h};rqSave(v);S.rqEdit=null;S.rqMsg=`Approved as written: ${rqShort(it.where,60)}.`}}
  else if(k==='edit'&&it){if(rqBy())S.rqEdit=id}
- else if(k==='save'&&it){const by=rqBy(),n=((document.getElementById('rq-note')||{}).value||'').trim().slice(0,240);if(by){if(!n){S.rqMsg='Say what should change.';rqRender();const x=document.getElementById('rq-note');x&&x.focus();return}const v=rqData();v.by=by;v.r[id]={s:'edit',d:Date.now(),by,h:it.h,n};rqSave(v);S.rqEdit=null;S.rqMsg=`Edit requested: ${rqShort(it.where,60)}.`}}
+ else if(k==='save'&&it){const by=rqBy(),n=((document.getElementById('rq-note')||{}).value||'').trim().slice(0,240);if(by){if(!n){S.rqMsg='Say what should change.';rqRender();const x=document.getElementById('rq-note');x&&x.focus();return}const why=bkPhi(n);if(why){S.rqMsg=`Not saved: the note ${why}. Leave patient details out (citations like PMID are fine).`;rqRender();const x=document.getElementById('rq-note');if(x){x.value=n;x.focus()}return}const v=rqData();v.by=by;v.r[id]={s:'edit',d:Date.now(),by,h:it.h,n};rqSave(v);S.rqEdit=null;S.rqMsg=`Edit requested: ${rqShort(it.where,60)}.`}}
  else if(k==='cancel')S.rqEdit=null;
  else if(k==='clear'){if(!S.rqClr)S.rqClr=true;else{LS.set(RQ_KEY,null);S.rqClr=false}}
  else if(k==='copy'){const txt=rqText();const ok=()=>{b.textContent='Copied'};const fail=()=>{let x=document.getElementById('rq-copybox');if(!x){x=document.createElement('textarea');x.id='rq-copybox';x.className='copybox';x.setAttribute('aria-label','Clinical review list');b.closest('#rq').appendChild(x)}x.value=txt;x.focus();x.select()};try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(x){fail()}return}
@@ -4509,7 +4508,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&
    "patient"/"DOB"/"MRN"/"pt") blocks the file. Restore merges: nothing already on this device is erased. */
 const BK_KIND='oms-compass-office-backup',BK_MAX=300000,BK_SITES=['young','bayside','own'];
 /* Patient-detail screen for typed text. Deliberately broad: a false alarm costs one edit; a missed name is the risk. */
-function bkPhi(t){t=String(t||'');
+function bkPhi(t){t=String(t||'').replace(/\b(PMID|PMCID)\s*:?\s*(PMC)?\d+\b(?![\/.-]\d)/gi,' ').replace(/\bdoi\s*:?\s*10\.\d{4,9}\/[^\s@]+/gi,' ').replace(/\bPT\s*\/\s*INR\b/gi,'INR').replace(/\bpatient[- ](handouts?|pages?|instructions?|education|facing|links?|sheets?|wording)\b/gi,''); /* citations, PT/INR and "patient handout" are not patient details */
  if(/\b(patient|pt|dob|d\.o\.b|mrn|chart|ssn|birth|born)\b/i.test(t))return'mentions a patient, chart or birth detail';
  if(/\b([Mm]rs?|[Mm]s|[Mm]iss)\.?\s+[A-Z][a-z]/.test(t))return'looks like a person’s name with a title';
  if(/\b\d{1,2}[\/.-]\d{1,2}[\/.-](\d{2}|\d{4})\b/.test(t))return'contains a calendar date';
