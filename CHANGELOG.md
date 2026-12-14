@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.41.0 — Dec 13, 2026 (pending Steven's review; not approved) — One shared file for patient handout text
+## v3.41.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026) — One shared file for patient handout text
 
 Steven's call (Dec 13): do the audit's handout deduplication. No wording change: every handout, FAQ and option-grid string is byte-for-byte what both pages showed before.
 - **`handouts/data.js`** now holds the only copy of `HO`, `FAQ`, `FAQ_LANGS`, `OG`, `OG_UI`, `PATIENT_UI`, `HO_WARN`, `HO_ICON` and `HO_PAIN_INDEX`. `index.html` and `handouts/index.html` load it (after `v2.js`, before their own script) and no longer carry their own copies: about 108 KB removed from each (`index.html` 742 → 634 KB; `handouts/index.html` 128 → 21 KB). The patient page's `isWarn` and `ICON` are now the shared `HO_WARN` and `HO_ICON`, so the red-flag rule cannot drift. The patient page now also has the clinician source lists on FAQs (not displayed).
