@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.42.0 — Dec 13, 2026 (pending Steven's review; not approved) — Antibiotic line on the full-arch handout
+## v3.42.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026) — Antibiotic line on the full-arch handout
 
 Steven's direction (Dec 13): "add antibiotic line for the full-arch handout" (open question from v3.39.0/v3.39.1; P7-05 had reached only the extraction and implant handouts).
 - **Full-arch handout, all four languages:** new item 8, word for word the implant handout's antibiotic line: "Finish any antibiotic; if you get a rash, stop it and call us. Hives with swelling of the lips, face or tongue, or trouble breathing: call 911." Spanish, Kriolu and 中文 reuse the implant handout's wording (translations still pending a native-speaker check [verify]). 💊 pictogram.
