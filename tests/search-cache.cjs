@@ -59,7 +59,7 @@ const withSentinel=(html,word,ver)=>{
 }
 
 // 3. Source guard: a future persistent cache must come with its own invalidation and tests (fails here first).
-{const files=['index.html','handouts/v2.js'].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]);
+{const files=['index.html','handouts/v2.js','handouts/data.js'].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]);
  for(const [f,t] of files)ok(!/indexedDB/.test(t),f+': no IndexedDB use (search index stays in memory)');
  ok(!/(setItem|\.put|\.add|\.set)\([^)]*\b(IDX|LIDX|idx\(\)|lineIdx\(\))/.test(src),'index.html: IDX/LIDX are never handed to a storage write');
  ok(/let IDX=null,LIDX=null;/.test(src)&&/function idx\(\)\{if\(IDX\)return IDX;/.test(src)&&/function lineIdx\(\)\{if\(LIDX\)return LIDX;/.test(src),'index.html: indexes are plain in-memory memos (update this test if the cache design changes)');

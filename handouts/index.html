@@ -76,6 +76,8 @@ const QS=new URLSearchParams(location.search),PH_IN=(QS.get('ph')||'').replace(/
 /* ?ph=4015551234 gives a colleague's office number (practice number only, never patient data); that page shows no review link. */
 const OWN=/^\d{10}$/.test(PH_IN)?{ph:`(${PH_IN.slice(0,3)}) ${PH_IN.slice(3,6)}-${PH_IN.slice(6)}`,tel:'+1'+PH_IN,n:'',u:''}:null;
 const SITE=OWN||SITES[QS.get('site')]||SITES.young,PHONE=SITE.ph,TEL=SITE.tel;
+/* Update safety: the text is in data.js. If an interrupted update left it out, say so instead of a blank page. */
+if(typeof HO==='undefined'){document.getElementById('app').innerHTML=`<h1>Patient information</h1><p>This page did not finish updating. Connect to the internet and reload it.</p><p><a href="tel:${TEL}">Call the office: ${PHONE}</a></p><p><b>Emergency: call 911.</b></p>`;throw new Error('handouts/data.js did not load')}
 const faqL=l=>FAQ_LANGS.includes(l)?l:'en',ALL=[...HO,...FAQ,...OG];
 const LANGS=[['en','English'],['es','Español'],['kea','Kriolu'],['zh','繁體中文']];
 const UI={en:{all:'All instructions and FAQs',title:'Patient information',pick:'Choose your procedure',secHo:'After surgery',secProc:'About your procedure',secDx:'About your diagnosis',faqOnly:'',call:'Call the office',back:'‹ All topics',share:'Share',print:'Print',copied:'Link copied',rev:'{biz} would love your feedback. Post a review to our profile.',revBtn:'Leave a Google review',note:'General instructions. If your surgeon told you something different, follow your surgeon. Emergencies: call 911.'},
@@ -140,7 +142,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button,a[data-h
   try{if(navigator.share){await navigator.share({title:h.t[lang]||h.t.en,url});return}}catch(x){if(x&&x.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);b.textContent=UI[lang].copied}catch(x){prompt('',url)}}});
 addEventListener('hashchange',render);render();
-/* Offline: the app's service worker also caches this page and v2.js after the first visit. */
+/* Offline: the app's service worker also caches this page, v2.js and data.js after the first visit. */
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));
 </script>
 </body>

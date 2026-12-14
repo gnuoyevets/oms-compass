@@ -48,9 +48,12 @@ const dataJs = fs.readFileSync(path.join(ROOT, 'handouts', 'data.js'), 'utf8');
 const SHARED = ['HO', 'FAQ', 'FAQ_LANGS', 'OG', 'OG_UI', 'PATIENT_UI', 'HO_WARN', 'HO_ICON', 'HO_PAIN_INDEX'];
 const missingShared = SHARED.filter(n => !new RegExp('^const ' + n + '\\s*=', 'm').test(dataJs));
 check('handouts/data.js defines every shared handout constant', missingShared.length === 0, `missing: ${missingShared.join(', ')}`);
-const redefined = [['index.html', indexHtml], ['handouts/index.html', handoutHtml]].flatMap(([f, src]) => SHARED.filter(n => new RegExp('(^|[\\s;,{])(const|let|var)\\s+' + n + '\\s*=', 'm').test(src)).map(n => `${n} in ${f}`));
+// Any declaration or assignment of a shared name (also comma-chained, e.g. `const a=1,HO=[]`) outside data.js is a second copy.
+const redefined = [['index.html', indexHtml], ['handouts/index.html', handoutHtml]].flatMap(([f, src]) => SHARED.filter(n => new RegExp('(?<![\\w.$])' + n + '\\s*=(?![=>])').test(src)).map(n => `${n} in ${f}`));
 check('no page keeps its own copy of shared handout text', redefined.length === 0, `redefined: ${redefined.join(', ')}`);
-check('both pages load handouts/data.js before their own script', /<script src="handouts\/data\.js"><\/script>\s*<script>/.test(indexHtml) && /<script src="data\.js"><\/script>\s*<script>/.test(handoutHtml), 'missing or misplaced <script src> for data.js');
+const loadsFirst = (html, dataSrc, v2Src) => { const d = html.indexOf(`<script src="${dataSrc}"></script>`), v = html.indexOf(`<script src="${v2Src}"></script>`), inline = html.search(/<script>/); return d >= 0 && v >= 0 && v < d && (inline < 0 || d < inline); };
+check('both pages load v2.js, then handouts/data.js, before any inline script', loadsFirst(indexHtml, 'handouts/data.js', 'handouts/v2.js') && loadsFirst(handoutHtml, 'data.js', 'v2.js'), 'missing or misplaced <script src> for data.js');
+check('patient page uses the shared red-flag rule and pictograms', /const isWarn=HO_WARN,ICON=HO_ICON;/.test(handoutHtml), 'handouts/index.html must bind isWarn=HO_WARN and ICON=HO_ICON');
 
 // 2. Service Worker precache integrity & version-skew guard
 const coreMatch = swJs.match(/const CORE\s*=\s*\[([\s\S]*?)\];/);
@@ -64,6 +67,7 @@ for (const entry of coreEntries) {
   if (!fs.existsSync(path.join(ROOT, target))) missingCore.push(entry);
 }
 check('every sw.js CORE precache path exists on disk', missingCore.length === 0, `missing: ${missingCore.join(', ')}`);
+check('sw.js precaches the shared handout file', coreEntries.includes('./handouts/data.js'), 'add ./handouts/data.js to CORE');
 check('sw.js fetches same-origin JS/CSS network-first (no version skew)',
   /\\\.\(js\|css\)\$/.test(swJs) && /fetch\(req,\s*\{cache:\s*'no-cache'\}\)/.test(swJs),
   'expected network-first handler for local .js/.css assets');

@@ -15,7 +15,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 JS = ("const s=require('fs').readFileSync(process.argv[1],'utf8');"
-      "const {HO,FAQ}=new Function(s+';return {HO,FAQ}')();"
+      "const {HO,FAQ}=new Function(s+'\\n;return {HO,FAQ}')();"
       "console.log(JSON.stringify({ho:HO.map(h=>({id:h.id,t:h.t})),faq:FAQ.map(f=>({id:f.id,k:f.k,t:f.t}))}))")
 T = json.loads(subprocess.run(['node', '-e', JS, os.path.join(OUT, '..', 'data.js')], capture_output=True, text=True, check=True).stdout)
 def font(name, *paths, **kw):
