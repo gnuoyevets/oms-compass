@@ -2,6 +2,14 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.42.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026) — Antibiotic line on the full-arch handout
+
+Steven's direction (Dec 13): "add antibiotic line for the full-arch handout" (open question from v3.39.0/v3.39.1; P7-05 had reached only the extraction and implant handouts).
+- **Full-arch handout, all four languages:** new item 8, word for word the implant handout's antibiotic line: "Finish any antibiotic; if you get a rash, stop it and call us. Hives with swelling of the lips, face or tongue, or trouble breathing: call 911." Spanish, Kriolu and 中文 reuse the implant handout's wording (translations still pending a native-speaker check [verify]). 💊 pictogram.
+- **Placement:** after the ibuprofen rules, as in the other handouts; it stays in place rather than joining the red warning block (Steven's v3.39.0 layout call). The full-arch Call-us and 911 lines are unchanged and still lead.
+- **Test:** `clinical-workflow.cjs` checks the line matches the implant handout in all four languages, stays out of the red block, and that the pictogram list still matches the item count.
+- No QR sheet change (topics and titles unchanged).
+
 ## v3.41.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026) — One shared file for patient handout text
 
 Steven's call (Dec 13): do the audit's handout deduplication. No wording change: every handout, FAQ and option-grid string is byte-for-byte what both pages showed before.
