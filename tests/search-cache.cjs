@@ -20,7 +20,8 @@ function load(html,storage){
   setTimeout:(f,ms)=>{timers.push({f,ms});return timers.length},clearTimeout:noop,
   localStorage:store(storage,'localStorage'),sessionStorage:store(new Map(),'sessionStorage'),indexedDB:forbidden('indexedDB'),caches:forbidden('caches')};
  vm.createContext(sandbox);
- vm.runInContext([...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n'),sandbox);
+  /* one script block at a time, as a browser runs them, so a call across blocks before the later one loads fails here too */
+ [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].forEach(m=>vm.runInContext(m[1],sandbox));
  const run=code=>vm.runInContext(code,sandbox);
  const prebuild=timers.filter(t=>/idx\(\);\s*lineIdx\(\)/.test(String(t.f)));
  return{run,prebuild,touched}}

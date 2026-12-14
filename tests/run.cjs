@@ -1676,6 +1676,29 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/^https?:\/\//,localOnly);await p.goto(FILE+'#'+h);await p.waitForFunction(()=>document.getElementById('app')&&document.getElementById('app').innerHTML.length>200,null,{timeout:5000}).catch(()=>{});
   ok(!errs.length&&await p.evaluate(v=>S.view===v&&pmode()==='colleague',h),`Cold start at #${h}: opens that tab with no page error, Colleague mode`+(errs.length?' ('+errs[0]+')':''));await c.close()}
 
+ console.log('48. v3.40.0: audit fixes — head, fonts, OSA gate, v2 holds, dark contrast, backup notes, New patient, a11y');
+ {const c=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1,colorScheme:'dark'});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
+  const p=await c.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.40 pageerror: '+e.message)});const ext=[];p.on('request',r=>{if(!/^(file:|data:|blob:)/.test(r.url())&&!/127\.0\.0\.1|localhost/.test(r.url()))ext.push(r.url())});
+  await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  ok(await X(()=>document.documentElement.lang==='en'&&!!document.head.querySelector('link[rel=manifest]')&&!!document.head.querySelector('link[rel=apple-touch-icon]')&&!!document.head.querySelector('title')&&!document.querySelector('link[href*="fonts.g"]')),'Head holds manifest, icon and title; html lang="en"; no Google Fonts link');
+  ok(!ext.length,'No third-party requests on load'+(ext.length?' ('+ext[0]+')':''));
+  ok(await X(()=>{const L=c=>{const m=c.match(/\d+(\.\d+)?/g).map(Number).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*m[0]+.7152*m[1]+.0722*m[2]};const ratio=(a,b)=>{const x=L(a),y=L(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+    const d=document.createElement('div');d.innerHTML='<button class="fx-all">x</button><div id="iodock"><button class="iod-reset arm">x</button></div>';document.body.appendChild(d);
+    const r=[...d.querySelectorAll('button')].map(b=>{const s=getComputedStyle(b);return ratio(s.color,s.backgroundColor)});d.remove();return r.every(v=>v>=4.5)}),'Dark mode: Show-all and armed Reset buttons meet 4.5:1 contrast');
+  ok(await X(()=>CW_DRAFT_MODULES.has('osaref')&&cwDraftRequired(M('osaref'),{out:{tone:'none'},steps:[]})===true),'OSA referral is draft-gated in Colleague mode');
+  ok(await X(()=>{newPatient();const a=hasPatient();S.cx={scr:'1.1'};const b=hasPatient();S.cx={scr:'',asa:{x:false}};const b0=!hasPatient();newPatient();S.bx={k:'v'};const c2=hasPatient();newPatient();v2State().mods.push('x');const d=hasPatient();newPatient();return!a&&b&&b0&&c2&&d}),'New patient shows after Calc, biopsy follow-up or v2 composer input');
+  ok(await X(()=>!bkPhi('PMID 31234567')&&!bkPhi('PT/INR wording')&&!bkPhi('patient handout should change')&&!bkPhi('doi:10.1016/j.joms.2024.01.002')&&!!bkPhi('Mrs Smith')&&!!bkPhi('MRN 1234567')&&!!bkPhi('patient Jones')&&!!bkPhi('DOI 10.12.2025')&&!!bkPhi('PMID 10/12/1980')&&!!bkPhi('PMID 123-45-6789')),'Backup screen allows citations, PT/INR and "patient handout"; still blocks names, record numbers and dates or SSNs disguised as citations');
+  ok(await X(()=>{newPatient();setPmode('colleague');const was=V2.V2_LIVE;V2.V2_LIVE=true;try{S.pf.age='12';const risk=patientMedicationRisk().withhold;const es=v2Export('es','');const en=v2Export('en','');return risk===true&&es.hold===true&&es.v2.live===false&&es.url===patientURL(V2.LEGACY[v2State().proc],'es')&&en.hold===false&&en.v2.live===true}finally{V2.V2_LIVE=was;newPatient()}}),'v2 live: non-English links keep the approved handout and its medication hold');
+  ok(await X(()=>{home();const n=document.querySelector('.tabs[role=navigation]');return!!n&&n.querySelectorAll('[aria-current=page]').length===1&&document.getElementById('app').getAttribute('role')==='main'}),'Section tabs are navigation with one current page; app is the main landmark');
+  await c.close()}
+ {const c=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
+  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/^https?:\/\//,localOnly);await p.goto(FILE+'#review');await p.waitForFunction(()=>document.getElementById('app')&&document.getElementById('app').innerHTML.length>200,null,{timeout:5000}).catch(()=>{});
+  ok(!errs.length&&await p.evaluate(()=>S.view==='review'),'Cold start at #review opens the review queue'+(errs.length?' ('+errs[0]+')':''));
+  const hp=await c.newPage();hp.on('pageerror',e=>{fail++;fails.push('v3.40 handouts pageerror: '+e.message)});await hp.route(/^https?:\/\//,localOnly);
+  await hp.goto(FILE.replace(/index\.html$/,'handouts/index.html')+'#-en');await hp.waitForSelector('.card');
+  ok(await hp.evaluate(()=>{const r=v2line(V2.DOSE);return r.length===2&&/^Skip ibuprofen/.test(r[1])&&/Ask us first/.test(r[1])&&!!document.querySelector('main#app')}),'v2 dose line always carries the skip / ask-us-first warnings; patient page has a main landmark');
+  await c.close()}
+
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}

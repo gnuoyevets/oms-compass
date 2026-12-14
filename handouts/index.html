@@ -62,7 +62,7 @@ h3.sec{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<main class="wrap" id="app"></main>
 <script src="v2.js"></script>
 <script>
 /* Patient handouts — same text as OMS Compass (Patient tab, post-op instructions): EN/ES/Kriolu/中文. Edit both together. */
@@ -208,7 +208,7 @@ zh:[['做什麼？',['連同牙根把整顆牙拔出。','去除牙齒上半部�
  ['需要再做手術嗎？',['不需要，牙齒已經拔掉了。','每100人約有4人需要第二次手術取出牙根，多數在頭一兩年內。']],
  ['牙根會移動嗎？',['不適用。','有時會。通常向上移動幾毫米，遠離神經，一般一年內穩定。']],
  ['疼痛、感染、乾槽症？',['疼痛和乾槽症稍多一些（乾槽症每100人約4人）。','感染差不多（每100人約3–4人）；乾槽症每100人約1人。']],
- ['複查？',['術後常規復查。','在之後一年或更長時間內拍X光復查。']],
+ ['複查？',['術後常規回診追蹤。','在之後一年或更長時間內拍X光追蹤。']],
  ['適合誰？',['大多數智齒。','只適用於X光或3D掃描顯示牙根接觸神經、且牙根沒有蛀牙或感染的牙齒。']]]}},
 {id:'ogimp',src:['pjet07','overer'],
 t:{en:'Replacing a missing tooth: implant, bridge, or leave the space?',es:'Reemplazar un diente perdido: ¿implante, puente o dejar el espacio?',kea:'Substitui un denti ki falta: implanti, ponti, o dexa spasu?',zh:'缺了一顆牙：植牙、牙橋，還是留著空隙？'},
@@ -257,7 +257,7 @@ kea:[['Kuze ki ta fazedu?',['Ta poi material di enxertu di osu na alvéolu, txeu
  ['Dizvantajen?',['Kustu más. Un xansi pikinoti di infeson di enxertu, o di sai uns graunzinhu.','Nenhun, fora di tira denti.']]],
 zh:[['做什麼？',['在牙槽窩裡放入植骨材料，通常上面蓋一層薄膜。','牙槽窩由您自己的骨頭和牙齦長滿。']],
  ['骨頭會怎樣？',['植骨比自然癒合多保留約2毫米寬度。','6個月內，牙槽嵴寬度減少約3–4毫米，高度減少約1毫米。']],
- ['種植時還需要再補骨嗎？',['可能性較小。在一項前牙和前磨牙的研究中，每9個植骨部位約有1個需要再補骨。','可能性較大。在同一項研究中，每10個部位約有6個需要再補骨。']],
+ ['植牙時還需要再補骨嗎？',['可能性較小。在一項前牙和前磨牙的研究中，每9個植骨部位約有1個需要再補骨。','可能性較大。在同一項研究中，每10個部位約有6個需要再補骨。']],
  ['適合的情況…',['您計劃在這個位置做植牙。','您不打算在那裡做植牙。']],
  ['缺點？',['額外費用。有少許植骨感染的風險，或有幾顆植骨顆粒掉出來。','除了拔牙本身外，沒有其他缺點。']]]}}];
 const OG_UI={en:{h:'Choosing a treatment',c:'Numbers are averages from studies, not a promise for you. Your surgeon will help you choose.'},es:{h:'Elegir un tratamiento',c:'Los números son promedios de estudios, no una promesa para usted. Su cirujano le ayudará a decidir.'},kea:{h:'Skodje un tratamentu',c:'Numeru é média di studu, ka é un promésa pa bo. Bu sirurjion ta djuda-bu skodje.'},zh:{h:'選擇治療方案',c:'數字是研究中的平均值，並不代表對您個人的保證。您的醫師會幫助您做決定。'}};
@@ -265,15 +265,15 @@ const FAQ_LANGS=['en','es','kea','zh'],faqL=l=>FAQ_LANGS.includes(l)?l:'en',ALL=
 const LANGS=[['en','English'],['es','Español'],['kea','Kriolu'],['zh','繁體中文']];
 const UI={en:{all:'All instructions and FAQs',title:'Patient information',pick:'Choose your procedure',secHo:'After surgery',secProc:'About your procedure',secDx:'About your diagnosis',faqOnly:'',call:'Call the office',back:'‹ All topics',share:'Share',print:'Print',copied:'Link copied',rev:'{biz} would love your feedback. Post a review to our profile.',revBtn:'Leave a Google review',note:'General instructions. If your surgeon told you something different, follow your surgeon. Emergencies: call 911.'},
 es:{all:'Todas las instrucciones y preguntas',title:'Información para pacientes',pick:'Elija su procedimiento',secHo:'Después de la cirugía',secProc:'Sobre su procedimiento',secDx:'Sobre su diagnóstico',faqOnly:'',call:'Llamar a la oficina',back:'‹ Todos los temas',share:'Compartir',print:'Imprimir',copied:'Enlace copiado',rev:'A {biz} le encantaría conocer su opinión. Publique una reseña en nuestro perfil.',revBtn:'Dejar una reseña en Google',note:'Instrucciones generales. Si su cirujano le indicó algo diferente, siga sus indicaciones. Emergencias: llame al 911.'},
-kea:{all:'Tudu instruson i purgunta',title:'Informason pa paciente',pick:'Skodje bu prusedimentu',secHo:'Dipôs di sirurjia',secProc:'Sobri bu prusedimentu',secDx:'Sobri bu diagnóstiku',faqOnly:'Pergunta ku risposta sta só na inglês i spanhol pa gora.',call:'Txoma ofisina',back:'‹ Tudu asuntu',share:'Partilha',print:'Inprimi',copied:'Link kopiadu',rev:'{biz} ta gosta txeu di obi bu opinion. Poi un komentáriu na nos perfil.',revBtn:'Dexa un komentáriu na Google',note:'Instruson jeral. Si bu sirurjion fla-bu otu kuza, sigi bu sirurjion. Emerjénsia: txoma 911.'},
-zh:{all:'所有須知及常見問題',title:'患者須知',pick:'請選擇您的手術',secHo:'術後須知',secProc:'關於您的手術',secDx:'關於您的診斷',faqOnly:'常見問題目前僅提供英文和西班牙文版本。',call:'致電診所',back:'‹ 所有主題',share:'分享',print:'列印',copied:'連結已複製',rev:'{biz} 期待您的反饋。歡迎在我們的主頁上發表評價。',revBtn:'在 Google 上發表評價',note:'一般性說明。如果您的醫師另有指示，請遵從醫師的指示。緊急情況：請撥打911。'}};
+kea:{all:'Tudu instruson i purgunta',title:'Informason pa paciente',pick:'Skodje bu prusedimentu',secHo:'Dipôs di sirurjia',secProc:'Sobri bu prusedimentu',secDx:'Sobri bu diagnóstiku',faqOnly:'',call:'Txoma ofisina',back:'‹ Tudu asuntu',share:'Partilha',print:'Inprimi',copied:'Link kopiadu',rev:'{biz} ta gosta txeu di obi bu opinion. Poi un komentáriu na nos perfil.',revBtn:'Dexa un komentáriu na Google',note:'Instruson jeral. Si bu sirurjion fla-bu otu kuza, sigi bu sirurjion. Emerjénsia: txoma 911.'},
+zh:{all:'所有須知及常見問題',title:'患者須知',pick:'請選擇您的手術',secHo:'術後須知',secProc:'關於您的手術',secDx:'關於您的診斷',faqOnly:'',call:'致電診所',back:'‹ 所有主題',share:'分享',print:'列印',copied:'連結已複製',rev:'{biz} 期待您的回饋。歡迎在我們的首頁上發表評價。',revBtn:'在 Google 上發表評價',note:'一般性說明。如果您的醫師另有指示，請遵從醫師的指示。緊急情況：請撥打911。'}};
 const PATIENT_UI={
  en:{draft:'General instructions. Review with your surgeon; follow your individual medication plan.',translation:'Translation draft — clinician and fluent-speaker review required.',meds:'Medicines: use your individual written plan. The general pain-dose schedule is withheld because a medication precaution or age/weight restriction is recorded. Ask your surgeon what to take; do not substitute a medicine yourself.',nsaid:'Do not take ibuprofen or naproxen unless your surgeon and prescriber specifically approve it.',preview:'Review patient instructions',share:'Copy / share reviewed text',cancel:'Close preview'},
  es:{draft:'Instrucciones generales. Revíselas con su cirujano y siga su plan individual de medicamentos.',translation:'Traducción en borrador: requiere revisión clínica y de una persona que domine el idioma.',meds:'Medicamentos: siga su plan individual por escrito. Se omite la pauta general para el dolor porque se registró una precaución o restricción por edad o peso. Pregunte al cirujano qué tomar; no sustituya medicamentos por su cuenta.',nsaid:'No tome ibuprofeno ni naproxeno salvo aprobación específica de su cirujano y del profesional que los prescribe.',preview:'Revisar instrucciones para el paciente',share:'Copiar / compartir texto revisado',cancel:'Cerrar vista previa'},
  kea:{draft:'Instruson jeral. Revê ku bu sirurjion i sigi bu planu individual di rémédiu.',translation:'Traduson é rasunhu — mesté revizon di un klíniku i di un algén ki domina língua.',meds:'Rémédiu: sigi bu planu individual skritu. Dose jeral pa dor ka sta inkluidu pamodi ten un kuidadu ku rémédiu o un restrison di idadi o pézu. Purgunta bu sirurjion kuze ki bu pode toma; ka bu troka rémédiu sozinhu.',nsaid:'Ka bu toma ibuprofénu nen naproxenu a menus ki bu sirurjion i bu médiku aprova spesifikamenti.',preview:'Revê instruson pa paciente',share:'Kopia / partilha testu revistu',cancel:'Fitxa pré-vizon'},
  zh:{draft:'一般性說明。請與醫師核對，並遵循您的個人用藥方案。',translation:'翻譯草稿——需由臨床人員及精通該語言的人士審閱。',meds:'用藥：請遵循您的書面個人方案。由於記錄中存在用藥注意事項或年齡、體重限制，此處不提供通用止痛劑量。請詢問醫師應服用什麼藥，不要自行換藥。',nsaid:'除非您的手術醫師和處方醫師明確同意，否則不要服用布洛芬或萘普生。',preview:'預覽患者須知',share:'複製或分享已確認的文字',cancel:'關閉預覽'}
 };
-const CONTENT_VERSION='3.39.1'; /* keep equal to VER in ../index.html (pre-flight checks) */
+const CONTENT_VERSION='3.40.0'; /* keep equal to VER in ../index.html (pre-flight checks) */
 const app=document.getElementById('app');
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HL=c=>c==='zh'?'zh-Hant-TW':c;
@@ -287,8 +287,9 @@ function items(h,l){const xs=h.i[l].map((t,k)=>({t,ic:(ICON[h.id]||[])[k]||'',w:
 const V2T={tabs:{opt:'Options',risk:'Risks',rec:'Recovery'},strip:['Time in the chair','Back to normal activities','Healing'],pros:'Good points',trade:'Trade-offs',exp:'What to expect (normal)',applies:'Applies to your surgery',risks:'Possible risks',alt:'Other choices',consent:'This page explains common effects and risks. It does not replace the talk with your surgeon or the consent form you sign.',red:'Emergency',amber:'Call the office',green:'Normal healing',normal:'Normal',do:'Do',dont:'Don’t',faq:'Common questions',draft:'DRAFT — not yet reviewed by the surgeon. Not for patient use.',fb:'This page is in English for now.'};
 let v2tab=null;
 const V2TABS={c:['opt','risk'],r:['rec'],a:['opt','risk','rec']};
-function v2line(t){if(t===V2.DOSE){const h=HO.find(x=>x.id==='ext');return h.i.en[6]}if(t===V2.NODOSE){const p=PATIENT_UI.en;return p.meds+' '+p.nsaid}return t}
-function v2list(xs){return xs.length?`<ul>${xs.map(x=>`<li>${esc(v2line(x))}</li>`).join('')}</ul>`:''}
+/* The dose schedule never travels without its skip / ask-us-first warnings (same approved English as the extraction handout). */
+function v2line(t){if(t===V2.DOSE){const h=HO.find(x=>x.id==='ext');return[h.i.en[6],h.i.en[7]]}if(t===V2.NODOSE){const p=PATIENT_UI.en;return[p.meds+' '+p.nsaid]}return[t]}
+function v2list(xs){return xs.length?`<ul>${xs.flatMap(v2line).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
 function renderV2(v){const c=V2.composeProtocol(v),T=V2T,tabs=V2TABS[v.stage];if(!tabs.includes(v2tab))v2tab=tabs[0];
  document.documentElement.lang='en';document.title=c.consult.headline;
  const head=`<header><h1>${esc(UI.en.title)}</h1></header>`,call=`<a class="call top" href="tel:${TEL}">📞 ${UI.en.call} · ${PHONE}</a>`;

@@ -2,6 +2,23 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.40.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; 中文 wording not yet checked by a native speaker [verify]) — Fixes from the Gemini audit against Steven's goals
+
+Steven's calls (Dec 13): draft-gate the adult OSA referral; drop Google Fonts; implement the recommended non-clinical fixes. No dose, cutoff, drug-hold, triage-threshold or English patient-instruction changes.
+- **OSA referral draft gate:** `CW_DRAFT_MODULES` listed `'osa'`, which names no module, so `osaref` was ungated in Colleague mode and missing from the review queue. Now `'osaref'`. `tests/graph.cjs` no longer skips unknown IDs; a new check fails on any draft-gate ID that names no module.
+- **No third-party requests:** Google Fonts removed (`--display` / `--sans` use the system font stack, as the patient page already did); the service worker no longer caches font hosts. A browser test fails on any outside request at load.
+- **Page head:** `</head><body>` had closed the head before `<title>`, the manifest, `apple-touch-icon`, `theme-color` and the main stylesheet; they now sit in `<head>`. `<html lang="en">`, `charset="utf-8"`; dropped a stray `claude:viewport-fit-sides` meta.
+- **Service worker:** app and patient-page paths come from the worker's scope instead of a hard-coded `/oms-compass/`; an offline miss on a static file returns a 504 instead of an unhandled rejection.
+- **v2 draft (not live, `V2_LIVE` still false):** `v2Export` keeps the approved handout and its medication hold for any language without v2 content (all but English), even once v2 is live; `v2line(V2.DOSE)` now always adds the skip / ask-us-first item (`ext` item 8, same approved English) after the dose schedule. Where the warnings sit in v2 is for Steven's v2 review.
+- **Dark mode contrast:** `.fx-all` text uses `--accent-ink`; the armed intraop Reset uses `--bg` (both were white on a light fill in dark mode). Browser test checks 4.5:1.
+- **Review notes vs office backup:** a review-queue edit note is screened with the backup's patient-detail check at save and refused with the reason, instead of later blocking Save backup. The check now ignores PMID/PMCID/doi citations, "PT/INR" and "patient handout/page/instructions…".
+- **New patient bar:** `hasPatient()` counts Calc (`S.cx`), biopsy follow-up (`S.bx`) and a changed v2 composer (`S.v2`).
+- **Routing:** a `#review` link opens the review queue on cold start.
+- **Accessibility:** section tabs are `role="navigation"` with `aria-current="page"` (they switch views, not tab panels); the app container is the main landmark (focus mode's inner `<main>` became a `<div>`); the patient page uses `<main>`. Labels under 12 px raised to 12 px (`.pedtag`, `.unv`, `.dtag.sm`, `.foot`, `.nact`); `.fx-chip`, Home button, gate buttons, `.fx-crit` and Sources summaries are at least 44 px.
+- **中文 (zh-Hant-TW) wording [verify]:** 反饋→回饋, 主頁→首頁, 復查→回診追蹤 / 追蹤, 種植時→植牙時. Stale "FAQ only in English and Spanish" notes (kea, zh) blanked; FAQs exist in all four languages.
+- **Tests:** the four Node suites run the page's script blocks one at a time, as a browser does. New browser checks cover the items above.
+- **Docs and tooling:** AGENTS.md and README list every device setting stored (adds high contrast and practice site); `.gemini/commands/oms-review.toml` checks PRs against the OMS Compass safety rules; `handouts/qr/make_qr_sheets.py` finds fonts on macOS as well as Linux.
+
 ## v3.39.1 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026; translations not yet checked by a native speaker [verify]) — Fixes from the Gemini review of v3.38.1 and v3.39.0
 
 Wording fixes only; no dose, cutoff or instruction changes. English is unchanged except for line breaks.

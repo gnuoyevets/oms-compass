@@ -7,8 +7,8 @@ const element=()=>({innerHTML:'',hidden:false,value:'',classList:{add:noop,remov
 const document={getElementById:id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)},querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop,createElement:element,body:{classList:{add:noop,remove:noop,toggle:noop},appendChild:noop}};
 const storage=new Map([["omsCompassAck","1"]]);const sandbox={console,document,navigator:{},window:{scrollTo:noop},location:{hash:'',pathname:'/',search:''},history:{replaceState:noop},addEventListener:noop,setTimeout:noop,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}};
 vm.createContext(sandbox);
-const script=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
-vm.runInContext(script,sandbox);
+/* one script block at a time, as a browser runs them, so a call across blocks before the later one loads fails here too */
+[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].forEach(m=>vm.runInContext(m[1],sandbox));
 const run=code=>vm.runInContext(code,sandbox);let n=0;
 function test(name,code){try{assert.ok(run("{\n"+code+"\n}"),name);n++;}catch(e){console.error('FAIL:',name);throw e}}
 // Content fixtures select clinician draft mode, as in tests/run.cjs; the draft gate itself is tested in tests/graph.cjs.
