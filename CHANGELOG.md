@@ -2,6 +2,72 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.43.0 — Dec 13, 2026 (pending Steven's review; not approved) — [verify] sign-off; v2 patient journey live in English
+
+Steven's direction (Dec 13, 2026): "Turn on V2 live … the V2 English review, and … I have verified the 58 items." On how to remove the tags he chose: keep each caveat, drop the tag.
+
+**[verify] sign-off.** All 53 `[verify]` tags in the app text are removed (the in-app review queue showed them as about 58 entries; it now shows 0 tagged items, and 52 items in total). Removing a tag lifts the draft gate on that line or card (in Colleague mode the 5 Ref cards that were gated now show; findings and modules re-grade from their recorded sources). Where a tag carried a caveat, the caveat text stays, in parentheses. The lacerations module caveat "Lines tagged [verify] are author-drafted or from secondary sources." now reads "Some lines are author-drafted or from secondary sources; reviewed by Dr. Young, Dec 13, 2026." The module itself stays draft-gated, as do the other specialty pathways (including OSA referral), outcomes with no recorded source, and the How · technique and Consent · discuss drafts: those were not part of the 58 and remain in the queue. Two tidy-ups from review: where a caveat followed a sentence's full stop, the stop now follows the caveat (4 lines); "[verify: flow and duration]" on cluster headache was a to-check note rather than a caveat, so it is removed like the other "verify against…" notes. Unchanged: UI labels "DRAFT [verify]" on the How/Consent lists, the OMSNIC "[verify against the current OMSNIC edition]" label (never a queue item), and translations (still pending a native-speaker check).
+
+| # | Text before the tag | Tag | Now |
+|---|---|---|---|
+| 1 | … is not named in the 2024 guideline; treat a long or deep sedation case as moderate stress | `[verify]` | removed |
+| 2 | …Heart failure or cirrhosis: NSAIDs risk fluid retention, renal failure and GI bleeding | `[verify]` | removed |
+| 3 | … 9–12 months). Weakness medial to the lateral-canthus line usually recovers without repair | `[verify]` | removed |
+| 4 | …ct injury → repair over a stent; gland-only injury → layered closure and pressure dressing | `[verify]` | removed |
+| 5 | … and for primarily closed bites: amoxicillin-clavulanate 875/125 mg PO BID, about 3–7 days | `[verify]` | removed |
+| 6 | … health department; owned dog or cat → 10-day observation. Report the bite per local rules | `[verify]` | removed |
+| 7 | …Face usually still tolerates primary closure after debridement given its blood supply | `[verify]` | removed |
+| 8 | …lon (lid margin/tarsus → ophthalmology). Nose through-and-through: mucosa, cartilage, skin | `[verify]` | removed |
+| 9 | …s/avulsion: conserve tissue, minimal debridement; local flap or plastics for large defects | `[verify]` | removed |
+| 10 | …biotics for clean non-bite wounds; topical antibiotic ointment. Sun protection on the scar | `[verify]` | removed |
+| 11 | …before surgery, so the effect peaks (~5–8 weeks; Chen 2023) through early osseointegration | `[verify: no full-arch trial tests this timing]` | kept as “(no full-arch trial tests this timing)” |
+| 12 | …er space, carotid sheath or low neck, or with chest pain, dyspnea or a widened mediastinum | `[verify: threshold is consensus practice, not a guideline]` | kept as “(threshold is consensus practice, not a guideline)” |
+| 13 | …Immunocompetent: ampicillin-sulbactam 3 g q6h; or ceftriaxone 2 g q12h | `[verify: CNS-level dose; non-CNS dosing is often 1–2 g q24h]` | kept as “(CNS-level dose; non-CNS dosing is often 1–2 g q24h)” |
+| 14 | …fepime 2 g q8h + metronidazole, or piperacillin-tazobactam 4.5 g q6h, or meropenem 2 g q8h | `[verify: CNS-level dose; non-CNS dosing is often 1 g q8h]` | kept as “(CNS-level dose; non-CNS dosing is often 1 g q8h)” |
+| 15 | …ded (>30% resistance). Dexamethasone 10 mg IV is commonly used for edema; evidence limited | `[verify]` | removed |
+| 16 | …hest CT (Endo type I above the carina, II below) guides cervical vs transthoracic drainage | `[verify]` | removed |
+| 17 | …t least daily. Drain if no improvement in 24–48 h, new fluctuance, or abscess on repeat CT | `[verify: timing is practice-based]` | kept as “(timing is practice-based)” |
+| 18 | …formed; ENT first or combined when symptoms are severe or foreign material is in the sinus | `[verify against the management consensus]` | removed |
+| 19 | …formed; ENT first or combined when symptoms are severe or foreign material is in the sinus | `[verify against the management consensus]` | removed |
+| 20 | … Consent: chewing weakness, smile asymmetry (keep depots posterior, away from the risorius | `[verify]` | removed |
+| 21 | …Notes cite AJCC 7th edition; current staging (AJCC 8th) adds depth of invasion | `[verify]` | removed |
+| 22 | …epeat until capillary refill returns. Published doses run from ≥200 U to ~1,500 U per area | `[verify: no agreed dose]` | kept as “(no agreed dose)” |
+| 23 | …Buccal bone <1.8 mm after placement tends to resorb → augment | `[verify: single-source threshold]` | kept as “(single-source threshold)” |
+| 24 | …headache: young male, periorbital, tearing and rhinorrhea; high-flow oxygen aborts attacks | `[verify: flow and duration]` | removed (a to-check note, not a caveat) |
+| 25 | …us grafting. Comments closed Nov 27; final expected spring 2027. Not final: no change yet. | `[verify when published]` | removed |
+| 26 | …afting, placing into infected sites, for long procedures or medically compromised patients | `[verify: practice consensus, not trial-tested]` | kept as “(practice consensus, not trial-tested)” |
+| 27 | …+r0(100*Math.pow(.5,hr/HL[1]))}% of the drug left) | `[verify half-lives against the label]` | removed |
+| 28 | …s discharge with a responsible escort. Item wording not checked against the original paper | `[verify]` | removed |
+| 29 | …restart once hemostasis is adequate. The label does not say which dental procedures count. | `[verify]` | removed |
+| 30 | …Analgesia: acetaminophen rather than NSAIDs | `[verify: carried over from the DOAC finding, not from this label]` | kept as “(carried over from the DOAC finding, not from this label)” |
+| 31 | …Active bleeding, head injury or very high INR with symptoms: emergency department. | `[verify: reversal thresholds per CHEST VKA guidance]` | kept as “(reversal thresholds per CHEST VKA guidance)” |
+| 32 | …INR ≥5: contact the prescriber today (dose review). | `[verify]` | removed |
+| 33 | …e, coordinate with oncology; atraumatic technique, primary closure and documented consent. | `[verify]` | removed |
+| 34 | …ise or fast breathing → check ketones even if glucose is normal; ED if positive or unwell. | `[verify]` | removed |
+| 35 | …26 multidisciplinary consensus (SPAQI) reportedly suggests continuing for small procedures | `[verify: consensus abstract only; full text not opened]` | kept as “(consensus abstract only; full text not opened)” |
+| 36 | …Ketoacidosis can still occur after a hold: same post-op warning signs apply. | `[verify]` | removed |
+| 37 | …Check blood ketones before sedation or GA if the hold was not completed | `[verify: Australian multisociety guidance, secondary summary]` | kept as “(Australian multisociety guidance, secondary summary)” |
+| 38 | …Below 50 Gy at the site: standard care with atraumatic technique. Risk is lower, not zero. | `[verify]` | removed |
+| 39 | …INR does not measure DOAC effect. | `[verify]` | removed |
+| 40 | …INR doesn’t guide DOAC management. Use the DOAC finding. | `[verify]` | removed |
+| 41 | …Consider liver disease, nutrition/vitamin K, lab error. | `[verify]` | removed |
+| 42 | …nct, dose and duration per the hemophilia treatment center (WFH 2020 gives no dental dose) | `[verify]` | removed |
+| 43 | …asonic scalers, apex locators and pulp testers are generally low risk with modern devices. | `[verify]` | removed |
+| 44 | …epines or propofol — capnography, titrate slowly. Reversal may need higher naloxone doses. | `[verify]` | removed |
+| 45 | …Methamphetamine: same caution. | `[verify]` | removed |
+| 46 | …fective epinephrine dose; avoid levonordefrin. Aspirate, inject slowly, recheck BP and HR. | `[verify: no validated dose limit]` | kept as “(no validated dose limit)” |
+| 47 | …ntinoids are tapered, not stopped (FDA 2019). Benzodiazepine withdrawal can cause seizures | `[verify]` | removed |
+| 48 | …zolam; IV midazolam only with close monitoring and a lower dose. Ask when the course ended | `[verify against the US label]` | removed |
+| 49 | …nly, slow titration, capnography; consider a monitored or hospital setting with anesthesia | `[verify: judgment, no dental-specific guideline]` | kept as “(judgment, no dental-specific guideline)” |
+| 50 | …Mealtime insulin: not taken while fasting | `[verify against ADA 2026 text]` | removed |
+| 51 | …Defer elective surgery; treat only urgent problems, with the transplant team. | `[verify: 6-month window is common practice, not a guideline]` | kept as “(6-month window is common practice, not a guideline)” |
+| 52 | …limus levels; NSAIDs add kidney injury with calcineurin inhibitors — prefer acetaminophen. | `[verify: check a drug-interaction reference]` | kept as “(check a drug-interaction reference)” |
+| 53 | …es on your read (hyoid, triticeous cartilage, calcified stylohyoid ligament, lymph nodes). | `[verify]` | removed |
+
+**v2 live (English).** `V2_LIVE = true`, `V2_VERSION` 2.0.0, `last_reviewed` 2026-12-13 on all three procedure modules. English QR codes and links open the reviewed Options · Risks · Recovery page; the composer shows in Colleague mode too. Spanish, Kriolu and 中文 have no v2 content, so their links keep opening the approved handout with the medication hold (v3.40.0 fix). The "Preview patient view" link now opens the live page instead of the draft-bannered "-d" view when the content is live. AGENTS.md and README updated.
+
+**Tests.** `tests/v2.cjs` checks v2 is live with review dates and English-only. Browser tests: draft-mode checks now pin `V2_LIVE=false` (the rules still apply to any future unreviewed v2 content); new checks cover live English QR and preview, Spanish falling back to the approved handout, and the live English page with no draft banner. Tag-dependent checks updated (Ref gating, queue size and areas, Paxlovid, fasting insulin, DOAC timer). Full browser suite run locally: 967 passed, 0 failed.
+
 ## v3.42.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026) — Antibiotic line on the full-arch handout
 
 Steven's direction (Dec 13): "add antibiotic line for the full-arch handout" (open question from v3.39.0/v3.39.1; P7-05 had reached only the extraction and implant handouts).

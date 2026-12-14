@@ -15,7 +15,7 @@ This file defines the non-negotiable rules every AI coding partner and contribut
    - `Unknown` never resolves to `Proceed` and never finalizes a clinical plan.
    - Urgent/emergency outcomes (`SOS`, threatened airway, 911 scripts) are never hidden behind the draft gate.
    - `Colleague` (guideline) mode is the first-use default; `Author` protocols remain explicitly labeled.
-   - Keep `V2_LIVE = false` in `handouts/v2.js` until Steven explicitly approves the English v2 content for publication.
+   - `V2_LIVE = true` in `handouts/v2.js` since Dec 13, 2026, when Steven approved the English v2 content for publication. Only English v2 is live; other languages keep opening the approved handouts (with the medication hold) until their v2 translations are written and Steven approves them. Any new or changed v2 content needs his review before it ships.
 5. **Zero PHI & zero telemetry:**
    - Clinical encounter data stays in memory only and resets on reload or **New patient**.
    - Never persist patient facts to `localStorage`, `sessionStorage`, cookies, URLs, or QR codes. Only device settings (acknowledgment, practice mode, on-call switch, high-contrast display, chosen practice site, recent module IDs, staff view, office address/phone, anonymous SOS event log, anonymous drill logbook, the office-entered crash-cart list with expiry months and check dates, the per-SOS-card protocol review dates with the reviewer's name or role, and the clinical review queue decisions: item ID, approve or edit request, date, reviewer name or role and a short edit note) may be stored locally.
@@ -28,7 +28,7 @@ This file defines the non-negotiable rules every AI coding partner and contribut
 - **Pure static web app:** Plain HTML, CSS, and JavaScript with **zero runtime npm dependencies** and **no build step**. GitHub Pages serves the repository root directly.
 - **Key files:**
   - `index.html` — Clinician PWA (`Decide`, `SOS`, `Calc`, `Ref`, `Patient`, `Assessment`, `Intraop`, SOAP note).
-  - `handouts/v2.js` — Shared deterministic v2 patient-journey engine, link parser, and draft content (loaded by both `index.html` and `handouts/index.html`).
+  - `handouts/v2.js` — Shared deterministic v2 patient-journey engine, link parser, and English content (loaded by both `index.html` and `handouts/index.html`).
   - `handouts/data.js` — The one copy of patient handout text (post-op instructions, FAQs, option grids, red-flag rule, pictograms) in all four languages, loaded by both `index.html` and `handouts/index.html`. Edit patient text here only; pre-flight fails if either page keeps its own copy.
   - `handouts/index.html` — Standalone patient handout & FAQ page.
   - `handouts/qr/make_qr_sheets.py` — Regenerates front-desk PDF QR sheets (`handouts/qr/*.pdf`) whenever handout topics or languages change.

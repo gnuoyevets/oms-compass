@@ -177,7 +177,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  ok(rf.n===25&&rf.src&&rf.bad===0,`Ref: 25 cards, every source resolves (got ${rf.n})`);
  for(const [q,t] of [['Nikolsky','Oral pathology chairside framework'],['hyaluronidase','Filler complications & vision loss'],['ameloblastoma','Odontogenic cysts & tumors: management'],['narrow ridge','GBR & narrow ridge'],['external hex','Implant biomechanics & restorative space'],['trigeminal','Orofacial pain red flags'],['amoxicillin','Implant antibiotic prophylaxis']])
   ok(await E(page,([q,t])=>{S.refq=q;view('ref');const s=[...document.querySelectorAll('#vbody details.box summary')].map(x=>x.textContent);S.refq='';return s.some(x=>x.includes(t))},[q,t]),`Ref search “${q}” finds ${t}`);
- ok(await E(page,()=>{S.refq='hyaluronidase';view('ref');const t=document.querySelector('#vbody details.box summary').textContent;S.refq='';return/Unverified draft/.test(t)}),'Ref card with a verify line is labelled Unverified draft');
+ ok(await E(page,()=>{S.refq='hyaluronidase';view('ref');const t=document.querySelector('#vbody details.box summary').textContent;S.refq='';return!/Unverified draft/.test(t)&&/Filler complications/.test(t)}),'Signed-off Ref card (hyaluronidase, Dec 13, 2026) is no longer labelled Unverified draft');
  // Standalone patient page (/handouts/) mirrors Compass text
  const cmp=await E(page,()=>JSON.stringify({HO:HO.map(({id,t,i})=>({id,t,i})),FAQ:FAQ.map(({id,k,t,i})=>({id,k,t,i})),OG:OG.map(({id,t,o,r})=>({id,t,o,r}))}));
  const hp=await ctx.newPage();hp.on('pageerror',e=>{fail++;fails.push('handouts pageerror: '+e.message)});await hp.route(/^https?:\/\//,localOnly);
@@ -970,7 +970,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   m=await plan(['cnsdep'],{anes:'sed',cdAg:'gb'});
   ok(m.od==='investigate'&&m.prov,'Unknown breathing risk under sedation is not read as normal');
   m=await plan(['cnsdep'],{anes:'sed',cdAg:'none',cdCyp:'y'});
-  ok(/no oral midazolam/.test(m.P[0].act)&&/verify/.test(m.P[0].act),'Paxlovid alone: midazolam caution, marked for verification');
+  ok(/no oral midazolam/.test(m.P[0].act)&&!/\[verify/.test(m.P[0].act),'Paxlovid alone: midazolam caution (signed off, no verify tag)');
   m=await plan(['cnsdep'],{anes:'la',cdAg:'op'});
   ok(m.P[0].steps.some(t=>/boxed warning/.test(t))&&m.P[0].steps.some(t=>/Do not stop/.test(t)),'Local only: continue the drug; post-op opioid caution kept');
   m=await plan(['rxint','bupe'],{rxLi:'y'});
@@ -985,7 +985,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   m=await plan(['rxint'],{});
   ok(m.od==='investigate'&&m.prov,'Post-op check with nothing answered stays unresolved');
   m=await plan(['dmrx'],{anes:'sed',dmAg:'bb',dmT1:'y',dmHypo:'n'});
-  ok(m.od==='modify'&&m.P[0].steps.some(t=>/never omit basal/.test(t))&&m.P[0].steps.some(t=>/Mealtime insulin.*verify/.test(t)),'Fasting basal-bolus type 1: keep basal, mealtime line marked for verification');
+  ok(m.od==='modify'&&m.P[0].steps.some(t=>/never omit basal/.test(t))&&m.P[0].steps.some(t=>/Mealtime insulin: not taken while fasting/.test(t)),'Fasting basal-bolus type 1: keep basal, mealtime insulin held (signed off)');
   m=await plan(['dmrx'],{anes:'la',dmAg:'su',dmHypo:'n'});
   ok(m.od==='proceed'&&/usual doses/.test(m.P[0].act),'Local with normal eating: usual doses');
   m=await plan(['dmrx'],{anes:'sed',dmAg:'pump',dmHypo:'n'});
@@ -1083,7 +1083,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p.locator('#cx-scr').fill('1.2');ok(/CrCl ≈ 55 mL\/min/.test(await p.locator('#cxo-crcl').innerText()),'Cockcroft-Gault: 70 y, 80 kg, female, Cr 1.2 → 55 mL/min');
   await p.locator('#cx-ht').fill('160');ok(/BMI 31\.2 · ideal 52\.4 kg · lean 45\.2 kg/.test(await p.locator('#cxo-bw').innerText()),'BMI, ideal and lean body weight computed');
   await X(()=>{S.cx.dag='dab';S.cx.dhr='12';S.cx.ityp='nph';S.cx.ins='30';cxSync()});
-  ok(/0\.7–1 half-lives/.test(await p.locator('#cxo-doac').innerText())&&/verify/.test(await p.locator('#cxo-doac').innerText()),'DOAC timer shows elapsed half-lives and defers the rule to the finding');
+  ok(/0\.7–1 half-lives/.test(await p.locator('#cxo-doac').innerText()),'DOAC timer shows elapsed half-lives');
   ok(/about 15 units/.test(await p.locator('#cxo-ins').innerText()),'NPH dose is one-half');
   ok(await X(()=>{S.cx.asa={a2_0:true,a4_1:true};return /ASA <b>IV<\/b>/.test(cxBody().asa)}),'ASA helper suggests the highest checked class');
   ok(await X(()=>{['pv','pa','pn','pp'].forEach(k=>S.cx[k]='2');S.cx.pb='0';return /8\/10/.test(cxBody().padss)&&/below 9/.test(cxBody().padss)}),'PADSS below 9 is not discharge-ready');
@@ -1174,7 +1174,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await X(()=>{newPatient();view('ref')});
   ok(await p.locator('#vbody details.box').count()===25&&await p.locator('#vbody details.box [data-cw-enable-draft]').count()===0,'Author Ref (v3.25.0): 25 cards, none gated');
   await X(()=>{setPmode('colleague');newPatient();view('ref')});
-  ok(await p.locator('#vbody details.box').count()===25&&await p.locator('#vbody details.box [data-cw-enable-draft]').count()===5,'Colleague Ref: 25 cards; only the 5 labelled Unverified draft are gated');
+  ok(await p.locator('#vbody details.box').count()===25&&await p.locator('#vbody details.box [data-cw-enable-draft]').count()===0,'Colleague Ref: 25 cards; none gated after Dr. Young\'s Dec 13, 2026 sign-off of the [verify] items');
   await X(()=>{setPmode('author')});
   await X(()=>{newPatient();S.pf.age='13';view('calc')});
   ok(await p.locator('#adult-sedation-gate').count()===0&&await p.locator('#teen-sedation-note').count()===1,'Age 13: sedation shown with adolescent (AAP/AAPD) note');
@@ -1336,6 +1336,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  {const c35=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c35.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
   const page=await c35.newPage();page.on('pageerror',e=>{fail++;fails.push('v2 composer pageerror: '+e.message)});await page.route(/^https?:\/\//,localOnly);await page.goto(FILE);await page.waitForSelector('#in-q');
   const X=(f,a)=>page.evaluate(f,a);
+  await X(()=>{V2.V2_LIVE=false});/* the draft-mode behaviour below still applies to any future v2 language or content before review */
   ok(await X(()=>typeof V2==='object'&&JSON.stringify(V2L.proc.map(x=>x[0]))===JSON.stringify(V2.PROCS)&&JSON.stringify(V2L.stage.map(x=>x[0]))===JSON.stringify(V2.STAGES)),'Composer uses the v2 code lists from handouts/v2.js');
   await X(()=>{setPmode('colleague');newPatient();S.lang='en';view('handouts')});ok(await page.locator('#v2-composer').count()===0,'Colleague mode: no v2 composer while v2 is a draft');
   await X(()=>{setPmode('author');newPatient();S.lang='en';S.site='bayside';view('handouts')});
@@ -1348,6 +1349,16 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(/characters/.test(x.len)&&/under 150/.test(x.len),'Character count shown and under 150');
   await X(()=>{S.ans.pain={a:true};rebody()});
   ok(await X(()=>/\.nd-en-d$/.test(v2URL(true))&&!!document.getElementById('v2-nd')&&!!document.getElementById('qr-held')),'Medication precaution: preview adds nd; draft QR still withheld as today');
+  await X(()=>{V2.V2_LIVE=true;setPmode('colleague');setOwnPh('401-555-0100');newPatient();S.lang='en';view('handouts')});
+  ok(await page.locator('#v2-composer').count()===1,'Live: v2 composer shows in Colleague mode');
+  await page.click('[data-v2p="imp"]');await page.click('[data-v2s="a"]');
+  const y=await X(()=>({e:patientExport(),gate:!!document.getElementById('v2-gate'),href:document.getElementById('v2-preview')?.getAttribute('href')||''}));
+  ok(/\?ph=4015550100#v-imp-a-en$/.test(y.e.url)&&!y.gate&&/#v-imp-a-en$/.test(y.href)&&y.e.hold===false,'Live: English QR and preview open the reviewed v2 page, no draft notice or -d');
+  const z=await X(()=>{S.lang='es';const e=patientExport();S.lang='en';return e});
+  ok(/#imp-es$/.test(z.url)&&!z.v2.live,'Live: Spanish (no v2 translation) still opens the approved implant handout');
+  const w=await X(()=>{S.ans.pain={a:true};const en=patientExport();S.lang='es';const es=patientExport();S.lang='en';delete S.ans.pain;return{en,es}});
+  ok(/[-.]nd-en$/.test(w.en.url)&&w.en.hold===false&&/#imp-es$/.test(w.es.url)&&w.es.hold===true&&/-d$/.test(w.es.v2.preview),'Live + medication precaution: English v2 adds nd (doses withheld in the page); Spanish keeps the approved handout with the hold, and its preview stays the draft view');
+  await X(()=>{setOwnPh('')});
   await X(()=>{newPatient()});ok(await X(()=>!S.v2),'New patient clears the composer');
   const hp=await c35.newPage();hp.on('pageerror',e=>{fail++;fails.push('v2 page error: '+e.message)});await hp.route(/^https?:\/\//,localOnly);
   const HP=FILE.replace(/index\.html$/,'handouts/index.html');
@@ -1360,7 +1371,8 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(/Emergency/.test(rec)&&/911/.test(rec)&&!/Advil/.test(rec)&&/written plan/.test(rec)&&await hp.locator('.v2faq details').count()<=8,'Recovery: escalation, doses withheld for bleeding precaution, ≤ 8 FAQs');
   ok(await hp.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'v2 page: no horizontal scroll at 390 px');
   await hp.goto(HP+'#v-ext3-r-sed-zh');await hp.waitForSelector('h2');
-  ok(/#ext-zh$/.test(hp.url())&&/拔牙後須知/.test(await hp.locator('h2').innerText())&&await hp.locator('.v2').count()===0,'Non-draft link while v2 is a draft: opens the approved handout in the patient’s language');
+  ok(/#ext-zh$/.test(hp.url())&&/拔牙後須知/.test(await hp.locator('h2').innerText())&&await hp.locator('.v2').count()===0,'Non-English v2 link (no v2 translation) opens the approved handout in the patient’s language while English v2 is live');
+  await hp.goto(HP+'#v-ext3-r-sed-en');await hp.waitForSelector('.v2');ok(await hp.locator('.v2draft').count()===0&&await hp.locator('[data-pane="rec"]').count()===1&&/911/.test(await hp.locator('.v2').innerText()),'Live: an English v2 link opens the reviewed v2 page with no draft banner');
   await hp.goto(HP+'#v-ext3-r-jane-en');await hp.waitForSelector('.card');ok(await hp.locator('.v2').count()===0,'Malformed v2 link shows the topic list, nothing composed');
   await hp.close();await c35.close()}
 
@@ -1562,10 +1574,10 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await openSet(p);await p.waitForFunction(()=>/Clinical review queue · \d+ to review/.test(document.getElementById('rq-open').textContent),null,{timeout:3000}).catch(()=>{});ok(/Clinical review queue · \d+ to review/.test(await p.locator('#rq-open').innerText()),'Settings shows the review queue with an open count once opened');
   const before=await X(()=>{S.draftMode=false;return JSON.stringify([flowHTML(M('lac')),FIND.map(f=>{newPatient();return JSON.stringify(fPlan(f))}),refHTML(),howHTML('graft'),consentHTML('extraction')]).replace(/\bau\d+\b/g,"au")});
   await p.click('#rq-open');await p.waitForSelector('#rq');
-  ok(await X(()=>location.hash==='#review'&&document.querySelectorAll('details.rq-area').length>=6&&[...document.querySelectorAll('details.rq-area')].every(d=>!d.open)),'Queue opens with areas collapsed');
-  const n=await X(()=>rqAll().length);ok(n>=90,'Queue lists every unverified item ('+n+')');
+  ok(await X(()=>location.hash==='#review'&&document.querySelectorAll('details.rq-area').length>=4&&[...document.querySelectorAll('details.rq-area')].every(d=>!d.open)),'Queue opens with areas collapsed');
+  const n=await X(()=>rqAll().length);ok(n>=40,'Queue lists every remaining review item ('+n+')');
   ok(await X(()=>new Set(rqAll().map(i=>i.id)).size===rqAll().length&&rqAll().every(i=>i.area&&i.where&&i.text&&i.why&&Array.isArray(i.src))),'Every item has a unique id, place, text, reason and source list');
-  ok(await X(()=>rqAll().some(i=>i.id==='f:warfarin:1'||i.id.startsWith('f:warfarin:'))&&rqAll().some(i=>i.area==='Consent · discuss drafts')&&rqAll().some(i=>i.area==='How · technique drafts')&&rqAll().some(i=>i.where==='Discharge readiness')&&rqAll().some(i=>i.where==='Calc')),'Findings, consent and How drafts, PADSS and Calc tags are all listed');
+  ok(await X(()=>rqAll().some(i=>i.area==='Consent · discuss drafts')&&rqAll().some(i=>i.area==='How · technique drafts')&&rqAll().some(i=>i.area==='Specialty modules (draft gate)')&&!rqAll().some(i=>i.why==='Tagged [verify]')),'Consent, How and draft-gated modules are listed; no [verify] tags remain (signed off Dec 13, 2026)');
   await X(()=>{document.querySelector('details.rq-area').open=true});const first=await X(()=>document.querySelector('.rq-item [data-rq="ok"]').getAttribute('data-id'));
   await p.click(`[data-rq="ok"][data-id="${first}"]`);ok(/Type the reviewer name or role first/.test(await p.locator('#rq-msg').innerText())&&await X(()=>!localStorage.getItem('oms_compass_content_review')),'Approve needs a reviewer name or role');
   await p.fill('#rq-by','Dr. Test');await p.click(`[data-rq="ok"][data-id="${first}"]`);
