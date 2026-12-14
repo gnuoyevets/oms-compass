@@ -1,9 +1,9 @@
 // OMS Compass offline cache.
 // To publish an update: edit index.html, bump VERSION, push. Phones pick it up on next open.
-const VERSION = 'compass-2026-12-13-v3.40.0';
+const VERSION = 'compass-2026-12-13-v3.41.0';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-  './handouts/', './handouts/v2.js'];
+  './handouts/', './handouts/v2.js', './handouts/data.js'];
 
 self.addEventListener('install', e => {
   // Let an existing encounter finish under its current worker. Activate after old tabs close.

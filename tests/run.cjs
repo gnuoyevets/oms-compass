@@ -543,7 +543,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  // Offline and update behavior via a real service worker over HTTP
  {const fs=require('fs'),os=require('os'),http=require('http');const root=fs.mkdtempSync(path.join(os.tmpdir(),'compass-'));const app=path.join(root,'oms-compass');fs.mkdirSync(app);
   for(const f of fs.readdirSync(path.resolve(__dirname,'..')))if(/\.(html|js|css|png|webmanifest)$/.test(f))fs.copyFileSync(path.resolve(__dirname,'..',f),path.join(app,f));
-  fs.mkdirSync(path.join(app,'handouts'));for(const f of ['index.html','v2.js'])fs.copyFileSync(path.resolve(__dirname,'..','handouts',f),path.join(app,'handouts',f));
+  fs.mkdirSync(path.join(app,'handouts'));for(const f of ['index.html','v2.js','data.js'])fs.copyFileSync(path.resolve(__dirname,'..','handouts',f),path.join(app,'handouts',f));
   /* Search-cache staleness: a test-only Ref card in the served copy (the repository file is unchanged); the update swaps it. */
   {const f=path.join(app,'index.html'),h=fs.readFileSync(f,'utf8'),h2=h.replace('const REF=[\n',"const REF=[\n{t:'Cache test card',k:'zqxoldsentinel',src:[],i:['zqxoldsentinel line used only by the search-cache test']},\n");if(h2===h){fail++;fails.push('search-cache sentinel not injected')}fs.writeFileSync(f,h2)}
   const T={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'};
@@ -1697,6 +1697,17 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   const hp=await c.newPage();hp.on('pageerror',e=>{fail++;fails.push('v3.40 handouts pageerror: '+e.message)});await hp.route(/^https?:\/\//,localOnly);
   await hp.goto(FILE.replace(/index\.html$/,'handouts/index.html')+'#-en');await hp.waitForSelector('.card');
   ok(await hp.evaluate(()=>{const r=v2line(V2.DOSE);return r.length===2&&/^Skip ibuprofen/.test(r[1])&&/Ask us first/.test(r[1])&&!!document.querySelector('main#app')}),'v2 dose line always carries the skip / ask-us-first warnings; patient page has a main landmark');
+  await c.close()}
+
+ console.log('49. v3.41.0: one shared handout file; an interrupted update still leaves usable pages');
+ {const base=await persistURL(),c=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1,serviceWorkers:'block'});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
+  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/^https?:\/\//,r=>/\/handouts\/data\.js$/.test(r.request().url())?r.abort():localOnly(r));
+  await p.goto(base);await p.waitForSelector('#in-q');
+  ok(!errs.length&&await p.isVisible('#data-missing')&&await p.evaluate(()=>{view('emergency');return/911/.test(document.getElementById('app').innerText)}),'App without data.js: says so, no page error, SOS still works'+(errs.length?' ('+errs[0]+')':''));
+  const hp=await c.newPage();await hp.route(/^https?:\/\//,r=>/\/handouts\/data\.js$/.test(r.request().url())?r.abort():localOnly(r));await hp.goto(base.replace(/index\.html$/,'handouts/index.html')+'#ext-en');
+  ok(await hp.evaluate(()=>/did not finish updating/.test(document.body.innerText)&&/911/.test(document.body.innerText)&&!!document.querySelector('a[href^="tel:"]')),'Patient page without data.js: reload message, office phone and 911, not a blank page');
+  const ok2=await c.newPage();await ok2.route(/^https?:\/\//,localOnly);await ok2.goto(base.replace(/index\.html$/,'handouts/index.html')+'#ext-en');await ok2.waitForSelector('h2');
+  ok(await ok2.evaluate(()=>isWarn===HO_WARN&&ICON===HO_ICON&&document.querySelectorAll('ul.hol li').length===HO.find(h=>h.id==='ext').i.en.length&&!document.getElementById('data-missing')),'Patient page uses the shared red-flag rule and pictograms and renders every extraction line');
   await c.close()}
 
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
