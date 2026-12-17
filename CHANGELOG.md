@@ -2,6 +2,34 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.46.0 — Dec 17, 2026 (merge approved by Steven Dec 17, 2026) — Review batch 3: oroantral and displaced-root gates, 8 outcomes sourced
+
+Built from review batch 3 (https://claude.ai/code/artifact/f4264c6c-6836-452b-95a1-b81f080df9a9). Steven approved all 10 sheets on Dec 17, 2026, and chose antibiotics and decongestants for every oroantral communication. Before he saw the sheets, Gemini independently checked every source. It removed the full-arch consensus numbers (Italian 2026: ≥35 Ncm, ISQ ≥70, ≤2 mm, HbA1c <7.5%, ≤10 cigarettes/day) that my draft had applied to single-implant and grafting flows. Nothing here is clinically validated by the tests.
+
+- **Oroantral communication** (Dipalma et al., Diagnostics 2025):
+  - New question after ruling out a displaced root or tooth: "Active sinus infection?" Yes → treat it first; close surgically only after it resolves.
+  - Surgical threshold >5 mm (was >6 mm). Close early, before the tract epithelializes; buccal fat pad for larger or recurrent defects.
+  - 2–5 mm: figure-of-eight suture. A hemostatic sponge laid in the socket may help; nothing is packed into the communication. The old "avoid gelatin sponge" line is removed.
+  - Antibiotics and decongestants for every communication (Steven's choice; the review describes routine use).
+  - The figure-of-eight suture and the 2–5 mm tier are labelled clinical convention in the module caveat.
+  - Draft gate lifted.
+- **Displaced tooth or root** (Lall 2025; Seigneur 2020 and Guégan 2023, abstracts only):
+  - Debride and irrigate the socket to see before retrieving; localize on CBCT, or medical CT for deep spaces.
+  - Early retrieval from the sinus or the submandibular/sublingual space (was a routine 4–6 week re-attempt).
+  - Infratemporal or temporal fossa: refer; 3–6 weeks suggested.
+  - Lateral pharyngeal, airway or deep-neck symptoms: same-day hospital evaluation.
+  - A declined removal is documented as informed refusal (was "asymptomatic patients may decline").
+  - Draft gate lifted.
+- **Implants:** risk-factor control cites the EFP S3 2023 guideline. "Augment first or simultaneously if contained" is a routing step.
+- **Ridge augmentation:** the simultaneous and staged outcomes cite Jensen & Terheyden 2009 (ITI Consensus 4), with PASS for tension-free closure. The alternatives outcome cites Dr. Young.
+- **Third molars:** "Removal" cites Dr. Young.
+- **Jaw lesion:**
+  - "Treat the tooth" cites the ESE S3 2023 guideline. Follow-up after root canal treatment (1 year, up to 4) is now separate from follow-up after extraction (histology; re-image sooner, e.g. 3–6 months), with the biopsy line as Dr. Young's content.
+  - "Diagnosis-specific treatment" cites Dr. Young.
+- **Code review (Gemini):** removed two lines that weren't on the approved sheet (a sinus-symptom hint and an ENT note), fixed a test that had gone vacuous, and added a test that Unknown on the new sinus question pauses. Not taken: labelling the figure-of-eight outcome as author content, which would fold its sinus precautions and antibiotics behind the Author protocol in Colleague mode; the module caveat names it as clinical convention instead.
+- **Code review (Codex):** the staged-grafting and treat-the-tooth outcomes cite only their guideline source, so Colleague mode shows them in full instead of folding them behind the Author protocol. Their unsourced lines (re-entry criteria; extraction follow-up and biopsy) are covered by each module's existing "author-created flow" caveat.
+- New sources: dip25, lall25, seig20, gueg23, efps3, jt09, ese23.
+
 ## v3.45.0 — Dec 16, 2026 (merge approved by Steven Dec 16, 2026) — Four new SOS cards; full-arch atrophic-maxilla planning
 
 Built from review batch 2 (https://claude.ai/code/artifact/63f9e88b-5c20-42bd-9ae2-774394073bbf). Dr. Young approved all 8 sheets on Dec 16, 2026. Before he saw them, Gemini independently re-fetched every source and checked each quote; its corrections were applied, and each sheet records them. Nothing here is clinically validated by the tests.
