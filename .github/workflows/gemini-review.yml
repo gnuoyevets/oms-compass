@@ -15,8 +15,11 @@ on:
   issue_comment:
     types: ['created']
 
+# Only real review runs (a PR event, or an "@gemini-cli /review" comment from the owner or a collaborator) share one group. Any other comment,
+# such as a Codex summary, gets its own group, so it can't cancel a review that is still running.
 concurrency:
-  group: 'gemini-review-${{ github.event.pull_request.number || github.event.issue.number }}'
+  group: >-
+    gemini-review-${{ github.event.pull_request.number || github.event.issue.number }}-${{ (github.event_name == 'pull_request' || (startsWith(github.event.comment.body, '@gemini-cli /review') && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))) && 'review' || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -37,7 +40,7 @@ jobs:
         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
       )
     runs-on: 'ubuntu-latest'
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: 'read'
       issues: 'write'
@@ -78,8 +81,10 @@ jobs:
 
       - name: 'Run Gemini pull request review'
         if: "steps.key.outputs.present == 'true'"
-        # Advisory only: a free-tier quota or model error must not turn the PR red.
+        # Advisory only: a free-tier quota or model error, or a slow review, must not turn the PR red.
+        # The step limit sits under the job limit so a timeout ends this step (allowed to fail), not the job.
         continue-on-error: true
+        timeout-minutes: 17
         uses: 'google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489' # v0.1.22
         env:
           GEMINI_CLI_TRUST_WORKSPACE: 'true'
