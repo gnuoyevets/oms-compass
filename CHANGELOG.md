@@ -2,6 +2,24 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.45.0 — Dec 16, 2026 (pending Steven's review) — Four new SOS cards; full-arch atrophic-maxilla planning
+
+Built from review batch 2 (https://claude.ai/code/artifact/63f9e88b-5c20-42bd-9ae2-774394073bbf). Dr. Young approved all 8 sheets on Dec 16, 2026. Before he saw them, Gemini independently re-fetched every source and checked each quote; its corrections were applied, and each sheet records them. Nothing here is clinically validated by the tests.
+
+- **New SOS cards** (never draft-gated):
+  - Vomiting / aspiration under sedation (King, WFSA Update in Anaesthesia 2010, adapted to office sedation; any sign of aspiration → ED).
+  - Fast heart rhythm (AHA 2025 adult tachyarrhythmia algorithm; amiodarone 150 mg IV over 10 min for stable wide QRS, which Steven asked for because the office stocks it).
+  - Low blood pressure under sedation (Steven's threshold: systolic under 90 or signs of poor perfusion; ephedrine 5–10 mg IV, total ≤50 mg, or phenylephrine 40–100 mcg IV, total ≤200 mcg, chosen by heart rate, with dilution; doses from the FDA labels).
+  - Fire in the surgical field (ASA 2013 operating room fire advisory, including nitrous oxide and the 1–3 min wait).
+  - Office steps with no source (911 triggers, rule-outs, positioning and fluids, drug choice by heart rate, extinguisher types) cite Dr. Young's author sign-off.
+  - Fast heart rhythm and Low blood pressure are adult-only; children see referral guidance.
+- **Full-arch:**
+  - New question "Maxilla: not enough bone for standard implants in one or more zones?" with an options note by bone pattern (Pala et al., Group 2 Global Consensus 2026, Rec. 1–6; Bedrossian zones via Aparicio 2014; pterygoid evidence from Gianfreda 2026).
+  - New checklist steps "1b · Selection" (Group 4 Rec. 1, 4, 5; Group 2 survey) and "1c · Records" (Group 4 Rec. 2, 3, 6, 7; Group 3 Rec. 1; Group 2 sinus assessment), plus Steven's facial photos for profile and smile line.
+  - How · technique notes for tilted, zygomatic and pterygoid implants (Aparicio 2014; Gianfreda 2026). The How list stays draft-gated, as every How list is.
+- **Code review fixes (Gemini):** a child no longer sees the adult cutoffs in the collapsed headers of adult-only cards; short jump-chip labels for the new cards; the pediatric banner says the other cards are weight-based or apply to all ages.
+- New sources: aspwfsa, aha25t, ephlbl, phelbl (single-dose vial label), asafire, gcm2, gcm3, gcm4, aparicio14, gianf26.
+
 ## v3.44.0 — Dec 16, 2026 (merge approved by Steven Dec 16, 2026) — Review batch 1: laceration and OSA gates, routing steps
 
 Dr. Young decided the 15 queue items in review batch 1 on Dec 16, 2026, using source packets that put the app text beside quoted source passages. This release makes the edits he chose. Nothing here is clinically validated by the tests.

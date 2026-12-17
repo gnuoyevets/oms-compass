@@ -345,7 +345,8 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  ok(/15:2/.test(sosTxt)&&/0\.5 mg IV\/IO|0\.5 mg\b/.test(sosTxt),'Pediatric CPR ratio and atropine capped at 0.5 mg (0.02 mg/kg = 0.6 → 0.5)');
  ok(/2 mg IV\/IO\/IM/.test(sosTxt)&&/flumazenil 0\.2 mg \(max\) IV over 15 s/.test(sosTxt),'Naloxone 2 mg (≥20 kg) and flumazenil 0.2 mg (cap) at 30 kg');
  ok(/1 mg IM/.test(sosTxt)&&/15–30 g/.test(sosTxt)&&/50 mg/.test(sosTxt),'Glucagon 1 mg (≥25 kg), dextrose 0.5–1 g/kg, hydrocortisone 50 mg (age 3–12)');
- ok((sosTxt.match(/adult card suppressed/g)||[]).length===3,'Chest pain, stroke and hypertensive crisis suppressed with pediatric referral guidance');
+ ok((sosTxt.match(/adult card suppressed/g)||[]).length===5,'Chest pain, stroke, hypertensive crisis, fast rhythm and low blood pressure suppressed with pediatric referral guidance');
+ ok(await E(page,()=>['tachy','hypobp'].every(id=>{const d=document.getElementById('em-'+id);return d&&/adult card suppressed/.test(d.textContent)&&!/6 mg rapid|150 mg IV|5–10 mg IV|40–100 mcg|≥150|under 90/.test(d.textContent)})),'Fast rhythm and low BP show only referral guidance to a child (no adult doses or cutoffs)');
  ok(await E(page,()=>{S.pf.age='9';S.wt=null;rebody();return /Enter weight/.test(document.getElementById('peds-sos').textContent)&&/0\.01 mg\/kg/.test(PEDS.arrest.steps().join(' '))}),'Child, no weight: doses shown per kg with a prompt to enter weight');
  ok(await E(page,()=>{newPatient();S.draftMode=true;S.pf.age='40';S.wt=80;return !sosKid()&&/120–200 J/.test(EMS[0].steps().join(' '))}),'Adult: adult algorithm unchanged');
  ok(await E(page,()=>{const r=[];newPatient();S.draftMode=true;S.pf.age='15';S.wt=35;r.push(sosKid());S.wt=60;r.push(sosKid());delete S.pf.age;S.wt=38;r.push(sosKid());newPatient();S.draftMode=true;return JSON.stringify(r)})==='[true,false,true]','SOS child rule: age 15/35 kg → child; age 15/60 kg → adult; no age/38 kg → child');
@@ -480,7 +481,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  ok(await page.locator('#settings').count()===1&&!(await E(page,()=>document.getElementById('settings').open)),'Home: settings collapsed by default');
  ok(/On-call off · Author mode/.test(await page.locator('#settings summary').innerText()),'Settings summary shows current state');
  const firstMod=await E(page,()=>document.querySelector('#groups .mod').getBoundingClientRect().top);ok(firstMod<700,'First module visible without scrolling (top '+Math.round(firstMod)+')');
- await E(page,()=>view('emergency'));ok(await page.locator('.jump [data-em]').count()===16,'SOS: one jump chip per card');
+ await E(page,()=>view('emergency'));ok(await page.locator('.jump [data-em]').count()===20,'SOS: one jump chip per card');
  await page.click('.jump [data-em="mh"]');ok(await E(page,()=>document.getElementById('em-mh').open),'SOS: jump chip opens its card');
 
 
@@ -1303,7 +1304,11 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p.click('[data-staff="0"]');ok(await p.locator('#in-q').count()===1&&await X(()=>!document.body.classList.contains('staff')),'Clinician view restores the full home');
   await X(()=>view('emergency'));
   ok(await p.locator('#sosrun [data-sr="start"]').count()===1&&await p.locator('#sosrun [data-sr="drill"]').count()===1&&await p.locator('#sosrun a[href="tel:911"]').count()===1,'SOS idle: start, drill and Call 911');
-  ok(await p.locator('details.em').count()===16,'SOS: all 16 cards still listed');
+  ok(await p.locator('details.em').count()===20,'SOS: all 20 cards still listed');
+  ok(await X(()=>['aspir','tachy','hypobp','fire'].every(id=>{const e=EMS.find(x=>x.id===id);return e&&e.src.every(k=>SRC[k])})),'New SOS cards (aspiration, fast rhythm, low BP, fire) are listed with real sources');
+  ok(await X(()=>{const t=EMS.find(x=>x.id==='hypobp').steps().join(' '),f=EMS.find(x=>x.id==='fire').steps().join(' '),c=EMS.find(x=>x.id==='tachy').steps().join(' ');return /Must be diluted/.test(t)&&/200 mcg/.test(t)&&/50 mg/.test(t)&&/nitrous oxide/.test(f)&&/1–3 min/.test(f)&&/AED cannot deliver synchronized/.test(c)&&/150 mg IV over 10 min/.test(c)}),'Low BP card warns to dilute and caps doses; fire card covers nitrous oxide; fast-rhythm card covers AED limits and amiodarone');
+  ok(await X(()=>{const m=M('arch');newPatient();S.ans.arch={a:true,az:true,b:true};const h=flowHTML(m);newPatient();S.ans.arch={a:true,az:false};const w=walk(m);newPatient();return /Atrophic maxilla: options by bone pattern/.test(h)&&/pterygoid/i.test(h)&&!w.steps.some(x=>x.id==='nAtro')&&m.look.some(g=>/^1b · Selection/.test(g[0]))&&m.look.some(g=>/^1c · Records/.test(g[0])&&g[1].some(x=>/Facial photos/.test(x)))&&HOW.arch.length===5}),'Full-arch: atrophic-maxilla step, selection and records checklists, technique notes');
+  await X(()=>view('emergency'));
   await p.click('[data-sr="drill"]');
   ok(await p.locator('.sr-top.drill').count()===1&&await p.locator('#sosrun a[href^="tel:"]').count()===0,'Drill: running, no dialing link anywhere');
   await p.click('.sr-top [data-sr="911"]');await p.waitForSelector('#sr-script');
@@ -1530,7 +1535,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await X(()=>view('emergency'));
   ok(await X(()=>document.querySelectorAll('details.em .rv-foot').length===EMS.length&&[...document.querySelectorAll('.rv-foot')].every(f=>/Office review not recorded/.test(f.textContent))),'Every SOS card has a quiet review footer (not recorded yet)');
   ok(await X(()=>{const d=document.getElementById('em-anaph'),f=d.querySelector('.rv-foot'),o=d.querySelector('ol');return !!(o.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING)}),'Review footer sits below the card steps');
-  ok(/Protocol review: 0 of 16 current/.test(await p.locator('#rd-sum').innerText())&&await X(()=>!localStorage.getItem('oms_compass_sos_review')),'Summary shows review status; nothing stored before use');
+  ok(/Protocol review: 0 of 20 current/.test(await p.locator('#rd-sum').innerText())&&await X(()=>!localStorage.getItem('oms_compass_sos_review')),'Summary shows review status; nothing stored before use');
   await p.click('#ready summary');
   await p.click('[data-rv="one"][data-id="anaph"]');ok(await X(()=>!localStorage.getItem('oms_compass_sos_review'))&&/reviewer name or role first/.test(await p.locator('#rv-msg').innerText()),'Recording a review needs a reviewer');
   await p.fill('#rv-by','Office surgeon');await p.click('[data-rv="one"][data-id="anaph"]');
@@ -1538,7 +1543,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>/Protocol reviewed \d{4}-\d\d-\d\d by Office surgeon · next due \d{4}-\d\d-\d\d/.test(document.getElementById('rvf-anaph').textContent)),'Card footer updates at once');
   await X(()=>{const v=rvData(),y=new Date();y.setFullYear(y.getFullYear()-1);y.setDate(y.getDate()-1);v.r.arrest={d:y.getTime(),by:'Dr. A',h:rvHash(EMS[0])};const s=new Date();s.setFullYear(s.getFullYear()-1);s.setDate(s.getDate()+10);v.r.last={d:s.getTime(),by:'Dr. B',h:rvHash(EMS.find(e=>e.id==='last'))};rvSave(v);view('emergency')});
   ok(await X(()=>document.getElementById('rvf-arrest').classList.contains('x')&&/Review overdue since/.test(document.getElementById('rvf-arrest').textContent)&&document.getElementById('rvf-last').classList.contains('w')&&/Review due/.test(document.getElementById('rvf-last').textContent)),'After 12 months the review is overdue; in the last 30 days it is due soon');
-  ok(/Protocol review: 1 of 16 current, 1 overdue, 1 due soon/.test(await p.locator('#rd-sum').innerText()),'Summary counts current, overdue and due-soon reviews');
+  ok(/Protocol review: 1 of 20 current, 1 overdue, 1 due soon/.test(await p.locator('#rd-sum').innerText()),'Summary counts current, overdue and due-soon reviews');
   ok(await X(()=>rvSt({d:Date.now()-364*864e5,by:'x'})[0]!=='x'&&rvSt({d:Date.now()-367*864e5,by:'x'})[0]==='x'),'Overdue boundary is 12 months');
   await X(()=>{document.getElementById('ready').open=true});
   ok(await p.locator('[data-rv="all"]').count()===0&&!/Mark all/.test(await p.locator('#ready').innerText()),'No review-all shortcut (Steven, Dec 10, 2026)');
@@ -1549,10 +1554,10 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>{const e=EMS.find(x=>x.id==='hypo'),o=e.steps;e.steps=()=>['changed protocol text'];const a=rvSt(rvData().r.hypo,0,e)[0];e.steps=o;return a==='chg'&&rvSt(rvData().r.hypo,0,e)[0]==='ok'}),'Changing a card\'s protocol text resets its review');
   await X(()=>{const v=rvData();v.r.seizure.h='oldfingerprint';rvSave(v);view('emergency')});
   ok(await X(()=>document.getElementById('rvf-seizure').classList.contains('w')&&/Card updated since the review on \d{4}-\d\d-\d\d by Office surgeon · review again/.test(document.getElementById('rvf-seizure').textContent)),'A card updated since its review shows Card updated · review again');
-  ok(/Protocol review: 15 of 16 current, 1 updated since review/.test(await p.locator('#rd-sum').innerText()),'Summary counts cards updated since review');
+  ok(/Protocol review: 19 of 20 current, 1 updated since review/.test(await p.locator('#rd-sum').innerText()),'Summary counts cards updated since review');
   await X(()=>{document.getElementById('ready').open=true});await p.click('[data-rv="one"][data-id="seizure"]');ok(await X(()=>rvSt(rvData().r.seizure,0,EMS.find(e=>e.id==='seizure'))[0]==='ok'),'Reviewing again clears the updated flag');
   await p.click('[data-rv="clear"]');await X(()=>{view('decide');view('emergency');document.getElementById('ready').open=true});ok(/Clear reviews/.test(await p.locator('[data-rv="clear"]').innerText())&&await X(()=>!!localStorage.getItem('oms_compass_sos_review')),'Leaving SOS cancels a pending Clear');
-  ok(/Protocol review: all 16 current/.test(await p.locator('#rd-sum').innerText()),'Summary shows all current');
+  ok(/Protocol review: all 20 current/.test(await p.locator('#rd-sum').innerText()),'Summary shows all current');
   await p.click('[data-rd="copy"]');const rt=await X(()=>window.__clip);
   ok(/SOS PROTOCOL REVIEW/.test(rt)&&/Anaphylaxis · reviewed \d{4}-\d\d-\d\d by Office surgeon · due \d{4}-/.test(rt),'Copy includes the review list');
   await X(()=>{window.print=()=>{window.__printed=document.getElementById('rd-print').innerHTML}});await p.click('[data-rd="print"]');
