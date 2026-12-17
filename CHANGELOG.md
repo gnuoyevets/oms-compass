@@ -17,7 +17,7 @@ Dr. Young decided the 15 queue items in review batch 1 on Dec 16, 2026, using so
 - **Do not replant:** cites IADT 2020 (Fouad et al., via the AAPD flowsheet); the contraindication list adds severe cardiac condition.
 - **Author content:** flail-mandible "pull the segment forward" and the jaw-lesion workup and aspiration outcomes cite a new author source (Dr. Young's Dec 16, 2026 sign-off; no citable primary text was found).
 - **Colleague mode:** an urgent outcome is never folded behind “Show Author’s Clinical Protocol”, even when its source is the author's (Gemini review caught that the new author label would have hidden the flail-mandible airway step and the jaw-lesion vascularity step).
-- Still open and not changed: the lateral-canthus hint on the "Deep-structure injury suspected?" question and the Stensen cannulation look-for come from the same unsourced teaching as the removed lines.
+- **Laceration hints (Codex review; Steven chose the rewording Dec 16, 2026):** the "Deep-structure injury suspected?" hint "Facial weakness with a wound lateral to a vertical line through the lateral canthus" → "Facial weakness with a cheek or temple wound"; the before-anesthetic look-for "Parotid: probe or cannulate Stensen's duct for cheek wounds" → "Parotid: look for saliva in cheek wounds". Both came from the same unsourced teaching as the removed lines.
 
 ## v3.43.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026) — [verify] sign-off; v2 patient journey live in English
 
