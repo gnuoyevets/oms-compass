@@ -2,6 +2,25 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.47.0 — Dec 17, 2026 (pending Steven's review) — Review batch 4: odontogenic sinusitis gate, canine rebuild, salivary red flags
+
+Built from review batch 4 (https://claude.ai/code/artifact/a244cfb2-5a6c-4283-8261-7d4a23923e0e). Steven approved the odontogenic sinusitis and canine sheets, chose option 2 for salivary swelling, and kept jaw osteomyelitis on hold. Gemini independently checked every source before he saw the sheets.
+
+- **Suspected odontogenic sinusitis** is no longer draft-gated (Craig 2022 review, PMC9126162):
+  - Emergency question adds periorbital swelling or proptosis, and forehead or facial bone swelling.
+  - Both coordinate outcomes: antibiotics are a temporizing measure, not a cure, when a treatable dental source is present.
+  - Implant-related: primary sinus surgery has the better track record (small case series); remove the implant only if it is mobile or has peri-implantitis.
+  - Foreign material in the sinus with no oroantral fistula: no dental treatment is needed; ENT weighs medical therapy against endoscopic or transoral removal. Replaces "ENT first or combined when … foreign material is in the sinus".
+- **Impacted canine → Palatally ectopic maxillary canine** (RCS England 2022, revised 2023). Still draft-gated until Steven approves the built tree:
+  - Interceptive extraction at about 10–13 years, with counselling and 12-month review.
+  - New incisor-resorption split: early resorption → consider removing the canine; severe resorption needing incisor extraction → expose and align the canine.
+  - Transplantation is now reachable when alignment is impractical or the patient won't wear appliances; root canal treatment within 10 days if more than ¾ of the root is formed.
+  - Open vs closed exposure: no clear evidence either is better; repeat surgery more common with closed. CBCT in selected cases only.
+  - Incisor resorption is asked first, before interceptive extraction. Observation only when the patient declines treatment and there is no resorption or other pathology.
+  - Buccal flap rules kept as author content (Kademani atlas).
+- **Salivary and submandibular swelling** (still draft-gated): adds the NSW emergency red flags (severe pain on swallowing, unable to manage secretions, trismus, neck abscess or Ludwig's angina) to the emergency question and red banner, and an adult-pathway label. The viral/systemic branch and the suppurative sialadenitis outcome are relabeled author content.
+- **Jaw osteomyelitis**: unchanged and still gated; to be rebuilt from jaw-specific sources.
+
 ## v3.46.0 — Dec 17, 2026 (merge approved by Steven Dec 17, 2026) — Review batch 3: oroantral and displaced-root gates, 8 outcomes sourced
 
 Built from review batch 3 (https://claude.ai/code/artifact/f4264c6c-6836-452b-95a1-b81f080df9a9). Steven approved all 10 sheets on Dec 17, 2026, and chose antibiotics and decongestants for every oroantral communication. Before he saw the sheets, Gemini independently checked every source. It removed the full-arch consensus numbers (Italian 2026: ≥35 Ncm, ISQ ≥70, ≤2 mm, HbA1c <7.5%, ≤10 cigarettes/day) that my draft had applied to single-implant and grafting flows. Nothing here is clinically validated by the tests.
