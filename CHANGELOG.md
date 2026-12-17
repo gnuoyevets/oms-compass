@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.45.0 — Dec 16, 2026 (pending Steven's review) — Four new SOS cards; full-arch atrophic-maxilla planning
+## v3.45.0 — Dec 16, 2026 (merge approved by Steven Dec 16, 2026) — Four new SOS cards; full-arch atrophic-maxilla planning
 
 Built from review batch 2 (https://claude.ai/code/artifact/63f9e88b-5c20-42bd-9ae2-774394073bbf). Dr. Young approved all 8 sheets on Dec 16, 2026. Before he saw them, Gemini independently re-fetched every source and checked each quote; its corrections were applied, and each sheet records them. Nothing here is clinically validated by the tests.
 
