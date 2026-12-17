@@ -27,6 +27,7 @@ Built from review batch 3 (https://claude.ai/code/artifact/f4264c6c-6836-452b-95
   - "Treat the tooth" cites the ESE S3 2023 guideline. Follow-up after root canal treatment (1 year, up to 4) is now separate from follow-up after extraction (histology; re-image sooner, e.g. 3–6 months), with the biopsy line as Dr. Young's content.
   - "Diagnosis-specific treatment" cites Dr. Young.
 - **Code review (Gemini):** removed two lines that weren't on the approved sheet (a sinus-symptom hint and an ENT note), fixed a test that had gone vacuous, and added a test that Unknown on the new sinus question pauses. Not taken: labelling the figure-of-eight outcome as author content, which would fold its sinus precautions and antibiotics behind the Author protocol in Colleague mode; the module caveat names it as clinical convention instead.
+- **Code review (Codex):** the staged-grafting and treat-the-tooth outcomes cite only their guideline source, so Colleague mode shows them in full instead of folding them behind the Author protocol. Their unsourced lines (re-entry criteria; extraction follow-up and biopsy) are covered by each module's existing "author-created flow" caveat.
 - New sources: dip25, lall25, seig20, gueg23, efps3, jt09, ese23.
 
 ## v3.45.0 — Dec 16, 2026 (merge approved by Steven Dec 16, 2026) — Four new SOS cards; full-arch atrophic-maxilla planning

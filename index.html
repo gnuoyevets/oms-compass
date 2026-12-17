@@ -1145,7 +1145,7 @@ const MODS=[
  b:{q:'Implant reaches the planned position with primary stability inside the bony envelope (contained defect)?',yes:'o2',no:'c'},
  o2:{out:'Simultaneous placement and contour augmentation.',src:'jt09',src2:'pass06',ex:'Particulate graft plus membrane; tension-free closure.'},
  c:{q:'Patient and site suit staged reconstruction?',h:['Healing risk (smoking, diabetes, radiation, antiresorptives, prior graft failure)','Tolerance for more surgery'],yes:'o3',no:'o4'},
- o3:{out:'Staged augmentation, then implant.',src:'jt09',src2:'syrev',ex:'Set re-entry criteria and imaging before placement.'},
+ o3:{out:'Staged augmentation, then implant.',src:'jt09',ex:'Set re-entry criteria and imaging before placement.'},
  o4:{out:'Choose an alternative: short or narrow implant, tilted implant, or a different prosthesis.',tone:'action',src:'syrev'}
  },
  look:[['Defect',['Horizontal, vertical, or combined','Contained (walled) vs non-contained','Soft-tissue thickness and keratinized tissue']],['At closure',['Graft containment, membrane fixation','Tension-free flap release','Plan for exposure or graft mobility']]]},
@@ -1413,7 +1413,7 @@ const MODS=[
  o1:{out:'Specialist workup before intervention; rule out vascularity before sampling.',tone:'urgent',src:'syrev'},
  b:{q:'Diagnosis established by histology and correlated with imaging?',yes:'o3',no:'c'},
  c:{q:'Non-vital associated tooth with a classic periapical lesion?',yes:'o4',no:'o2'},
- o4:{out:'Treat the tooth (endodontics or extraction).',src:'ese23',src2:'syrev',ex:'Root canal treatment: review clinically and radiographically at 1 year, and as needed up to 4 years; sooner if symptoms or the lesion enlarges. Extraction: send abnormal periapical tissue for histology at surgery; re-image a persisting radiolucency sooner (for example 3–6 months). A lesion not resolving: retreatment or apical surgery with histology, or biopsy, to rule out a non-endodontic lesion.'},
+ o4:{out:'Treat the tooth (endodontics or extraction).',src:'ese23',ex:'Root canal treatment: review clinically and radiographically at 1 year, and as needed up to 4 years; sooner if symptoms or the lesion enlarges. Extraction: send abnormal periapical tissue for histology at surgery; re-image a persisting radiolucency sooner (for example 3–6 months). A lesion not resolving: retreatment or apical surgery with histology, or biopsy, to rule out a non-endodontic lesion.'},
  o2:{out:'Aspirate, then incisional biopsy (or excisional if small).',tone:'action',src:'syrev',ex:'Differential must include odontogenic tumors and malignancy.'},
  o3:{out:'Diagnosis-specific treatment (decompression, enucleation, resection) and assigned surveillance.',src:'syrev'}
  },
