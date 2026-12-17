@@ -2,6 +2,23 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.44.0 — Dec 16, 2026 (merge approved by Steven Dec 16, 2026) — Review batch 1: laceration and OSA gates, routing steps
+
+Dr. Young decided the 15 queue items in review batch 1 on Dec 16, 2026, using source packets that put the app text beside quoted source passages. This release makes the edits he chose. Nothing here is clinically validated by the tests.
+
+- **Adult OSA referral:** approved as written (matches AASM 2017, Kapur et al., Rec. 1, 3 and 4). Draft gate lifted.
+- **Facial laceration:** lines that match AAFP 2017 approved. Edits:
+  - Contaminated or late wound: "otherwise pack and close in 3–5 days" → "otherwise leave open, recheck within 24 h, and close once clean" (AAFP Figure 4).
+  - Simple wound: "close in layers … Deep absorbable, then 5-0 or 6-0 nylon skin" → "close … A single layer of 5-0 or 6-0 nylon is usually enough, with deep absorbable sutures for depth or tension" (AAFP).
+  - Bites: now cite IDSA 2014 (Stevens et al., Rec. 40–44, Table 5); "about 3–7 days" → "3–5 days"; penicillin allergy split: animal bite → doxycycline, or moxifloxacin alone (clindamycin alone misses Pasteurella, Table 5); human bite → ciprofloxacin or levofloxacin plus metronidazole, or moxifloxacin alone (IDSA evidence summary). The sheet had first placed the fluoroquinolone-plus-metronidazole option under animal bites; the full text puts it under human bites, and Steven chose the split.
+  - Facial nerve and parotid: removed the four unsourced lines (lateral-canthus rule, "graft can wait 9–12 months", epineurial repair under magnification, Stensen cannulation test). The 72-hour and nerve-stimulator line now cites Lam et al., Cureus 2022. The PubMed 11951222 source label is corrected (cadaver study; abstract says repair within the first 72 hours, nothing on graft timing).
+  - Draft gate lifted.
+- **Routing steps:** new `route:1` outcome flag, treated like a screen result: no source needed, no Unverified-draft label, not queued. Applied to nine outcomes: trauma → mandible pathway, extraction → pre-op clearance, implant prosthetic plan first, graft restorative position first, full-arch endpoint first and delayed-loading fallback, OAC displaced fragment first, dentoalveolar trauma → facial triage first, post-op bleeding airway/911.
+- **Do not replant:** cites IADT 2020 (Fouad et al., via the AAPD flowsheet); the contraindication list adds severe cardiac condition.
+- **Author content:** flail-mandible "pull the segment forward" and the jaw-lesion workup and aspiration outcomes cite a new author source (Dr. Young's Dec 16, 2026 sign-off; no citable primary text was found).
+- **Colleague mode:** an urgent outcome is never folded behind “Show Author’s Clinical Protocol”, even when its source is the author's (Gemini review caught that the new author label would have hidden the flail-mandible airway step and the jaw-lesion vascularity step).
+- **Laceration hints (Codex review; Steven chose the rewording Dec 16, 2026):** the "Deep-structure injury suspected?" hint "Facial weakness with a wound lateral to a vertical line through the lateral canthus" → "Facial weakness with a cheek or temple wound"; the before-anesthetic look-for "Parotid: probe or cannulate Stensen's duct for cheek wounds" → "Parotid: look for saliva in cheek wounds". Both came from the same unsourced teaching as the removed lines. Steven also chose to drop the "tragus–mid-upper-lip line" parotid landmark: the red banner now reads "…facial weakness, saliva in a cheek wound, medial lower lid, lid margin" and the question hint reads "Cheek wound with saliva (clear fluid) in the wound → parotid duct".
+
 ## v3.43.0 — Dec 13, 2026 (merge approved by Steven Dec 13, 2026) — [verify] sign-off; v2 patient journey live in English
 
 Steven's direction (Dec 13, 2026): "Turn on V2 live … the V2 English review, and … I have verified the 58 items." On how to remove the tags he chose: keep each caveat, drop the tag.
