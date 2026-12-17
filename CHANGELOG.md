@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.46.0 — Dec 17, 2026 (pending Steven's review) — Review batch 3: oroantral and displaced-root gates, 8 outcomes sourced
+## v3.46.0 — Dec 17, 2026 (merge approved by Steven Dec 17, 2026) — Review batch 3: oroantral and displaced-root gates, 8 outcomes sourced
 
 Built from review batch 3 (https://claude.ai/code/artifact/f4264c6c-6836-452b-95a1-b81f080df9a9). Steven approved all 10 sheets on Dec 17, 2026, and chose antibiotics and decongestants for every oroantral communication. Before he saw the sheets, Gemini independently checked every source. It removed the full-arch consensus numbers (Italian 2026: ≥35 Ncm, ISQ ≥70, ≤2 mm, HbA1c <7.5%, ≤10 cigarettes/day) that my draft had applied to single-implant and grafting flows. Nothing here is clinically validated by the tests.
 
