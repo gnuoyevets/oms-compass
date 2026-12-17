@@ -643,8 +643,11 @@ atls:{n:'ATLS 11th ed. update — hemorrhage-first primary survey (Mayo Clinic)'
 canth:{n:'emDocs · Retrobulbar hematoma and lateral canthotomy',v:'IOP >40; act within ~2 h',u:'https://www.emdocs.net/em3am-retrobulbar-hematoma/'},
 lacaafp:{n:'Forsch, Little & Williams · Laceration repair: a practical approach',v:'Am Fam Physician 2017;95(10):628–636',chk:'2026-10-25',u:'https://aafp.org/pubs/afp/issues/2017/0515/p628.pdf'},
 tetcdc:{n:'CDC · Clinical guidance for wound management to prevent tetanus',v:'Reviewed Sep 8, 2026',chk:'2026-10-25',u:'https://www.cdc.gov/tetanus/hcp/clinical-guidance/'},
+idsa14:{n:'IDSA · Skin and soft tissue infections guideline (Stevens et al.)',v:'Clin Infect Dis 2014;59(2):e10–52 · Rec. 40–44, Table 5',chk:'2026-12-16',u:'https://academic.oup.com/cid/article/59/2/e10/2895845'},
+lam22:{n:'Lam et al. · Extratemporal facial nerve repair in facial trauma',v:'Cureus 2022;14(3):e22787 · repair within 72 h, distal ends still stimulable',chk:'2026-12-16',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC8976241/'},
+syrev:{n:'Dr. Young · author content sign-off',v:'Approved as author content Dec 16, 2026; no citable primary text found (review batch 1)',chk:'2026-12-16',u:'https://github.com/gnuoyevets/oms-compass/blob/main/CHANGELOG.md'},
 bitewk:{n:'WikEM · Mammalian bites (antibiotics, facial closure, rabies)',v:'Secondary summary; cites IDSA 2014 SSTI',chk:'2026-10-25',u:'https://www.wikem.org/wiki/Mammalian_bites'},
-fn72:{n:'Extratemporal facial nerve injury review (PubMed 11951222)',v:'Abstract only: repair within 72 h; graft at 9–12 months',chk:'2026-10-25',u:'https://pubmed.ncbi.nlm.nih.gov/11951222/'},
+fn72:{n:'Facial nerve in craniofacial trauma: cadaver study (PubMed 11951222)',v:'Abstract only: repair within the first 72 hours',chk:'2026-12-16',u:'https://pubmed.ncbi.nlm.nih.gov/11951222/'},
 fxabx:{n:'Harryman et al. · Prophylactic antibiotics in mandible fractures (TRIO Best Practice)',v:'Laryngoscope 2023',u:'https://www.enttoday.org/article/prophylactic-antibiotics-should-be-used-conservatively-in-setting-mandibular-fractures/'},
 apnotes:{n:'Your Surgical pearls notes (Apple Notes, exported to Drive)',v:'Oct 2026 · personal study notes',u:'https://drive.google.com/file/d/1eL3lAqwXZN1AgLigA4wfm-e63RfTnZVs/view'},
 pathimg:{n:'Your Oral pathology & diagnostic imaging notes (Drive)',v:'Jul 2026 · personal study notes',u:'https://drive.google.com/file/d/1TUuHVJcFk1G4kN9ujLLNSJVUS4x1Nmmf/view'},
@@ -939,7 +942,7 @@ const MODS=[
  caveat:'Do not stop anticoagulants to manage a socket bleed without the prescriber.',
  nodes:{
  a:{q:'Airway threat, unstable vitals, or expanding floor-of-mouth/neck swelling?',yes:'oEr',no:'b'},
- oEr:{out:'Emergency: secure the airway, call 911, transfer.',tone:'urgent',go:'infection'},
+ oEr:{out:'Emergency: secure the airway, call 911, transfer.',tone:'urgent',route:1,go:'infection'},
  b:{q:'Active bleeding despite firm gauze pressure?',yes:'nLocal',no:'oOoze'},
  oOoze:{out:'Oozing up to 36–72 h is expected. Reinforce instructions and pressure.',src:'andersson'},
  nLocal:{note:1,t:'Local measures',x:'Clear clot, LA with epinephrine, find the source. Bone bleeders: burnish, crush, or bone wax. Socket: remove granulation tissue, pack oxidized cellulose/collagen/gelatin, suture over it. Anticoagulated: tranexamic acid 5% 10 mL, hold 2 min, QID for 2–5 days.',src:'secrets',next:'c'},
@@ -968,7 +971,7 @@ const MODS=[
  caveat:'Confirm with a gentle nose-blow test; don’t probe aggressively.',
  nodes:{
  a:{q:'Root or tooth displaced into the sinus?',yes:'oDisp',no:'b'},
- oDisp:{out:'Manage the displaced fragment first.',tone:'action',go:'displaced'},
+ oDisp:{out:'Manage the displaced fragment first.',tone:'action',route:1,go:'displaced'},
  b:{q:'Opening >6 mm?',yes:'oFlap',no:'c'},
  oFlap:{out:'Primary closure: buccal advancement or palatal flap (score periosteum).',tone:'action',src:'secrets',ex:'Sinus precautions. Antibiotics and decongestants if sinusitis.'},
  c:{q:'Opening 2–6 mm?',yes:'oFig',no:'oNone'},
@@ -997,7 +1000,7 @@ const MODS=[
  c:{q:'Nasal fracture with septal hematoma?',yes:'nSept',no:'d'},
  nSept:{note:1,t:'Septal hematoma',x:'Incise and drain now, then pack — undrained hematoma leads to abscess, perforation or saddle nose.',src:'secrets',next:'d'},
  d:{q:'Mandible fracture?',yes:'oMand',no:'oFace'},
- oMand:{out:'Go to the mandible fracture pathway.',tone:'action',go:'mandfx'},
+ oMand:{out:'Go to the mandible fracture pathway.',tone:'action',route:1,go:'mandfx'},
  oFace:{out:'CT face (fine cuts, 3D) for midface/orbit; document CN V and VII; plan definitive repair.',src:'atls',ex:'Antibiotics only for open/compound fractures (tooth-bearing segment or exposed bone).'}
  }},
 
@@ -1006,7 +1009,7 @@ const MODS=[
  caveat:'Describe every fracture by site, displacement, favorability and type. Panoramic misses medial pole condyle fractures — get CT.',
  nodes:{
  a:{q:'Airway threatened (bilateral parasymphyseal flail, floor-of-mouth hematoma)?',yes:'oAir',no:'b'},
- oAir:{out:'Airway first: pull the segment forward, secure the airway, then fix.',tone:'urgent',go:'trauma'},
+ oAir:{out:'Airway first: pull the segment forward, secure the airway, then fix.',tone:'urgent',src:'syrev',go:'trauma'},
  b:{q:'Open fracture (tooth-bearing segment or exposed bone)?',yes:'nAbx',no:'c'},
  nAbx:{note:1,t:'Antibiotics',x:'Give pre/perioperative antibiotics for compound or comminuted fractures. No evidence that postoperative antibiotics help.',src:'fxabx',next:'c'},
  c:{q:'Condylar fracture?',yes:'d',no:'e'},
@@ -1020,21 +1023,21 @@ const MODS=[
  look:[['Exam',['Compress both angles toward each other (mobility)','Floor-of-mouth ecchymosis, steps, malocclusion, loose teeth','CN V and VII documented before treatment']],['Atrophic edentulous (<10 mm)',['~20% complications; periosteal blood supply — minimize stripping','Load-bearing plate angle to angle; no screws near the fracture line','Antibiotic prophylaxis']]]},
 
 {id:'lac',g:'Trauma',title:'Facial laceration',d:'Explore vs close · bites · lip, lid, ear · tetanus',
- start:'a',refs:['lacaafp','tetcdc','bitewk','fn72','atls'],
+ start:'a',refs:['lacaafp','idsa14','tetcdc','lam22','fn72','bitewk','atls'],
  red:'<b>Test the facial nerve before local anesthetic.</b> Explore before closing: facial weakness, saliva in the wound, cheek wound on the tragus–mid-upper-lip line, medial lower lid, lid margin.',
- caveat:'ER/on-call flow for soft-tissue facial wounds. Closure basics from AAFP 2017; tetanus from CDC (2026). Some lines are author-drafted or from secondary sources; reviewed by Dr. Young, Dec 13, 2026.',
+ caveat:'ER/on-call flow for soft-tissue facial wounds. Closure basics from AAFP 2017; bite antibiotics from IDSA 2014; tetanus from CDC (2026). Some lines are author-drafted or from secondary sources; reviewed by Dr. Young, Dec 13 and Dec 16, 2026.',
  nodes:{
  a:{q:'Part of a bigger injury: life threat, facial fracture, globe injury, or head injury with LOC?',h:['Step-off, malocclusion, diplopia, enophthalmos, CSF leak','Wound over a fracture is an open fracture'],yes:'oBig',no:'b'},
  oBig:{out:'Primary survey and fractures first; close the skin with (or after) definitive repair.',tone:'urgent',src:'atls',go:'trauma',go2:'mandfx',ex:'Temporize: irrigate, moist saline dressing, pressure for bleeding. Tetanus per Look-fors.'},
  b:{q:'Deep-structure injury suspected?',h:['Facial weakness with a wound lateral to a vertical line through the lateral canthus','Cheek wound on the tragus–mid-upper-lip line, or clear fluid (saliva) in the wound → parotid duct','Medial lower lid near the punctum (canaliculus), lid margin, tarsal plate, or globe'],yes:'oDeep',no:'c'},
- oDeep:{out:'Explore and repair the deep structure before skin closure (OR or the right service).',tone:'urgent',src:'fn72',src2:'lacaafp',ex:'Facial nerve: repair within 72 h, while distal branches still respond to a nerve stimulator; tension-free epineurial repair under magnification; graft if a gap (graft can wait 9–12 months). Weakness medial to the lateral-canthus line usually recovers without repair. Parotid duct: cannulate Stensen’s papilla and inject saline or methylene blue; leak in the wound = duct injury → repair over a stent; gland-only injury → layered closure and pressure dressing. Canaliculus, lid margin, tarsal plate, globe, or deeper than subcutaneous on the lid: ophthalmology/oculoplastics.'},
+ oDeep:{out:'Explore and repair the deep structure before skin closure (OR or the right service).',tone:'urgent',src:'lam22',src2:'lacaafp',ex:'Facial nerve: repair within 72 h, while distal branches still respond to a nerve stimulator; graft if there is a gap. Parotid duct injury → repair over a stent; gland-only injury → layered closure and pressure dressing. Canaliculus, lid margin, tarsal plate, globe, or deeper than subcutaneous on the lid: ophthalmology/oculoplastics.'},
  c:{q:'Bite wound (dog, cat, human)?',yes:'nBite',no:'d'},
- nBite:{note:1,t:'Bite',x:'Irrigate copiously and debride devitalized tissue. Facial dog bites: close primarily (good blood supply, cosmesis); cat bites off the face often do better left open. Antibiotics for higher-risk wounds (cat or human bite, deep puncture, edema, immunocompromise, near bone or cartilage) and for primarily closed bites: amoxicillin-clavulanate 875/125 mg PO BID, about 3–7 days; penicillin allergy: clindamycin (+ ciprofloxacin or TMP-SMX for broader cover) or doxycycline. Rabies: bat, raccoon, skunk, fox, monkey, or stray/unobservable animal → PEP with the health department; owned dog or cat → 10-day observation. Report the bite per local rules.',src:'lacaafp',next:'d'},
+ nBite:{note:1,t:'Bite',x:'Irrigate copiously and debride devitalized tissue. Facial dog bites: close primarily (good blood supply, cosmesis); cat bites off the face often do better left open. Antibiotics for higher-risk wounds (cat or human bite, deep puncture, edema, immunocompromise, near bone or cartilage) and for primarily closed bites: amoxicillin-clavulanate 875/125 mg PO BID for 3–5 days. Penicillin allergy: animal bite → doxycycline, or moxifloxacin alone (clindamycin alone misses Pasteurella); human bite → ciprofloxacin or levofloxacin plus metronidazole, or moxifloxacin alone. Rabies: bat, raccoon, skunk, fox, monkey, or stray/unobservable animal → PEP with the health department; owned dog or cat → 10-day observation. Report the bite per local rules.',src:'idsa14',next:'d'},
  d:{q:'Grossly contaminated, infected, or over ~24 h old?',h:['AAFP: head wounds may be closed up to 24 h after injury; no fixed golden period'],yes:'oDirty',no:'e'},
- oDirty:{out:'Clean and debride; close if clean after irrigation, otherwise pack and close in 3–5 days.',tone:'action',src:'lacaafp',ex:'Face usually still tolerates primary closure after debridement given its blood supply. Infected: open, drain, culture, antibiotics; delayed closure. Remove gravel/asphalt now (traumatic tattoo is hard to fix later). Tetanus: dirty/major wound column.'},
+ oDirty:{out:'Clean and debride; close if clean after irrigation, otherwise leave open, recheck within 24 h, and close once clean.',tone:'action',src:'lacaafp',ex:'Face usually still tolerates primary closure after debridement given its blood supply. Infected: open, drain, culture, antibiotics; delayed closure. Remove gravel/asphalt now (traumatic tattoo is hard to fix later). Tetanus: dirty/major wound column.'},
  e:{q:'Special site: lip through the vermilion, ear cartilage, eyelid skin, nose through-and-through, or tissue loss?',yes:'oSite',no:'oSimple'},
  oSite:{out:'Site-specific layered repair (see details).',tone:'action',src:'lacaafp',ex:'Lip: mark the vermilion border before injecting; first skin suture aligns the border; 3-0/4-0 absorbable to orbicularis and mucosa; 6-0/7-0 nylon skin. Through-and-through: mucosa, muscle, then skin. Ear: cover all cartilage; one bite of 6-0 polypropylene through skin and perichondrium; bolster/head wrap against hematoma. Eyelid skin only: 6-0 nylon (lid margin/tarsus → ophthalmology). Nose through-and-through: mucosa, cartilage, skin. Tissue loss/avulsion: conserve tissue, minimal debridement; local flap or plastics for large defects.'},
- oSimple:{out:'Irrigate, anesthetize, and close in layers; sutures out at 3–5 days.',src:'lacaafp',ex:'Tap water or saline, 50–100 mL per cm of wound. Lidocaine with epinephrine is fine on the face (1:200,000 safe on nose and ear). Deep absorbable, then 5-0 or 6-0 nylon skin. Tissue adhesive: clean, linear, low-tension, <12 h, not on mucocutaneous junctions or hair. No routine systemic antibiotics for clean non-bite wounds; topical antibiotic ointment. Sun protection on the scar.'}
+ oSimple:{out:'Irrigate, anesthetize, and close; sutures out at 3–5 days.',src:'lacaafp',ex:'Tap water or saline, 50–100 mL per cm of wound. Lidocaine with epinephrine is fine on the face (1:200,000 safe on nose and ear). A single layer of 5-0 or 6-0 nylon is usually enough, with deep absorbable sutures for depth or tension. Tissue adhesive: clean, linear, low-tension, <12 h, not on mucocutaneous junctions or hair. No routine systemic antibiotics for clean non-bite wounds; topical antibiotic ointment. Sun protection on the scar.'}
  },
  look:[['Before local anesthetic',['Facial nerve: raise brows, close eyes tight, smile, show teeth, pucker','CN V sensation; vision, pupils and eye movements if periorbital','Parotid: probe or cannulate Stensen’s duct for cheek wounds']],['Tetanus (CDC)',['Clean/minor: vaccine if series unknown/incomplete or last dose ≥10 y; no TIG','Dirty/major: vaccine if unknown/incomplete or last dose ≥5 y; TIG 250 IU IM if unknown/incomplete series, HIV, or severe immunodeficiency','No antibiotics for tetanus prevention']],['Document',['Length, depth, site, photos','Glass or tooth fragments: radiograph lips and soft tissue']]]},
 
@@ -1044,12 +1047,12 @@ const MODS=[
  caveat:'Based on IADT 2020 (via AAPD 2025 and published summaries). AAE issued updated US guidelines in Apr 2026 (J Endod); full text not yet reviewed here. Record photos, pulp tests, tetanus status, and radiographs from 2+ angles; CBCT when it changes management.',
  nodes:{
  a:{q:'Head injury, loss of consciousness, airway concern, or a jaw/facial fracture?',yes:'oFace',no:'b'},
- oFace:{out:'Facial trauma triage first; teeth come after the primary survey.',tone:'urgent',go:'trauma',go2:'mandfx'},
+ oFace:{out:'Facial trauma triage first; teeth come after the primary survey.',tone:'urgent',route:1,go:'trauma',go2:'mandfx'},
  b:{q:'Primary tooth?',yes:'oPrim',no:'c'},
  oPrim:{out:'Do not replant an avulsed primary tooth. Minimal intervention; refer to pediatric dentistry.',tone:'action',src:'oep',ex:'Image intruded or displaced primary teeth for their relation to the permanent successor.'},
  c:{q:'Tooth avulsed (fully out of the socket)?',yes:'d',no:'f'},
- d:{q:'Replantation contraindicated?',h:['Non-restorable tooth or severe periodontal disease','Severe immunocompromise or uncontrolled medical condition','Tooth crushed or lost; patient cannot cooperate'],yes:'oNoRep',no:'e'},
- oNoRep:{out:'Do not replant. Manage the socket and plan the space.',tone:'action',ex:'Ridge preservation if appropriate; implant after growth is complete.'},
+ d:{q:'Replantation contraindicated?',h:['Non-restorable tooth or severe periodontal disease','Severe immunocompromise, severe cardiac condition, or uncontrolled medical condition','Tooth crushed or lost; patient cannot cooperate'],yes:'oNoRep',no:'e'},
+ oNoRep:{out:'Do not replant. Manage the socket and plan the space.',tone:'action',src:'aapdav',ex:'Ridge preservation if appropriate; implant after growth is complete.'},
  e:{q:'Replanted immediately, or cumulative extraoral dry time less than 60 minutes?',h:['Record total dry time separately from time in milk, saline, saliva or HBSS. Later storage does not undo an earlier prolonged dry period.'],yes:'oRep',no:'oLate'},
  oRep:{out:'Replant and splint. Closed apex: root canal within 2 weeks. Open apex: watch for revascularization.',tone:'action',src:'aapdav',ex:'Rinse the root with saline; do not scrub. LA without vasoconstrictor; irrigate the socket, remove clot gently; replant with light pressure; confirm on radiograph. Flexible passive splint 2 weeks (rigid 4 weeks with alveolar fracture). Amoxicillin or penicillin 7 days; chlorhexidine twice daily 2 weeks; tetanus check; soft diet. Closed apex: start root canal (calcium hydroxide) within 2 weeks, before the splint comes off. Review at 2 weeks, then 1, 3, 6 and 12 months, then yearly for 5 years.'},
  oLate:{out:'Dry >60 min: usually still replant to keep bone; expect ankylosis and replacement resorption.',tone:'action',src:'aapdav',ex:'Wipe non-viable tissue off the root with gauze. Root canal before replantation or within 2 weeks. Same splint, antibiotics, chlorhexidine and tetanus steps. Growing patient: plan decoronation when infraocclusion appears; implant after growth.'},
@@ -1072,7 +1075,7 @@ const MODS=[
  caveat:'Disease-free third molars need an individualized removal-vs-surveillance discussion.',
  nodes:{
  a:{q:'Any Pre-op flag still open (medical, antithrombotic, MRONJ/radiation)?',yes:'o0',no:'b'},
- o0:{out:'Finish Pre-op clearance before choosing the approach.',tone:'action',go:'preop'},
+ o0:{out:'Finish Pre-op clearance before choosing the approach.',tone:'action',route:1,go:'preop'},
  b:{q:'Disease or symptoms linked to the tooth?',h:['Caries, pericoronitis, distal caries or bone loss on the second molar','Cyst/follicle enlargement, resorption of the adjacent root','Non-restorable or periodontally hopeless'],yes:'c',no:'oSurv'},
  oSurv:{out:'Discuss removal vs active surveillance.',src:'third',ex:'Absence of pain is not absence of disease. If retained: periodic clinical and radiographic review.'},
  c:{q:'Panoramic sign of close IAN relationship?',auto:r=>r.rsStrong>0?true:undefined,ah:r=>r.rsMsg||'',h:['Strongest signs: darkening of the root, interruption of the canal white line, diversion of the canal (Rood & Shehab; Su 2017)','Weaker signs: root deflection or narrowing, dark/bifid apex, canal narrowing','Root overlapping the canal with no sign does not rule out contact','Tick signs in “Nerve-risk X-ray signs” (Data inputs) to answer automatically'],yes:'d',no:'oRem'},
@@ -1103,7 +1106,7 @@ const MODS=[
  caveat:'Placement timing and loading timing are separate decisions. One stability number does not settle eligibility.',
  nodes:{
  a:{q:'Restorative endpoint agreed with the restoring dentist and lab?',yes:'b',no:'o1'},
- o1:{out:'Settle the prosthetic plan first, then return.',tone:'action'},
+ o1:{out:'Settle the prosthetic plan first, then return.',tone:'action',route:1},
  b:{q:'Uncontrolled risk factor?',h:['Uncontrolled diabetes, heavy smoking, active periodontitis','Antiresorptives or radiation (see Pre-op)','Poor hygiene or maintenance likelihood'],yes:'o2',no:'c'},
  o2:{out:'Control the risk factor and document it before surgery.',tone:'action',go:'preop'},
  c:{q:'Bone envelope supports the planned 3D position?',h:['Width, height, buccal plate on CBCT','Clearance from IAN, mental foramen, sinus, nasal floor, adjacent roots'],yes:'d',no:'o3'},
@@ -1119,7 +1122,7 @@ const MODS=[
  caveat:'Author-created planning flow; not a source-validated grafting protocol.',
  nodes:{
  a:{q:'Required restorative position defined?',yes:'b',no:'o1'},
- o1:{out:'Define the restorative position first.',tone:'action'},
+ o1:{out:'Define the restorative position first.',tone:'action',route:1},
  b:{q:'Implant reaches the planned position with primary stability inside the bony envelope (contained defect)?',yes:'o2',no:'c'},
  o2:{out:'Simultaneous placement and contour augmentation.',ex:'Particulate graft plus membrane; tension-free closure.'},
  c:{q:'Patient and site suit staged reconstruction?',h:['Healing risk (smoking, diabetes, radiation, antiresorptives, prior graft failure)','Tolerance for more surgery'],yes:'o3',no:'o4'},
@@ -1158,14 +1161,14 @@ const MODS=[
  caveat:'No validated torque/ISQ cutoff; set a case-specific threshold before surgery (v6). Maxilla: 2026 Global Consensus sets 4 implants as the minimum and prefers 5–6 when anatomy allows; your v6 accepts 4 with good AP spread and a rigid splint.',
  nodes:{
  a:{q:'Fixed or removable endpoint agreed with the restorative team and lab?',h:['Transition line hidden at full smile; restorative space after planned reduction','Lip support, phonetics, hygiene access'],yes:'b',no:'o1'},
- o1:{out:'Settle the prosthetic endpoint first.',tone:'action'},
+ o1:{out:'Settle the prosthetic endpoint first.',tone:'action',route:1},
  b:{q:'Augmentation or sinus elevation needed?',yes:'o2',no:'bx'},
  bx:{q:'Bruxism or heavy parafunction?',h:['History or partner report of grinding/clenching; morning jaw fatigue','Wear facets, fractured restorations, masseter hypertrophy'],yes:'nBx',no:'c'},
  nBx:{note:1,t:'Bruxism load control',x:'Bruxism roughly doubles implant failure odds (OR 2.2; J Oral Rehabil 2023). First: rigid cross-arch splint, flat provisional occlusion with no cantilever contact, short cantilevers, an extra implant if bone allows, night guard on the definitive prosthesis. Optional adjunct (Dr. Young protocol): botulinum toxin A to the masseters 2–3 weeks before surgery, so the effect peaks (~5–8 weeks; Chen 2023) through early osseointegration (no full-arch trial tests this timing). Dose as in the TMD module: Botox 100 U/2.5 mL, masseter only, 4 points per side, 25 U per side if toxin-naive, up to 40 U. Evidence for the adjunct is one retrospective series of 26 full-arch bruxers (0 vs 2 implant failures; Mijiritsky 2016). Off-label; consent as in the TMD module, including possible bone loss with repeated doses — avoid open-ended redosing.',src:'brux',next:'c'},
  o2:{out:'Delayed loading likely; confirm with the restorative team.',src:'iti13',go:'sinus',go2:'graft'},
  c:{q:'At surgery: each implant stable, with adequate distribution and AP spread?',yes:'o3',no:'o4'},
  o3:{out:'Immediate loading with a splinted provisional.',src:'iti13',ex:'Verify passive fit, cantilever limits and provisional occlusion.'},
- o4:{out:'Use the planned delayed-loading fallback.',tone:'action'}
+ o4:{out:'Use the planned delayed-loading fallback.',tone:'action',route:1}
  },
  look:[['1 · Patient (v6)',['ASA, anesthesia type; STOP-Bang if sedated','Smoking, HbA1c, anticoagulant plan, head/neck radiation','Antiresorptive/antiangiogenic: agent, route, duration → MRONJ risk consented','Consent: fixed vs overdenture vs denture; failure/conversion plan']],['2 · Prosthetic endpoint',['Restorative + lab approved setup: fixed vs overdenture; FP1/FP2 vs FP3','Transition line hidden; restorative space → planned reduction','Space: ≥13–15 mm acrylic hybrid; 8–10 mm monolithic zirconia; <7 mm crown & bridge only (board notes)']],['3 · Anatomy & plan',['CBCT merged with setup: sinus/nasal floor (max); IAN, mental loop, lingual concavity (mand)','Grafting: none / sinus / GBR; immediate vs delayed placement','AP spread, cantilever (≤1.5 × AP spread), guide: static / dynamic / freehand']],['4 · Configuration',['Maxilla fixed: 4 acceptable with good AP spread + rigid splint; 5–6 if soft bone, short AP spread or heavy load','Mandible fixed: 4 with good AP spread + rigid splint','Overdenture: maxilla ≥4; mandible 2 interforaminal minimum','Tilted posterior implants (17°/30°) to widen spread; plan one extra when bone quality is uncertain']],['5 · Loading go / no-go',['Record torque and ISQ per site against your preset threshold','Stability met, cross-arch splint, passive fit, no cantilever contact','No-go: denture, delayed fixed, add implant, or stage — record the reason']],['6 · Handoff',['Post-op instructions; soft diet; night guard if bruxism','Baseline probing + radiographs at delivery; risk-based recall','Photogrammetry/IOS accuracy check; who removes the prosthesis for cleaning']]]},
 
@@ -1386,11 +1389,11 @@ const MODS=[
  caveat:'Author-created workup flow; no lesion-specific algorithm is source-validated here.',
  nodes:{
  a:{q:'Aggressive features or unexplained sensory change?',h:['Lip/chin numbness, rapid expansion, cortical perforation','Ill-defined border, root resorption, tooth displacement'],yes:'o1',no:'b'},
- o1:{out:'Specialist workup before intervention; rule out vascularity before sampling.',tone:'urgent'},
+ o1:{out:'Specialist workup before intervention; rule out vascularity before sampling.',tone:'urgent',src:'syrev'},
  b:{q:'Diagnosis established by histology and correlated with imaging?',yes:'o3',no:'c'},
  c:{q:'Non-vital associated tooth with a classic periapical lesion?',yes:'o4',no:'o2'},
  o4:{out:'Treat the tooth (endodontics or extraction); biopsy if it fails to heal.'},
- o2:{out:'Aspirate, then incisional biopsy (or excisional if small).',tone:'action',ex:'Differential must include odontogenic tumors and malignancy.'},
+ o2:{out:'Aspirate, then incisional biopsy (or excisional if small).',tone:'action',src:'syrev',ex:'Differential must include odontogenic tumors and malignancy.'},
  o3:{out:'Diagnosis-specific treatment (decompression, enucleation, resection) and assigned surveillance.'}
  },
  look:[['Imaging',['Unilocular vs multilocular; corticated vs ill-defined','Expansion, perforation, resorption, displacement']]]},
@@ -2093,13 +2096,13 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.43.0';
+const VER='3.44.0';
 const CHANGES=[
+{v:'3.44.0',d:'Dec 16, 2026',i:['Review batch 1 (Dr. Young, Dec 16, 2026): Adult OSA referral and Facial laceration are no longer draft-gated. OSA referral matches the AASM 2017 testing guideline.','Facial laceration now follows its sources: a contaminated wound that is still not clean after irrigation is left open, rechecked within 24 h and closed once clean (AAFP); a single layer of 5-0 or 6-0 nylon is usually enough on the face (AAFP); bite antibiotics run 3–5 days, with penicillin-allergy choices split by animal or human bite (IDSA 2014). Unsourced facial nerve and parotid details were removed.','Routing outcomes (for example “Go to the mandible fracture pathway”) are labelled Routing step and no longer show as unverified. Do not replant now cites IADT 2020 and lists severe cardiac condition. The flail-mandible airway line and the two jaw-lesion lines (rule out vascularity, aspirate before biopsy) are labelled as Dr. Young’s author content.']},
 {v:'3.43.0',d:'Dec 13, 2026',i:['Dr. Young signed off every item tagged [verify] (Dec 13, 2026): the tags are removed and those lines are no longer draft-gated. Where a tag carried a caveat, the caveat stays in brackets, e.g. “(CNS-level dose; non-CNS dosing is often 1–2 g q24h)”.','Patient journey (v2) is live in English: English QR codes and links open the reviewed Options · Risks · Recovery page, and the composer shows in Colleague mode. Spanish, Kriolu and 中文 keep opening the approved handouts until their v2 translations are reviewed.','The review queue now lists 52 items: draft-gated specialty pathways, outcomes with no recorded source, and the How · technique and Consent · discuss drafts.']},
 {v:'3.42.0',d:'Dec 13, 2026',i:['Full-arch handout (all four languages): adds the antibiotic line the extraction and implant handouts already have: finish any antibiotic; a rash means stop it and call us; hives with lip, face or tongue swelling, or trouble breathing, means call 911 (Dr. Young’s direction).']},
 {v:'3.41.0',d:'Dec 13, 2026',i:['Under the hood, no wording change: patient handout text (instructions, FAQs, option grids in all four languages) now lives in one shared file used by both the app and the patient page, so a change is made once and the two can never drift apart.','The review queue now also lists any [verify] tag in patient handout text.','If an update is interrupted before the handout file arrives, the app says so and SOS, Decide and Calc keep working; the patient page shows a reload message with the office phone and 911.']},
-{v:'3.40.0',d:'Dec 13, 2026',i:['Adult OSA referral is now draft-gated in Colleague mode like the other specialty pathways (a typo had left it open) and appears in the review queue.','No more Google Fonts: the app uses your phone’s own fonts, so it makes no outside requests and paints faster on slow Wi-Fi.','Home Screen install: the app icon, name and colors are now read reliably by iPhone Safari.','Dark mode: Show-all and the armed Reset button are readable (4.5:1 contrast). Small labels are at least 12 px; more buttons are at least 44 px tall for gloved taps.','Review queue: a note that looks like a patient detail is refused when you save it, instead of later blocking the office backup; citations (PMID, doi), PT/INR and “patient handout” are fine.','New patient now appears after Calc, biopsy follow-up or patient-journey entries too. A link to #review opens the review queue.','Draft patient journey (not live): non-English links keep the approved handout and its medication hold; the dose line always carries the skip / ask-us-first warnings.','中文 handouts: a few Mainland terms changed to Taiwan usage (回饋, 首頁, 回診追蹤, 植牙).']},
-{v:'3.39.1',d:'Dec 13, 2026',i:['Patient handouts, Kriolu: the ibuprofen ask-us-first list now names heart failure, as the other languages do; the 911 allergy line now says lábiu (lips) instead of a misspelled word, and hives, steroid and stroke use clearer words. 中文 adds a plain gloss for diuretic. Translations still need a native-speaker check.','Patient handouts, all languages: the ibuprofen rules (skip / ask us first / skip Tylenol) now sit on separate lines so none is missed.','The patient handout page shows the current version instead of v3.22.1.','Under the hood: a review-screen reset and a repeated check tidied; new tests open each tab directly from a link.']}];
+{v:'3.40.0',d:'Dec 13, 2026',i:['Adult OSA referral is now draft-gated in Colleague mode like the other specialty pathways (a typo had left it open) and appears in the review queue.','No more Google Fonts: the app uses your phone’s own fonts, so it makes no outside requests and paints faster on slow Wi-Fi.','Home Screen install: the app icon, name and colors are now read reliably by iPhone Safari.','Dark mode: Show-all and the armed Reset button are readable (4.5:1 contrast). Small labels are at least 12 px; more buttons are at least 44 px tall for gloved taps.','Review queue: a note that looks like a patient detail is refused when you save it, instead of later blocking the office backup; citations (PMID, doi), PT/INR and “patient handout” are fine.','New patient now appears after Calc, biopsy follow-up or patient-journey entries too. A link to #review opens the review queue.','Draft patient journey (not live): non-English links keep the approved handout and its medication hold; the dose line always carries the skip / ask-us-first warnings.','中文 handouts: a few Mainland terms changed to Taiwan usage (回饋, 首頁, 回診追蹤, 植牙).']}];
 function newHTML(){return CHANGES.map(c=>`<details class="box"${c.v===VER?' open':''}><summary>v${esc(c.v)} <em>${esc(c.d)}</em></summary><div class="inner look"><ul>${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></details>`).join('')+`<p class="caveat">Full history: <a href="https://github.com/gnuoyevets/oms-compass/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md ↗</a></p>`}
 const ACK='omsCompassAck';
 function acked(){try{return localStorage.getItem(ACK)==='1'}catch(e){return false}}
@@ -2318,8 +2321,8 @@ function searchHitsHTML(q){const terms=q.toLowerCase().split(/\s+/).filter(Boole
 /* ===== Basis labels (descriptive, not evidence grades) ===== */
 const BASIS={gl:'Guideline / label',ev:'Evidence-informed',au:'Author’s practice',un:'Unverified draft'};
 const BASIS_RANK={gl:0,ev:1,au:2,un:3};
-const SRC_GL=['escie','aaosAuc','adaPj','wfh3','provay','aes16','liLbl','infbao','anapp23','acc','chest','glp1','glp1k','aapdsed','aapdla','palsca','palsbr','flumaped','glucaped','bupilabel','giai','parcare','aha25','aha25s','anaph','brady','adahypo','asaps','fast','asamon','preg','nsaidpreg','orn','ada24','atls','dysp','aha','adaPro','sdcep','sdcepFull','sdcepDoac','aaoms','third','iti18','iti13','adaAbx','sdcepAbs','oralca','rcs','bmj','choke','aaem','aha26','efp','aapdav','iadtfx','aae26','dctmd','dcscore','asthma','apsf','nalox','fluma','d50','ntg','dant','epipen','sglt2','ada16','apapFDA','sunharboPI','fdaAsx','sux','wfhdent','kohan','tetcdc'];
-const SRC_AU=['yjnl','apnotes','pathimg','rwax','mysed','fa6','mynotes','lect','board','pathdeck','quickp'];
+const SRC_GL=['escie','aaosAuc','adaPj','wfh3','provay','aes16','liLbl','infbao','anapp23','acc','chest','glp1','glp1k','aapdsed','aapdla','palsca','palsbr','flumaped','glucaped','bupilabel','giai','parcare','aha25','aha25s','anaph','brady','adahypo','asaps','fast','asamon','preg','nsaidpreg','orn','ada24','atls','dysp','aha','adaPro','sdcep','sdcepFull','sdcepDoac','aaoms','third','iti18','iti13','adaAbx','sdcepAbs','oralca','rcs','bmj','choke','aaem','aha26','efp','aapdav','iadtfx','aae26','dctmd','dcscore','asthma','apsf','nalox','fluma','d50','ntg','dant','epipen','sglt2','ada16','apapFDA','sunharboPI','fdaAsx','sux','wfhdent','kohan','tetcdc','idsa14'];
+const SRC_AU=['syrev','yjnl','apnotes','pathimg','rwax','mysed','fa6','mynotes','lect','board','pathdeck','quickp'];
 const SRC_UN=['binder'];
 function basisOf(keys,text){
  const ks=(keys||[]).filter(Boolean);let b=ks.length?'gl':'un';
@@ -3645,7 +3648,7 @@ function flowHTMLCore(m){
   const go=[o.go,o.go2].filter(Boolean).map(g=>`<button class="go" data-open="${g}">Open ${esc(M(g).title)} ›</button>`).join(' ');
   const ox=o.ex?'':stepX(m.id,[o.src,o.src2],{how:1,go:[o.go,o.go2]});
   const bas=basisOf([o.src,o.src2,...notes.map(s=>s.n.src)],[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '));
-  return`<div class="plan ${o.tone||''}" role="region" aria-label="Plan"><div class="pbody"><div class="lab">${o.tone==='urgent'?'Stop · act now':o.tone==='action'?'Plan · with conditions':o.scr?'Screen result · not a clearance':'Plan'} ${bas==='un'&&cwScreenOnly(o,[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '))?'':basisChip(bas)}</div>${col&&bas==='au'?auWrap(`<div class="pt">${esc(o.out)}</div>${ox}${items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''}`):`<div class="pt">${esc(o.out)}</div>${ox}${split(items)}`}${go?`<div>${go}</div>`:''}${m.id==='biopsy'?bxHTML():''}${HANDOUTS_LIVE&&(HO_FOR[m.id]||FAQ_FOR[m.id])?`<div>${HO_FOR[m.id]?`<button class="go" data-ho="${HO_FOR[m.id]}">Patient handout ›</button> `:''}${FAQ_FOR[m.id]?`<button class="go" data-ho="${FAQ_FOR[m.id]}">Patient FAQ ›</button>`:''}${(OG_FOR[m.id]||[]).map(g=>` <button class="go" data-ho="${g}">Option grid: ${esc(OG.find(x=>x.id===g).o.en.join(' vs '))} ›</button>`).join('')}</div>`:''}${m.id==='preop'?todayHTML(w):''}<details class="more"><summary>More · sources and review status</summary>${srcs.length?`<div class="meta">${srcs.map(srcLink).join('')}</div>`:''}<div class="rev">${esc(reviewLine(srcs))}</div></details><textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-copy>Copy note</button></div></div>`}
+  return`<div class="plan ${o.tone||''}" role="region" aria-label="Plan"><div class="pbody"><div class="lab">${o.tone==='urgent'?'Stop · act now':o.route?'Routing step':o.tone==='action'?'Plan · with conditions':o.scr?'Screen result · not a clearance':'Plan'} ${bas==='un'&&cwScreenOnly(o,[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '))?'':basisChip(bas)}</div>${col&&bas==='au'&&o.tone!=='urgent'?auWrap(`<div class="pt">${esc(o.out)}</div>${ox}${items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''}`):`<div class="pt">${esc(o.out)}</div>${ox}${o.tone==='urgent'?(items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''):split(items)}`}${go?`<div>${go}</div>`:''}${m.id==='biopsy'?bxHTML():''}${HANDOUTS_LIVE&&(HO_FOR[m.id]||FAQ_FOR[m.id])?`<div>${HO_FOR[m.id]?`<button class="go" data-ho="${HO_FOR[m.id]}">Patient handout ›</button> `:''}${FAQ_FOR[m.id]?`<button class="go" data-ho="${FAQ_FOR[m.id]}">Patient FAQ ›</button>`:''}${(OG_FOR[m.id]||[]).map(g=>` <button class="go" data-ho="${g}">Option grid: ${esc(OG.find(x=>x.id===g).o.en.join(' vs '))} ›</button>`).join('')}</div>`:''}${m.id==='preop'?todayHTML(w):''}<details class="more"><summary>More · sources and review status</summary>${srcs.length?`<div class="meta">${srcs.map(srcLink).join('')}</div>`:''}<div class="rev">${esc(reviewLine(srcs))}</div></details><textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-copy>Copy note</button></div></div>`}
  return'<div class="plan action"><div class="pbody"><div class="pt">Path incomplete — step back.</div></div></div>';
 }
 /* Biopsy result tracking: a copy-ready EHR block. Owner is a role, never a name; the due date is an interval, never a calendar date. */
@@ -3890,13 +3893,15 @@ if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWo
 
 <script>
 /* ===== Draft gate (v3.23.0, kept when the consultation workspace was removed in v3.23.1): source-unverified recommendations need explicit clinician draft selection. Urgent outcomes always render in full. ===== */
-const CW_DRAFT_MODULES=new Set(['mandfx','lac','displaced','oac','canine','dysplasia','tmd','jawom','ods','osaref','salivary','onc']);
+const CW_DRAFT_MODULES=new Set(['mandfx','displaced','oac','canine','dysplasia','tmd','jawom','ods','salivary','onc']);
 /* v3.23.0 review: gate only (a) the specialty modules listed above, (b) the dysplasia branch of Lesion, and (c) content the app itself labels
    Unverified draft ([verify] text, binder source, or no source). A missing "checked" date in source metadata is not by itself unverified content.
    Author's-practice content keeps its existing handling: shown in Author mode, folded behind “Show Author’s Clinical Protocol” in Colleague mode. */
 function cwDraftRequired(m,w){if(!w.out)return false;return CW_DRAFT_MODULES.has(m.id)||(m.id==='lesion'&&w.steps.some(s=>s.id.startsWith('d_')))||(basisOf([w.out.src,w.out.src2].filter(Boolean),[w.out.out,w.out.ex].join(' '))==='un'&&!cwScreenOnly(w.out,[w.out.out,w.out.ex].join(' ')))}
 /* v3.25.0 (Steven, Nov 12, 2026): a screen result that cites nothing (“No exclusion found by this screen”) states what the screen found, not a recommendation. It is labelled Screen result, not Unverified draft, in both modes. */
-function cwScreenOnly(o,text){return !!(o&&o.scr)&&!o.src&&!o.src2&&!/\[verify/.test(text||'')}
+/* v3.44.0: an urgent outcome is never folded behind “Show Author’s Clinical Protocol” in Colleague mode, even when its source is the author’s (Gemini review, batch 1). */
+/* v3.44.0 (Steven, Dec 16, 2026): a routing outcome (route:1) only sends the user to another step or module; like a screen result it makes no claim, so it needs no source and is neither labelled Unverified draft nor queued for review. */
+function cwScreenOnly(o,text){return !!(o&&(o.scr||o.route))&&!o.src&&!o.src2&&!/\[verify/.test(text||'')}
 function cwNeedsSourceReview(keys,text=''){return basisOf(keys,text)==='un'}
 /* v3.25.0 (Steven, Nov 12, 2026): Author mode shows source-unverified content without the per-encounter tap. Labels stay; Colleague mode keeps the gate. */
 function cwDraftOpen(){return !!S.draftMode||!colleague()}
@@ -4219,7 +4224,7 @@ function rqItems(srcText){const it=[];srcText=String(srcText||'').replace(/\/\* 
    add({id:'g:lesion-dysplasia',area:'Specialty modules (draft gate)',where:m.title+' · dysplasia branch',why:'Branch is draft-gated until reviewed',text:rqShort(dn.map(n=>n.out||n.q).filter(Boolean).join(' • '),300),full:dn.map(n=>[n.q,n.out,n.ex].filter(Boolean).join(' · ')).join(' • '),src:rqSrcNames(ks),open:{mod:m.id}})}
   Object.entries(m.nodes||{}).forEach(([id,n])=>{const full=[n.q,...(Array.isArray(n.h)?n.h:[]),n.t,n.out,n.ex,n.x].filter(x=>typeof x==='string'&&x).join(' · ');
    const tag=/\[verify/.test(full),keys=[n.src,n.src2].filter(Boolean);let why='';
-   if(tag)why='Tagged [verify]';else if(n.out&&!(n.scr&&!n.src&&!n.src2)){const b=basisOf(keys,'');if(b==='un')why=keys.some(k=>SRC_UN.includes(k))?'Binder source only (not verified)':'No source recorded'}
+   if(tag)why='Tagged [verify]';else if(n.out&&!((n.scr||n.route)&&!n.src&&!n.src2)){const b=basisOf(keys,'');if(b==='un')why=keys.some(k=>SRC_UN.includes(k))?'Binder source only (not verified)':'No source recorded'}
    if(!why)return;const kind=n.out?'Outcome':n.note?'Note':'Question';
    add({id:'m:'+m.id+':'+id,area:'Decide modules',where:`${m.title} · ${kind}: ${rqShort(n.out||n.t||n.q,70)}`,why,text:tag?rqClaims(full):rqShort(n.out||full,300),full,src:rqSrcNames(keys),open:{mod:m.id}})})});
  /* 2. Findings: tagged lines in a finding's text or in its plan rules. */
