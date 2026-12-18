@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.52.0 — Dec 18, 2026 (pending Steven's review) — Review batch 9: three new TMJ and orthognathic modules
+## v3.52.0 — Dec 18, 2026 (merge approved by Steven Dec 18, 2026) — Review batch 9: three new TMJ and orthognathic modules
 
 Built from review batch 9 (https://claude.ai/code/artifact/c3caa330-41aa-40b1-a7b0-8d56a59cc932), the first of the content-gap batches. Steven approved all three sheets on Dec 18, 2026, with no notes: ship ungated, show the AAOMS and BMJ views side by side, add the new group with TMD moved into it, and no growth-timing line. Gemini independently checked every source before he saw the sheets; it confirmed every quote and found 17 errors in the draft, all fixed before review.
 
