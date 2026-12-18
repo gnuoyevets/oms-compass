@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.53.0 — Dec 18, 2026 (pending Steven's review) — Review batch 10: three new preprosthetic and soft-tissue modules
+## v3.53.0 — Dec 18, 2026 (merge approved by Steven Dec 18, 2026) — Review batch 10: three new preprosthetic and soft-tissue modules
 
 Built from review batch 10 (https://claude.ai/code/artifact/538b0cc9-95a1-4769-af5d-241c72863d4a). Steven approved all three sheets on Dec 18, 2026, with no notes: ship ungated, keep the labeled author lines (atypical-torus routing, timing torus removal with the prosthetic plan, histopathology of excised epulis tissue), and add the new group. Gemini independently checked every source before he saw the sheets; it found 15 errors in the draft, all fixed before review.
 
