@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.48.0 — Dec 17, 2026 (pending Steven's review) — Review batch 5: radiation, TMD and dysplasia gates; mandible fracture corrections
+## v3.48.0 — Dec 17, 2026 (merge approved by Steven Dec 17, 2026) — Review batch 5: radiation, TMD and dysplasia gates; mandible fracture corrections
 
 Built from review batch 5 (https://claude.ai/code/artifact/df1eefbd-fe0a-4b91-bfe7-3b52e68e17b6). Steven approved all four sheets on Dec 17, 2026, kept mandible fracture gated, and chose the most-cited condyle cutoffs (≥2 mm or ≥10°). Gemini independently checked every source before he saw the sheets; it corrected my reading of the AAOMS algorithm, a misattribution in the condylar review's abstract, my BMJ summary, and found that the Botox outcome would not have folded as author content.
 
