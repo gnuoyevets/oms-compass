@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.51.0 — Dec 18, 2026 (pending Steven's review) — Review batch 8: the last three gates; review queue empty
+## v3.51.0 — Dec 18, 2026 (merge approved by Steven Dec 18, 2026) — Review batch 8: the last three gates; review queue empty
 
 Built from review batch 8 (https://claude.ai/code/artifact/a14b63ac-c88c-47c7-b972-e595e1e371f7). Steven approved all three sheets on Dec 18, 2026, choosing to lift the jaw osteomyelitis gate with the rebuild. Gemini independently checked every source before he saw the sheets: it judged the 2025 jaw osteomyelitis review too weak to carry drug choice and duration as evidence, corrected my summary of the bisphosphonate evidence, found the ORN guideline's warning against biopsy, limited FNA-first to major salivary glands, and caught three overstatements in the atrophic-mandible checklist.
 
