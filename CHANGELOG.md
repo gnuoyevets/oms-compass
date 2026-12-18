@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.47.0 — Dec 17, 2026 (pending Steven's review) — Review batch 4: odontogenic sinusitis gate, canine rebuild, salivary red flags
+## v3.47.0 — Dec 17, 2026 (merge approved by Steven Dec 17, 2026) — Review batch 4: odontogenic sinusitis and canine gates, canine rebuild, salivary red flags
 
 Built from review batch 4 (https://claude.ai/code/artifact/a244cfb2-5a6c-4283-8261-7d4a23923e0e). Steven approved the odontogenic sinusitis and canine sheets, chose option 2 for salivary swelling, and kept jaw osteomyelitis on hold. Gemini independently checked every source before he saw the sheets.
 
@@ -11,7 +11,7 @@ Built from review batch 4 (https://claude.ai/code/artifact/a244cfb2-5a6c-4283-82
   - Both coordinate outcomes: antibiotics are a temporizing measure, not a cure, when a treatable dental source is present.
   - Implant-related: primary sinus surgery has the better track record (small case series); remove the implant only if it is mobile or has peri-implantitis.
   - Foreign material in the sinus with no oroantral fistula: no dental treatment is needed; ENT weighs medical therapy against endoscopic or transoral removal. Replaces "ENT first or combined when … foreign material is in the sinus".
-- **Impacted canine → Palatally ectopic maxillary canine** (RCS England 2022, revised 2023). Still draft-gated until Steven approves the built tree:
+- **Impacted canine → Palatally ectopic maxillary canine** (RCS England 2022, revised 2023). No longer draft-gated: Steven approved the built tree on Dec 17, 2026 ("merge and lift the canine gate"):
   - Interceptive extraction at about 10–13 years, with counselling and 12-month review.
   - New incisor-resorption split: early resorption → consider removing the canine; severe resorption needing incisor extraction → expose and align the canine.
   - Transplantation is now reachable when alignment is impractical or the patient won't wear appliances; root canal treatment within 10 days if more than ¾ of the root is formed.
