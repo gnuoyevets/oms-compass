@@ -2,6 +2,17 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.52.0 — Dec 18, 2026 (merge approved by Steven Dec 18, 2026) — Review batch 9: three new TMJ and orthognathic modules
+
+Built from review batch 9 (https://claude.ai/code/artifact/c3caa330-41aa-40b1-a7b0-8d56a59cc932), the first of the content-gap batches. Steven approved all three sheets on Dec 18, 2026, with no notes: ship ungated, show the AAOMS and BMJ views side by side, add the new group with TMD moved into it, and no growth-timing line. Gemini independently checked every source before he saw the sheets; it confirmed every quote and found 17 errors in the draft, all fixed before review.
+
+- **New group: TMJ & orthognathic** (after Pathology & pain). TMD & orofacial pain moves into it.
+- **TMJ dislocation (open lock)** (`tmjdx`; Prechel et al., German S3 guideline, Dtsch Arztebl Int 2018): image first after trauma or an atypical picture (panoramic or CBCT for fracture, MRI for planning; links to Facial trauma triage); 3–4 weeks or longer → OMS for surgical reduction; extraoral reduction considered first when unilateral or with bite or infection risk; otherwise Hippocratic or wrist pivot with gloves and bite blocks; escalation to medication, sedation or general anesthesia; non-rigid aftercare; recurrent dislocation → OMS (botulinum toxin, autologous blood, prolotherapy, eminectomy).
+- **Orthognathic referral** (`orthoref`; AAOMS Indications for Orthognathic Surgery, 2025; condylar resorption scoping review, J Clin Med 2024): progressive bite change first → TMJ evaluation before orthodontics or surgery; AAOMS skeletal thresholds → combined orthodontic–OMS opinion; documented dysfunction (sleep apnea, TMJ, speech, psychological) → evaluation with the relevant specialist (names Adult OSA referral for sleep apnea); below thresholds → case by case, with an author routing line for orthodontic assessment.
+- **TMJ surgical referral** (`tmjsurg`; Bouloux et al., AAOMS position paper, JOMS 2024): progressive bite change or asymmetry → OMS (RCS red flag); muscle-dominant pain → TMD module; nonsurgical care and panoramic first; persistent joint pain → arthrocentesis or arthroscopy, or minimally invasive only with widespread pain or high distress; BMJ 2023 shown alongside.
+- New sources: `tmjdx18` and `aaomsOrtho` (guideline basis), `aaomsTmj` and `pcr24` (evidence basis). Unknown assumes Yes (safer side) on the TMJ dislocation trauma question and on the progressive bite-change question in both referral modules; "Jaw dislocated now?" has no default.
+- Tests updated for 44 modules and the new group; new browser checks walk each module.
+
 ## v3.51.0 — Dec 18, 2026 (merge approved by Steven Dec 18, 2026) — Review batch 8: the last three gates; review queue empty
 
 Built from review batch 8 (https://claude.ai/code/artifact/a14b63ac-c88c-47c7-b972-e595e1e371f7). Steven approved all three sheets on Dec 18, 2026, choosing to lift the jaw osteomyelitis gate with the rebuild. Gemini independently checked every source before he saw the sheets: it judged the 2025 jaw osteomyelitis review too weak to carry drug choice and duration as evidence, corrected my summary of the bisphosphonate evidence, found the ORN guideline's warning against biopsy, limited FNA-first to major salivary glands, and caught three overstatements in the atrophic-mandible checklist.
