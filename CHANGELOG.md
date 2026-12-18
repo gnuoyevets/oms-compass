@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.50.0 — Dec 17, 2026 (pending Steven's review) — Review batch 7: Consent talking lists approved
+## v3.50.0 — Dec 17, 2026 (merge approved by Steven Dec 17, 2026) — Review batch 7: Consent talking lists approved
 
 Built from review batch 7 (https://claude.ai/code/artifact/99e6044b-6abf-4119-9d39-2a983694c789). Steven approved all five sheets on Dec 17, 2026, keeping the 2015-only soft-tissue graft line and approving the six lists with no current form as author content (option 1 on both). The lists were compared with his blank practice consent templates in Drive (Tooth extraction rev. 2025, Tooth extraction with grafting rev. 2025, Dental implant rev. 2022, Tooth extraction and fixed hybrid 2022); only their risk sections went to Gemini, which compared them line by line and found the softened phrases.
 
