@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.49.0 — Dec 17, 2026 (pending Steven's review) — Review batch 6: How · technique lists approved
+## v3.49.0 — Dec 17, 2026 (merge approved by Steven Dec 17, 2026) — Review batch 6: How · technique lists approved
 
 Built from review batch 6 (https://claude.ai/code/artifact/55f529a6-d1dd-4767-9d7e-2f30b4cbda1a). Steven approved all five sheets on Dec 17, 2026 (in chat), choosing option 1 for the graft, sinus and implant lists: go live with his notes labeled. Gemini independently checked every source before he saw the sheets; it caught a dropped "deep enough" in my first incision rewrite, an overstated culture rule, two full-arch phrases miscited to Aparicio 2014, and safety points the lists omitted.
 
