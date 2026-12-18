@@ -1450,8 +1450,10 @@ const MODS=[
  nodes:{
  a:{q:'Atypical for a torus: rapid growth, unusual site, pain without trauma, a non-healing ulcer, or radiographic change?',yes:'oAtyp',no:'b'},
  oAtyp:{out:'Not a typical torus: image and consider biopsy.',tone:'action',route:1,go:'jaw',ex:'Author’s routing: no source covers this step.'},
- b:{q:'On antiresorptive or antiangiogenic drugs, or prior head and neck radiation?',yes:'oRisk',no:'c'},
- oRisk:{out:'Defer elective removal; manage symptoms conservatively and plan any surgery through the MRONJ or radiation pathway.',tone:'action',src:'aaoms',src2:'orn',go:'mronj',ex:'Oncologic antiresorptive doses carry far more risk than osteoporosis doses. Radiation: see Radiation & chemotherapy. One review reports osteonecrosis of tori with bisphosphonates (a single case report).'},
+ b:{q:'On antiresorptive or antiangiogenic drugs?',yes:'oRisk',no:'b2'},
+ oRisk:{out:'Defer elective removal; manage symptoms conservatively and plan any surgery through the MRONJ pathway.',tone:'action',src:'aaoms',go:'mronj',ex:'Oncologic antiresorptive doses carry far more risk than osteoporosis doses. One review reports osteonecrosis of tori with bisphosphonates (a single case report).'},
+ b2:{q:'Prior head and neck radiation?',yes:'oRad',no:'c'},
+ oRad:{out:'Defer elective removal; manage symptoms conservatively and plan any surgery through the radiation pathway.',tone:'action',src:'orn',go:'onc'},
  c:{q:'Interferes with a denture or planned prosthesis, ulcerates repeatedly, traps food, or affects speech or chewing?',yes:'oRemove',no:'oLeave'},
  oRemove:{out:'Remove.',tone:'action',src:'toriPal',src2:'toriRev',ex:'Palatal torus: CBCT or CT for thickness and the nasal floor; section it and remove it in pieces, never in one block (oronasal perforation, palatal fracture). Care at the torus border for the greater palatine vessels and flap tears; copious irrigation (bur heat can cause bone necrosis); a palatal splint or pack against hematoma. Complications: hematoma, palatal mucosal necrosis, oronasal or oroantral fistula, wound breakdown, infection. Removed bone can serve as an autogenous graft (case-report evidence). Author’s practice: time removal with the prosthetic plan.'},
  oLeave:{out:'No treatment: excision isn’t recommended without symptoms.',src:'toriRev'}
@@ -1461,8 +1463,10 @@ const MODS=[
  start:'a',refs:['aap24','aapd25','huang95'],
  caveat:'Infant tongue-tie diagnoses and frenotomies rose about tenfold from 1997 to 2012 and doubled again by 2014–2016, without agreed diagnostic criteria; no infant scoring tool is validated. Labial and buccal frena are normal structures. Child and infant evidence only.',
  nodes:{
- a:{q:'Breastfeeding infant with a feeding problem?',yes:'b',no:'c'},
- b:{q:'Full feeding assessment and lactation support done, other causes looked for, and difficulty persists with restricted tongue lift or extension?',h:['Can’t extend the tongue over the lower gum pad or lift it halfway to the palate, or heart-shaped tongue','Pediatrician first: coughing, choking, color change, bilious vomiting, early tiring, poor weight gain; small or retruded jaw, cleft lip or palate'],yes:'oFren',no:'oLact'},
+ a:{q:'Breastfeeding infant with a feeding problem?',yes:'a2',no:'c'},
+ a2:{q:'Any red flag: coughing, choking, color change, bilious vomiting, early tiring, poor weight gain; small or retruded jaw, cleft lip or palate?',yes:'oPeds',no:'b'},
+ oPeds:{out:'Pediatrician assessment first, before any frenotomy decision.',tone:'action',src:'aap24',ex:'Ineffective feeding or poor growth has a differential: infection, congenital heart disease, congenital adrenal hyperplasia, inborn errors of metabolism, intestinal obstruction.'},
+ b:{q:'Full feeding assessment and lactation support done, other causes looked for, and difficulty persists with restricted tongue lift or extension?',h:['Can’t extend the tongue over the lower gum pad or lift it halfway to the palate, or heart-shaped tongue'],yes:'oFren',no:'oLact'},
  oLact:{out:'Lactation support and a full feeding assessment first; no frenotomy for appearance alone.',src:'aap24',ex:'Fewer than half of infants with a tight-looking frenulum have feeding difficulty, and most breastfeeding difficulty isn’t tongue-tie. Nipple pain usually peaks around day 3 and settles by days 7–10. “Posterior tongue-tie” is poorly defined and not a reason for surgery. Labial and buccal frena don’t need release for breastfeeding (AAP 2024). Sucking blisters are normal. In infants, release to prevent future speech problems or sleep apnea isn’t evidence based.'},
  oFren:{out:'Frenotomy can reasonably be offered for symptomatic tongue-tie, by someone experienced with newborns.',tone:'action',src:'aap24',src2:'aapd25',ex:'Short-term reduction in nipple pain; long-term breastfeeding benefit unproven. Consent: alternatives (waiting, more lactation support), bleeding and infection risk, pain control. Document intramuscular vitamin K. Blunt scissors usually need no anesthetic or sutures in the newborn; under 6 months, laser isn’t shown superior. No postoperative stretching (oral aversion). Lingual nerve branches and sometimes genioglossus lie superficially in the fold. Arrange follow-up.'},
  c:{q:'Concern is the upper lip frenum or a midline gap?',yes:'d',no:'e'},
@@ -4115,7 +4119,7 @@ const CZ={preop:{a:1,b:1,ieProcedure:1,c:1,d:1,d2:1,e:1,f:1,g:1},sed:{a:1,b:1,c:
  trauma:{a:1,b:1,c:1,d:1},mandfx:{a:1,b:1},lac:{a:1,b:1,c:1,d:1,e:1},dentotrauma:{a:1},extraction:{a:1,c:1},
  implant:{a:0,b:1,c:0,d:0},graft:{a:0,b:0},sinus:{a:1},arch:{a:0,b:1,bx:1,c:0},infection:{a:1,b:1,c:0,d:1},dns:{a:1,b:0,c:1,d:1,e:0},
  periimpl:{a:1,b:1,d:0,e:0},biopsy:{a:1,c:1},lacx:{b:1,c:1,f:1},jawom:{a:1,c:1,b:1,d:1},ods:{a:1,a2:1,c:1},osaref:{b:1,c:1},
- salivary:{a:1,b:1,d:1},lesion:{a:1,b:0,d_a:1,d_b:1},dysplasia:{a:1,b:1},mronj:{eligibleDrug:1,b:1,c:1,d:1},jaw:{a:1,b:0,c:0},tmd:{a:1,c:1,d:1,e:1},tmjdx:{a:1},orthoref:{a:1},tmjsurg:{a:1},tori:{a:1,b:1},denture:{a:1}};
+ salivary:{a:1,b:1,d:1},lesion:{a:1,b:0,d_a:1,d_b:1},dysplasia:{a:1,b:1},mronj:{eligibleDrug:1,b:1,c:1,d:1},jaw:{a:1,b:0,c:0},tmd:{a:1,c:1,d:1,e:1},tmjdx:{a:1},orthoref:{a:1},tmjsurg:{a:1},tori:{a:1,b:1,b2:1},denture:{a:1}};
 function czVal(mid,id){const z=CZ[mid]?.[id];return z===undefined?undefined:!!z}
 /* Walk on cloned answers: each Unknown with a curated safer answer is replaced by it; S.ans is restored. */
 function walkProv(m){const has0=Object.prototype.hasOwnProperty.call(S.ans,m.id),orig=S.ans[m.id],a={...(orig||{})},assumed=[];let w;
