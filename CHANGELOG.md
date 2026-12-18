@@ -2,6 +2,26 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.48.0 — Dec 17, 2026 (pending Steven's review) — Review batch 5: radiation, TMD and dysplasia gates; mandible fracture corrections
+
+Built from review batch 5 (https://claude.ai/code/artifact/df1eefbd-fe0a-4b91-bfe7-3b52e68e17b6). Steven approved all four sheets on Dec 17, 2026, kept mandible fracture gated, and chose the most-cited condyle cutoffs (≥2 mm or ≥10°). Gemini independently checked every source before he saw the sheets; it corrected my reading of the AAOMS algorithm, a misattribution in the condylar review's abstract, my BMJ summary, and found that the Botox outcome would not have folded as author content.
+
+- **Radiation & chemotherapy** is no longer draft-gated (ISOO-MASCC-ASCO 2024):
+  - High-dose field: extract only for recurrent infection, intractable pain or symptoms that can't be relieved otherwise.
+  - Weak recommendations labeled as such: antibiotics before and after; pentoxifylline 400 mg BID + tocopherol 1,000 IU daily from ≥1 week before to ≥4 weeks after (preferably until the socket heals), cancer-free patients only, not with bleeding risk, severe CKD, severe coronary disease or cirrhosis; chlorhexidine or povidone-iodine rinse twice daily for delayed healing; HBO not routine.
+  - "Atraumatic, smooth bone, primary closure" labeled as author's practice.
+  - Dose question hint: anterior mandible risk and cumulative dose after re-irradiation. Pre-RT outcome: early dental assessment with field, jaw dose and start date.
+  - Chemotherapy outcome stays textbook-sourced (Filippi).
+- **TMD & orofacial pain** is no longer draft-gated (RCS 2025, BMJ 2023):
+  - Red box adds persistent nosebleeds or purulent nasal discharge, and fever with or without swelling or trismus.
+  - Severe joint limitation: urgent referral (closed lock affecting eating; under 25 with opening <25 mm) vs early surgical referral (CPI >50, diet restriction, opening <30 mm). BMJ's advice against arthrocentesis is scoped to chronic pain.
+  - BMJ strong recommendations listed in full, including CBT alone and usual care.
+  - PHQ-4 3–8 no longer triggers physiotherapy plus CBT; both self-management outcomes carry RCS's talking-therapies advice.
+  - "Not TMD by DC/TMD criteria" → "Doesn't meet DC/TMD criteria for painful TMD"; hint adds side-to-side and forward movement.
+  - Botulinum toxin outcome tagged as author content, so it folds in Colleague mode; protocol unchanged.
+- **Dysplasia branch** is no longer draft-gated (AAOMS 2023): the low-risk outcome lists the four-tier algorithm; the high-grade transformation figures move to the severe outcome, labeled retrospective and conflicting.
+- **Mandible fracture** (still gated): condyle hint ≥2 mm shortening or ≥10° angulation (most cited; weak evidence, 2025 systematic review); unsourced "Cochrane" line replaced; antibiotic note matches Harryman 2023 and now also shows for comminuted fractures.
+
 ## v3.47.0 — Dec 17, 2026 (merge approved by Steven Dec 17, 2026) — Review batch 4: odontogenic sinusitis and canine gates, canine rebuild, salivary red flags
 
 Built from review batch 4 (https://claude.ai/code/artifact/a244cfb2-5a6c-4283-8261-7d4a23923e0e). Steven approved the odontogenic sinusitis and canine sheets, chose option 2 for salivary swelling, and kept jaw osteomyelitis on hold. Gemini independently checked every source before he saw the sheets.
