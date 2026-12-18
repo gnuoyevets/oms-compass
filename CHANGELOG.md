@@ -2,6 +2,19 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.49.0 — Dec 17, 2026 (pending Steven's review) — Review batch 6: How · technique lists approved
+
+Built from review batch 6 (https://claude.ai/code/artifact/55f529a6-d1dd-4767-9d7e-2f30b4cbda1a). Steven approved all five sheets on Dec 17, 2026 (in chat), choosing option 1 for the graft, sinus and implant lists: go live with his notes labeled. Gemini independently checked every source before he saw the sheets; it caught a dropped "deep enough" in my first incision rewrite, an overstated culture rule, two full-arch phrases miscited to Aparicio 2014, and safety points the lists omitted.
+
+- **How lists go live.** A new `HOW_OK` set names the approved lists; they show in Colleague mode without the "DRAFT [verify]" label and leave the review queue. A list not in the set stays draft-gated. Author items keep their source label (Your surgical journal pearls, Readwise notes, or author sign-off).
+- **Biopsy** (AAOMS oral lesion paper): screening-adjunct line reworded to what AAOMS says; adds vascular, red/purple/blue or pulsatile lesions (may be contraindicated or need more expertise), floor-of-mouth anatomy, and bleeding disorders or anticoagulants.
+- **Mucosal lesion**: adds AAOMS's follow-on sentence (masses, chronic ulceration and new or enlarging pigmented lesions should be considered for biopsy; AAOMS names masses in both sentences), and Michel's solution for immunofluorescence.
+- **Abscess drainage** (MSD Manual): nerve block or sedation, no needle through infected tissue; incision at least 1–2 cm, away from necrotic tissue, deep enough, avoiding the infraorbital and mental nerves; gentle irrigation with passive outflow; nonabsorbable suture for the drain; culture of a localized abscess usually only if immunocompromised, recurrent or after failed treatment; reassess in 1–2 days; skin spread needs extraoral drainage.
+- **Canine** (Cochrane 2017): scoped to palatally displaced canines; low- to very low-certainty evidence.
+- **Full-arch**: the immediate-loading line moves to its own item citing Pala 2026 (Global Consensus Group 2, Rec 6); MRONJ screening for any antiresorptive becomes its own author item; pterygoid item adds low- to very low-certainty evidence.
+- **Graft and sinus**: the PASS item is trimmed to the four principles in the Wang & Boyapati abstract; the sinus "stable, contained graft and tension-free closure" line is labeled author content (PASS extrapolated from ridge regeneration).
+- Review queue: 15 items remain (3 gated modules, 12 Consent drafts). Test floors lowered to match.
+
 ## v3.48.0 — Dec 17, 2026 (merge approved by Steven Dec 17, 2026) — Review batch 5: radiation, TMD and dysplasia gates; mandible fracture corrections
 
 Built from review batch 5 (https://claude.ai/code/artifact/df1eefbd-fe0a-4b91-bfe7-3b52e68e17b6). Steven approved all four sheets on Dec 17, 2026, kept mandible fracture gated, and chose the most-cited condyle cutoffs (≥2 mm or ≥10°). Gemini independently checked every source before he saw the sheets; it corrected my reading of the AAOMS algorithm, a misattribution in the condylar review's abstract, my BMJ summary, and found that the Botox outcome would not have folded as author content.
