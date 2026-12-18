@@ -2,6 +2,19 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.50.0 — Dec 17, 2026 (merge approved by Steven Dec 17, 2026) — Review batch 7: Consent talking lists approved
+
+Built from review batch 7 (https://claude.ai/code/artifact/99e6044b-6abf-4119-9d39-2a983694c789). Steven approved all five sheets on Dec 17, 2026, keeping the 2015-only soft-tissue graft line and approving the six lists with no current form as author content (option 1 on both). The lists were compared with his blank practice consent templates in Drive (Tooth extraction rev. 2025, Tooth extraction with grafting rev. 2025, Dental implant rev. 2022, Tooth extraction and fixed hybrid 2022); only their risk sections went to Gemini, which compared them line by line and found the softened phrases.
+
+- **Consent lists go live.** A new `CONSENT_OK` set (including `_base`) names the approved lists; they show in Colleague mode without "DRAFT [verify]" and leave the review queue. A list not in the set stays draft-gated. Each list names its source: the current practice forms, or the 2015 OMSNIC copies approved as author content.
+- **Anesthesia**: removes "rare" (heart and breathing complications) and "rarely lasting" (IV-site numbness), neither of which is in the form; adds allergic reactions, IV-site swelling, redness and irritation, disorientation and lack of coordination, at least 6 hours nothing to eat or drink (doing otherwise may be life-threatening), regular medications with sips of water, the escort driving both ways and staying until recovery, and no machinery or signing documents for 24 hours.
+- **Common to every form**: restores tooth loss from damage to other teeth, loose teeth, retained material, cracking of the mouth corners and cuts inside the mouth (was "small cuts"), TMJ "stress or damage" (was "strain"), allergic or adverse reactions, numbness and face in the nerve-injury line with "may need further treatment", the full patient duties, and authority to modify the procedure under sedation or general anesthesia.
+- **Extraction**: "may need more surgery" for sharp ridges; adds failure of the bone to heal and that extraction is irreversible; grafting points to the grafting list.
+- **Implant**: bone volume or quality; functional as well as cosmetic results; irreversible bone loss; graft rejection; second-stage surgery or immediate teeth (higher failure risk in some cases) and the plan changing during surgery; failure risk with tobacco, health factors and poor maintenance; diet changes, other providers, and no guaranteed timeline.
+- **Grafting and sinus lift**: unchanged (they match the forms); the soft-tissue dressing line is labeled as an author note from the 2015 form.
+- **Sinus surgery, canine exposure, biopsy (×2), cysts or tumors, incision and drainage**: 2015 lists labeled as approved author content; "sneeze with the mouth open", "difficulty breathing through the nose", "(may be permanent)" and "the need for nasal packing" on the cysts or tumors list, and "bone biopsy heals more slowly and results take longer".
+- Review queue: 3 items remain (jaw osteomyelitis, salivary swelling and mandible fracture, each needing new sources). Test floors lowered to match.
+
 ## v3.49.0 — Dec 17, 2026 (merge approved by Steven Dec 17, 2026) — Review batch 6: How · technique lists approved
 
 Built from review batch 6 (https://claude.ai/code/artifact/55f529a6-d1dd-4767-9d7e-2f30b4cbda1a). Steven approved all five sheets on Dec 17, 2026 (in chat), choosing option 1 for the graft, sinus and implant lists: go live with his notes labeled. Gemini independently checked every source before he saw the sheets; it caught a dropped "deep enough" in my first incision rewrite, an overstated culture rule, two full-arch phrases miscited to Aparicio 2014, and safety points the lists omitted.
