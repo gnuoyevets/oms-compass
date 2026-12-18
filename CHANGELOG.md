@@ -2,6 +2,17 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.53.0 — Dec 18, 2026 (pending Steven's review) — Review batch 10: three new preprosthetic and soft-tissue modules
+
+Built from review batch 10 (https://claude.ai/code/artifact/538b0cc9-95a1-4769-af5d-241c72863d4a). Steven approved all three sheets on Dec 18, 2026, with no notes: ship ungated, keep the labeled author lines (atypical-torus routing, timing torus removal with the prosthetic plan, histopathology of excised epulis tissue), and add the new group. Gemini independently checked every source before he saw the sheets; it found 15 errors in the draft, all fixed before review.
+
+- **New group: Preprosthetic & soft tissue** (after TMJ & orthognathic).
+- **Tori and exostoses** (`tori`; narrative reviews: JUMMEC 2023, Clin Med Health Res J 2025; AAOMS MRONJ and ISOO-MASCC-ASCO ORN already in the app): atypical features first → image and consider biopsy (author routing, links to Jaw lesion); antiresorptive or antiangiogenic drugs or head and neck radiation → defer elective removal (links to MRONJ); prosthetic interference, repeated ulceration, food trapping, speech or chewing → remove, with palatal torus precautions (CBCT or CT, sectioning, palatine vessels, irrigation, splint); otherwise no treatment.
+- **Frenum and tongue-tie** (`frenum`; AAP 2024 clinical report; AAPD frenulum policy; Huang & Creath 1995): breastfeeding infants → full feeding assessment and lactation support first, red flags to the pediatrician, frenotomy only for symptomatic tongue-tie by an operator experienced with newborns; upper lip frenum → wait for the permanent canines, then frenectomy with the orthodontist for a frenum-caused gap over 2 mm or a blanching papilla; speech → speech-language pathologist first; recession → plaque control first.
+- **Denture sore spots and overgrowth** (`denture`; ACP 2011 complete-denture guideline; epulis fissuratum systematic review and case series; ADA oral cancer guideline via the Oral mucosal lesion rules): suspicious features → biopsy now; epulis fissuratum → relieve, reline, excise longstanding folds and remake (author line: histopathology); sore spot with a clear cause → adjust, recheck at 10–14 days; no clear cause → biopsy or documented short review; denture stomatitis → ACP care.
+- New sources: `aap24`, `aapd25`, `acp11` (guideline basis); `toriRev`, `toriPal`, `huang95`, `efsr`, `efcase` (evidence basis). Unknown assumes Yes on the tori atypical and bone-drug questions and on the denture suspicious-feature question.
+- Tests updated for 47 modules and the new group; new browser checks walk each module.
+
 ## v3.52.0 — Dec 18, 2026 (merge approved by Steven Dec 18, 2026) — Review batch 9: three new TMJ and orthognathic modules
 
 Built from review batch 9 (https://claude.ai/code/artifact/c3caa330-41aa-40b1-a7b0-8d56a59cc932), the first of the content-gap batches. Steven approved all three sheets on Dec 18, 2026, with no notes: ship ungated, show the AAOMS and BMJ views side by side, add the new group with TMD moved into it, and no growth-timing line. Gemini independently checked every source before he saw the sheets; it confirmed every quote and found 17 errors in the draft, all fixed before review.
