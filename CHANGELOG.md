@@ -14,7 +14,7 @@ Built from review batch 5 (https://claude.ai/code/artifact/df1eefbd-fe0a-4b91-bf
   - Chemotherapy outcome stays textbook-sourced (Filippi).
 - **TMD & orofacial pain** is no longer draft-gated (RCS 2025, BMJ 2023):
   - Red box adds persistent nosebleeds or purulent nasal discharge, and fever with or without swelling or trismus.
-  - Severe joint limitation: urgent referral (closed lock affecting eating; under 25 with opening <25 mm) vs early surgical referral (CPI >50, diet restriction, opening <30 mm). BMJ's advice against arthrocentesis is scoped to chronic pain.
+  - Severe joint limitation is now two questions with separate outcomes: urgent referral for early unlocking ± arthrocentesis (closed lock affecting eating; under 25 with opening <25 mm) and a non-urgent early referral for surgical assessment (CPI >50, diet restriction, opening <30 mm). The TMD inputs answer each one automatically. BMJ's advice against arthrocentesis is scoped to chronic pain.
   - BMJ strong recommendations listed in full, including CBT alone and usual care.
   - PHQ-4 3–8 no longer triggers physiotherapy plus CBT; both self-management outcomes carry RCS's talking-therapies advice.
   - "Not TMD by DC/TMD criteria" → "Doesn't meet DC/TMD criteria for painful TMD"; hint adds side-to-side and forward movement.
