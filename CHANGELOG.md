@@ -2,6 +2,17 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.54.0 — Dec 18, 2026 (pending Steven's review) — Review batch 11: three new pediatric modules
+
+Built from review batch 11 (https://claude.ai/code/artifact/aee48d8c-1234-49a7-a353-0119d23e6530), the last content-gap batch. Steven approved all three sheets with no notes: ship ungated; office care for facial swelling without systemic signs as same-day care with AAPD triage factors for hospital; red box in AAPD wording; RCS 2016 incisor advice left out (Gemini-read only); new Pediatric group. Gemini independently checked every source before he saw the sheets; it found 12 errors in the draft, all fixed before review.
+
+- **New group: Pediatric** (after Preprosthetic & soft tissue).
+- **Supernumerary teeth and delayed eruption** (`supnum`; AAPD pediatric oral surgery best practice): primary mesiodens usually left; unerupted permanent mesiodens extracted in the mixed dentition, ideally once adjacent incisors have two-thirds root development (about 75% then erupt; exposure and orthodontics if not within 6–12 months); other supernumeraries planned with the orthodontist (author routing); eruption failure worked up with the orthodontist (links to the canine module).
+- **Mucocele and ranula** (`mucran`; 2025 ranula network meta-analysis; pediatric ranula systematic review; pediatric mucocele series): airway check first; plunging ranula → imaging and OMS or ENT referral; oral ranula → options from marsupialization to sublingual gland excision, no treatment proven superior; mucocele → excision with overlying mucosa and minor glands to muscle, histopathology; otherwise Oral mucosal lesion.
+- **Pediatric odontogenic infection** (`pedinf`; AAPD antibiotic and oral surgery best practices): systemic involvement or spreading swelling → emergency surgery with IV antibiotics and hospital care; facial swelling without those signs → same-day source control with adjunctive antibiotics (amoxicillin first, cephalosporin alternative), or hospital by AAPD triage factors; confined infection → source control alone. No doses.
+- New sources: `aapdOs`, `aapdAbx` (guideline basis); `ranNma`, `ranPed`, `mucoPed` (evidence basis). Unknown assumes Yes on the ranula airway question and the infection systemic-signs question.
+- Tests updated for 50 modules and the new group; new browser checks walk each module.
+
 ## v3.53.0 — Dec 18, 2026 (merge approved by Steven Dec 18, 2026) — Review batch 10: three new preprosthetic and soft-tissue modules
 
 Built from review batch 10 (https://claude.ai/code/artifact/538b0cc9-95a1-4769-af5d-241c72863d4a). Steven approved all three sheets on Dec 18, 2026, with no notes: ship ungated, keep the labeled author lines (atypical-torus routing, timing torus removal with the prosthetic plan, histopathology of excised epulis tissue), and add the new group. Gemini independently checked every source before he saw the sheets; it found 15 errors in the draft, all fixed before review.
