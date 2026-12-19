@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.56.0 — Dec 19, 2026 (pending Steven's review) — Review batch 13: translation back-check
+## v3.56.0 — Dec 19, 2026 (merge approved by Steven Dec 19, 2026) — Review batch 13: translation back-check
 
 Steven's decisions on the batch 13 review page (Dec 19, 2026). Instead of a native-speaker check, all 318 translated patient lines (handouts, FAQs, option grids, page labels) were back-translated to English: Spanish and Chinese by Google Translate, Kriolu by Gemini (Google Translate has no Kriolu). Lines that read back with a different meaning are fixed. English text and instructions are unchanged.
 - **Español (8):** "adormecimiento al día siguiente" (read as drowsiness) → "entumecimiento (falta de sensibilidad)"; "seno" (read as breast) → "seno maxilar"; "granitos" (read as pimples) → "gránulos" ×4; MRONJ FAQ "No la deje por su cuenta" → "No deje de tomarla por su cuenta"; missing-tooth grid "No se tocan" → "No se les hace nada" ×2; medication-hold notice now says "una precaución con un medicamento"; canine FAQ "Lo descubrimos" → "Lo dejamos al descubierto … guíe el diente"; "zona dormida" → "zona adormecida".
