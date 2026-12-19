@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.54.0 — Dec 18, 2026 (pending Steven's review) — Review batch 11: three new pediatric modules
+## v3.54.0 — Dec 18, 2026 (merge approved by Steven Dec 18, 2026) — Review batch 11: three new pediatric modules
 
 Built from review batch 11 (https://claude.ai/code/artifact/aee48d8c-1234-49a7-a353-0119d23e6530), the last content-gap batch. Steven approved all three sheets with no notes: ship ungated; office care for facial swelling without systemic signs as same-day care with AAPD triage factors for hospital; red box in AAPD wording; RCS 2016 incisor advice left out (Gemini-read only); new Pediatric group. Gemini independently checked every source before he saw the sheets; it found 12 errors in the draft, all fixed before review.
 
