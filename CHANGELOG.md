@@ -2,6 +2,16 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.56.0 — Dec 19, 2026 (merge approved by Steven Dec 19, 2026) — Review batch 13: translation back-check
+
+Steven's decisions on the batch 13 review page (Dec 19, 2026). Instead of a native-speaker check, all 318 translated patient lines (handouts, FAQs, option grids, page labels) were back-translated to English: Spanish and Chinese by Google Translate, Kriolu by Gemini (Google Translate has no Kriolu). Lines that read back with a different meaning are fixed. English text and instructions are unchanged.
+- **Español (8):** "adormecimiento al día siguiente" (read as drowsiness) → "entumecimiento (falta de sensibilidad)"; "seno" (read as breast) → "seno maxilar"; "granitos" (read as pimples) → "gránulos" ×4; MRONJ FAQ "No la deje por su cuenta" → "No deje de tomarla por su cuenta"; missing-tooth grid "No se tocan" → "No se les hace nada" ×2; medication-hold notice now says "una precaución con un medicamento"; canine FAQ "Lo descubrimos" → "Lo dejamos al descubierto … guíe el diente"; "zona dormida" → "zona adormecida".
+- **中文 (4):** "術後前24–48小時" (could read as before surgery) → "術後最初24–48小時" in all three pain blocks; before-sedation medicines line asks about *your* usual medicines; "不動它們" → "鄰牙不需處理" ×2; option-grid note says surgeon (外科醫師).
+- **Kriolu (Gemini):** prison → preson; "tanpa di kikatrizason mole" → "tanpa di sikatrizason froxu"; bridge "mole, rakadu" → "froxu, raxadu"; implant crown "moli" → "froxu o ki ta mexe"; "ofisina" → "klínika" (also the Kriolu call button, "Txoma klínika", on the patient page and in exported text); "na kes purmeru dia"; "na kes purmeru mês"; "denti opostu (di riba o di baxu)"; sedation FAQ heading "Kuze ki bu debe fla-nu"; "presan" → "preson"; "bebe txeu álkool" ×3; "Fuma o uza vape" ×2; "Nóziu/nóziu" → "Enjou (vontadi di vomita)"; "garganta dodu" → "dor di garganta". Gemini called "pesku" (neck) and "pextu" (chest) non-words; that can't be confirmed, so they keep the current word with Gemini's in brackets: "pesku (piskós)" ×5, "pextu (petu)".
+- **Translation notice** (all three languages): "Machine translation, checked by back-translation. Ask us if anything is unclear." replaces "Translation draft — clinician and fluent-speaker review required." The app's handout tab notes how each language was checked. Kriolu notice: "Traduson automátiku, verifikadu ku traduson di volta. Purgunta-nu si algun kuza ka sta klaru."
+
+**Tests.** `node tests/preflight.cjs` passes (two new clinical-workflow checks that none of the misread wording returns); browser suite 997/997 locally. Gemini code review: Kriolu call button also said "ofisina" (fixed), notice and "first few months" wording made more natural (fixed). Software checks only; they do not establish clinical validity.
+
 ## v3.55.0 — Dec 19, 2026 (merge approved by Steven Dec 19, 2026) — Review batch 12: NSAID wording
 
 Steven's decisions on the batch 12 review page (Dec 19, 2026). Extraction, implant/graft and full-arch handouts, in English, Español, Kriolu and 中文 (clinician app, patient page and the live English v2 dose line).
