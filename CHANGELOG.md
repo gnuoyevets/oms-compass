@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.57.0 — Dec 19, 2026 (pending Steven's review) — Practice setup, drill team roles, SOS wall posters
+## v3.57.0 — Dec 19, 2026 (merge approved by Steven Dec 19, 2026) — Practice setup, drill team roles, SOS wall posters
 
 First slice of the adoption plan Steven chose on Dec 19, 2026: solo and small OMS practices, starting with emergency readiness, under their own name. Office data only; no clinical content changed. Steven approved adding the practice name, logo and team roles to the on-device storage list (AGENTS.md).
 - **Practice setup** (SOS › Readiness › Your practice): practice name, logo (scaled to 240 px on the device; PNG or JPEG), office phone (Colleague mode) and 911 address. Names are screened for patient-like details. In Author mode the site name is used when no name is typed.
@@ -10,7 +10,8 @@ First slice of the adoption plan Steven chose on Dec 19, 2026: solo and small OM
 - **Team roles for drills:** airway, drugs and IV, 911 and door, recorder (name or role). Shown while a drill runs, saved with each ended drill, and listed in the logbook, copied text and binder printout (new Team column).
 - **SOS wall posters:** one printed page per SOS card with the practice name and logo, the 911 script line with address and call-back number, the team and the card's office review status. Steps are the app's adult card text with no weight entered (doses per kg); the footer points to the app's pediatric cards and the crash-cart concentrations.
 - **Office backup** includes the practice name, logo, team roles and each drill's team; older backup files still restore.
-- Tests: 17 new browser checks (1,014 total).
+- Posters always render the adult cards: no weight and no patient age are used, even if a child's details are entered (Codex review). The sign-up link never carries a name the patient-detail screen rejects.
+- Tests: 19 new browser checks (1,016 total).
 
 ## v3.56.0 — Dec 19, 2026 (merge approved by Steven Dec 19, 2026) — Review batch 13: translation back-check
 

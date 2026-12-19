@@ -4673,7 +4673,7 @@ function tmLine(t){return TM_ROLES.filter(([k])=>t[k]).map(([k,l])=>l+': '+t[k])
 /* A typed practice name wins; Author mode falls back to the chosen site's name. */
 function prName(){const n=prData().n;if(n||colleague())return n;return(HO_SITES[sosSite()==='bayside'?'bayside':'young']||{}).n||''}
 function prHeadHTML(){const p=prData(),n=prName();if(!n&&!p.logo)return'';return`<div class="pr-head">${p.logo?`<img src="${p.logo}" alt="">`:''}<b>${esc(n)}</b></div>`}
-function prSignup(typed){const n=typed!=null?String(typed).trim().slice(0,60):prData().n;return`mailto:${FEEDBACK}?subject=${encodeURIComponent('OMS Compass practice sign-up')}&body=${encodeURIComponent(`Practice: ${n}\nContact email: \n\nNo patient information.`)}`}
+function prSignup(typed){let n=typed!=null?String(typed).trim().slice(0,60):prData().n;if(bkPhi(n))n='';return`mailto:${FEEDBACK}?subject=${encodeURIComponent('OMS Compass practice sign-up')}&body=${encodeURIComponent(`Practice: ${n}\nContact email: \n\nNo patient information.`)}`}
 function prHTML(){const p=prData(),t=tmData(),col=colleague(),op=ownPh();
  return`<h3>Your practice</h3><p class="small">Printed on the wall posters and the binder record. Saved on this device only.</p>
  <label class="small" for="pr-name">Practice name</label><input class="rv-by" id="pr-name" maxlength="60" autocomplete="organization" value="${esc(p.n)}"${col?'':` placeholder="${esc(prName())}"`}>
@@ -4703,8 +4703,9 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  if(b.getAttribute('data-pr')==='nologo'){const p=prData();p.logo='';prSave(p);S.prMsg='Logo removed.';rdRender();return}
  if(b.getAttribute('data-pst')==='print'){let p=document.getElementById('rd-print');if(!p){p=document.createElement('div');p.id='rd-print';document.body.appendChild(p)}p.innerHTML=pstHTML();document.body.classList.add('rd-printing');const done=()=>{document.body.classList.remove('rd-printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);try{window.print()}catch(x){}}},true); /* rd-printing only changes print output, so it can wait for afterprint while a phone's print sheet is open */
 /* Wall posters: each SOS card's adult steps exactly as the app shows them with no weight entered. */
-function pstHTML(){const n=prName(),p=prData(),t=tmData(),rv=rvData().r,a=sosAddr(),ph=sosPhone(),w=S.wt;let cards;
- S.wt=null;try{cards=EMS.map(e=>({e,st:e.steps()}))}finally{S.wt=w}
+function pstHTML(){const n=prName(),p=prData(),t=tmData(),rv=rvData().r,a=sosAddr(),ph=sosPhone(),w=S.wt,pf=S.pf;let cards;
+ /* Patient-independent adult context: no weight and no profile (age), so sosKid() is false on every card. */
+ S.wt=null;S.pf={};try{cards=EMS.map(e=>({e,st:e.steps()}))}finally{S.wt=w;S.pf=pf}
  const head=`<header>${p.logo?`<img src="${p.logo}" alt="">`:''}<div><b>${esc(n||'Practice name: add it in Readiness')}</b><br>Emergency card · adult</div></header>`;
  return cards.map(({e,st})=>`<section class="pst">${head}<h1>${esc(e.t)}</h1><p>${esc(e.s)}</p>
  <p class="pst-box"><b>Any emergency:</b> call for help, stop the procedure, 100% O₂, monitors on. Call 911 early.</p>
