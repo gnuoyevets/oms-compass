@@ -2,6 +2,17 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.55.0 — Dec 19, 2026 (merge approved by Steven Dec 19, 2026) — Review batch 12: NSAID wording
+
+Steven's decisions on the batch 12 review page (Dec 19, 2026). Extraction, implant/graft and full-arch handouts, in English, Español, Kriolu and 中文 (clinician app, patient page and the live English v2 dose line).
+- **Skip ibuprofen** now lists heart failure and liver cirrhosis, matching the Post-op analgesia module. Heart failure leaves the ask-us-first line. Sources: 2022 AHA/ACC/HFSA heart failure guideline §7.3.7 (NSAIDs in HFrEF, Class 3: Harm); AASLD 2022 decompensated-cirrhosis guidance ("Systemic NSAIDs should be avoided in patients with cirrhosis"). This is stricter than the Rx label ("severe heart failure") and the OTC label (ask a doctor), on purpose: patients rarely know their ejection fraction or cirrhosis stage.
+- **New line after the Tylenol line:** "If you have to skip both, call us for a pain plan." Gemini's check found that a patient with cirrhosis would otherwise read "skip ibuprofen" next to "Skip Tylenol with liver disease" and have no painkiller.
+- **Ibuprofen daily maximum:** "1,600 mg (8 tablets) because we are directing it; the box says 6 tablets unless a doctor directs." Same 1,600 mg cap as Steven's Dec 13 wording; it now explains the Advil box ("do not exceed 6 tablets in 24 hours, unless directed by a doctor"). The Rx label's mild-to-moderate pain dosing (400 mg every 4 to 6 hours) supports both 1,600 mg here and the clinician side's 2,400 mg.
+- **Post-op analgesia, acetaminophen outcome:** "Cirrhosis: AASLD 2022 prefers acetaminophen 500 mg every 6 h, maximum 2 g/day." New source `aasldPal` (Rogal et al., Hepatology 2022;76(3):819–53).
+- **Translations:** checked by Google Translate back-translation, per Steven (Dec 19, 2026), instead of a native speaker. Spanish and Chinese read back correctly (one Chinese line was reworded after its first back-translation read "if neither medicine works"). Google Translate does not support Kriolu, so the new Kriolu lines are unchecked [verify].
+
+**Tests.** `node tests/preflight.cjs` passes (two new clinical-workflow checks); browser suite 997/997 locally. Software checks only; they do not establish clinical validity.
+
 ## v3.54.0 — Dec 18, 2026 (merge approved by Steven Dec 18, 2026) — Review batch 11: three new pediatric modules
 
 Built from review batch 11 (https://claude.ai/code/artifact/aee48d8c-1234-49a7-a353-0119d23e6530), the last content-gap batch. Steven approved all three sheets with no notes: ship ungated; office care for facial swelling without systemic signs as same-day care with AAPD triage factors for hospital; red box in AAPD wording; RCS 2016 incisor advice left out (Gemini-read only); new Pediatric group. Gemini independently checked every source before he saw the sheets; it found 12 errors in the draft, all fixed before review.
