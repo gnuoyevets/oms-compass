@@ -1755,6 +1755,35 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await ok2.evaluate(()=>isWarn===HO_WARN&&ICON===HO_ICON&&document.querySelectorAll('ul.hol li').length===HO.find(h=>h.id==='ext').i.en.length&&!document.getElementById('data-missing')),'Patient page uses the shared red-flag rule and pictograms and renders every extraction line');
   await c.close()}
 
+ console.log('50. v3.57.0: practice setup, drill team roles, SOS wall posters');
+ {const c=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
+  const p=await c.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.57 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  await X(()=>{view('emergency');document.getElementById('ready').open=true});
+  ok(await X(()=>!localStorage.getItem('oms_compass_practice')&&!localStorage.getItem('oms_compass_team')&&!!document.getElementById('pr-name')&&document.querySelectorAll('[data-tm]').length===4),'Readiness shows practice setup and 4 team roles; nothing stored before use');
+  const set=async(sel,v)=>{await p.fill(sel,v);await p.locator(sel).dispatchEvent('change')};
+  await set('#pr-name','Mrs. Smith');ok(await X(()=>!localStorage.getItem('oms_compass_practice')&&/Not saved/.test(document.getElementById('pr-msg').textContent)),'A practice name that looks like a patient name is not saved');
+  await set('#pr-name','Harbor Oral Surgery');await set('#pr-ph','401 555 1234');await set('#pr-addr','10 Main St, Providence, RI');
+  ok(await X(()=>prData().n==='Harbor Oral Surgery'&&ownPh()==='4015551234'&&sosAddr()==='10 Main St, Providence, RI'&&/Harbor%20Oral%20Surgery/.test(document.getElementById('pr-signup').href)),'Practice name, phone and 911 address saved; sign-up link carries the name');
+  for(const[k,v]of[['a','Dr. Lee'],['d','Assistant 1'],['c','Front desk'],['r','Hygienist']])await set(`[data-tm="${k}"]`,v);
+  ok(await X(()=>{const t=tmData();return t.a==='Dr. Lee'&&t.r==='Hygienist'}),'Team roles saved');
+  await p.setInputFiles('#pr-file',{name:'logo.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==','base64')});
+  await p.waitForFunction(()=>prData().logo.startsWith('data:image/'));ok(await X(()=>!!document.querySelector('.pr-logo img')),'Logo is scaled on the device, saved and shown');
+  await p.click('[data-sr="drill"]');ok(/Airway: Dr\. Lee/.test(await p.locator('#sr-team').innerText()),'Running drill shows the team');
+  await set('[data-tm="r"]','Assistant 2');ok(/Recorder: Assistant 2/.test(await p.locator('#sr-team').innerText())&&/saved/.test(await p.locator('#tm-msg').innerText()),'Changing a role during a drill updates the team line; message shows under the roles');await set('[data-tm="r"]','Hygienist');
+  await X(()=>{document.querySelector('.sr-log').open=true});await p.click('[data-sr="end"]');await p.click('[data-sr="end"]');
+  ok(await X(()=>{const a=JSON.parse(localStorage.getItem('oms_compass_drill_log'));return a.length===1&&a[0].tm.a==='Dr. Lee'&&a[0].tm.c==='Front desk'}),'Ended drill saves the team with it');
+  await X(()=>{document.getElementById('ready').open=true});ok(/Team: Airway: Dr\. Lee/.test(await p.locator('#rd-drills').innerText()),'Drill logbook shows the team');
+  await X(()=>{S.wt=70;window.print=()=>{window.__printed=document.body.classList.contains('rd-printing')&&document.getElementById('rd-print').innerHTML}});await p.click('[data-pst="print"]');
+  ok(await X(()=>{const h=window.__printed||'',d=document.createElement('div');d.innerHTML=h;return d.querySelectorAll('section.pst').length===EMS.length&&/Harbor Oral Surgery/.test(h)&&/\(401\) 555-1234/.test(h)&&/10 Main St/.test(h)&&/Airway: Dr\. Lee/.test(h)&&/mg\/kg/.test(h)&&!!d.querySelector('header img')&&S.wt===70}),'Posters: one page per SOS card with practice name, logo, 911 details, team, per-kg doses; weight untouched');
+  ok(await X(()=>{const h=window.__printed,d=document.createElement('div');d.innerHTML=h;const e=EMS[0];return d.querySelector('section.pst h1').textContent===e.t&&/Office review not recorded/.test(h)}),'Posters keep card titles and the office review status');
+  await X(()=>{window.__printed=''});await p.click('[data-rd="print"]');ok(await X(()=>/Harbor Oral Surgery/.test(window.__printed)&&/<th>Team<\/th>/.test(window.__printed)&&/Airway: Dr\. Lee/.test(window.__printed)),'Binder record shows the practice name and a team column');
+  ok(await X(()=>{const f=bkFile(),r=bkParse(JSON.stringify(f));return !r.err&&r.d.practice.n==='Harbor Oral Surgery'&&r.d.practice.logo.startsWith('data:image/')&&r.d.team.a==='Dr. Lee'&&r.d.drills[0].tm.a==='Dr. Lee'}),'Backup carries practice, logo, team and drill teams');
+  ok(await X(()=>{const f=bkFile();f.data.practice.logo='javascript:alert(1)';const g=bkFile();g.data.team.x='y';const h=bkFile();h.data.team.a='Mrs. Jones';return !!bkParse(JSON.stringify(f)).err&&!!bkParse(JSON.stringify(g)).err&&/Blocked/.test(bkParse(JSON.stringify(h)).err||'')}),'Backup rejects a bad logo, unknown team fields and patient-like names');
+  ok(await X(()=>{const f=bkFile();delete f.data.practice;delete f.data.team;return !bkParse(JSON.stringify(f)).err}),'Older backups without practice or team still restore');
+  ok(await X(()=>{const r=bkParse(JSON.stringify(bkFile()));['oms_compass_practice','oms_compass_team'].forEach(k=>localStorage.removeItem(k));const pl=bkPlan(r.d);bkApply(r.d);return pl.pname&&pl.logo&&pl.team&&prData().n==='Harbor Oral Surgery'&&tmData().d==='Assistant 1'}),'Restore fills an empty practice and team');
+  ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_drill_log','oms_compass_practice','oms_compass_team','compass-office-ph','oms_compass_addr_own','oms_compass_sos_run','oms_compass_recents'].includes(k))&&sessionStorage.length===0),'Storage holds only settings and office records');
+  await c.close()}
+
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}
