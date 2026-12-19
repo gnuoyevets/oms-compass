@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.55.0 — Dec 19, 2026 (pending Steven's review) — Review batch 12: NSAID wording
+## v3.55.0 — Dec 19, 2026 (merge approved by Steven Dec 19, 2026) — Review batch 12: NSAID wording
 
 Steven's decisions on the batch 12 review page (Dec 19, 2026). Extraction, implant/graft and full-arch handouts, in English, Español, Kriolu and 中文 (clinician app, patient page and the live English v2 dose line).
 - **Skip ibuprofen** now lists heart failure and liver cirrhosis, matching the Post-op analgesia module. Heart failure leaves the ask-us-first line. Sources: 2022 AHA/ACC/HFSA heart failure guideline §7.3.7 (NSAIDs in HFrEF, Class 3: Harm); AASLD 2022 decompensated-cirrhosis guidance ("Systemic NSAIDs should be avoided in patients with cirrhosis"). This is stricter than the Rx label ("severe heart failure") and the OTC label (ask a doctor), on purpose: patients rarely know their ejection fraction or cirrhosis stage.
