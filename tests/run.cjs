@@ -935,7 +935,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p.click('[data-patient-share]');
   ok(await p.evaluate(()=>window.auditShares.length===1&&window.auditShares[0]===patientPreviewText()&&!patientPreviewText().includes(HO_URL)),'Share from my phone sends exactly the reviewed text; no link when doses are withheld');
   await p.click('[data-lang="es"]');
-  ok(/Traducción en borrador/.test(await p.locator('[aria-label="Patient export text"]').inputValue()),'Language change updates preview and carries translation review status');
+  ok(/Traducción automática/.test(await p.locator('[aria-label="Patient export text"]').inputValue()),'Language change updates preview and carries translation review status');
   for(const width of [320,390]){await p.setViewportSize({width,height:844});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`Patient preview fits ${width}px`)}
   await p.click('[data-patient-cancel]');
   ok(await p.locator('#patient-export-preview').count()===0,'Preview closes without sending');
