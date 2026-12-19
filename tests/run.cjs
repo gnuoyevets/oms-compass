@@ -1458,7 +1458,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>{const a=JSON.parse(localStorage.getItem('oms_compass_drill_log'));return a.length===1&&a[0].end>a[0].t0&&typeof a[0].t911==='number'&&a[0].c.includes('Anaphylaxis')}),'Ending a drill saves it to the logbook');
   ok(await X(()=>!/typed-entry-xyz/.test(localStorage.getItem('oms_compass_drill_log'))&&!('ev' in JSON.parse(localStorage.getItem('oms_compass_drill_log'))[0])),'Drill logbook keeps metadata only, never typed log text');
   await p.click('#ready summary');
-  ok(/Last drill \d{4}-\d\d-\d\d · 1 in 90 days/.test(await p.locator('#rd-sum').innerText())&&/911 at \+\d\d:\d\d/.test(await p.locator('#rd-drills').innerText())&&/Anaphylaxis/.test(await p.locator('#rd-drills').innerText()),'Logbook shows date, 911 time and cards opened');
+  ok(/Last drill \d{4}-\d\d-\d\d · 1 of 4 in 12 months \(AAOMS minimum\)/.test(await p.locator('#rd-sum').innerText())&&/911 at \+\d\d:\d\d/.test(await p.locator('#rd-drills').innerText())&&/Anaphylaxis/.test(await p.locator('#rd-drills').innerText()),'Logbook shows date, 911 time and cards opened');
   await X(()=>srRender());ok(await X(()=>JSON.parse(localStorage.getItem('oms_compass_drill_log')).length)===1,'Re-rendering does not save the same drill twice');
   await p.click('[data-sr="clear"]');await p.click('[data-sr="clear"]');ok(await X(()=>JSON.parse(localStorage.getItem('oms_compass_drill_log')).length)===1,'Clearing the run keeps the logbook');
   const ym=o=>X(o=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')},o);
@@ -1784,6 +1784,55 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>{const f=bkFile();delete f.data.practice;delete f.data.team;return !bkParse(JSON.stringify(f)).err}),'Older backups without practice or team still restore');
   ok(await X(()=>{const r=bkParse(JSON.stringify(bkFile()));['oms_compass_practice','oms_compass_team'].forEach(k=>localStorage.removeItem(k));const pl=bkPlan(r.d);bkApply(r.d);return pl.pname&&pl.logo&&pl.team&&prData().n==='Harbor Oral Surgery'&&tmData().d==='Assistant 1'}),'Restore fills an empty practice and team');
   ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_drill_log','oms_compass_practice','oms_compass_team','compass-office-ph','oms_compass_addr_own','oms_compass_sos_run','oms_compass_recents'].includes(k))&&sessionStorage.length===0),'Storage holds only settings and office records');
+  await c.close()}
+
+ console.log('51. v3.58.0: readiness mapped to the AAOMS office anesthesia evaluation');
+ {const c=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){};window.__clip='';try{navigator.clipboard.writeText=async t=>{window.__clip=t}}catch(e){}});
+  const p=await c.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.58 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  await X(()=>{view('emergency');document.getElementById('ready').open=true});
+  ok(/No drills logged · 0 of 4 in 12 months \(AAOMS minimum\) · drill due/.test(await p.locator('#rd-sum').innerText()),'Drill count shows 0 of 4 and a reminder before any drill');
+  ok(await X(()=>{const d=Date.now(),a=[0,40,100,200,400].map(k=>({t0:d-k*864e5,end:d-k*864e5+60000,n:3,t911:null,c:[]}));localStorage.setItem('oms_compass_drill_log',JSON.stringify(a));return /4 of 4 in 12 months/.test(drillFreq())&&!/drill due/.test(drillFreq())&&/drill due/.test(drillFreq(d+95*864e5))}),'12-month count ignores older drills; reminder only after 90 days');
+  await X(()=>{rdRender();document.getElementById('ready').open=true});
+  ok(await X(()=>!localStorage.getItem('oms_compass_equip')&&!localStorage.getItem('oms_compass_certs')&&!Object.keys(localStorage).some(k=>k.startsWith('oms_compass_ems_'))),'Nothing new stored before use');
+  await p.click('#rd-drills [data-db="edit"] >> nth=0');await p.waitForSelector('#db-form');
+  await p.selectOption('#db-sc','Anaphylaxis');await p.selectOption('#db-loc','Waiting room');await p.fill('#db-a','Opened airway, O2 on');await p.fill('#db-cr','Mrs. Smith slow to start');await p.click('[data-db="save"]');
+  ok(await X(()=>!JSON.parse(localStorage.getItem('oms_compass_drill_log'))[0].db&&/Not saved/.test(document.getElementById('db-msg').textContent)),'Debrief with a patient-like name is not saved');
+  await p.fill('#db-cr','Epi drawn up late');await p.fill('#db-im','Pre-label the epi kit');await p.click('[data-db="save"]');
+  ok(await X(()=>{const db=JSON.parse(localStorage.getItem('oms_compass_drill_log'))[0].db;return db.sc==='Anaphylaxis'&&db.loc==='Waiting room'&&db.a==='Opened airway, O2 on'&&db.im==='Pre-label the epi kit'&&!document.getElementById('db-form')}),'Debrief saved with the drill: scenario, room, role action, critique, plan');
+  ok(/Scenario: Anaphylaxis, Waiting room/.test(await p.locator('#rd-drills').innerText()),'Logbook shows the debrief');
+  await p.fill('#rd-name','Epinephrine 1 mg/mL');await p.fill('#rd-exp','2030-01');await p.selectOption('#rd-cat','vaso');await p.click('[data-rd="cadd"]');
+  await p.fill('#rd-name','Naloxone');await p.fill('#rd-exp','2030-02');await p.click('[data-rd="cadd"]');
+  await p.selectOption('[data-rd-k="1"]','opi');
+  ok(await X(()=>{const c=cart();return c.items[0].k==='vaso'&&c.items[1].k==='opi'}),'Cart items take a drug category when added or later');
+  await p.click('[data-rd="dna"]');ok(await X(()=>cart().na===true&&/2 of 13 \(dantrolene N\/A\)/.test(document.getElementById('rd-dc').textContent)),'Category count and dantrolene N/A');
+  await p.click('[data-eq="bp"]');await p.click('[data-eq="temp"]');await p.click('[data-eq="temp"]');await p.click('[data-eq-check]');
+  ok(await X(()=>{const e=eqData();return e.s.bp==='ok'&&e.s.temp==='na'&&e.checks.length===1&&/1 present, 1 N\/A/.test(document.getElementById('eq-sum').textContent)}),'Equipment rows cycle present / N/A; dated check logged');
+  await p.click('[data-eq="bp"]');await p.click('[data-eq="bp"]');ok(await X(()=>!eqData().s.bp),'Third tap returns a row to not checked');await p.click('[data-eq="bp"]');
+  const ymo=o=>X(o=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')},o);
+  for(const[n,t,o]of[['Dr. Lee','ACLS',12],['Assistant 1','BLS',0],['Front desk','BLS',-1],['Assistant 2','DAANCE',24]]){await p.fill('#ct-name',n);await p.selectOption('#ct-type',t);await p.fill('#ct-exp',await ymo(o));await p.click('[data-ct="add"]')}
+  const cl=await p.locator('#ct-list').innerText();
+  ok(/Front desk[\s\S]*Expired/.test(cl)&&/Assistant 1[\s\S]*within 60 days/.test(cl)&&/Dr\. Lee[\s\S]*Valid through/.test(cl),'Certifications: expired, due within 60 days, valid');
+  ok(await X(()=>{const a=dueItems();return a.includes('1 certification expired')&&a.includes('1 certification expiring within 60 days')}),'Home due line counts expired and soon-expiring certifications');
+  await p.fill('#ct-name','Mrs. Jones');await p.fill('#ct-exp','2030-01');await p.click('[data-ct="add"]');ok(await X(()=>ctData().p.length===4&&/Not saved/.test(document.getElementById('ct-msg').textContent)),'Patient-like certification name is refused');
+  await p.fill('#ct-oae',await ymo(-60));await p.locator('#ct-oae').dispatchEvent('change');ok(await X(()=>ctData().oae&&dueItems().includes('office anesthesia evaluation due soon')),'OAE date: due soon near the 5-year mark');
+  await p.fill('#pr-ems','Rear door, elevator B');await p.locator('#pr-ems').dispatchEvent('change');await p.fill('[data-tm="c"]','Front desk');await p.locator('[data-tm="c"]').dispatchEvent('change');
+  await p.click('[data-sr="drill"]');await p.click('.sr-top [data-sr="911"]');await p.waitForSelector('#sr-script');
+  ok(/EMS entry: Rear door, elevator B/.test(await p.locator('#sr-script').innerText()),'911 script shows the EMS entry');
+  await X(()=>{window.print=()=>{window.__printed=document.getElementById('rd-print').innerHTML}});await X(()=>{document.querySelector('[data-pst="print"]').click()});
+  ok(await X(()=>/EMS entry: <b>Rear door, elevator B<\/b>/.test(window.__printed)&&/Meets EMS: <b>Front desk<\/b>/.test(window.__printed)),'Posters show the EMS entry and who meets EMS');
+  await X(()=>{window.__printed='';document.querySelector('[data-rd="print"]').click()});
+  ok(await X(()=>{const h=window.__printed;return /Drug categories/.test(h)&&/Opioid reversal<\/td><td>Naloxone/.test(h)&&/N\/A: no triggering agents used/.test(h)&&/Equipment checklist/.test(h)&&/Team certifications/.test(h)&&/Not an official AAOMS form/.test(h)&&/of 4 in 12 months/.test(h)&&/Pre-label the epi kit/.test(h)}),'Binder record: drill count, debrief, drug categories, equipment, certifications, AAOMS label');
+  await X(()=>{document.querySelector('[data-rd="copy"]').click()});ok(/DRUG CATEGORIES/.test(await X(()=>window.__clip))&&/TEAM CERTIFICATIONS/.test(await X(()=>window.__clip)),'Copied text includes the new sections');
+  ok(await X(()=>{const r=bkParse(JSON.stringify(bkFile()));return !r.err&&r.d.equip.s.temp==='na'&&r.d.certs.p.length===4&&r.d.cart.na===true&&r.d.cart.items[0].k==='vaso'&&r.d.office.ems.own==='Rear door, elevator B'&&r.d.drills.some(x=>x.db&&x.db.sc==='Anaphylaxis')}),'Backup carries debriefs, categories, equipment, certifications and EMS entry');
+  ok(await X(()=>{const bad=f=>{const o=bkFile();f(o.data);return !!bkParse(JSON.stringify(o)).err};return bad(d=>d.cart.items[0].k='zzz')&&bad(d=>d.equip.s.bp='yes')&&bad(d=>d.certs.p[0].t='XYZ')&&bad(d=>d.drills[0].db={zz:'1'})&&bad(d=>{const r=d.drills.find(x=>x.db);r.db.sc='Mrs. Smith free text'})&&bad(d=>d.certs.p[0].x='2026-13')&&bad(d=>d.certs.oae=['2026-01'])&&bad(d=>{d.certs.p[0].n='Mrs. Jones'})}),'Backup rejects bad categories, equipment states, certification types, debrief fields and patient-like names');
+  ok(await X(()=>{const o=bkFile();['equip','certs'].forEach(k=>delete o.data[k]);delete o.data.office.ems;delete o.data.cart.na;return !bkParse(JSON.stringify(o)).err}),'Older backups without the new sections still restore');
+  ok(await X(()=>{const r=bkParse(JSON.stringify(bkFile()));['oms_compass_equip','oms_compass_certs','oms_compass_ems_own'].forEach(k=>localStorage.removeItem(k));const pl=bkPlan(r.d);bkApply(r.d);return pl.equip&&pl.certs===4&&pl.ems===1&&eqData().s.temp==='na'&&ctData().p.length===4&&emsEntry()==='Rear door, elevator B'}),'Restore fills empty equipment, certifications and EMS entry');
+  ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_drill_log','oms_compass_cart','oms_compass_equip','oms_compass_certs','oms_compass_ems_own','oms_compass_team','oms_compass_sos_run','oms_compass_recents'].includes(k))&&sessionStorage.length===0),'Storage holds only settings and office records');
+  await c.close()}
+ {const c=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true,deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_certs',JSON.stringify({p:[{n:'A very long staff role name here',t:'DAANCE',x:'2030-01'}],oae:'2025-01',sim:''}));localStorage.setItem('oms_compass_cart',JSON.stringify({items:[{n:'Epinephrine 1 mg/mL ampule, long label',x:'2030-01',k:'arrest'}],checks:[]}));localStorage.setItem('oms_compass_drill_log',JSON.stringify([{t0:Date.now()-864e5,end:Date.now()-864e5+60000,n:3,t911:null,c:[]}]))}catch(e){}});
+  const p=await c.newPage();await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');await p.evaluate(()=>{view('emergency');S.dbEdit=drills()[0].t0;rdRender();document.getElementById('ready').open=true});await p.waitForTimeout(30);
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'v3.58 readiness at 320 px: no sideways scroll');
+  ok(await p.evaluate(()=>[...document.querySelectorAll('#ready select')].every(e=>e.getBoundingClientRect().height>=44)),'v3.58 readiness at 320 px: selects at least 44 px tall');
   await c.close()}
 
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
