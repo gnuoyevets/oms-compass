@@ -4895,6 +4895,7 @@ function vialFor(d,o){const c=cart(),its=c.items.filter(i=>VIAL_IDS.includes(i.v
 function volTail(r,lo,hi,o){const v=r.v,a=[],kid=sosKid();if(v.mix)a.push('after mixing');if(v.rtu)a.push('do not dilute');
  if(o.tail)a.push(o.tail);if(r.it&&r.it.x&&expSt(r.it.x)[0]==='x')a.push('listed as expired, '+r.it.x);
  if(lo!=null&&lo<1)a.push('use a 1 mL syringe');if(hi!=null&&(o.im||o.imAlso)&&hi>(kid?2:3))a.push(o.imAlso?'if IM, split between two sites':'large volume: split between two sites');
+ if(hi==null&&(o.im||o.imAlso))a.push((o.imAlso?'if IM and over ':'over ')+(kid?2:3)+' mL: split between two sites');
  if(o.nasal)a.push('split between nostrils');if(o.per&&v.per)a.push(o.per);return a.length?'; '+a.join('; '):''}
 function volMsg(r){return r.two?' <span class="vol">(Two strengths on your cart list: check the vial label.)</span>':r.miss?` <span class="vol">(${esc(r.miss)}; no volume shown.)</span>`:''}
 /* Fixed dose in the drug's unit (mg; phenylephrine in mcg). */

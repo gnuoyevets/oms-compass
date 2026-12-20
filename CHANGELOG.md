@@ -14,7 +14,7 @@ Steven approved all nine sheets on the batch 15 review page (Dec 20, 2026), with
 - **Posters and printouts.** Wall posters show fixed-dose volumes only, with "reprint if your cart stock changes". The binder printout lists each item's linked strength.
 - **Small pediatric doses.** Diazepam, propofol, succinylcholine and dantrolene show one decimal under 10 mg (for example 1.5 mg, not 2 mg), so the mg and the mL agree.
 - Linking a vial never resets an SOS protocol review: volumes are left out of the card fingerprint. This release's step-text changes do reset reviews once, as any protocol edit does.
-- AGENTS.md and README storage lists updated. Browser suite section 52 (31 checks).
+- AGENTS.md and README storage lists updated. Browser suite section 52 (32 checks).
 
 ## v3.58.0 — Dec 19, 2026 (merge approved by Steven Dec 19, 2026) — Review batch 14: readiness mapped to the AAOMS Office Anesthesia Evaluation
 
