@@ -2,6 +2,20 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.59.0 — Dec 20, 2026 (pending Steven's review) — Review batch 15: crash-cart vial strengths shown as mL on the SOS cards
+
+Steven approved all nine sheets on the batch 15 review page (Dec 20, 2026), with no notes. That includes the storage-list change, the IM split thresholds (over 3 mL adult, over 2 mL child) and leaving 503B compounded syringes off the list. Gemini checked every quote against the full DailyMed labels and found two wrong example labels (lidocaine, glucagon) and six safety gaps in the first draft; all were fixed and re-checked in the label text before the review.
+
+- **Vial strengths.** A crash-cart item can be linked to one strength from a fixed list built from FDA label packaging data (DailyMed, Dec 20, 2026): epinephrine, atropine, naloxone, flumazenil, midazolam, lorazepam, diazepam, succinylcholine, propofol, amiodarone, cardiac IV lidocaine, adenosine, the glucagon emergency kit, Solu-Cortef Act-O-Vials, dexamethasone, Dantrium/Revonto, Ryanodex, ephedrine and phenylephrine. Nobody types a concentration. Stored as a fixed ID with the cart item and carried in the backup.
+- **Volumes on the SOS cards.** A step that uses a linked drug adds "(= X mL of your Y)". Under 1 mL rounds to 0.01 mL, 1–10 mL to 0.1 mL, over 10 mL to whole mL; no trailing zeros. The mL is calculated from the mg the card shows. Under 1 mL adds "use a 1 mL syringe". No weight: mL/kg. Each card with a volume adds "Volumes use the strength on your cart list. Read the vial label before drawing up." With nothing linked, the cards are unchanged. No dose changes.
+- **Route and age rules.** Epinephrine IM from 1 mg/mL and IV/IO from 0.1 mg/mL only; a missing strength is named and no volume is shown. Midazolam IM and intranasal from 5 mg/mL only. Atropine 0.05 mg/mL on pediatric steps only; 1 mg/mL never on pediatric steps ("Use the 0.1 mg/mL syringe"). Two strengths fit one step: no volume. Expired linked items are flagged. IM over 3 mL (adult) or 2 mL (child): "split between two sites"; intranasal: "split between nostrils".
+- **Dilution.** Ephedrine 50 mg/mL and phenylephrine 10 mg/mL keep the label recipe and give mL of the diluted solution; ready-to-use 5 mg/mL and 100 mcg/mL say "do not dilute". Amiodarone 150 mg (fast rhythm): in 100 mL D5W over 10 min. Lorazepam IV: dilute with an equal volume. Diazepam: do not dilute.
+- **Malignant hyperthermia.** With Ryanodex linked: vial count, 5 mL preservative-free sterile water, orange suspension that never clears, push into a running line then flush, 6 h, extravasation, no extra mannitol (MHAUS). Otherwise the Dantrium text as before. Every version adds a vial check line. Dose unchanged (2.5 mg/kg, MHAUS).
+- **Posters and printouts.** Wall posters show fixed-dose volumes only, with "reprint if your cart stock changes". The binder printout lists each item's linked strength.
+- **Small pediatric doses.** Diazepam, propofol, succinylcholine and dantrolene show one decimal under 10 mg (for example 1.5 mg, not 2 mg), so the mg and the mL agree.
+- Linking a vial never resets an SOS protocol review: volumes are left out of the card fingerprint. This release's step-text changes do reset reviews once, as any protocol edit does.
+- AGENTS.md and README storage lists updated. Browser suite section 52 (31 checks).
+
 ## v3.58.0 — Dec 19, 2026 (merge approved by Steven Dec 19, 2026) — Review batch 14: readiness mapped to the AAOMS Office Anesthesia Evaluation
 
 Steven approved all six sheets on the batch 14 review page (Dec 19, 2026), with no notes. That includes the storage-list changes for drill debriefs and team certifications, and the 60-day certification warning. Sources:

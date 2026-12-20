@@ -144,7 +144,7 @@ details.em[open]>summary::after{content:'−'}
 .em ol li{margin:6px 0}
 .dose{display:inline-block;background:var(--chip);color:var(--chip-ink);border-radius:6px;padding:1px 7px;font-weight:700;font-variant-numeric:tabular-nums;white-space:normal;max-width:100%}
 .unv{display:inline-block;margin-left:4px;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:0 5px}
-.em .meta{padding:0 14px 12px;font-size:12px;display:flex;flex-wrap:wrap;gap:6px 12px}
+.em .meta{padding:0 14px 12px;font-size:12px;display:flex;flex-wrap:wrap;gap:6px 12px}.em .vol-note{margin:0;padding:0 14px 8px}
 .ctab{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .ctab th,.ctab td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
 .ctab th{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);border-top:0}
@@ -783,6 +783,12 @@ chen23:{n:'Chen et al. · Botulinum toxin for bruxism: systematic review & meta-
 gkioka24:{n:'Gkioka et al. · Botulinum toxin A for TMD: systematic review (47 studies)',v:'Balkan J Dent Med 2024;28:172 · 10–75 U per muscle',u:'https://doi.org/10.5937/bjdm2403172g'},
 bontnhs:{n:'NHS Humber & North Yorkshire · Botulinum toxin to masticatory muscles (policy)',v:'2025 · not commissioned; relapse ~3 months',u:'https://humberandnorthyorkshire.icb.nhs.uk/wp-content/uploads/2025/07/145-Botulinum-Toxin-A-injection-to-Masticatory-Muscles.docx'},
 dant:{n:'Dantrium Intravenous · prescribing information',v:'20 mg vial + 60 mL sterile water; max 10 mg/kg',u:'https://www.rxlist.com/dantrium-drug.htm'},
+vials:{n:'DailyMed · FDA label strengths for crash-cart vials',v:'SPL packaging data; the strengths an office can link in Readiness',chk:'2026-12-20',u:'https://dailymed.nlm.nih.gov/dailymed/'},
+ryxlbl:{n:'Ryanodex (dantrolene) · FDA label (DailyMed)',v:'250 mg + 5 mL sterile water = 50 mg/mL; orange suspension; flush the line',chk:'2026-12-20',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f7b3ac0-604d-4c78-b545-5e0f8ea3d698'},
+mhausryx:{n:'MHAUS · Ryanodex and mannitol; what should be on an MH cart',v:'3 Ryanodex vials or 36 Dantrium/Revonto; no extra mannitol with Ryanodex',chk:'2026-12-20',u:'https://www.mhaus.org/healthcare-professionals/be-prepared/what-should-be-on-an-mh-cart/'},
+amiolbl:{n:'Amiodarone 50 mg/mL · FDA label (DailyMed)',v:'150 mg (3 mL) in 100 mL D5W over 10 min; must be diluted',chk:'2026-12-20',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a28ae25-7cc4-4ac0-a2ba-7820fb93e25c'},
+lzplbl:{n:'Lorazepam injection · FDA label (DailyMed)',v:'Dilute with an equal volume before IV use',chk:'2026-12-20',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5140798d-8571-41fb-84a4-e182aac3f64c'},
+dzplbl:{n:'Diazepam injection · FDA label (DailyMed)',v:'Do not mix or dilute',chk:'2026-12-20',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dcf7bc20-6c57-491a-b9e3-f42bacff8b99'},
 infbao:{n:'AHA · BLS infant foreign-body airway obstruction algorithm',v:'2025 CPR & ECC guidelines · 5 back blows alternating with 5 chest thrusts',chk:'2026-12-13',u:'https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Infant-FBAO-250122.pdf'},
 anapp23:{n:'AAAAI/ACAAI Joint Task Force · Anaphylaxis 2023 practice parameter update',v:'Epinephrine 0.01 mg/kg, max 0.3 mg children and teenagers, 0.5 mg adults',chk:'2026-12-13',u:'https://www.aaaai.org/Aaaai/media/Media-Library-PDFs/Allergist%20Resources/Statements%20and%20Practice%20Parameters/Anaphylaxis-Practice-Paramaters-2023.pdf'},
 epipen:{n:'EpiPen · prescribing information',v:'0.3 mg ≥30 kg; Jr 0.15 mg 15–30 kg',u:'https://drugs.com/pro/epipen.html'},
@@ -1680,24 +1686,24 @@ function reconciledTreeOutcome(m,n){if(m.id!=='pain')return n;const a=ageNum(),r
 /* ===== Emergency & calculators (weight entered once, shared) ===== */
 const UNV='<span class="unv">verify</span>';
 const r1=v=>Math.round(v*10)/10;
-function D(perKg,cap,unit,dec){const w=S.wt;if(!w)return`<span class="dose">${perKg} ${unit}/kg${cap!=null?` (max ${cap} ${unit})`:''}</span>`;let v=perKg*w;const capped=cap!=null&&v>cap;if(capped)v=cap;const k=10**(dec??1);v=Math.round(v*k)/k;return`<span class="dose">${v} ${unit}${capped?' (max)':''}</span>`}
-function DR(lo,hi,cap,unit,dec){const w=S.wt;if(!w)return`<span class="dose">${lo}–${hi} ${unit}/kg${cap!=null?` (max ${cap} ${unit})`:''}</span>`;const k=10**(dec??0),f=v=>Math.round(Math.min(v*w,cap??1e9)*k)/k,a=f(lo),b=f(hi);return`<span class="dose">${a===b?a:a+'–'+b} ${unit}${cap!=null&&hi*w>cap?' (max)':''}</span>`}
+function D(perKg,cap,unit,dec){const w=S.wt;if(!w)return`<span class="dose">${perKg} ${unit}/kg${cap!=null?` (max ${cap} ${unit})`:''}</span>`;let v=perKg*w;const capped=cap!=null&&v>cap;if(capped)v=cap;const k=10**(dec===-1?(v<10?1:0):dec??1);v=Math.round(v*k)/k;return`<span class="dose">${v} ${unit}${capped?' (max)':''}</span>`}
+function DR(lo,hi,cap,unit,dec){const w=S.wt;if(!w)return`<span class="dose">${lo}–${hi} ${unit}/kg${cap!=null?` (max ${cap} ${unit})`:''}</span>`;const f=v=>{v=Math.min(v*w,cap??1e9);const k=10**(dec===-1?(v<10?1:0):dec??0);return Math.round(v*k)/k},a=f(lo),b=f(hi);return`<span class="dose">${a===b?a:a+'–'+b} ${unit}${cap!=null&&hi*w>cap?' (max)':''}</span>`}
 function F(t){return`<span class="dose">${t}</span>`}
 const EMS=[
 {id:'arrest',t:'Cardiac arrest',s:'Unresponsive, no normal breathing, no pulse',src:['aha25'],steps:()=>[
  `Call for help and 911. Start CPR: ${F('100–120/min')}, depth ${F('≥5 cm')}, full recoil. Rotate compressor every 2 min.`,
  `AED/defibrillator on. Shockable (VF/pVT): shock, resume CPR at once. Biphasic ${F('120–200 J')} or device max.`,
  `No advanced airway: ${F('30:2')}. Advanced airway: ${F('1 breath q6 s')} with continuous compressions.`,
- `Epinephrine ${F('1 mg IV/IO q3–5 min')}. Non-shockable: give as soon as possible. Shockable: after the second shock.`,
- `Refractory VF/pVT: amiodarone ${F('300 mg')}, then ${F('150 mg')}; or lidocaine ${DR(1,1.5,null,'mg')}, then ${DR(0.5,0.75,null,'mg')}.`,
+ `Epinephrine ${F('1 mg IV/IO q3–5 min')}${V('epi',1,EPI_IV)}. Non-shockable: give as soon as possible. Shockable: after the second shock.`,
+ `Refractory VF/pVT: amiodarone ${F('300 mg')}${V('amio',300)}, then ${F('150 mg')}${V('amio',150)}; or lidocaine ${DR(1,1.5,null,'mg')}${VRK('lido',1,1.5,null,0)}, then ${DR(0.5,0.75,null,'mg')}${VRK('lido',0.5,0.75,null,0)}.`,
  `Treat causes: hypoxia, hypovolemia, acidosis, K⁺, hypothermia, tension pneumothorax, tamponade, toxins (incl. local anesthetic → LAST card), thrombosis.`]},
 {id:'anaph',t:'Anaphylaxis',s:'Hives/flushing plus airway, breathing or BP compromise',src:['anapp23','anaph','anaph2','epipen','aha25s'],steps:()=>[
  `Stop the suspected drug or latex. Call 911.`,
  `First dose, fastest: ${S.wt&&S.wt<30?F('EpiPen Jr 0.15 mg'):S.wt?F('EpiPen 0.3 mg'):F('EpiPen 0.3 mg')+' (≥30 kg; Jr 0.15 mg if 15–30 kg)'} IM, mid-outer thigh, through clothing. Hold ${F('3 s')}.`,
- `Repeat doses from the 1 mg/mL ampule: ${(()=>{const c=sosKid()?0.3:0.5;return D(0.01,c,'mg',2)+' = '+(S.wt?Math.round(Math.min(0.01*S.wt,c)*100)/100+' mL':'0.01 mL/kg, max '+c+' mL')})()} IM, same site${sosKid()?' (child: max 0.3 mg per dose)':''}. Every 5–15 min if no response.`,
+ `Repeat doses from the 1 mg/mL ampule: ${(()=>{const c=sosKid()?0.3:0.5;return D(0.01,c,'mg',2)+(VOL.off||VOL.poster||vialFor('epi',EPI_IM).none?' = '+(S.wt?Math.round(Math.min(0.01*S.wt,c)*100)/100+' mL':'0.01 mL/kg, max '+c+' mL'):VK('epi',0.01,c,2,EPI_IM))})()} IM, same site${sosKid()?' (child: max 0.3 mg per dose)':''}. Every 5–15 min if no response.`,
  `Supine, legs up (sit up if airway swelling). 100% O₂. Large-bore IV; isotonic fluid bolus for hypotension.`,
  sosKid()?`Still refractory after 2 IM doses: keep giving IM epinephrine every 5–15 min. A pediatric IV epinephrine infusion is weight-based (mcg/kg/min); leave it to EMS or the hospital team. Do not use the adult mcg/min rate.`:`Still refractory after 2 IM doses: epinephrine infusion ${F('5–20 mcg/min')} IV (1 mg in 1 L = 1 mcg/mL).`,
- sosKid()?`On a β-blocker and refractory: glucagon ${DR(0.02,0.03,1,'mg',2)} IV push (20–30 mcg/kg, max 1 mg; child).`:`On a β-blocker and refractory: glucagon ${F('1–5 mg IV')} (adult).`,
+ sosKid()?`On a β-blocker and refractory: glucagon ${DR(0.02,0.03,1,'mg',2)}${VRK('gluc',0.02,0.03,1,2)} IV push (20–30 mcg/kg, max 1 mg; child).`:`On a β-blocker and refractory: glucagon ${F('1–5 mg IV')}${VR('gluc',1,5)} (adult).`,
  `Antihistamine, steroid, albuterol are second-line. They never replace epinephrine.`,
  `Arrest: Cardiac arrest card. Standard IM dose may be inadequate in arrest; give IV epinephrine.`]},
 {id:'angio',t:'Angioedema',s:'Swelling of lips, tongue, floor of mouth or larynx',src:['aaem','anaph'],steps:()=>[
@@ -1710,8 +1716,8 @@ const EMS=[
 {id:'lspasm',t:'Laryngospasm',s:'Stridor or silent obstruction, paradoxical chest movement under sedation',src:['lspasm','lsprop','litfl','sux'],steps:()=>[
  `Stop stimulation. Pack the site; suction the pharynx.`,
  `100% O₂ with tight-mask CPAP. Vigorous jaw thrust plus Larson maneuver (pressure behind the ramus at the styloid notch).`,
- `Still obstructed: deepen with propofol ${D(0.5,null,'mg',0)} IV (range 0.25–0.8 mg/kg; limited evidence).`,
- `Still obstructed or SpO₂ falling: succinylcholine ${DR(0.1,0.5,null,'mg')} IV, then mask ventilate. Severe or intubating: ${DR(1,2,null,'mg')} IV. No IV: ${DR(3,4,150,'mg')} IM (label: total IM dose ≤150 mg).`,
+ `Still obstructed: deepen with propofol ${D(0.5,null,'mg',-1)}${VK('prop',0.5,null,-1)} IV (range 0.25–0.8 mg/kg; limited evidence).`,
+ `Still obstructed or SpO₂ falling: succinylcholine ${DR(0.1,0.5,null,'mg',-1)}${VRK('sux',0.1,0.5,null,-1)} IV, then mask ventilate. Severe or intubating: ${DR(1,2,null,'mg',-1)}${VRK('sux',1,2,null,-1)} IV. No IV: ${DR(3,4,150,'mg',-1)}${VRK('sux',3,4,150,-1,{im:1})} IM (label: total IM dose ≤150 mg).`,
  `Atropine ready for bradycardia after succinylcholine. Intubation or LMA if ventilation fails.`,
  `Watch for negative-pressure pulmonary edema in recovery.`]},
 {id:'bronch',t:'Bronchospasm / asthma',s:'Wheeze, prolonged expiration, rising work of breathing; a silent chest is late',src:['asthma'],steps:()=>[
@@ -1720,7 +1726,7 @@ const EMS=[
  `O₂ if SpO₂ &lt;92%; target ${F('93–95%')}.`,
  `No relief in 5 min, can't speak in full sentences, or SpO₂ ≤94%: repeat albuterol and call 911.`,
  `Hives, low BP or a drug trigger: this is anaphylaxis. Epinephrine first (Anaphylaxis card).`,
- `Can't inhale, unresponsive or peri-arrest: epinephrine ${D(0.01,0.5,'mg',2)} IM (EpiPen 0.3 mg is fine).`]},
+ `Can't inhale, unresponsive or peri-arrest: epinephrine ${D(0.01,0.5,'mg',2)}${VK('epi',0.01,0.5,2,EPI_IM)} IM (EpiPen 0.3 mg is fine).`]},
 {id:'fba',t:'Dropped object / aspiration',s:'Crown, implant part, driver or tooth lost into the oropharynx',src:['fba','choke','infbao','aha25'],steps:()=>[
  `Stop. Look. Visible: retrieve with suction or Magill forceps${UNV}.`,
  `Breathing and talking: raise the upper body 20–30° and ask the patient to cough.`,
@@ -1732,8 +1738,8 @@ const EMS=[
 {id:'resp',t:'Oversedation / apnea',s:'Falling ETCO₂ waveform or SpO₂, no response to voice',src:['aha25s','nalox','fluma'],steps:()=>[
  `Stop sedatives. Stimulate. Jaw thrust, chin lift; nasal or oral airway.`,
  `100% O₂. Bag-mask ventilate if breathing is inadequate.`,
- `Opioid given: naloxone ${F('0.1–0.2 mg IV')} every 2–3 min, titrated to breathing. Apneic overdose: ${F('0.4–2 mg IV')}; IM if no IV.`,
- `Benzodiazepine given: flumazenil ${F('0.2 mg IV')} over 15 s; repeat ${F('0.2 mg')} every 60 s to ${F('1 mg')} total. Resedation: repeat q20 min, max ${F('3 mg/h')}. Seizure risk with chronic benzodiazepine use.`,
+ `Opioid given: naloxone ${F('0.1–0.2 mg IV')}${VR('nalox',0.1,0.2)} every 2–3 min, titrated to breathing. Apneic overdose: ${F('0.4–2 mg IV')}${VR('nalox',0.4,2,{imAlso:1})}; IM if no IV.`,
+ `Benzodiazepine given: flumazenil ${F('0.2 mg IV')}${V('fluma',0.2)} over 15 s; repeat ${F('0.2 mg')} every 60 s to ${F('1 mg')} total. Resedation: repeat q20 min, max ${F('3 mg/h')}. Seizure risk with chronic benzodiazepine use.`,
  `Monitor ≥2 h after reversal; re-sedation can outlast the antagonist.`,
  `No response or arrest: Cardiac arrest card.`]},
 {id:'last',t:'Local anesthetic toxicity (LAST)',s:'Perioral tingling, tinnitus, agitation → seizure, arrhythmia, collapse',src:['last','lipid70','apsf'],steps:()=>[
@@ -1743,23 +1749,23 @@ const EMS=[
  `Then infusion ${!S.wt?F('250 mL over 15–20 min if >70 kg; 0.25 mL/kg/min if ≤70 kg'):S.wt>70?F('250 mL over 15–20 min'):D(0.25,null,'mL/min')}. BP stays low: repeat the bolus once or twice and double the infusion rate.`,
  `Cap ≈ ${D(12,null,'mL',0)} (10–12 mL/kg) in the first 30 min.`,
  `Arrest: CPR with small epinephrine doses under ${D(1,null,'mcg',0)} (&lt;1 mcg/kg) per dose. Avoid vasopressin, β-blockers, calcium-channel blockers, lidocaine.`]},
-{id:'seizure',t:'Seizure',s:'Convulsion >5 min or repeated without recovery',src:['aes16','aes','binder'],steps:()=>[
+{id:'seizure',t:'Seizure',s:'Convulsion >5 min or repeated without recovery',src:['aes16','aes','binder','lzplbl','dzplbl'],steps:()=>[
  `Protect from injury; do not restrain. Clear the field; suction. 100% O₂. Call 911.`,
  `Check glucose. Low: Hypoglycemia card.`,
- `No IV: midazolam ${!S.wt?F('10 mg IM')+' (>40 kg; 5 mg if 13–40 kg; <13 kg: intranasal 0.2 mg/kg, max 10 mg)':S.wt<13?D(0.2,10,'mg',1)+' intranasal (0.2 mg/kg, max 10 mg)':F(S.wt<=40?'5 mg IM':'10 mg IM')}.`,
- `IV: lorazepam ${D(0.1,4,'mg')}, or diazepam ${DR(0.15,0.2,10,'mg')}. One full dose; repeat once.`,
+ `No IV: midazolam ${!S.wt?F('10 mg IM')+V('mdz',10,MDZ_IM)+' (>40 kg; 5 mg if 13–40 kg; <13 kg: intranasal 0.2 mg/kg, max 10 mg)':S.wt<13?D(0.2,10,'mg',1)+VK('mdz',0.2,10,1,MDZ_IN)+' intranasal (0.2 mg/kg, max 10 mg)':F(S.wt<=40?'5 mg IM':'10 mg IM')+V('mdz',S.wt<=40?5:10,MDZ_IM)}.`,
+ `IV: lorazepam ${D(0.1,4,'mg')}${VK('lzp',0.1,4,1,{tail:'then dilute with an equal volume of saline, D5W or sterile water'})}, or diazepam ${DR(0.15,0.2,10,'mg',-1)}${VRK('dzp',0.15,0.2,10,-1,{tail:'do not dilute'})}. One full dose; repeat once.`,
  `Recovery position afterwards. Local anesthetic just given: think LAST.`]},
 {id:'hypo',t:'Hypoglycemia',s:'Diabetic, sweaty, confused or unresponsive',src:['adahypo','d50'],steps:()=>[
  `Check glucose. <70 mg/dL with symptoms: treat.`,
  `Awake and swallowing: ${F('15 g')} fast carbohydrate (gel, juice). Recheck in 15 min; repeat until >70.`,
- `Unresponsive, no IV: glucagon ${F('1 mg IM')} or ${F('3 mg nasal')} (ready-to-use forms preferred).`,
+ `Unresponsive, no IV: glucagon ${F('1 mg IM')}${V('gluc',1,{im:1})} or ${F('3 mg nasal')} (ready-to-use forms preferred).`,
  `IV in place: dextrose 50% ${F('20–50 mL (10–25 g) IV')}, slowly, into a large vein.`,
  `Nothing by mouth while obtunded. No response in 10–15 min: 911.`]},
 {id:'adrenal',t:'Adrenal crisis',s:'Chronic steroids or adrenal insufficiency, with hypotension, weakness, vomiting or confusion',src:['adrenal','coreem'],steps:()=>[
  `Suspect it in any patient on chronic steroids, or with adrenal insufficiency, who becomes hypotensive or obtunded.`,
  `Call 911. Supine, legs up. 100% O₂.`,
- `Hydrocortisone (Solu-Cortef) ${F('100 mg IV or IM')} now. Do not wait for labs.`,
- `No Solu-Cortef, or adrenal insufficiency not yet diagnosed: dexamethasone (Decadron) ${F('4 mg IV')}. It has no mineralocorticoid effect; hospital switches to hydrocortisone.`,
+ `Hydrocortisone (Solu-Cortef) ${F('100 mg IV or IM')}${V('hc',100,{im:1})} now. Do not wait for labs.`,
+ `No Solu-Cortef, or adrenal insufficiency not yet diagnosed: dexamethasone (Decadron) ${F('4 mg IV')}${V('dex',4)}. It has no mineralocorticoid effect; hospital switches to hydrocortisone.`,
  `Normal saline ${D(20,null,'mL',0)} IV bolus (20 mL/kg). Repeat if still hypotensive.`,
  `Check glucose; treat low (Hypoglycemia card).`,
  `Patient carries an emergency injection kit: use it. Prevention: Chronic steroids module.`]},
@@ -1785,14 +1791,13 @@ const EMS=[
  `For reference: in hospital, MAP is lowered only 20–25% over the first 1–2 h.`]},
 {id:'brady',t:'Bradycardia / vagal syncope',s:'HR <50 with symptoms, pallor, fainting',src:['brady'],steps:()=>[
  `Supine, legs up. O₂. Stop stimulation. Most vasovagal episodes resolve in under a minute.`,
- `Symptomatic bradycardia: atropine ${F('1 mg IV')} every 3–5 min to ${F('3 mg')} total.`,
+ `Symptomatic bradycardia: atropine ${F('1 mg IV')}${V('atro',1)} every 3–5 min to ${F('3 mg')} total.`,
  `No response: transcutaneous pacing, or epinephrine ${F('2–10 mcg/min')} or dopamine ${F('5–20 mcg/kg/min')} infusion; 911.`,
  `No recovery within 60 s: consider seizure, hypoglycemia, arrhythmia, stroke.`]},
-{id:'mh',t:'Malignant hyperthermia',s:'Rising ETCO₂, rigidity, tachycardia after succinylcholine',src:['mh','dant'],steps:()=>[
+{id:'mh',t:'Malignant hyperthermia',s:'Rising ETCO₂, rigidity, tachycardia after succinylcholine',src:['mh','dant','ryxlbl','mhausryx'],steps:()=>[
  `Call for help. 911. MH hotline ${F('1-800-644-9737')}. Stop succinylcholine and any volatile agent.`,
- `Dantrolene ${D(2.5,null,'mg',0)} IV rapidly. Repeat until ETCO₂ and rigidity settle; average total ≈ 5 mg/kg. Over 10 mg/kg without effect: rethink the diagnosis.`,
- `Dantrium (20 mg vial): ${S.wt?F(Math.ceil(2.5*S.wt/20)+' vials')+' for the first dose':F('1 vial per 8 kg')+' for the first dose'}. Each vial: ${F('60 mL sterile water')}, no preservative; not D5W or saline. Shake until clear. Assign one person to mix.`,
- `Each vial carries ${F('3 g mannitol')}. Use within 6 h; protect from light.`,
+ `Dantrolene ${D(2.5,null,'mg',-1)} IV rapidly. Repeat until ETCO₂ and rigidity settle; average total ≈ 5 mg/kg. Over 10 mg/kg without effect: rethink the diagnosis.`,
+ ...mhMix(),
  `100% O₂ at high flow. Cool with cold IV fluids and ice; stop cooling below 38 °C.`,
  `Treat hyperkalemia and arrhythmias. Transfer to ICU.`]},
 {id:'aspir',t:'Vomiting / aspiration under sedation',s:'Vomit or gastric fluid in the pharynx; cough, wheeze or falling SpO₂ after regurgitation',src:['aspwfsa','syrev'],steps:()=>[
@@ -1803,18 +1808,18 @@ const EMS=[
  `Wheeze: bronchodilator (albuterol as on the Bronchospasm card).`,
  `No prophylactic antibiotics or steroids.`,
  `Any sign of aspiration (new cough or wheeze, fast breathing or heart rate, SpO₂ more than ${F('10%')} below baseline): emergency department for evaluation and a chest x-ray. Vomiting with none of these: observe in the office before discharge.`]},
-{id:'tachy',t:'Fast heart rhythm (tachyarrhythmia)',s:'Rate typically ≥150 with palpitations, dizziness, chest pain, low BP or confusion',src:['aha25t','syrev'],steps:()=>[
+{id:'tachy',t:'Fast heart rhythm (tachyarrhythmia)',s:'Rate typically ≥150 with palpitations, dizziness, chest pain, low BP or confusion',src:['aha25t','syrev','amiolbl'],steps:()=>[
  `Is the rate the problem? Rate is typically ${F('≥150/min')} if it is a tachyarrhythmia. First treat causes of a fast sinus rhythm: pain or light sedation, epinephrine in the local, hypoxia, low volume.`,
  `Stop the procedure. Airway and breathing support; O₂ if hypoxemic; monitor rhythm, BP and SpO₂; IV; 12-lead ECG if available.`,
  `Unstable (low BP, acutely altered mental status, signs of shock, ischemic chest pain, acute heart failure): 911. Synchronized cardioversion, sedating whenever feasible; the device's recommended energy, or maximum if unknown. Regular narrow complex: consider adenosine.`,
  `An AED cannot deliver synchronized cardioversion. No manual defibrillator: unstable means 911 now.`,
- `Stable, narrow QRS: vagal maneuvers, then adenosine ${F('6 mg rapid IV push')} with saline flush, ${F('12 mg')} if needed (both only if regular). Irregular (e.g. rapid atrial fibrillation): β-blocker or calcium channel blocker with expert consultation. 911.`,
- `Stable, wide QRS (${F('≥0.12 s')}): 911 and expert consultation. Adenosine only if regular and monomorphic. Amiodarone ${F('150 mg IV over 10 min')}; repeat if VT recurs (maintenance infusion ${F('1 mg/min')} for the first 6 h is for EMS or the hospital).`]},
+ `Stable, narrow QRS: vagal maneuvers, then adenosine ${F('6 mg rapid IV push')}${V('aden',6)} with saline flush, ${F('12 mg')}${V('aden',12)} if needed (both only if regular). Irregular (e.g. rapid atrial fibrillation): β-blocker or calcium channel blocker with expert consultation. 911.`,
+ `Stable, wide QRS (${F('≥0.12 s')}): 911 and expert consultation. Adenosine only if regular and monomorphic. Amiodarone ${F('150 mg IV over 10 min')}${V('amio',150,{tail:'in 100 mL D5W, over 10 min'})}; repeat if VT recurs (maintenance infusion ${F('1 mg/min')} for the first 6 h is for EMS or the hospital).`]},
 {id:'hypobp',t:'Low blood pressure under sedation',s:'Systolic under 90 or signs of poor perfusion, without hives, wheeze or swelling',src:['ephlbl','phelbl','syrev'],steps:()=>[
  `Rule out anaphylaxis (hives, wheeze, swelling: Anaphylaxis card), oversedation or hypoxia, vasovagal syncope, bleeding, and a slow or fast rhythm (those cards).`,
  `Stop or reduce sedatives. Supine, legs up. O₂. IV fluid bolus (caution in heart failure).`,
- `Heart rate slow or normal: ephedrine ${F('5–10 mg IV bolus')}; repeat as needed; total no more than ${F('50 mg')}. The 50 mg/mL vial must be diluted: ${F('1 mL + 9 mL saline = 5 mg/mL')}.`,
- `Heart rate fast: phenylephrine ${F('40–100 mcg IV bolus')} every 1–2 min as needed; total no more than ${F('200 mcg')}. <b>Must be diluted; never give 10 mg/mL straight:</b> ${F('10 mg (1 mL) in 99 mL saline = 100 mcg/mL')}.`,
+ `Heart rate slow or normal: ephedrine ${F('5–10 mg IV bolus')}${VR('eph',5,10)}; repeat as needed; total no more than ${F('50 mg')}. ${VOL.off||!vialFor('eph',{}).v||vialFor('eph',{}).v.dil?`The 50 mg/mL vial must be diluted: ${F('1 mL + 9 mL saline = 5 mg/mL')}.`:''}`,
+ `Heart rate fast: phenylephrine ${F('40–100 mcg IV bolus')}${VR('phen',40,100)} every 1–2 min as needed; total no more than ${F('200 mcg')}. ${VOL.off||!vialFor('phen',{}).v||vialFor('phen',{}).v.dil?`<b>Must be diluted; never give 10 mg/mL straight:</b> ${F('10 mg (1 mL) in 99 mL saline = 100 mcg/mL')}.`:''}`,
  `No response, maximum bolus dose reached, or it keeps recurring: 911.`]},
 {id:'fire',t:'Fire in the surgical field',s:'Flash, flame, smoke, a pop or burning smell near cautery or laser with O₂ or nitrous running',src:['asafire','syrev'],steps:()=>[
  `Halt. Immediately: stop all gases (O₂ and nitrous oxide); remove the cannula or mask, drapes, gauze and anything burning or flammable; put it out by pouring saline or water.`,
@@ -1827,50 +1832,51 @@ const EMS=[
 /* Pediatric SOS. A child gets either a pediatric algorithm (weight-based, capped at adult doses) or, for adult-only
    cards, explicit referral guidance — never the adult fixed doses. Child = age <12, or age <18 and weight <40 kg,
    or no age and weight <40 kg. */
+function atroKid(){return Math.round(Math.min(Math.max(0.02*S.wt,0.1),0.5)*100)/100}
 function sosKid(){const a=ageNum();if(a!=null)return a<12||(a<18&&!!S.wt&&S.wt<40);return!!(S.wt&&S.wt<40)}
 const PEDS={
  arrest:{src:['palsca'],steps:()=>[
   `Call for help and 911. CPR ${F('100–120/min')}, depth ${F('≥⅓ of chest depth')}, full recoil; switch compressors every 2 min.`,
   `No advanced airway: ${F('15:2')} with 2 rescuers before puberty; ${F('30:2')} with 1 rescuer. Advanced airway: ${F('1 breath every 2–3 s')} with continuous compressions.`,
   `Shockable (VF/pVT): first shock ${D(2,null,'J',0)} (2 J/kg), second ${D(4,null,'J',0)} (4 J/kg), then ≥4 J/kg, max 10 J/kg or the adult dose. AED: pediatric pads or attenuator if available${UNV}.`,
-  `Epinephrine ${D(0.01,1,'mg',2)} IV/IO (0.01 mg/kg = ${S.wt?Math.round(Math.min(0.1*S.wt,10)*10)/10+' mL':'0.1 mL/kg'} of 0.1 mg/mL; max 1 mg) every 3–5 min.`,
-  `Refractory VF/pVT: amiodarone ${D(5,300,'mg',0)} IV/IO (5 mg/kg, max 300 mg), may repeat up to 3 doses (max 150 mg for later doses); or lidocaine ${D(1,null,'mg',0)} (1 mg/kg).`,
+  `Epinephrine ${D(0.01,1,'mg',2)} IV/IO (0.01 mg/kg${VOL.off||VOL.poster||vialFor('epi',EPI_IV).none?` = ${S.wt?Math.round(Math.min(0.1*S.wt,10)*10)/10+' mL':'0.1 mL/kg'} of 0.1 mg/mL`:''}; max 1 mg)${VOL.off||VOL.poster||vialFor('epi',EPI_IV).none?'':VK('epi',0.01,1,2,EPI_IV)} every 3–5 min.`,
+  `Refractory VF/pVT: amiodarone ${D(5,300,'mg',0)}${VK('amio',5,300,0)} IV/IO (5 mg/kg, max 300 mg), may repeat up to 3 doses (max 150 mg for later doses); or lidocaine ${D(1,null,'mg',0)}${VK('lido',1,null,0)} (1 mg/kg).`,
   `Treat causes: hypoxia (most common in children), hypovolemia, acidosis, K⁺, hypoglycemia, hypothermia, tension pneumothorax, tamponade, toxins (incl. local anesthetic → LAST card), thrombosis.`]},
  brady:{src:['palsbr'],steps:()=>[
   `Support airway and breathing; 100% O₂. Most pediatric bradycardia is hypoxic.`,
   `HR <60/min with poor perfusion despite oxygenation and ventilation: start CPR (Cardiac arrest card).`,
-  `Epinephrine ${D(0.01,1,'mg',2)} IV/IO (0.01 mg/kg, max 1 mg) every 3–5 min.`,
-  `Increased vagal tone or primary AV block: atropine ${S.wt?F(Math.round(Math.min(Math.max(0.02*S.wt,0.1),0.5)*100)/100+' mg'):F('0.02 mg/kg')} IV/IO (0.02 mg/kg; min 0.1 mg, max 0.5 mg per dose), may repeat once.`,
+  `Epinephrine ${D(0.01,1,'mg',2)}${VK('epi',0.01,1,2,EPI_IV)} IV/IO (0.01 mg/kg, max 1 mg) every 3–5 min.`,
+  `Increased vagal tone or primary AV block: atropine ${S.wt?F(atroKid()+' mg')+V('atro',atroKid()):F('0.02 mg/kg')+VK('atro',0.02,0.5,2)} IV/IO (0.02 mg/kg; min 0.1 mg, max 0.5 mg per dose), may repeat once.`,
   `Call 911; consider pacing in hospital.`]},
  resp:{src:['msdres','flumaped'],steps:()=>[
   `Stop sedatives. Stimulate. Jaw thrust, chin lift; airway adjunct sized to the child.`,
   `100% O₂. Bag-mask ventilate if breathing is inadequate.`,
-  `Opioid, apneic or arrested: naloxone ${S.wt?F(S.wt<20?Math.round(0.1*S.wt*100)/100+' mg':'2 mg'):F('0.1 mg/kg if <20 kg or <5 y; 2 mg if ≥20 kg or ≥5 y')} IV/IO/IM. Breathing but slow: titrate smaller doses to effect${UNV}.`,
-  `Benzodiazepine: flumazenil ${D(0.01,0.2,'mg',2)} IV over 15 s (0.01 mg/kg, max 0.2 mg); repeat every 60 s; total max ${S.wt?F(Math.round(Math.min(0.05*S.wt,1)*100)/100+' mg'):F('0.05 mg/kg or 1 mg')}, whichever is lower.`,
+  `Opioid, apneic or arrested: naloxone ${S.wt?F(S.wt<20?Math.round(0.1*S.wt*100)/100+' mg':'2 mg')+V('nalox',S.wt<20?Math.round(0.1*S.wt*100)/100:2,{imAlso:1}):F('0.1 mg/kg if <20 kg or <5 y; 2 mg if ≥20 kg or ≥5 y')} IV/IO/IM. Breathing but slow: titrate smaller doses to effect${UNV}.`,
+  `Benzodiazepine: flumazenil ${D(0.01,0.2,'mg',2)}${VK('fluma',0.01,0.2,2)} IV over 15 s (0.01 mg/kg, max 0.2 mg); repeat every 60 s; total max ${S.wt?F(Math.round(Math.min(0.05*S.wt,1)*100)/100+' mg'):F('0.05 mg/kg or 1 mg')}, whichever is lower.`,
   `Monitor ≥2 h after reversal; re-sedation can outlast the antagonist. No response or arrest: Cardiac arrest card.`]},
  hypo:{src:['msdres','glucaped'],steps:()=>[
   `Check glucose. Low with symptoms: treat.`,
   `Awake and swallowing: fast carbohydrate by mouth (gel, juice)${UNV}. Recheck in 15 min.`,
-  `Unresponsive, no IV: glucagon ${S.wt?F(S.wt<25?'0.5 mg IM':'1 mg IM'):F('0.5 mg IM if <25 kg; 1 mg if ≥25 kg')} (GlucaGen cut-off; Glucagon Emergency Kit uses 20 kg), or nasal glucagon ${F('3 mg')} if ≥4 years.`,
+  `Unresponsive, no IV: glucagon ${S.wt?F(S.wt<25?'0.5 mg IM':'1 mg IM')+V('gluc',S.wt<25?0.5:1,{im:1}):F('0.5 mg IM if <25 kg; 1 mg if ≥25 kg')} (GlucaGen cut-off; Glucagon Emergency Kit uses 20 kg), or nasal glucagon ${F('3 mg')} if ≥4 years.`,
   `IV in place: dextrose ${DR(0.5,1,null,'g',1)} (0.5–1 g/kg) as D10 = ${DR(5,10,null,'mL',0)} IV. Not D50 in young children.`,
   `Nothing by mouth while obtunded. Call 911.`]},
  adrenal:{src:['hcped','adrenal'],steps:()=>[
   `Suspect it in any child on chronic steroids, or with adrenal insufficiency, who becomes hypotensive, vomiting or obtunded. Call 911.`,
-  `Hydrocortisone IV or IM now (50 mg/m²): ${(()=>{const a=ageNum();return a==null?F('25 mg under 3 y · 50 mg 3–12 y · 100 mg ≥12 y'):F(a<3?'25 mg':a<12?'50 mg':'100 mg')})()}${UNV}. Do not wait for labs.`,
+  `Hydrocortisone IV or IM now (50 mg/m²): ${(()=>{const a=ageNum();return a==null?F('25 mg under 3 y · 50 mg 3–12 y · 100 mg ≥12 y'):F(a<3?'25 mg':a<12?'50 mg':'100 mg')+V('hc',a<3?25:a<12?50:100,{im:1})})()}${UNV}. Do not wait for labs.`,
   `Normal saline ${D(20,null,'mL',0)} IV bolus (20 mL/kg). Repeat if still hypotensive.`,
   `Check glucose; treat low (Hypoglycemia card).`,
   `Use the child’s own emergency injection kit if carried.`]},
  lspasm:{src:['lspasm','msdres'],steps:()=>[
   `Stop stimulation. Suction the pharynx.`,
   `100% O₂ with tight-mask CPAP; jaw thrust plus Larson maneuver.`,
-  `Still obstructed: propofol ${D(0.5,null,'mg',0)} IV (0.5 mg/kg).`,
-  `Still obstructed or SpO₂ falling: succinylcholine ${DR(1,2,150,'mg')} IV (1–2 mg/kg); no IV: ${D(4,150,'mg',0)} IM (4 mg/kg)${UNV}. Children brady with succinylcholine: atropine ${S.wt?F(Math.round(Math.min(Math.max(0.02*S.wt,0.1),0.5)*100)/100+' mg'):F('0.02 mg/kg')} ready.`,
+  `Still obstructed: propofol ${D(0.5,null,'mg',-1)}${VK('prop',0.5,null,-1)} IV (0.5 mg/kg).`,
+  `Still obstructed or SpO₂ falling: succinylcholine ${DR(1,2,150,'mg',-1)}${VRK('sux',1,2,150,-1)} IV (1–2 mg/kg); no IV: ${D(4,150,'mg',-1)}${VK('sux',4,150,-1,{im:1})} IM (4 mg/kg)${UNV}. Children brady with succinylcholine: atropine ${S.wt?F(atroKid()+' mg')+V('atro',atroKid()):F('0.02 mg/kg')+VK('atro',0.02,0.5,2)} ready.`,
   `Mask ventilate; intubation or LMA if ventilation fails. Call 911.`]},
  bronch:{src:['asthma','anapp23'],steps:()=>[
   `Stop the procedure. Sit upright. Remove packs; suction.`,
   `Albuterol MDI with spacer, one puff at a time; puff count by age (pediatric asthma guidance)${UNV}. Repeat every 20 min for the first hour.`,
   `O₂ to SpO₂ 94–98%${UNV}. No quick relief: call 911.`,
-  `Hives, low BP or a drug trigger: anaphylaxis. Epinephrine IM ${D(0.01,0.3,'mg',2)} (0.01 mg/kg, max 0.3 mg) first (Anaphylaxis card).`]},
+  `Hives, low BP or a drug trigger: anaphylaxis. Epinephrine IM ${D(0.01,0.3,'mg',2)}${VK('epi',0.01,0.3,2,EPI_IM)} (0.01 mg/kg, max 0.3 mg) first (Anaphylaxis card).`]},
  chest:'Adult chest-pain protocol does not apply to children. Do not give aspirin (Reye syndrome) or nitroglycerin. Monitor, 100% O₂ if SpO₂ is low, call 911; an arrhythmia goes to the Bradycardia or Cardiac arrest card.',
  stroke:'Adult stroke treatment windows do not apply to children. Call 911 and ask for a pediatric stroke-capable center. Record the time last known well and check glucose. Nothing by mouth; no aspirin.',
  htncrisis:'Adult BP cutoffs (180/120) do not apply: pediatric thresholds depend on age, sex and height. Symptoms (headache, vision change, seizure, confusion): call 911. No symptoms: defer elective care and refer to the pediatrician the same day. No office antihypertensives.',
@@ -1880,14 +1886,15 @@ const PEDS={
 const EM_CHIP={last:'LAST',aspir:'Aspiration',tachy:'Fast rhythm',hypobp:'Low BP',fire:'Fire'};
 function pedCard(e){const p=PEDS[e.id];
  if(typeof p==='string')return`<div class="pref"><b>Pediatric: adult card suppressed.</b> ${esc(p)}</div>`;
- if(p)return`<ol>${p.steps().map(x=>`<li>${x}</li>`).join('')}</ol><div class="meta">${p.src.map(srcLink).join('')}</div>`;
- return`<ol>${e.steps().map(x=>`<li>${x}</li>`).join('')}</ol><div class="meta">${e.src.map(srcLink).join('')}</div>`}
+ return emSteps(p&&typeof p!=='string'?p:e)}
+/* A card's steps, plus the vial-strength note when any step used the cart list. */
+function emSteps(c){const r=stepsVol(()=>c.steps());return`<ol>${r.st.map(x=>`<li>${x}</li>`).join('')}</ol>${r.hit?`<p class="small vol-note">${VOL_NOTE} ${srcLink('vials')}</p>`:''}<div class="meta">${c.src.map(srcLink).join('')}</div>`}
 function emHTMLCore(){const kid=sosKid();
  return `${ptBar(kid?'Child: pediatric algorithms below, scaled to this weight.':'Adults. Doses update from this weight. Tap a card.')}
  ${kid?`<div class="pamber" id="peds-sos"><b>Pediatric SOS (${esc(lockWhy())}).</b> Cardiac arrest, bradycardia, oversedation, hypoglycemia, adrenal crisis, laryngospasm and bronchospasm show pediatric algorithms; chest pain, stroke, hypertensive crisis, fast heart rhythm and low blood pressure show referral guidance only. Other cards are already weight-based or apply to all ages. ${S.wt?'Doses scale to '+esc(wtLine())+'.':'<b>Enter weight</b> — doses show per kg until then.'} Confirm with PALS or a length-based tape.</div>`:''}
  <div class="call">Any emergency: call for help, stop the procedure, 100% O₂, monitors on. Call 911 early.</div>
  <div class="jump" role="group" aria-label="Jump to card">${EMS.map(e=>`<button class="tg" data-em="${e.id}">${esc(EM_CHIP[e.id]||e.t.split(/ [\/(]/)[0])}</button>`).join('')}</div>
- ${EMS.map(e=>`<details class="em" id="em-${e.id}"${S.emOpen===e.id?' open':''}><summary><div>${esc(e.t)}${kid&&PEDS[e.id]?' <small class="pedtag">'+(typeof PEDS[e.id]==='string'?'adult only':'pediatric')+'</small>':''}<span>${esc(kid&&typeof PEDS[e.id]==='string'?'Adult card · pediatric referral guidance inside':e.s)}</span></div></summary>${kid?pedCard(e):`<ol>${e.steps().map(x=>`<li>${x}</li>`).join('')}</ol><div class="meta">${e.src.map(srcLink).join('')}</div>`}${emFoot(e)}</details>`).join('')}
+ ${EMS.map(e=>`<details class="em" id="em-${e.id}"${S.emOpen===e.id?' open':''}><summary><div>${esc(e.t)}${kid&&PEDS[e.id]?' <small class="pedtag">'+(typeof PEDS[e.id]==='string'?'adult only':'pediatric')+'</small>':''}<span>${esc(kid&&typeof PEDS[e.id]==='string'?'Adult card · pediatric referral guidance inside':e.s)}</span></div></summary>${kid?pedCard(e):emSteps(e)}${emFoot(e)}</details>`).join('')}
  <p class="caveat">Rebuilt from 2025 AHA guidelines and cited sources. Every dose is checked against a guideline or FDA label (Oct 23, 2026); items tagged verify are not. Confirm against your crash-cart concentrations.</p>`;
 }
 const REF=[
@@ -2328,13 +2335,13 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.58.0';
+const VER='3.59.0';
 const CHANGES=[
+{v:'3.59.0',d:'Dec 20, 2026',i:['Review batch 15 (Dr. Young, Dec 20, 2026): link each crash-cart item to its vial strength, picked from a list built from FDA labels (DailyMed). Nobody types a concentration.','SOS cards then show the volume to draw up, for example “1 mg (= 10 mL of your 0.1 mg/mL)”. The strength is printed every time. With nothing linked, the cards are unchanged; no dose changes.','Epinephrine by route: IM from 1 mg/mL, IV/IO from 0.1 mg/mL; if the matching strength is missing, the step says so. Midazolam IM or intranasal from 5 mg/mL only; atropine 0.05 mg/mL never on adult steps and 1 mg/mL never on pediatric steps. Two strengths for one step: no volume, check the vial label.','Ephedrine 50 mg/mL and phenylephrine 10 mg/mL keep the dilution recipe; ready-to-use vials say do not dilute. Amiodarone 150 mg goes in 100 mL D5W over 10 min; lorazepam is diluted 1:1; diazepam is not diluted. Large IM volumes say split between two sites.','Malignant hyperthermia: Ryanodex (250 mg + 5 mL water) mixing lines when it is on your cart, and a vial check line on every version.','Wall posters show fixed-dose volumes with a reprint reminder. Four small pediatric doses now show one decimal under 10 mg (diazepam, propofol, succinylcholine, dantrolene).']},
 {v:'3.58.0',d:'Dec 19, 2026',i:['Review batch 14 (Dr. Young, Dec 19, 2026): SOS › Readiness mapped to the AAOMS Office Anesthesia Evaluation (OAE Manual 10th ed. sample inspection form; 2022 AAOMS office-based anesthesia white paper). Office data only; no clinical content changed.','Drill count: N of 4 in the last 12 months (AAOMS minimum), with a reminder after 90 days. Optional drill debrief: scenario and room, what each role did, critique, what to improve.','Crash cart: tag items with the 13 OAE drug categories (dantrolene can be N/A). New equipment checklist and team certifications (ACLS, BLS, PALS, DAANCE) with expiry months, last OAE date and AAOMS simulation training; Home flags expired or soon-expiring certifications.','EMS entry note (which door or elevator) in the 911 script and on the wall posters, which also name who meets EMS. Printouts are labeled an office readiness tool informed by AAOMS guidance, not an official AAOMS form.']},
 {v:'3.57.0',d:'Dec 19, 2026',i:['Practice setup in SOS › Readiness: practice name, logo, office phone and 911 address, saved on this device only. An optional link lets a practice tell Dr. Young it uses Compass; nothing is sent automatically.','Team roles for drills (airway, drugs and IV, 911 and door, recorder): shown while a drill runs, saved with each drill, and in the logbook, copy and binder printout.','Print SOS wall posters: one page per SOS card with the practice name and logo, 911 address and call-back number, team and office review status. Card text is unchanged; adult doses show per kg.','Office backup now includes the practice name, logo and team roles. No clinical content changed.']},
 {v:'3.56.0',d:'Dec 19, 2026',i:['Review batch 13 (Dr. Young, Dec 19, 2026): every Spanish, Kriolu and Chinese patient line was back-translated to English (Spanish and Chinese by Google Translate, Kriolu by Gemini) and lines that read back with a different meaning are fixed. No English or instruction changes.','Spanish: next-day numbness no longer reads as drowsiness; maxillary sinus, graft granules, the bone-medicine FAQ, the missing-tooth grid, the medication-hold notice and two FAQ lines reworded.','Chinese: pain instructions say the first 24–48 hours after surgery (could read as before); before-sedation medicines line, missing-tooth grid and option-grid note fixed.','Kriolu: pressure, loose cap and bridge, clinic, first days and months, opposite teeth, alcohol, vaping and other fixes; neck and chest in the 911 lines keep the current word with an alternative in brackets.','Translated pages now say: Machine translation, checked by back-translation. Ask us if anything is unclear.']},
-{v:'3.55.0',d:'Dec 19, 2026',i:['Review batch 12 (Dr. Young, Dec 19, 2026): NSAID wording on the extraction, implant and full-arch handouts, all four languages.','Skip ibuprofen now lists heart failure and liver cirrhosis, matching the Post-op analgesia module (2022 AHA/ACC/HFSA, AASLD 2022); heart failure leaves the ask-us-first line. New line: if you have to skip both ibuprofen and Tylenol, call us for a pain plan.','Daily maximum: ibuprofen 1,600 mg (8 tablets) because we are directing it; the box says 6 tablets unless a doctor directs.','Post-op analgesia, acetaminophen outcome: in cirrhosis, AASLD 2022 prefers 500 mg every 6 h, maximum 2 g/day.','Spanish and Chinese lines checked by Google Translate back-translation; Google Translate has no Kriolu, so the Kriolu lines still need a check.']},
-{v:'3.54.0',d:'Dec 18, 2026',i:['Three new modules from review batch 11 (Dr. Young, Dec 18, 2026), in a new Pediatric group. This completes the content-gap list.','Supernumerary teeth and delayed eruption (AAPD): primary mesiodens usually left; unerupted permanent mesiodens extracted in the mixed dentition once adjacent incisors have two-thirds root development; eruption failure worked up with the orthodontist.','Mucocele and ranula: airway check first; plunging ranula imaged and referred; oral ranula options presented with low-certainty evidence; mucocele excised with associated glands to muscle.','Pediatric odontogenic infection (AAPD): systemic signs → emergency surgery and IV antibiotics; facial swelling without them → same-day source control and antibiotics, or hospital by AAPD triage factors; confined infection → no antibiotics. No doses given.']}];
+{v:'3.55.0',d:'Dec 19, 2026',i:['Review batch 12 (Dr. Young, Dec 19, 2026): NSAID wording on the extraction, implant and full-arch handouts, all four languages.','Skip ibuprofen now lists heart failure and liver cirrhosis, matching the Post-op analgesia module (2022 AHA/ACC/HFSA, AASLD 2022); heart failure leaves the ask-us-first line. New line: if you have to skip both ibuprofen and Tylenol, call us for a pain plan.','Daily maximum: ibuprofen 1,600 mg (8 tablets) because we are directing it; the box says 6 tablets unless a doctor directs.','Post-op analgesia, acetaminophen outcome: in cirrhosis, AASLD 2022 prefers 500 mg every 6 h, maximum 2 g/day.','Spanish and Chinese lines checked by Google Translate back-translation; Google Translate has no Kriolu, so the Kriolu lines still need a check.']}];
 function newHTML(){return CHANGES.map(c=>`<details class="box"${c.v===VER?' open':''}><summary>v${esc(c.v)} <em>${esc(c.d)}</em></summary><div class="inner look"><ul>${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></details>`).join('')+`<p class="caveat">Full history: <a href="https://github.com/gnuoyevets/oms-compass/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md ↗</a></p>`}
 const ACK='omsCompassAck';
 function acked(){try{return localStorage.getItem(ACK)==='1'}catch(e){return false}}
@@ -2518,7 +2525,7 @@ let IDX=null,LIDX=null;
 /* v3.29.2: the search indexes hold no patient data. SOS steps fill in the entered weight, so they are indexed with the weight
    blanked (per-kg wording); otherwise a later search after New patient showed the previous patient's weight-based doses.
    The indexes are therefore static content, built once (idle prebuild after launch, or on first search) and kept in memory only. */
-function idxNoPt(fn){const w=S.wt;S.wt=null;try{return fn()}finally{S.wt=w}}
+function idxNoPt(fn){const w=S.wt,vo=VOL.off;S.wt=null;VOL.off=true;try{return fn()}finally{S.wt=w;VOL.off=vo}}
 /* Keyword index: one entry per line of content (questions, plans, notes, criteria, SOS steps, Ref items, handouts), so a search shows the matching sentence, not only its topic. */
 function lineIdx(){if(LIDX)return LIDX;const strip=t=>String(t).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),L=[];
  const add=(k,id,t,line)=>{const x=strip(line);if(x.length>=3)L.push({k,id,t,line:x,lx:x.toLowerCase()})};
@@ -4342,7 +4349,7 @@ function drills(){const a=jget(DL_KEY,[]);return Array.isArray(a)?a.filter(r=>r&
 function drillArchive(r){if(!r||!r.drill||!r.end)return;const a=drills();if(a.some(x=>x.t0===r.t0))return;const titles=new Set(EMS.map(e=>e.t)),c=[...new Set(r.ev.map(e=>e[1]).filter(x=>/^Opened card: /.test(x)).map(x=>x.slice(13)).filter(x=>titles.has(x)))],c911=r.ev.find(e=>e[1]==='DRILL: 911 call simulated');
  const tm=tmData();a.unshift({t0:r.t0,end:r.end,n:r.ev.length,t911:c911?c911[0]-r.t0:null,c,...(tmAny(tm)?{tm}:{})});a.sort((x,y)=>y.t0-x.t0);LS.set(DL_KEY,JSON.stringify(a.slice(0,60)))}
 function drillSum(r){const titles=new Set(EMS.map(e=>e.t));return{c:r.c.filter(x=>titles.has(x)),t911:typeof r.t911==='number'?mmss(r.t911):'',dur:mmss(r.end-r.t0),n:r.n,tm:r.tm&&typeof r.tm==='object'?tmLine(tmNorm(r.tm)):''}}
-function cart(){const c=jget(CART_KEY,{})||{};return{items:Array.isArray(c.items)?c.items.filter(i=>i&&typeof i.n==='string'&&(!i.x||/^\d{4}-\d{2}$/.test(i.x))).map(i=>({n:i.n,x:i.x||'',...(DC_IDS.includes(i.k)?{k:i.k}:{})})):[],checks:Array.isArray(c.checks)?c.checks.filter(x=>typeof x==='number'):[],na:c.na===true}}
+function cart(){const c=jget(CART_KEY,{})||{};return{items:Array.isArray(c.items)?c.items.filter(i=>i&&typeof i.n==='string'&&(!i.x||/^\d{4}-\d{2}$/.test(i.x))).map(i=>({n:i.n,x:i.x||'',...(DC_IDS.includes(i.k)?{k:i.k}:{}),...(VIAL_IDS.includes(i.v)?{v:i.v}:{})})):[],checks:Array.isArray(c.checks)?c.checks.filter(x=>typeof x==='number'):[],na:c.na===true}}
 function cartSave(c){LS.set(CART_KEY,(c.items.length||c.checks.length||c.na)?JSON.stringify({items:c.items.slice(0,80),checks:c.checks.slice(0,60),...(c.na?{na:true}:{})}):null)}
 function ymNow(off){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+(off||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 /* Status is calendar arithmetic only: before this month = expired; this month or next = due soon. Items without a month are flagged, not passed. */
@@ -4351,13 +4358,14 @@ function rdSummaryCore(){const c=cart(),ex=c.items.filter(i=>expSt(i.x)[0]==='x'
  return[drillFreq(),c.items.length?`Cart: ${ex} expired, ${soon} to check`+(c.checks.length?` · checked ${ymd(c.checks[0])}`:''):'Cart list empty'].join(' · ')}
 function rdHTMLCore(){const d=drills(),c=cart();
  const dl=d.length?`<ul class="rd-list" id="rd-drills">${d.slice(0,12).map(r=>{const s=drillSum(r);return`<li><b>${ymd(r.t0)} ${hm(r.t0)}</b> · ${s.dur} · ${s.n} entries${s.t911?' · 911 at +'+s.t911:''}${s.c.length?`<br><span class="small">Cards: ${esc(s.c.join(', '))}</span>`:''}${s.tm?`<br><span class="small">Team: ${esc(s.tm)}</span>`:''}${dbBlockHTML(r)}</li>`}).join('')}</ul>${d.length>12?`<p class="small">${d.length-12} older drills are in the copy and the printout.</p>`:''}`:'<p class="small" id="rd-drills">No drills yet. Tap <b>Start drill</b> at the top of SOS; when you end it, it is saved here.</p>';
- const it=c.items.map((i,k)=>{const[s,l]=expSt(i.x);return`<li class="rd-item"><div><b>${esc(i.n)}</b><br><span class="rd-st ${s}">${esc(l)}</span>${dcSelHTML(k,i)}</div><button class="rd-del" data-rd="cdel" data-i="${k}" aria-label="Remove ${esc(i.n)}">${S.rdDel===k?'Tap again':'Remove'}</button></li>`}).join('');
+ const it=c.items.map((i,k)=>{const[s,l]=expSt(i.x);return`<li class="rd-item"><div><b>${esc(i.n)}</b><br><span class="rd-st ${s}">${esc(l)}</span>${dcSelHTML(k,i)}${vialSelHTML(k,i)}</div><button class="rd-del" data-rd="cdel" data-i="${k}" aria-label="Remove ${esc(i.n)}">${S.rdDel===k?'Tap again':'Remove'}</button></li>`}).join('');
  return`<details class="rd" id="ready"${S.rdOpen?' open':''}><summary><div>Readiness · drill log and crash cart<span id="rd-sum">${esc(rdSummary())}</span></div></summary><div class="rd-in">
  <h3>Drill logbook</h3><p class="small">AAOMS requires mock drills at least four times a year (2022 office-based anesthesia white paper).</p>${dl}
- <h3>Crash cart and drug expiry</h3><p class="small">Your office’s own list. Compass adds no items, quantities or concentrations; follow your office protocol and your AAOMS office anesthesia evaluation requirements.</p>
+ <h3>Crash cart and drug expiry</h3><p class="small">Your office’s own list. Compass adds no items or quantities; follow your office protocol and your AAOMS office anesthesia evaluation requirements. Link a vial strength and the SOS cards show the volume to draw up from it.</p>
  ${c.items.length?`<ul class="rd-list" id="rd-cart">${it}</ul>`:'<p class="small" id="rd-cart">No items yet.</p>'}
  <div class="rd-add"><input id="rd-name" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Item, as labeled on your cart" aria-label="Cart item"><input id="rd-exp" type="month" aria-label="Expiry month"></div>
  <select id="rd-cat" class="rd-cat" aria-label="Drug category for the new item (optional)"><option value="">Drug category (optional)</option>${DRUG_CATS.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select>
+ <select id="rd-vial" class="rd-cat" aria-label="Vial strength for the new item (optional)"><option value="">Vial strength (optional)</option>${vialOpts('')}</select>
  <div class="sr-row"><button class="sr-btn" data-rd="cadd">Add item</button><button class="sr-btn" data-rd="ccheck">Cart checked today</button></div>
  ${dcSumHTML(c)}<p class="small" id="rd-checks">${c.checks.length?`Last checked ${ymd(c.checks[0])} ${hm(c.checks[0])} · ${c.checks.length} check${c.checks.length===1?'':'s'} logged`:'No cart checks logged yet.'}</p>
  <h3>For the binder</h3><div class="sr-row"><button class="sr-btn pri" data-rd="print">Print or save PDF</button><button class="sr-btn" data-rd="copy">Copy as text</button></div>
@@ -4365,14 +4373,14 @@ function rdHTMLCore(){const d=drills(),c=cart();
  <div class="sr-row"><button class="sr-btn" data-rd="dclear">${S.rdClr?'Tap again to erase drills':'Clear drill log'}</button><button class="sr-btn" data-rd="cclear">${S.rdCclr?'Tap again to erase cart':'Clear cart list'}</button></div>
  <p class="small">Saved on this device only, until cleared. Times come from this phone’s clock. No names or patient details.</p></div></details>`}
 function rdTextCore(){const d=drills(),c=cart();
- return[`${prName()?prName()+' · ':''}OMS Compass v${VER} · Readiness record · printed ${ymd(Date.now())} · no patient identifiers`,'','DRILL LOGBOOK',drillFreq(),...(d.length?d.map(r=>{const s=drillSum(r);return`${ymd(r.t0)} ${hm(r.t0)} · ${s.dur} · ${s.n} entries${s.t911?' · 911 at +'+s.t911:''}${s.c.length?' · cards: '+s.c.join(', '):''}${s.tm?' · team: '+s.tm:''}${r.db?' · debrief: '+dbLines(r.db).join('; '):''}`}):['No drills logged']),'','CRASH CART (office list)',...(c.items.length?c.items.map(i=>`${i.n} · ${expSt(i.x)[1]}`):['No items entered']),'','CART CHECKS',...(c.checks.length?c.checks.map(t=>ymd(t)+' '+hm(t)):['None logged']),'',"Times are from this device's clock."].join('\n')}
+ return[`${prName()?prName()+' · ':''}OMS Compass v${VER} · Readiness record · printed ${ymd(Date.now())} · no patient identifiers`,'','DRILL LOGBOOK',drillFreq(),...(d.length?d.map(r=>{const s=drillSum(r);return`${ymd(r.t0)} ${hm(r.t0)} · ${s.dur} · ${s.n} entries${s.t911?' · 911 at +'+s.t911:''}${s.c.length?' · cards: '+s.c.join(', '):''}${s.tm?' · team: '+s.tm:''}${r.db?' · debrief: '+dbLines(r.db).join('; '):''}`}):['No drills logged']),'','CRASH CART (office list)',...(c.items.length?c.items.map(i=>`${i.n} · ${expSt(i.x)[1]}${i.v?' · strength: '+VIALS[i.v].l:''}`):['No items entered']),'','CART CHECKS',...(c.checks.length?c.checks.map(t=>ymd(t)+' '+hm(t)):['None logged']),'',"Times are from this device's clock."].join('\n')}
 function rdPrintHTMLCore(){const d=drills(),c=cart();
- return`${prHeadHTML()}<h2>Readiness record</h2><p>OMS Compass v${esc(VER)} · printed ${ymd(Date.now())} · no patient identifiers</p><h3>Drill logbook</h3><p>${esc(drillFreq())}</p>${d.length?`<table><tr><th>Date</th><th>Duration</th><th>Entries</th><th>911</th><th>Cards opened</th><th>Team</th><th>Debrief / initials</th></tr>${d.map(r=>{const s=drillSum(r);return`<tr><td>${ymd(r.t0)} ${hm(r.t0)}</td><td>${s.dur}</td><td>${s.n}</td><td>${s.t911?'+'+s.t911:''}</td><td>${esc(s.c.join(', '))}</td><td>${esc(s.tm)}</td><td>${r.db?esc(dbLines(r.db).join('; ')):''}</td></tr>`}).join('')}</table>`:'<p>No drills logged.</p>'}<h3>Crash cart (office list)</h3>${c.items.length?`<table><tr><th>Item</th><th>Status</th></tr>${c.items.map(i=>`<tr><td>${esc(i.n)}</td><td>${esc(expSt(i.x)[1])}</td></tr>`).join('')}</table>`:'<p>No items entered.</p>'}<h3>Cart checks</h3><p>${c.checks.length?c.checks.map(t=>ymd(t)+' '+hm(t)).join(' · '):'None logged.'}</p><p>Times are from this device's clock.</p>`}
-function rdRenderCore(){const el=document.getElementById('ready');if(!el)return;S.rdOpen=!!el.open;const keep=['rd-name','rd-exp','rd-cat','ct-name','ct-type','ct-exp','db-sc','db-loc','db-a','db-d','db-c','db-r','db-cr','db-im'].map(id=>[id,(document.getElementById(id)||{}).value]);el.outerHTML=rdHTML();keep.forEach(([id,v])=>{const i=document.getElementById(id);if(i&&v)i.value=v})}
-function rdAdd(){const i=document.getElementById('rd-name'),x=document.getElementById('rd-exp');const n=(i&&i.value||'').trim().slice(0,60);if(!n){i&&i.focus();return false}const v=x&&/^\d{4}-\d{2}$/.test(x.value)?x.value:'';const kc=document.getElementById('rd-cat'),kv=kc&&DC_IDS.includes(kc.value)?kc.value:'';if(kc)kc.value='';const c=cart();c.items.push({n,x:v,...(kv?{k:kv}:{})});c.items.sort((a,b)=>(a.x||'0000')<(b.x||'0000')?-1:(a.x||'0000')>(b.x||'0000')?1:0);cartSave(c);i.value='';if(x)x.value='';return true}
+ return`${prHeadHTML()}<h2>Readiness record</h2><p>OMS Compass v${esc(VER)} · printed ${ymd(Date.now())} · no patient identifiers</p><h3>Drill logbook</h3><p>${esc(drillFreq())}</p>${d.length?`<table><tr><th>Date</th><th>Duration</th><th>Entries</th><th>911</th><th>Cards opened</th><th>Team</th><th>Debrief / initials</th></tr>${d.map(r=>{const s=drillSum(r);return`<tr><td>${ymd(r.t0)} ${hm(r.t0)}</td><td>${s.dur}</td><td>${s.n}</td><td>${s.t911?'+'+s.t911:''}</td><td>${esc(s.c.join(', '))}</td><td>${esc(s.tm)}</td><td>${r.db?esc(dbLines(r.db).join('; ')):''}</td></tr>`}).join('')}</table>`:'<p>No drills logged.</p>'}<h3>Crash cart (office list)</h3>${c.items.length?`<table><tr><th>Item</th><th>Status</th></tr>${c.items.map(i=>`<tr><td>${esc(i.n)}${i.v?'<br><small>'+esc(VIALS[i.v].l)+'</small>':''}</td><td>${esc(expSt(i.x)[1])}</td></tr>`).join('')}</table>`:'<p>No items entered.</p>'}<h3>Cart checks</h3><p>${c.checks.length?c.checks.map(t=>ymd(t)+' '+hm(t)).join(' · '):'None logged.'}</p><p>Times are from this device's clock.</p>`}
+function rdRenderCore(){const el=document.getElementById('ready');if(!el)return;S.rdOpen=!!el.open;const keep=['rd-name','rd-exp','rd-cat','rd-vial','ct-name','ct-type','ct-exp','db-sc','db-loc','db-a','db-d','db-c','db-r','db-cr','db-im'].map(id=>[id,(document.getElementById(id)||{}).value]);el.outerHTML=rdHTML();keep.forEach(([id,v])=>{const i=document.getElementById(id);if(i&&v)i.value=v})}
+function rdAdd(){const i=document.getElementById('rd-name'),x=document.getElementById('rd-exp');const n=(i&&i.value||'').trim().slice(0,60);if(!n){i&&i.focus();return false}const v=x&&/^\d{4}-\d{2}$/.test(x.value)?x.value:'';const kc=document.getElementById('rd-cat'),kv=kc&&DC_IDS.includes(kc.value)?kc.value:'';if(kc)kc.value='';const vc=document.getElementById('rd-vial'),vv=vc&&VIAL_IDS.includes(vc.value)?vc.value:'';if(vc)vc.value='';const c=cart();c.items.push({n,x:v,...(kv?{k:kv}:{}),...(vv?{v:vv}:{})});c.items.sort((a,b)=>(a.x||'0000')<(b.x||'0000')?-1:(a.x||'0000')>(b.x||'0000')?1:0);cartSave(c);i.value='';if(x)x.value='';return true}
 function emHTML(){return sosRunHTML()+emHTMLCore()+rdHTML()}
 function srRender(){const r=sosRun();if(r&&r.drill&&r.end)drillArchive(r);srRenderCore();rdRender()}
-document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-rd]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-rd');
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-rd]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-rd'),vb=cart().items.map(i=>i.v||'').join();
  if(k!=='cdel')S.rdDel=null;if(k!=='dclear')S.rdClr=false;if(k!=='cclear')S.rdCclr=false;
  if(k==='cadd')rdAdd();
  else if(k==='dna'){const c=cart();c.na=!c.na;cartSave(c)}
@@ -4382,8 +4390,9 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  else if(k==='cclear'){if(!S.rdCclr)S.rdCclr=true;else{LS.set(CART_KEY,null);S.rdCclr=false}}
  else if(k==='copy'){const txt=rdText();const ok=()=>{b.textContent='Copied'};const fail=()=>{let x=document.getElementById('rd-copybox');if(!x){x=document.createElement('textarea');x.id='rd-copybox';x.className='copybox';x.setAttribute('aria-label','Readiness record');b.closest('.rd-in').appendChild(x)}x.value=txt;x.focus();x.select()};try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(x){fail()}return}
  else if(k==='print'){let p=document.getElementById('rd-print');if(!p){p=document.createElement('div');p.id='rd-print';document.body.appendChild(p)}p.innerHTML=rdPrintHTML();document.body.classList.add('rd-printing');const done=()=>{document.body.classList.remove('rd-printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);try{window.print()}catch(x){}setTimeout(done,1000);return}
- rdRender()},true);
-document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&(t.id==='rd-name'||t.id==='rd-exp')){e.preventDefault();if(rdAdd()){rdRender();const i=document.getElementById('rd-name');i&&i.focus()}}},true);
+ /* A linked vial added or removed changes the card volumes above: redraw the whole SOS screen. */
+ if(cart().items.map(i=>i.v||'').join()!==vb)rebody();else rdRender()},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&(t.id==='rd-name'||t.id==='rd-exp')){e.preventDefault();const vv=(document.getElementById('rd-vial')||{}).value;if(rdAdd()){if(vv)rebody();else rdRender();const i=document.getElementById('rd-name');i&&i.focus()}}},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='ready')S.rdOpen=!!d.open},true);
 /* ===== v3.33.0 (roadmap phase 1; merge approved by Steven Dec 10, 2026): yearly "protocol reviewed by" sign-off for each SOS card =====
    Saved on this device: for each SOS card, the date it was last reviewed and the reviewer's name or role as typed. No patient data.
@@ -4392,9 +4401,9 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='ready')S.r
 const RV_KEY='oms_compass_sos_review';
 /* Card fingerprint: the card's title, summary, sources, step source and step text as shown with no weight entered (adult and pediatric), independent of the patient's weight.
    Any edit to a card's protocol in a later release changes it, so that card's review no longer counts. */
-function rvHash(e){const p=PEDS[e.id],had='wt' in S,w=S.wt;let r1='',r2='';delete S.wt;
+function rvHash(e){const p=PEDS[e.id],had='wt' in S,w=S.wt,vo=VOL.off;let r1='',r2='';delete S.wt;VOL.off=true;
  /* Render the steps with no weight entered (per-kg wording), so a change to a shared dose helper also counts as a change to the card. */
- try{r1=e.steps().join('\u0002');if(p&&typeof p!=='string')r2=p.steps().join('\u0002')}catch(x){r1+='!'}finally{if(had)S.wt=w}
+ try{r1=e.steps().join('\u0002');if(p&&typeof p!=='string')r2=p.steps().join('\u0002')}catch(x){r1+='!'}finally{if(had)S.wt=w;VOL.off=vo}
  const t=[e.t,e.s,JSON.stringify(e.src),String(e.steps),r1,p==null?'':typeof p==='string'?p:String(p.steps)+r2+JSON.stringify(p.src)].join('\u0001');let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
 function rvData(){const v=jget(RV_KEY,{})||{},ids=new Set(EMS.map(e=>e.id)),r={};const src=v&&typeof v.r==='object'&&v.r?v.r:{};
  for(const k of Object.keys(src)){const x=src[k];if(ids.has(k)&&x&&typeof x.d==='number'&&typeof x.by==='string')r[k]={d:x.d,by:x.by.slice(0,40),h:typeof x.h==='string'?x.h:''}}
@@ -4599,7 +4608,7 @@ function bkParse(text){const bad=m=>({err:m});if(typeof text!=='string'||!text.t
  const D=o.data;if(!only(D,['drills','cart','sosReview','contentReview','office','practice','team','equip','certs']))return bad('The file has fields a Compass backup never has. Nothing was restored.');
  const num=x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<4102444800000,str=(x,n)=>typeof x==='string'&&x.length<=n,tmOk=t=>only(t,TM_ROLES.map(([k])=>k))&&Object.values(t).every(x=>str(x,40));
  const dr=D.drills||[];if(!Array.isArray(dr)||dr.length>200||!dr.every(r=>only(r,['t0','end','n','t911','c','tm','db'])&&(r.tm==null||tmOk(r.tm))&&(r.db==null||dbOk(r.db))&&num(r.t0)&&num(r.end)&&r.end>=r.t0&&Number.isInteger(r.n)&&r.n>=0&&r.n<=1000&&(r.t911==null||num(r.t911))&&Array.isArray(r.c)&&r.c.length<=40&&r.c.every(x=>EMS.some(e=>e.t===x))))return bad('The drill logbook in the file is not in Compass format. Nothing was restored.');
- const ca=D.cart||{items:[],checks:[]};if(!only(ca,['items','checks','na'])||(ca.na!=null&&typeof ca.na!=='boolean')||!Array.isArray(ca.items||[])||!Array.isArray(ca.checks||[])||(ca.items||[]).length>200||(ca.checks||[]).length>200||!(ca.items||[]).every(i=>only(i,['n','x','k'])&&(i.k==null||DC_IDS.includes(i.k))&&str(i.n,60)&&i.n.trim()&&(!i.x||/^\d{4}-\d{2}$/.test(i.x)))||!(ca.checks||[]).every(num))return bad('The crash-cart list in the file is not in Compass format. Nothing was restored.');
+ const ca=D.cart||{items:[],checks:[]};if(!only(ca,['items','checks','na'])||(ca.na!=null&&typeof ca.na!=='boolean')||!Array.isArray(ca.items||[])||!Array.isArray(ca.checks||[])||(ca.items||[]).length>200||(ca.checks||[]).length>200||!(ca.items||[]).every(i=>only(i,['n','x','k','v'])&&(i.k==null||DC_IDS.includes(i.k))&&(i.v==null||VIAL_IDS.includes(i.v))&&str(i.n,60)&&i.n.trim()&&(!i.x||/^\d{4}-\d{2}$/.test(i.x)))||!(ca.checks||[]).every(num))return bad('The crash-cart list in the file is not in Compass format. Nothing was restored.');
  const rv=D.sosReview||{by:'',r:{}};if(!only(rv,['by','r'])||!str(rv.by||'',40)||!only(rv.r||{},EMS.map(e=>e.id))||!Object.values(rv.r||{}).every(x=>only(x,['d','by','h'])&&num(x.d)&&str(x.by,40)&&str(x.h||'',20)))return bad('The SOS reviews in the file are not in Compass format. Nothing was restored.');
  const cr=D.contentReview||{by:'',r:{}};if(!only(cr,['by','r'])||!str(cr.by||'',40)||!cr.r||typeof cr.r!=='object'||Object.keys(cr.r).length>2000||!Object.entries(cr.r).every(([k,x])=>k.length<=80&&only(x,['s','d','by','h','n'])&&(x.s==='ok'||x.s==='edit')&&num(x.d)&&str(x.by,40)&&str(x.h||'',20)&&str(x.n||'',240)))return bad('The review decisions in the file are not in Compass format. Nothing was restored.');
  const of=D.office||{};if(!only(of,['phone','site','addr','ems'])||!only(of.ems||{},BK_SITES)||!Object.values(of.ems||{}).every(a=>str(a,80)&&a.trim())||!str(of.phone||'',20)||(of.phone&&!/^\d{10}$/.test(of.phone))||!['','young','bayside','own'].includes(of.site||'')||!only(of.addr||{},BK_SITES)||!Object.values(of.addr||{}).every(a=>str(a,160)))return bad('The office details in the file are not in Compass format. Nothing was restored.');
@@ -4618,12 +4627,12 @@ function bkPlan(d){const cur=bkCollect(),have=new Set(cur.drills.map(r=>r.t0)),k
   phone:!cur.office.phone&&!!d.office.phone,addr:Object.keys(d.office.addr).filter(k=>!cur.office.addr[k]).length,
   pname:!cur.practice.n&&!!d.practice.n,logo:!cur.practice.logo&&!!d.practice.logo,team:!tmAny(cur.team)&&tmAny(d.team),
   equip:Object.keys(d.equip.s).filter(k=>!cur.equip.s[k]).length+d.equip.checks.filter(t=>!cur.equip.checks.includes(t)).length,
-  cats:d.cart.items.filter(i=>i.k&&cur.cart.items.some(x=>key(x)===key(i)&&!x.k)).length,
+  cats:d.cart.items.filter(i=>i.k&&cur.cart.items.some(x=>key(x)===key(i)&&!x.k)).length,vials:d.cart.items.filter(i=>i.v&&cur.cart.items.some(x=>key(x)===key(i)&&!x.v)).length,
   certs:d.certs.p.filter(x=>!cur.certs.p.some(y=>ctKey(y)===ctKey(x))).length,ems:Object.keys(d.office.ems).filter(k=>!cur.office.ems[k]).length,
   dbs:d.drills.filter(r=>r.db&&cur.drills.some(x=>x.t0===r.t0&&!x.db)).length,na:!cur.cart.na&&d.cart.na,oae:(!cur.certs.oae&&!!d.certs.oae)||(!cur.certs.sim&&!!d.certs.sim)}}
 function bkApply(d){const cur=bkCollect();
  const dl=[...cur.drills];d.drills.forEach(r=>{const h=dl.find(x=>x.t0===r.t0);if(!h)dl.push(r);else if(!h.db&&r.db)h.db=r.db});dl.sort((a,b)=>b.t0-a.t0);LS.set(DL_KEY,dl.length?JSON.stringify(dl.slice(0,60)):null);
- const key=i=>i.n.trim().toLowerCase()+'|'+(i.x||''),c=cur.cart;d.cart.items.forEach(i=>{const h=c.items.find(x=>key(x)===key(i));if(h&&!h.k&&i.k)h.k=i.k;if(!h)c.items.push({n:i.n.trim().slice(0,60),x:i.x||'',...(i.k?{k:i.k}:{})})});if(!c.na&&d.cart.na)c.na=true;
+ const key=i=>i.n.trim().toLowerCase()+'|'+(i.x||''),c=cur.cart;d.cart.items.forEach(i=>{const h=c.items.find(x=>key(x)===key(i));if(h&&!h.k&&i.k)h.k=i.k;if(h&&!h.v&&i.v)h.v=i.v;if(!h)c.items.push({n:i.n.trim().slice(0,60),x:i.x||'',...(i.k?{k:i.k}:{}),...(i.v?{v:i.v}:{})})});if(!c.na&&d.cart.na)c.na=true;
  c.items.sort((a,b)=>(a.x||'0000')<(b.x||'0000')?-1:(a.x||'0000')>(b.x||'0000')?1:0);c.checks=[...new Set([...c.checks,...d.cart.checks])].sort((a,b)=>b-a);cartSave(c);
  const mrg=(a,b)=>{const r={...a.r};Object.entries(b.r).forEach(([k,x])=>{if(!r[k]||r[k].d<x.d)r[k]=x});return{by:a.by||b.by,r}};
  rvSave(mrg(cur.sosReview,d.sosReview));rqSave(mrg(cur.contentReview,d.contentReview));
@@ -4638,7 +4647,7 @@ function bkHTML(){const p=S.bkPend;
  <div class="sr-row"><button class="sr-btn" data-bk="save">Save backup file</button><label class="sr-btn bk-pick" for="bk-file">Restore from file</label></div>
  <p class="small" id="bk-msg" role="status">${S.bkMsg?esc(S.bkMsg):''}</p>
  ${p?`<div class="cw-card" id="bk-preview"><b>Restore from a backup made ${esc(p.made||'on an unknown date')}${p.ver?' (Compass v'+esc(p.ver)+')':''}</b><p class="small">Adds to this device; nothing here is erased. ${esc(bkPlanText(bkPlan(p.d)))}</p><div class="sr-row"><button class="sr-btn pri" data-bk="apply">Restore these records</button><button class="sr-btn" data-bk="cancel">Cancel</button></div></div>`:''}`}
-function bkPlanText(x){const a=[];if(x.drills)a.push(x.drills+' drill'+(x.drills===1?'':'s'));if(x.items)a.push(x.items+' cart item'+(x.items===1?'':'s'));if(x.checks)a.push(x.checks+' cart check'+(x.checks===1?'':'s'));if(x.rv)a.push(x.rv+' SOS review'+(x.rv===1?'':'s'));if(x.rq)a.push(x.rq+' review decision'+(x.rq===1?'':'s'));if(x.phone)a.push('the office phone');if(x.addr)a.push(x.addr+' office address'+(x.addr===1?'':'es'));if(x.pname)a.push('the practice name');if(x.logo)a.push('the practice logo');if(x.team)a.push('the drill team roles');if(x.equip)a.push(x.equip+' equipment entr'+(x.equip===1?'y':'ies'));if(x.cats)a.push(x.cats+' drug categor'+(x.cats===1?'y':'ies'));if(x.certs)a.push(x.certs+' certification'+(x.certs===1?'':'s'));if(x.ems)a.push(x.ems+' EMS entr'+(x.ems===1?'y':'ies'));if(x.dbs)a.push(x.dbs+' drill debrief'+(x.dbs===1?'':'s'));if(x.na)a.push('the dantrolene N/A mark');if(x.oae)a.push('the OAE or simulation-training date');
+function bkPlanText(x){const a=[];if(x.drills)a.push(x.drills+' drill'+(x.drills===1?'':'s'));if(x.items)a.push(x.items+' cart item'+(x.items===1?'':'s'));if(x.checks)a.push(x.checks+' cart check'+(x.checks===1?'':'s'));if(x.rv)a.push(x.rv+' SOS review'+(x.rv===1?'':'s'));if(x.rq)a.push(x.rq+' review decision'+(x.rq===1?'':'s'));if(x.phone)a.push('the office phone');if(x.addr)a.push(x.addr+' office address'+(x.addr===1?'':'es'));if(x.pname)a.push('the practice name');if(x.logo)a.push('the practice logo');if(x.team)a.push('the drill team roles');if(x.equip)a.push(x.equip+' equipment entr'+(x.equip===1?'y':'ies'));if(x.cats)a.push(x.cats+' drug categor'+(x.cats===1?'y':'ies'));if(x.vials)a.push(x.vials+' vial strength'+(x.vials===1?'':'s'));if(x.certs)a.push(x.certs+' certification'+(x.certs===1?'':'s'));if(x.ems)a.push(x.ems+' EMS entr'+(x.ems===1?'y':'ies'));if(x.dbs)a.push(x.dbs+' drill debrief'+(x.dbs===1?'':'s'));if(x.na)a.push('the dantrolene N/A mark');if(x.oae)a.push('the OAE or simulation-training date');
  return a.length?'New from the file: '+a.join(', ')+'.':'Everything in the file is already on this device.'}
 function bkSave(){const f=bkFile(),phi=bkScreen(f.data);if(phi){S.bkMsg=`Not saved: ${phi}. Edit or remove it first; backups hold office records only.`;return}
  const txt=JSON.stringify(f,null,1),name=`oms-compass-office-backup-${f.made}.json`;
@@ -4726,14 +4735,14 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
 /* Wall posters: each SOS card's adult steps exactly as the app shows them with no weight entered. */
 function pstHTML(){const n=prName(),p=prData(),t=tmData(),rv=rvData().r,a=sosAddr(),ph=sosPhone(),w=S.wt,pf=S.pf;let cards;
  /* Patient-independent adult context: no weight and no profile (age), so sosKid() is false on every card. */
- S.wt=null;S.pf={};try{cards=EMS.map(e=>({e,st:e.steps()}))}finally{S.wt=w;S.pf=pf}
+ S.wt=null;S.pf={};VOL.poster=true;try{cards=EMS.map(e=>{const r=stepsVol(()=>e.steps());return{e,st:r.st,hit:r.hit}})}finally{S.wt=w;S.pf=pf;VOL.poster=false}
  const head=`<header>${p.logo?`<img src="${p.logo}" alt="">`:''}<div><b>${esc(n||'Practice name: add it in Readiness')}</b><br>Emergency card · adult</div></header>`;
- return cards.map(({e,st})=>`<section class="pst">${head}<h1>${esc(e.t)}</h1><p>${esc(e.s)}</p>
+ return cards.map(({e,st,hit})=>`<section class="pst">${head}<h1>${esc(e.t)}</h1><p>${esc(e.s)}</p>
  <p class="pst-box"><b>Any emergency:</b> call for help, stop the procedure, 100% O₂, monitors on. Call 911 early.</p>
  <ol>${st.map(x=>`<li>${x}</li>`).join('')}</ol>
  <p class="pst-box"><b>911:</b> “Medical emergency at an oral surgery office.” Address: <b>${a?esc(a):'____________________'}</b> · Call-back: <b>${ph?esc(ph):'____________'}</b>${emsEntry()?` · EMS entry: <b>${esc(emsEntry())}</b>`:''}${t.c?` · Meets EMS: <b>${esc(t.c)}</b>`:''}</p>
  ${tmAny(t)?`<p class="pst-box"><b>Team:</b> ${esc(tmLine(t))}</p>`:''}
- <footer>${esc(rvSt(rv[e.id],0,e)[1])}. Adult doses shown per kg; for a child use the pediatric card in the app. Confirm against your crash-cart concentrations. Every dose is checked against a guideline or FDA label; items tagged verify are not. Sources: ${esc(e.src.map(k=>(SRC[k]||{}).n||k).join('; '))}. OMS Compass v${esc(VER)} · printed ${ymd(Date.now())}</footer></section>`).join('')}
+ <footer>${esc(rvSt(rv[e.id],0,e)[1])}. Adult doses shown per kg; for a child use the pediatric card in the app. Confirm against your crash-cart concentrations.${hit?' Volumes use the strengths on your cart list on the print date; reprint if your cart stock changes.':''} Every dose is checked against a guideline or FDA label; items tagged verify are not. Sources: ${esc(e.src.map(k=>(SRC[k]||{}).n||k).join('; '))}. OMS Compass v${esc(VER)} · printed ${ymd(Date.now())}</footer></section>`).join('')}
 /* ===== v3.58.0 (review batch 14, approved by Steven Dec 19, 2026; merge pending his review): readiness mapped to the AAOMS Office Anesthesia Evaluation =====
    Sources: AAOMS Office Anesthesia Evaluation Manual, 10th ed., sample inspection form (pp. 8–10); AAOMS white paper "Office-based Anesthesia
    Provided by the Oral and Maxillofacial Surgeon" (2022). Wording is paraphrased and cited, never copied as a form.
@@ -4829,6 +4838,97 @@ function oaeText(){const c=cart(),e=eqData(),ct=ctData();
  return['DRUG CATEGORIES (AAOMS inspection form, section D)',...dcCover(c).map(x=>`${x.l}: ${x.items.length?x.items.join(', '):x.na?'N/A, no triggering agents used':'no item tagged'}`),'',
   'EQUIPMENT CHECKLIST (AAOMS inspection form, section C)',eqSum(e),...EQUIP.flatMap(([g,items])=>items.map(([id,l])=>`${g} · ${l}: ${EQ_LBL[e.s[id]||'']}`)),'',
   'TEAM CERTIFICATIONS',...(ct.p.length?ct.p.map(x=>`${x.n} · ${x.t} · ${ctSt(x.x)[1]}`):['None entered']),`Last office anesthesia evaluation: ${ct.oae?ct.oae+' · '+ctSt(oaeDue(ct.oae),0,'next due')[1]:'not recorded'}`,`AAOMS simulation training: ${ct.sim?'completed '+ct.sim:'not recorded'}`]}
+/* ===== v3.59.0 (review batch 15, approved by Steven Dec 20, 2026; merge pending his review): crash-cart vial strengths shown as mL on the SOS cards =====
+   The office links a cart item to one strength from VIALS (FDA label strengths, DailyMed, Dec 20, 2026). Nobody types a concentration.
+   A step then adds "(= X mL of your Y)". No linked vial for that drug: the step is unchanged. Doses (mg) never change here.
+   Rules (all approved): epinephrine by route (IM 1 mg/mL, IV/IO 0.1 mg/mL); midazolam IM/intranasal 5 mg/mL only; atropine 0.05 mg/mL
+   pediatric only and 1 mg/mL never on pediatric steps; two strengths fit one step: no volume; must-dilute concentrates give mL of the
+   diluted solution only; IM over 3 mL (adult) or 2 mL (child): split sites. Volumes are left out of the protocol-review fingerprint. */
+const VIALS={
+ epi1:{d:'epi',l:'Epinephrine 1 mg/mL (vial or ampule)',c:1,s:'1 mg/mL'},
+ epi01:{d:'epi',l:'Epinephrine 0.1 mg/mL (10 mL syringe)',c:0.1,s:'0.1 mg/mL'},
+ atr01:{d:'atro',l:'Atropine 0.1 mg/mL (syringe)',c:0.1,s:'0.1 mg/mL'},
+ atr04:{d:'atro',l:'Atropine 0.4 mg/mL',c:0.4,s:'0.4 mg/mL'},
+ atr1:{d:'atro',l:'Atropine 1 mg/mL',c:1,s:'1 mg/mL'},
+ atr005:{d:'atro',l:'Atropine 0.05 mg/mL (5 mL syringe, 0.25 mg; pediatric)',c:0.05,s:'0.05 mg/mL'},
+ nlx04:{d:'nalox',l:'Naloxone 0.4 mg/mL',c:0.4,s:'0.4 mg/mL'},
+ nlx1:{d:'nalox',l:'Naloxone 1 mg/mL (2 mg/2 mL syringe)',c:1,s:'1 mg/mL'},
+ flm01:{d:'fluma',l:'Flumazenil 0.1 mg/mL',c:0.1,s:'0.1 mg/mL'},
+ mdz1:{d:'mdz',l:'Midazolam 1 mg/mL',c:1,s:'1 mg/mL'},
+ mdz5:{d:'mdz',l:'Midazolam 5 mg/mL',c:5,s:'5 mg/mL'},
+ lzp2:{d:'lzp',l:'Lorazepam 2 mg/mL',c:2,s:'2 mg/mL'},
+ lzp4:{d:'lzp',l:'Lorazepam 4 mg/mL',c:4,s:'4 mg/mL'},
+ dzp5:{d:'dzp',l:'Diazepam 5 mg/mL',c:5,s:'5 mg/mL'},
+ sux20:{d:'sux',l:'Succinylcholine 20 mg/mL',c:20,s:'20 mg/mL'},
+ prp10:{d:'prop',l:'Propofol 10 mg/mL',c:10,s:'10 mg/mL'},
+ amd50:{d:'amio',l:'Amiodarone 50 mg/mL (150 mg/3 mL)',c:50,s:'50 mg/mL'},
+ ldc20:{d:'lido',l:'Lidocaine 2% cardiac IV syringe (100 mg/5 mL, preservative-free)',c:20,s:'20 mg/mL'},
+ ldc10:{d:'lido',l:'Lidocaine 1% cardiac IV syringe (50 mg/5 mL, preservative-free)',c:10,s:'10 mg/mL'},
+ adn3:{d:'aden',l:'Adenosine 3 mg/mL',c:3,s:'3 mg/mL'},
+ glk1:{d:'gluc',l:'Glucagon emergency kit (1 mg/mL after mixing)',c:1,s:'1 mg/mL',mix:1,per:1,pu:'kit'},
+ hc50:{d:'hc',l:'Solu-Cortef 100 mg Act-O-Vial (50 mg/mL after mixing)',c:50,s:'50 mg/mL',mix:1},
+ hc125:{d:'hc',l:'Solu-Cortef 250, 500 or 1,000 mg Act-O-Vial (125 mg/mL after mixing)',c:125,s:'125 mg/mL',mix:1},
+ dex4:{d:'dex',l:'Dexamethasone 4 mg/mL',c:4,s:'4 mg/mL'},
+ dex10:{d:'dex',l:'Dexamethasone 10 mg/mL',c:10,s:'10 mg/mL'},
+ dntd:{d:'dant',l:'Dantrium or Revonto 20 mg vial (+ 60 mL water)',c:20/60,s:'Dantrium or Revonto'},
+ ryx:{d:'dant',l:'Ryanodex 250 mg vial (+ 5 mL water = 50 mg/mL)',c:50,s:'Ryanodex 50 mg/mL'},
+ eph5:{d:'eph',l:'Ephedrine 5 mg/mL ready to use',c:5,s:'5 mg/mL ready-to-use',rtu:1},
+ eph50:{d:'eph',l:'Ephedrine 50 mg/mL (must be diluted)',c:5,s:'50 mg/mL, diluted to 5 mg/mL',dil:1},
+ phn100:{d:'phen',l:'Phenylephrine 100 mcg/mL ready to use',c:100,s:'100 mcg/mL ready-to-use',rtu:1},
+ phn10:{d:'phen',l:'Phenylephrine 10 mg/mL (must be diluted)',c:100,s:'10 mg/mL, diluted to 100 mcg/mL',dil:1}};
+const VIAL_IDS=Object.keys(VIALS);
+/* Route gates. */
+const EPI_IM={only:['epi1'],miss:'No 1 mg/mL epinephrine on your cart list',im:1},EPI_IV={only:['epi01'],miss:'No 0.1 mg/mL syringe on your cart list'},
+ MDZ_IM={only:['mdz5'],miss:'No 5 mg/mL midazolam on your cart list',im:1},MDZ_IN={only:['mdz5'],miss:'No 5 mg/mL midazolam on your cart list',nasal:1};
+const VOL={off:false,poster:false,hit:0};
+/* "1 mL", never "1.0 mL"; leading zero kept. Under 1 mL to 0.01, 1–10 mL to 0.1, over 10 mL whole. */
+function mlFmt(v){const k=v<1?100:v<=10?10:1;return String(Math.round(v*k)/k)}
+function mlKg(v){return String(Number(v.toPrecision(3)))}
+/* Same rounding as D()/DR(): dec -1 = one decimal under 10, whole above. */
+function dRound(v,dec){if(dec===-1)dec=v<10?1:0;const k=10**dec;return Math.round(v*k)/k}
+function vialFor(d,o){const c=cart(),its=c.items.filter(i=>VIAL_IDS.includes(i.v)&&VIALS[i.v].d===d);if(!its.length)return{none:1};
+ const kid=sosKid();let ok=its.filter(i=>(!o.only||o.only.includes(i.v))&&!(i.v==='atr005'&&!kid)&&!(i.v==='atr1'&&kid));
+ if(!ok.length)return{miss:o.miss||(d==='atro'&&kid?'Use the 0.1 mg/mL syringe':'No matching strength on your cart list')};
+ const ids=[...new Set(ok.map(i=>i.v))];if(ids.length>1)return{two:1};
+ const it=ok.find(i=>!i.x||expSt(i.x)[0]!=='x')||ok[0];return{v:VIALS[ids[0]],it}}
+/* lo/hi are the volumes as displayed (rounded), so the notes always match the printed mL. */
+function volTail(r,lo,hi,o){const v=r.v,a=[],kid=sosKid();if(v.mix)a.push('after mixing');if(v.rtu)a.push('do not dilute');
+ if(o.tail)a.push(o.tail);if(r.it&&r.it.x&&expSt(r.it.x)[0]==='x')a.push('listed as expired, '+r.it.x);
+ if(lo!=null&&lo<1)a.push('use a 1 mL syringe');if(hi!=null&&(o.im||o.imAlso)&&hi>(kid?2:3))a.push(o.imAlso?'if IM, split between two sites':'large volume: split between two sites');
+ if(o.nasal)a.push('split between nostrils');if(o.per&&v.per)a.push(o.per);return a.length?'; '+a.join('; '):''}
+function volMsg(r){return r.two?' <span class="vol">(Two strengths on your cart list: check the vial label.)</span>':r.miss?` <span class="vol">(${esc(r.miss)}; no volume shown.)</span>`:''}
+/* Fixed dose in the drug's unit (mg; phenylephrine in mcg). */
+function V(d,mg,o){o=o||{};if(VOL.off||mg==null)return'';const r=vialFor(d,o);if(r.none)return'';if(!r.v){VOL.hit++;return volMsg(r)}
+ const ml=+mlFmt(mg/r.v.c);if(!ml)return'';VOL.hit++;const n=r.v.per?Math.ceil(mg/r.v.per):0;
+ return` <span class="vol">(= ${ml} mL of your ${esc(r.v.s)}${volTail(r,ml,ml,{...o,per:n?n+' '+r.v.pu+(n===1?'':'s'):''})})</span>`}
+function VR(d,lo,hi,o){o=o||{};if(VOL.off)return'';const r=vialFor(d,o);if(r.none)return'';if(!r.v){VOL.hit++;return volMsg(r)}
+ const a=+mlFmt(lo/r.v.c),b=+mlFmt(hi/r.v.c),n1=r.v.per?Math.ceil(lo/r.v.per):0,n2=r.v.per?Math.ceil(hi/r.v.per):0;if(!a||!b)return'';VOL.hit++;
+ return` <span class="vol">(= ${a===b?a:a+'–'+b} mL of your ${esc(r.v.s)}${volTail(r,a,b,{...o,per:n2?(n1===n2?n2:n1+'–'+n2)+' '+r.v.pu+(n2===1?'':'s'):''})})</span>`}
+/* Weight-based: the mg is computed exactly as the card shows it. No weight: mL/kg (never on posters). */
+function VK(d,perKg,cap,dec,o){o=o||{};if(VOL.off)return'';const w=S.wt;
+ if(w){let v=perKg*w;if(cap!=null&&v>cap)v=cap;return V(d,dRound(v,dec??1),o)}
+ if(VOL.poster)return'';const r=vialFor(d,o);if(r.none)return'';VOL.hit++;if(!r.v)return volMsg(r);
+ return` <span class="vol">(= ${mlKg(perKg/r.v.c)} mL/kg${cap!=null?', max '+mlFmt(cap/r.v.c)+' mL':''} of your ${esc(r.v.s)}${volTail(r,null,null,o)})</span>`}
+function VRK(d,lo,hi,cap,dec,o){o=o||{};if(VOL.off)return'';const w=S.wt;
+ if(w){const f=x=>dRound(Math.min(x*w,cap??1e9),dec??0);return f(lo)===f(hi)?V(d,f(lo),o):VR(d,f(lo),f(hi),o)}
+ if(VOL.poster)return'';const r=vialFor(d,o);if(r.none)return'';VOL.hit++;if(!r.v)return volMsg(r);
+ return` <span class="vol">(= ${mlKg(lo/r.v.c)}–${mlKg(hi/r.v.c)} mL/kg${cap!=null?', max '+mlFmt(cap/r.v.c)+' mL':''} of your ${esc(r.v.s)}${volTail(r,null,null,o)})</span>`}
+/* Run a card's steps and report whether any step used the cart list. */
+function stepsVol(fn){const h=VOL.hit;const st=fn();return{st,hit:VOL.hit>h}}
+const VOL_NOTE='Volumes use the strength on your cart list. Read the vial label before drawing up.';
+/* Malignant hyperthermia mixing lines by product. Nothing or Dantrium linked: the approved Dantrium text. */
+function mhMix(){const c=VOL.off?{items:[]}:cart(),has=k=>c.items.some(i=>i.v===k),ry=has('ryx'),dn=has('dntd'),w=S.wt,dose=w?2.5*w:null,a=[];
+ const old=k=>{const it=c.items.filter(i=>i.v===k);return it.length&&it.every(i=>i.x&&expSt(i.x)[0]==='x')?` (listed as expired, ${esc(it[0].x)})`:''},rml=w?+mlFmt(dRound(dose,-1)/50):null;
+ const dant=[`Dantrium (20 mg vial): ${w?F(Math.ceil(2.5*w/20)+' vials')+' for the first dose':F('1 vial per 8 kg')+' for the first dose'}. Each vial: ${F('60 mL sterile water')}, no preservative; not D5W or saline. Shake until clear. Assign one person to mix.`,
+  `Each vial carries ${F('3 g mannitol')}. Use within 6 h; protect from light.`];
+ if(ry){VOL.hit++;a.push(`<b>Ryanodex</b> (250 mg vial)${old('ryx')}: ${w?F(Math.ceil(dose/250)+' vial'+(Math.ceil(dose/250)===1?'':'s'))+' for the first dose ('+rml+' mL of 50 mg/mL'+(rml<1?'; use a 1 mL syringe':'')+')':F('1 vial per 100 kg')+' for the first dose'+(VOL.poster?'':' ('+mlKg(2.5/50)+' mL/kg of 50 mg/mL)')}. Each vial: ${F('5 mL preservative-free sterile water')}, nothing else. Shake to an even orange suspension (it never turns clear). Assign one person to mix.`,
+  `Ryanodex: do not dilute or put it in a bag; push into a running IV line, then flush. Use within 6 h. High pH: avoid extravasation. No extra mannitol needed.`)}
+ if(dn||!ry){if(dn){VOL.hit++;dant[0]=dant[0].replace('Dantrium (20 mg vial)','Dantrium (20 mg vial)'+old('dntd'))}a.push(...dant)}
+ a.push(`Check the vial in hand: Ryanodex 250 mg takes ${F('5 mL')} water; Dantrium or Revonto 20 mg takes ${F('60 mL')}.`);return a}
+function vialSelHTML(i,it){return`<select class="rd-cat" data-rd-v="${i}" aria-label="Vial strength for ${esc(it.n)}"><option value="">No vial strength linked</option>${vialOpts(it.v)}</select>`}
+function vialOpts(sel){return VIAL_IDS.map(k=>`<option value="${k}"${sel===k?' selected':''}>${esc(VIALS[k].l)}</option>`).join('')}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.matches||!t.matches('[data-rd-v]'))return;const i=+t.getAttribute('data-rd-v'),c=cart();if(!c.items[i])return;
+ if(VIAL_IDS.includes(t.value))c.items[i].v=t.value;else delete c.items[i].v;cartSave(c);rebody()},true);
 /* Start: every section above has loaded, so the first screen is drawn once with all features. */
 try{if(staff())document.body.classList.add('staff')}catch(e){}
 acked()?go():gate(go);
