@@ -11,7 +11,7 @@ Steven approved all seven sheets on the batch 16 review page on Dec 20, 2026. Hi
 - **Succinylcholine and dantrolene (MHAUS 2018).** The N/A button now reads "no triggering agents used, including succinylcholine". Marking N/A while succinylcholine is on the list shows MHAUS's 10-minute recommendation; the office still decides. A dantrolene item shows the MHAUS minimum stock (36 Dantrium or Revonto 20 mg vials, or 3 Ryanodex 250 mg vials), the first quantity Compass shows.
 - The cart's intro now says "The starter list is a suggestion; edit it to match your cart" instead of "Compass adds no items or quantities". No doses, SOS cards or storage rules change.
 - Sources: AAOMS OAE Manual 10th ed. sample inspection form, section D; Florida Admin. Code R. 64B5-14.008(5); Becker DE, Anesth Prog 2014;61(4):171–179; MHAUS 2018 dantrolene statement.
-- Browser suite section 54 (20 checks).
+- Browser suite section 54 (21 checks).
 
 ## v3.60.0 — Dec 20, 2026 (merge approved by Steven Dec 20, 2026) — Guided office setup and calendar reminders
 

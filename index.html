@@ -5027,7 +5027,7 @@ function stHTML(c){if(!c.items.length)return`<div id="rd-start"><p class="small"
 function stAdd(which){const c=cart(),miss=new Set(stMissing(which==='start'?ST_CORE.map(x=>x[0]):which==='more'?ST_MORE:[],c));
  const add=which==='start'?ST_CORE.filter(([n])=>miss.has(n)):ST_MORE.filter(n=>miss.has(n)).map(n=>[n,'']);if(!add.length||c.items.length+add.length>80)return 0;
  add.forEach(([n,k])=>c.items.push({n,x:'',...(k?{k}:{})}));cartSave(c);return add.length}
-const stSux=c=>c.items.some(i=>i.v==='sux20'||/succinyl|anectine|quelicin/i.test(i.n)),stDant=c=>c.items.some(i=>i.k==='dant'||!/\bwater\b/i.test(i.n)&&/dantrolene|ryanodex|dantrium|revonto/i.test(i.n));
+const stSux=c=>c.items.some(i=>i.v==='sux20'||/succinyl|anectine|quelicin/i.test(i.n)),stDant=c=>c.items.some(i=>i.k==='dant'||i.v==='ryx'||i.v==='dntd'||!/\bwater\b/i.test(i.n)&&/dantrolene|ryanodex|dantrium|revonto/i.test(i.n));
 function stMhHTML(c){const o=[];if(c.na&&stSux(c))o.push('<p class="rd-mhw" id="rd-mhw" role="status">Succinylcholine is on your cart list. MHAUS (2018): an office that stocks succinylcholine, even only for emergencies, should be able to give dantrolene within 10 minutes.</p>');
  if(stDant(c))o.push('<p class="small" id="rd-mhq">MHAUS minimum stock: 36 Dantrium or Revonto 20 mg vials, or 3 Ryanodex 250 mg vials (MHAUS, 2018).</p>');return o.join('')}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-st]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();S.rdDel=null;stAdd(b.getAttribute('data-st'));rdRender();if(typeof suRefresh==='function')suRefresh()},true);
