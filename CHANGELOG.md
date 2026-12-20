@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.62.0 — Dec 20, 2026 (pending Steven's review) — One-click inspection packet
+## v3.62.0 — Dec 20, 2026 (merge approved by Steven Dec 20, 2026) — One-click inspection packet
 
 Builds on the AAOMS-mapped Readiness records from v3.58.0–v3.61.0 to assemble one print-ready inspection binder packet. Office data only: no clinical content, doses, SOS cards or storage rules change.
 
@@ -11,7 +11,8 @@ Builds on the AAOMS-mapped Readiness records from v3.58.0–v3.61.0 to assemble 
 - **Optional SOS wall posters.** An **Include 20 SOS wall posters in packet** toggle button (touch-friendly, `aria-pressed`) appends all 20 adult wall posters after Section 5; leaving SOS resets the toggle. **Print wall posters only** remains available.
 - **Print polish and safety.** Uses a sanitized dated PDF filename (`document.title`), restores it and cleans up `rd-printing` on `afterprint` (no 1-second timeout clipping open print sheets), repeats table headers across page breaks, avoids splitting rows/boxes across pages, and runs a patient-detail screen across every typed field printed in the packet before printing.
 - **Copy as text.** Adds `OFFICE & 911 DETAILS`, `OPEN ITEMS BEFORE INSPECTION`, `EQUIPMENT CHECKS`, and applicable MHAUS warning/stock lines while keeping existing headings intact.
-- Browser suite section 55 (18 checks).
+- Codex review fixes: missing required ACLS/BLS certifications are flagged even when other certifications (such as optional DAANCE) are entered; future-dated drills are excluded from the 12-month drill count and 90-day reminder in both the packet and `drillFreq()`.
+- Browser suite section 55 (20 checks).
 
 ## v3.61.0 — Dec 20, 2026 (merge approved by Steven Dec 20, 2026) — Review batch 16: a starter crash-cart list
 

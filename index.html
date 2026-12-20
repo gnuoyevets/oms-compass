@@ -4764,8 +4764,8 @@ function dcSumHTML(c){const v=dcCover(c),n=v.filter(x=>x.items.length).length,na
  return`<div id="rd-dcw"><p class="small" id="rd-dc">Drug categories tagged: ${n} of ${DRUG_CATS.length}${na?' (dantrolene N/A)':''}. Categories follow the AAOMS inspection form; Compass adds no doses.</p>${stMhHTML(c)}<div class="sr-row"><button class="sr-btn" data-rd="dna" aria-pressed="${c.na}" style="grid-column:1/-1">${c.na?'Dantrolene: N/A, no triggering agents used, including succinylcholine (tap to undo)':'Dantrolene: mark N/A (no triggering agents used, including succinylcholine)'}</button></div></div>`}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.matches||!t.matches('[data-rd-k]'))return;const i=+t.getAttribute('data-rd-k'),c=cart();if(!c.items[i])return;const k=DC_IDS.includes(t.value)?t.value:'';if(k)c.items[i].k=k;else delete c.items[i].k;cartSave(c);const w=document.getElementById('rd-dcw');if(w)w.outerHTML=dcSumHTML(cart())},true);
 /* Drill count: at least four in 12 months (white paper p. 31); a reminder, not a rule failure, after 90 days without one. */
-function drillFreq(now){now=now||Date.now();const y=new Date(now);y.setFullYear(y.getFullYear()-1);const d=drills(),n12=d.filter(r=>r.t0>=y.getTime()).length,days=d.length?Math.floor((now-d[0].t0)/864e5):null;
- return(d.length?`Last drill ${ymd(d[0].t0)} · `:'No drills logged · ')+`${n12} of 4 in 12 months (AAOMS minimum)`+(days==null?' · drill due':days>90?' · drill due (over 90 days)':'')}
+function drillFreq(now){now=now||Date.now();const y=new Date(now);y.setFullYear(y.getFullYear()-1);const d=drills().filter(r=>r.t0<=now),last=d.length?d.reduce((m,r)=>r.t0>m?r.t0:m,d[0].t0):null,n12=d.filter(r=>r.t0>=y.getTime()).length,days=last!=null?Math.floor((now-last)/864e5):null;
+ return(last!=null?`Last drill ${ymd(last)} · `:'No drills logged · ')+`${n12} of 4 in 12 months (AAOMS minimum)`+(days==null?' · drill due':days>90?' · drill due (over 90 days)':'')}
 /* Drill debrief (white paper p. 37): scenario, what each role did, critique, improvement plan. Optional and screened for patient details. */
 const DB_SC=()=>[...EMS.map(e=>e.t),'Other'];
 const DB_LOCS=['Operatory','Recovery','Waiting room','Hallway','Restroom','Other'];
@@ -5039,7 +5039,7 @@ function stMhHTML(c){const o=[];if(c.na&&stSux(c))o.push('<p class="rd-mhw" id="
  if(stDant(c))o.push('<p class="small" id="rd-mhq">MHAUS minimum stock: 36 Dantrium or Revonto 20 mg vials, or 3 Ryanodex 250 mg vials (MHAUS, 2018).</p>');return o.join('')}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-st]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();S.rdDel=null;stAdd(b.getAttribute('data-st'));rdRender();if(typeof suRefresh==='function')suRefresh()},true);
 /* ===== end v3.61.0 ===== */
-/* ===== v3.62.0 (pending Steven's review): one-click inspection packet =====
+/* ===== v3.62.0 (merge approved by Steven Dec 20, 2026): one-click inspection packet =====
    Assembles the existing Readiness records (practice & 911 details, certifications, equipment checklist & checks, crash cart & AAOMS
    drug categories, full drill logbook & debriefs, SOS protocol review, and optional adult wall posters) into one print-ready PDF packet
    with a cover summary, open-items pre-inspection check and sign-off lines. No clinical content changes and no new stored keys. */
@@ -5072,6 +5072,8 @@ function pktGaps(now){now=now||Date.now();const out=[],c=cart(),e=eqData(),ct=ct
  if(!tmAny(tm))out.push('No standing emergency team roles entered');
  if(!ct.p.length)out.push('No team certifications entered');
  else{const st=ct.p.map(x=>ctSt(x.x,now)[0]),cx=st.filter(s=>s==='x').length,cw=st.filter(s=>s==='w').length;
+  if(!ct.p.some(x=>x.t==='ACLS'))out.push('No ACLS certification entered (required for surgeon)');
+  if(!ct.p.some(x=>x.t==='BLS'))out.push('No BLS certification entered (required for monitor and assistant)');
   if(cx)out.push(`${cx} team certification${cx===1?'':'s'} expired`);
   if(cw)out.push(`${cw} team certification${cw===1?'':'s'} expiring within ${CT_WARN_DAYS} days`)}
  if(!ct.oae)out.push('Last office anesthesia evaluation date not recorded');
@@ -5088,9 +5090,9 @@ function pktGaps(now){now=now||Date.now();const out=[],c=cart(),e=eqData(),ct=ct
  if(dcMiss.length)out.push(`${dcMiss.length} of ${DRUG_CATS.length} AAOMS drug categor${dcMiss.length===1?'y':'ies'} untagged${dcMiss.length<=5?' ('+dcMiss.map(x=>x.l).join(', ')+')':''}`);
  if(c.na&&stSux(c))out.push('Dantrolene marked N/A while succinylcholine is on the cart (MHAUS 2018: dantrolene within 10 minutes)');
  if(!c.checks.length)out.push('No dated crash-cart check logged');
- const yr=new Date(now);yr.setFullYear(yr.getFullYear()-1);const n12=d.filter(r=>r.t0>=yr.getTime()).length;
+ const yr=new Date(now);yr.setFullYear(yr.getFullYear()-1);const past=d.filter(r=>r.t0<=now),n12=past.filter(r=>r.t0>=yr.getTime()).length;
  if(n12<4)out.push(`${n12} of 4 mock drills logged in the last 12 months (AAOMS minimum)`);
- if(d.length){const days=Math.floor((now-d[0].t0)/864e5);if(days>90)out.push(`Last drill was ${days} days ago (over 90 days)`)}
+ if(past.length){const last=past.reduce((m,r)=>r.t0>m?r.t0:m,past[0].t0),days=Math.floor((now-last)/864e5);if(days>90)out.push(`Last drill was ${days} days ago (over 90 days)`)}
  const rvc=rvCounts(now);if(rvc.ok<EMS.length){const ps=[];
   if(rvc.none)ps.push(`${rvc.none} not recorded`);if(rvc.x)ps.push(`${rvc.x} overdue`);if(rvc.w)ps.push(`${rvc.w} due within 30 days`);if(rvc.chg)ps.push(`${rvc.chg} updated since review`);
   out.push(`${EMS.length-rvc.ok} of ${EMS.length} SOS cards need protocol review (${ps.join(', ')})`)}

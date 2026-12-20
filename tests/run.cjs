@@ -2025,6 +2025,18 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
    const rv={by:'Dr. Lee',r:{}};EMS.forEach(e=>{rv.r[e.id]={d:now-10*864e5,by:'Dr. Lee',h:rvHash(e)}});rvSave(rv);
    const g=pktGaps(now),h=pktPrintHTML({},now),sum=pktSummaryLine(now);
    return g.length===0&&/No open items found in the records on this device\./.test(h)&&/all tracked items complete/.test(sum)}),'Complete office without DAANCE or PALS has zero open items');
+  ok(await X(()=>{
+   const now=new Date(2026,11,20,12,0,0).getTime(),ymo=o=>{const d=new Date(now);d.setDate(1);d.setMonth(d.getMonth()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+   ctSave({p:[{n:'Assistant 2',t:'DAANCE',x:ymo(12)}],oae:ymo(-12),sim:''});const g1=pktGaps(now).join(' | ');
+   ctSave({p:[{n:'Dr. Lee',t:'ACLS',x:ymo(12)}],oae:ymo(-12),sim:''});const g2=pktGaps(now).join(' | ');
+   ctSave({p:[{n:'Dr. Lee',t:'ACLS',x:ymo(12)},{n:'Assistant 1',t:'BLS',x:ymo(12)}],oae:ymo(-12),sim:''});
+   return /No ACLS certification entered/.test(g1)&&/No BLS certification entered/.test(g1)&&!/DAANCE|PALS/.test(g1)&&!/No ACLS/.test(g2)&&/No BLS certification entered/.test(g2)}),'Missing required ACLS or BLS is flagged even when optional certifications are present');
+  ok(await X(()=>{
+   const now=new Date(2026,11,20,12,0,0).getTime();
+   const fut=[40,30,20,10,-100].map(k=>({t0:now+k*864e5,end:now+k*864e5+300000,n:4,t911:30000,c:[]}));LS.set(DL_KEY,JSON.stringify(fut));
+   const g=pktGaps(now).join(' | '),fr=drillFreq(now);
+   const dl=[10,40,100,200].map(k=>({t0:now-k*864e5,end:now-k*864e5+300000,n:4,t911:30000,c:[]}));LS.set(DL_KEY,JSON.stringify(dl));
+   return /1 of 4 mock drills/.test(g)&&/over 90 days/.test(g)&&/1 of 4 in 12 months/.test(fr)&&/drill due \(over 90 days\)/.test(fr)}),'Future-dated drills do not count toward the 12-month minimum or suppress the 90-day reminder');
   /* Print CSS check under emulateMedia(print). */
   await X(()=>{document.querySelector('[data-rd="print"]').click();window.dispatchEvent(new Event('afterprint'));document.getElementById('rd-print').innerHTML=pktPrintHTML();document.body.classList.add('rd-printing')});
   await p.emulateMedia({media:'print'});
