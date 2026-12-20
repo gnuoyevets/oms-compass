@@ -1932,6 +1932,36 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&[...document.querySelectorAll('#su button')].every(b=>b.getBoundingClientRect().height>=44)),'v3.60 setup checklist at 320 px: no sideways scroll, buttons at least 44 px');
   await c.close()}
 
+ console.log('54. v3.61.0: starter crash-cart list (review batch 16)');
+ {const c=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
+  const p=await c.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.61 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  await X(()=>{view('emergency');document.getElementById('ready').open=true});
+  ok(await X(()=>!!document.querySelector('[data-st="start"]')&&/Not an official AAOMS list/.test(document.getElementById('rd-start').textContent)),'Empty cart offers Start from a list, labeled not an official AAOMS list');
+  const h0=await X(()=>EMS.map(rvHash).join());
+  await p.click('[data-st="start"]');
+  ok(await X(()=>{const c=cart();return c.items.length===15&&c.items.every(i=>!i.x&&!i.v)&&/13 of 13/.test(document.getElementById('rd-dc').textContent)}),'Starter adds 15 items, every AAOMS category tagged, no strengths or expiry months');
+  ok(await X(()=>{const n=cart().items.map(i=>i.n);return n.includes('Ephedrine')&&n.includes('Labetalol (hydralazine if asthmatic)')&&n.includes('Diphenhydramine')&&n.includes('Sterile water, no preservative (for dantrolene)')&&cart().items.find(i=>i.n==='Ephedrine').k==='vaso'}),'Starter names: ephedrine as vasopressor, diphenhydramine, labetalol with the asthma note, sterile water');
+  ok(await X(()=>!document.querySelector('[data-st="start"]')&&!!document.querySelector('[data-st="more"]')&&/No expiry entered/.test(document.getElementById('rd-cart').textContent)),'Start button gone; the optional second button appears; items show No expiry entered');
+  ok(await X(()=>{const a=EMS.map(e=>{const w=S.wt;S.wt=70;try{return e.steps().join('|')}finally{S.wt=w}}).join('#');return !/class="vol"/.test(a)}),'No starter item changes an SOS card (no strengths linked)');
+  ok(await X(()=>EMS.map(rvHash).join())===h0,'Protocol reviews stay valid after the starter list');
+  await p.click('[data-st="more"]');
+  ok(await X(()=>{const n=cart().items.map(i=>i.n);return n.length===26&&n.includes('EpiPen Jr 0.15 mg auto-injector')&&n.includes('Oral glucose gel')&&!document.querySelector('[data-st="more"]')}),'Second button adds the 11 other SOS-card drugs once, then hides');
+  ok(await X(()=>{const c=cart();['Glucagon','Adenosine'].forEach(n=>c.items.splice(c.items.findIndex(i=>i.n===n),1));c.items.push({n:'glucagon',x:'2030-01'});cartSave(c);rdRender();return /\(1\)/.test(document.querySelector('[data-st="more"]').textContent)}),'Second button counts only the missing names');
+  await p.click('[data-st="more"]');ok(await X(()=>{const n=cart().items.map(i=>i.n.toLowerCase());return n.filter(x=>x==='glucagon').length===1&&n.includes('adenosine')&&n.length===26}),'Second button adds only the missing names; a name already there (any case) is not added twice');
+  ok(await X(()=>{S.rdDel=0;rdRender();const c=cart();c.items.splice(c.items.findIndex(i=>i.n==='Adenosine'),1);cartSave(c);rdRender();document.querySelector('[data-st="more"]').click();return S.rdDel===null}),'Starter buttons clear a half-tapped Remove');
+  ok(await X(()=>/MHAUS minimum stock: 36 Dantrium or Revonto 20 mg vials, or 3 Ryanodex 250 mg vials/.test(document.getElementById('rd-dcw').textContent)),'A dantrolene item shows the MHAUS minimum stock');
+  ok(await X(()=>/including succinylcholine/.test(document.querySelector('[data-rd="dna"]').textContent)&&!document.getElementById('rd-mhw')),'N/A button names succinylcholine; no warning before N/A');
+  await p.click('[data-rd="dna"]');
+  ok(await X(()=>cart().na===true&&/MHAUS \(2018\).*within 10 minutes/.test(document.getElementById('rd-mhw').textContent)),'Marking dantrolene N/A with succinylcholine on the list warns, and still records N/A');
+  ok(await X(()=>{const c=cart();c.items=c.items.filter(i=>!/succinyl/i.test(i.n));cartSave(c);rdRender();return !document.getElementById('rd-mhw')}),'No warning once succinylcholine is removed');
+  ok(await X(()=>{const c=cart();c.items=c.items.filter(i=>i.k!=='dant');cartSave(c);rdRender();return cart().items.some(i=>/water/i.test(i.n))&&!document.getElementById('rd-mhq')}),'Sterile water alone does not show the dantrolene stock line');
+  ok(await X(()=>{const c=cart();c.items.push({n:'Sux',x:'',v:'sux20'});cartSave(c);rdRender();const r=!!document.getElementById('rd-mhw');c.items.pop();cartSave(c);rdRender();return r}),'A succinylcholine strength linked under any name also warns');
+  ok(await X(()=>{const c=cart();c.items=Array.from({length:75},(_,i)=>({n:'Item '+i,x:''}));c.items.push({n:'Naloxone',x:''});c.na=false;cartSave(c);rdRender();return stAdd('more')===0&&!document.querySelector('[data-st="more"]')&&/past 80 items/.test(document.getElementById('rd-start').textContent)}),'Near the 80-item cap the second button is replaced by a note');
+  ok(await X(()=>{const c=cart();c.items=[];c.na=false;cartSave(c);c.items=Array.from({length:70},(_,i)=>({n:'Item '+i,x:''}));cartSave(c);return stAdd('start')===0&&cart().items.length===70}),'Starter never pushes the list past 80 items');
+  ok(await X(()=>{const c=cart();c.items=[];cartSave(c);stAdd('start');const r=bkParse(JSON.stringify(bkFile()));return !r.err&&r.d.cart.items.length===15}),'Backup carries starter items');
+  ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_cart','oms_compass_recents'].includes(k))),'Nothing new is stored');
+  await c.close()}
+
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}

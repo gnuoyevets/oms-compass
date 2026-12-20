@@ -2,6 +2,17 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.61.0 — Dec 20, 2026 (pending Steven's review) — Review batch 16: a starter crash-cart list
+
+Steven approved all seven sheets on the batch 16 review page on Dec 20, 2026. His one note, on the antihypertensive sheet, was "Hydralazine in asthmatics", so that item reads "Labetalol (hydralazine if asthmatic)". Gemini cross-checked every source before he saw it and changed three things in the first draft: ephedrine fills the vasopressor slot (state rules list it separately from epinephrine), no vial strengths are pre-filled (a guessed strength would put wrong volumes on the SOS cards), and sterile water joins dantrolene.
+
+- **Start from a list.** An empty crash-cart list offers one button that adds 15 items, each tagged with its AAOMS inspection category (13 of 13 tagged at once): ephedrine; epinephrine for IM use (anaphylaxis); hydrocortisone (Solu-Cortef); albuterol inhaler with spacer; succinylcholine; epinephrine for IV use (cardiac arrest); naloxone; flumazenil; diphenhydramine; amiodarone; atropine; nitroglycerin, sublingual; labetalol (hydralazine if asthmatic); dantrolene; sterile water, no preservative (for dantrolene). No strengths, expiry months or quantities. Text: one drug for each AAOMS inspection category, chosen from the drugs Compass's SOS cards use; not an official AAOMS list; state rules vary.
+- **Add the other drugs the SOS cards use.** A second button, shown after the starter list, adds 11 more names: EpiPen 0.3 mg and Jr 0.15 mg auto-injectors, glucagon, dextrose 50%, oral glucose gel, aspirin (chewable), midazolam, lipid emulsion 20%, adenosine, phenylephrine, dexamethasone. Names already on the list are skipped.
+- **Succinylcholine and dantrolene (MHAUS 2018).** The N/A button now reads "no triggering agents used, including succinylcholine". Marking N/A while succinylcholine is on the list shows MHAUS's 10-minute recommendation; the office still decides. A dantrolene item shows the MHAUS minimum stock (36 Dantrium or Revonto 20 mg vials, or 3 Ryanodex 250 mg vials), the first quantity Compass shows.
+- The cart's intro now says "The starter list is a suggestion; edit it to match your cart" instead of "Compass adds no items or quantities". No doses, SOS cards or storage rules change.
+- Sources: AAOMS OAE Manual 10th ed. sample inspection form, section D; Florida Admin. Code R. 64B5-14.008(5); Becker DE, Anesth Prog 2014;61(4):171–179; MHAUS 2018 dantrolene statement.
+- Browser suite section 54 (20 checks).
+
 ## v3.60.0 — Dec 20, 2026 (merge approved by Steven Dec 20, 2026) — Guided office setup and calendar reminders
 
 Steven chose this slice on Dec 20, 2026 (ideas 1 and 3 from the improvement brainstorm). Office data only: no clinical content, doses or cards change. The one new saved item is the switch that hides the Home setup line; Steven approved that storage-list change on Dec 20, 2026 (AGENTS.md and README updated).
