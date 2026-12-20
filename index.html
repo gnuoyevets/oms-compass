@@ -523,6 +523,8 @@ html[data-contrast="high"] .fx-sheet{box-shadow:none;border:2px solid #000;borde
 .top:has(.homebtn) .offl{display:block;margin-right:0}@media (max-width:400px){.top .offl{display:block;margin-right:0}.top .small{text-align:right}}.rq-full{margin:2px 0}.rq-area>summary em{font-style:normal;color:var(--muted);margin-left:6px}
 .bk-pick{display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center}
 .due{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:10px 0 0}.due-go{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;min-height:48px;border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:6px 12px;font:inherit;overflow-wrap:anywhere}
+#su{scroll-margin-top:140px}
+.su-home .due-go{border-color:var(--line);background:var(--surface);color:inherit}
 .due-go b{grid-column:1;font:800 13px var(--sans)}.due-go span{grid-column:1;font-size:13px}.due-go i{grid-column:2;grid-row:1/3;font-style:normal;font-size:20px}.due-x{min-height:48px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0 10px;font-size:12.5px;color:var(--muted)}
 </style>
 </head><body>
@@ -2335,13 +2337,13 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.59.0';
+const VER='3.60.0';
 const CHANGES=[
+{v:'3.60.0',d:'Dec 20, 2026',i:['Set up your office: a 7-step checklist at the top of SOS › Readiness (practice name, 911 details, team roles, crash cart, certifications, equipment, first drill). Each step shows Done or To do from records already on this device, and Go jumps to it.','Home shows one line until setup is done; Not now hides it until the app is reopened.','Add reminders to calendar: one file for your phone or office calendar with cart expiry, certification, office anesthesia evaluation, SOS review and 90-day drill reminders. Made on this device; nothing is sent.','Nothing new is saved, and no clinical content changes.']},
 {v:'3.59.0',d:'Dec 20, 2026',i:['Review batch 15 (Dr. Young, Dec 20, 2026): link each crash-cart item to its vial strength, picked from a list built from FDA labels (DailyMed). Nobody types a concentration.','SOS cards then show the volume to draw up, for example “1 mg (= 10 mL of your 0.1 mg/mL)”. The strength is printed every time. With nothing linked, the cards are unchanged; no dose changes.','Epinephrine by route: IM from 1 mg/mL, IV/IO from 0.1 mg/mL; if the matching strength is missing, the step says so. Midazolam IM or intranasal from 5 mg/mL only; atropine 0.05 mg/mL never on adult steps and 1 mg/mL never on pediatric steps. Two strengths for one step: no volume, check the vial label.','Ephedrine 50 mg/mL and phenylephrine 10 mg/mL keep the dilution recipe; ready-to-use vials say do not dilute. Amiodarone 150 mg goes in 100 mL D5W over 10 min; lorazepam is diluted 1:1; diazepam is not diluted. Large IM volumes say split between two sites.','Malignant hyperthermia: Ryanodex (250 mg + 5 mL water) mixing lines when it is on your cart, and a vial check line on every version.','Wall posters show fixed-dose volumes with a reprint reminder. Four small pediatric doses now show one decimal under 10 mg (diazepam, propofol, succinylcholine, dantrolene).']},
 {v:'3.58.0',d:'Dec 19, 2026',i:['Review batch 14 (Dr. Young, Dec 19, 2026): SOS › Readiness mapped to the AAOMS Office Anesthesia Evaluation (OAE Manual 10th ed. sample inspection form; 2022 AAOMS office-based anesthesia white paper). Office data only; no clinical content changed.','Drill count: N of 4 in the last 12 months (AAOMS minimum), with a reminder after 90 days. Optional drill debrief: scenario and room, what each role did, critique, what to improve.','Crash cart: tag items with the 13 OAE drug categories (dantrolene can be N/A). New equipment checklist and team certifications (ACLS, BLS, PALS, DAANCE) with expiry months, last OAE date and AAOMS simulation training; Home flags expired or soon-expiring certifications.','EMS entry note (which door or elevator) in the 911 script and on the wall posters, which also name who meets EMS. Printouts are labeled an office readiness tool informed by AAOMS guidance, not an official AAOMS form.']},
 {v:'3.57.0',d:'Dec 19, 2026',i:['Practice setup in SOS › Readiness: practice name, logo, office phone and 911 address, saved on this device only. An optional link lets a practice tell Dr. Young it uses Compass; nothing is sent automatically.','Team roles for drills (airway, drugs and IV, 911 and door, recorder): shown while a drill runs, saved with each drill, and in the logbook, copy and binder printout.','Print SOS wall posters: one page per SOS card with the practice name and logo, 911 address and call-back number, team and office review status. Card text is unchanged; adult doses show per kg.','Office backup now includes the practice name, logo and team roles. No clinical content changed.']},
-{v:'3.56.0',d:'Dec 19, 2026',i:['Review batch 13 (Dr. Young, Dec 19, 2026): every Spanish, Kriolu and Chinese patient line was back-translated to English (Spanish and Chinese by Google Translate, Kriolu by Gemini) and lines that read back with a different meaning are fixed. No English or instruction changes.','Spanish: next-day numbness no longer reads as drowsiness; maxillary sinus, graft granules, the bone-medicine FAQ, the missing-tooth grid, the medication-hold notice and two FAQ lines reworded.','Chinese: pain instructions say the first 24–48 hours after surgery (could read as before); before-sedation medicines line, missing-tooth grid and option-grid note fixed.','Kriolu: pressure, loose cap and bridge, clinic, first days and months, opposite teeth, alcohol, vaping and other fixes; neck and chest in the 911 lines keep the current word with an alternative in brackets.','Translated pages now say: Machine translation, checked by back-translation. Ask us if anything is unclear.']},
-{v:'3.55.0',d:'Dec 19, 2026',i:['Review batch 12 (Dr. Young, Dec 19, 2026): NSAID wording on the extraction, implant and full-arch handouts, all four languages.','Skip ibuprofen now lists heart failure and liver cirrhosis, matching the Post-op analgesia module (2022 AHA/ACC/HFSA, AASLD 2022); heart failure leaves the ask-us-first line. New line: if you have to skip both ibuprofen and Tylenol, call us for a pain plan.','Daily maximum: ibuprofen 1,600 mg (8 tablets) because we are directing it; the box says 6 tablets unless a doctor directs.','Post-op analgesia, acetaminophen outcome: in cirrhosis, AASLD 2022 prefers 500 mg every 6 h, maximum 2 g/day.','Spanish and Chinese lines checked by Google Translate back-translation; Google Translate has no Kriolu, so the Kriolu lines still need a check.']}];
+{v:'3.56.0',d:'Dec 19, 2026',i:['Review batch 13 (Dr. Young, Dec 19, 2026): every Spanish, Kriolu and Chinese patient line was back-translated to English (Spanish and Chinese by Google Translate, Kriolu by Gemini) and lines that read back with a different meaning are fixed. No English or instruction changes.','Spanish: next-day numbness no longer reads as drowsiness; maxillary sinus, graft granules, the bone-medicine FAQ, the missing-tooth grid, the medication-hold notice and two FAQ lines reworded.','Chinese: pain instructions say the first 24–48 hours after surgery (could read as before); before-sedation medicines line, missing-tooth grid and option-grid note fixed.','Kriolu: pressure, loose cap and bridge, clinic, first days and months, opposite teeth, alcohol, vaping and other fixes; neck and chest in the 911 lines keep the current word with an alternative in brackets.','Translated pages now say: Machine translation, checked by back-translation. Ask us if anything is unclear.']}];
 function newHTML(){return CHANGES.map(c=>`<details class="box"${c.v===VER?' open':''}><summary>v${esc(c.v)} <em>${esc(c.d)}</em></summary><div class="inner look"><ul>${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></details>`).join('')+`<p class="caveat">Full history: <a href="https://github.com/gnuoyevets/oms-compass/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md ↗</a></p>`}
 const ACK='omsCompassAck';
 function acked(){try{return localStorage.getItem(ACK)==='1'}catch(e){return false}}
@@ -4654,9 +4656,9 @@ function bkSave(){const f=bkFile(),phi=bkScreen(f.data);if(phi){S.bkMsg=`Not sav
  try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);S.bkMsg=`Saved ${name}.`}catch(e){S.bkMsg='This browser could not save the file.'}}
 /* The file picker lives outside the Readiness panel so redraws never drop a chosen file; the label opens it. */
 try{if(!document.getElementById('bk-file')){const i=document.createElement('input');i.type='file';i.id='bk-file';i.accept='.json,application/json';i.hidden=true;i.setAttribute('aria-label','Backup file');document.body.appendChild(i)}}catch(e){}
-function rdHTML(){return rdHTMLCore().replace('<h3>Drill logbook</h3>',prHTML()+'<h3>Drill logbook</h3>').replace('<h3>For the binder</h3>',eqHTML()+ctHTML()+rvHTML()+bkHTML()+'<h3>For the binder</h3>')}
+function rdHTML(){return rdHTMLCore().replace('<h3>Drill logbook</h3>',suHTML()+prHTML()+'<h3>Drill logbook</h3>').replace('<h3>For the binder</h3>',eqHTML()+ctHTML()+rvHTML()+icsHTML()+bkHTML()+'<h3>For the binder</h3>')}
 /* view, composed (v3.38.1 fold): clear transient backup, review-queue and SOS-review state; Staff view limits. */
-function view(v){S.prMsg='';S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(v==='review'){if(staff())return home();return rqView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
+function view(v){S.prMsg='';S.icsMsg='';S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(v==='review'){if(staff())return home();return rqView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-bk]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-bk');S.bkMsg='';
  if(k==='save')bkSave();
  else if(k==='apply'&&S.bkPend){const x=bkPlan(S.bkPend.d);bkApply(S.bkPend.d);S.bkPend=null;S.bkMsg='Restored. '+bkPlanText(x).replace('New from the file: ','Added: ')}
@@ -4680,7 +4682,7 @@ function dueItems(now){now=now||Date.now();const out=[];
  out.push(...ctAlerts(now));return out}
 function dueHTML(){if(S.dueHide)return'';const it=dueItems();if(!it.length)return'';
  return`<div class="due" id="due" role="status"><button class="due-go" data-due="go"><b>Readiness due</b><span>${esc(it.join(' · '))}</span><i aria-hidden="true">›</i></button><button class="due-x" data-due="hide" aria-label="Hide until the app is reopened">Not now</button></div>`}
-function pinsHTML(){return recentsHTML()+pinsHTMLCore()+dueHTML()}
+function pinsHTML(){return recentsHTML()+pinsHTMLCore()+dueHTML()+suHomeHTML()}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-due]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
  if(b.getAttribute('data-due')==='hide'){S.dueHide=true;const d=document.getElementById('due');if(d)d.remove();return}
  S.rdOpen=true;view('emergency');const r=document.getElementById('ready');if(r){r.open=true;try{r.scrollIntoView({block:'start'})}catch(x){}}},true);
@@ -4930,6 +4932,73 @@ function vialSelHTML(i,it){return`<select class="rd-cat" data-rd-v="${i}" aria-l
 function vialOpts(sel){return VIAL_IDS.map(k=>`<option value="${k}"${sel===k?' selected':''}>${esc(VIALS[k].l)}</option>`).join('')}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.matches||!t.matches('[data-rd-v]'))return;const i=+t.getAttribute('data-rd-v'),c=cart();if(!c.items[i])return;
  if(VIAL_IDS.includes(t.value))c.items[i].v=t.value;else delete c.items[i].v;cartSave(c);rebody()},true);
+/* ===== v3.60.0 (Steven chose this slice Dec 20, 2026; pending his review): guided office setup and calendar reminders =====
+   Setup: seven steps, each worked out from records this device already keeps (nothing new is saved). Shown at the top of Readiness,
+   and as one line on Home until every step is done; "Not now" hides the Home line until the app is reopened (memory only).
+   Reminders: one calendar file (.ics) the office adds to its own calendar. Dates use the warning windows the app already shows
+   (cart items the month before expiry, certifications and the office anesthesia evaluation 60 days ahead, SOS reviews 30 days
+   ahead, a drill every 3 months). Built on this device; nothing is sent. Office data only; no clinical content changes. */
+function suSteps(){const c=cart(),e=eqData(),eqn=EQ_IDS.filter(k=>e.s[k]).length;
+ return[{k:'name',t:'Practice name',h:'Printed on the wall posters and the binder record. A logo is optional.',ok:!!prData().n,go:'pr-name'},
+  {k:'911',t:'911 address and call-back phone',h:'Read out on every 911 script and printed on the posters.',ok:!!sosAddr()&&(!colleague()||!!ownPh()),go:'pr-addr'},
+  {k:'team',t:'Team roles for drills',h:'Who takes the airway, drugs, 911 and recorder jobs.',ok:tmAny(tmData()),go:'tm'},
+  {k:'cart',t:'Crash-cart list',h:'Your items with expiry months. Link vial strengths to see volumes on the SOS cards.',ok:c.items.length>0,go:'rd-name'},
+  {k:'certs',t:'Team certifications',h:'ACLS, BLS and PALS expiry months, so nothing lapses unnoticed.',ok:ctData().p.length>0,go:'ct-name'},
+  {k:'equip',t:'Equipment checklist',h:`Mark each row present or N/A (${eqn} of ${EQ_IDS.length} done).`,ok:eqn===EQ_IDS.length,go:'eq'},
+  {k:'drill',t:'First drill',h:'Tap Start drill at the top of SOS. No call is placed.',ok:drills().length>0,go:'sosrun'}]}
+function suDone(){return suSteps().filter(s=>s.ok).length}
+function suHTML(){const st=suSteps(),n=st.filter(s=>s.ok).length,all=n===st.length;
+ const acts=`<div class="sr-row"><button class="sr-btn" data-pst="print">Print SOS wall posters</button><button class="sr-btn" data-ics="save">Add reminders to calendar</button></div><p class="small" data-ics-msg role="status">${S.icsMsg?esc(S.icsMsg):''}</p>
+ <p class="small">Using Compass at your practice? <a href="${esc(prSignup())}">Tell Dr. Young</a> (your email app opens; nothing is sent until you send it).</p>`;
+ if(all)return`<div id="su"><h3>Office setup complete</h3><p class="small">All ${st.length} steps done. Reprint the posters when your cart or team changes.</p>${acts}</div>`;
+ return`<div id="su"><h3 id="su-h">Set up your office · ${n} of ${st.length} done</h3><p class="small">About 10 minutes. Each step is a section below; everything saves on this device only.</p>
+ <ol class="rd-list su-list">${st.map((s,i)=>`<li class="rd-item" data-su-k="${s.k}"><div><b>${i+1}. ${esc(s.t)}</b><br><span class="rd-st ${s.ok?'ok':'w'}">${s.ok?'Done':'To do'}</span> <span class="small">${esc(s.h)}</span></div><button class="rd-del" data-su="${s.go}" aria-label="Go to ${esc(s.t)}">${s.ok?'Edit':'Go'}</button></li>`).join('')}</ol>
+ <p class="small">When the steps are done:</p>${acts}</div>`}
+function suHomeHTML(){if(S.suHide||staff())return'';const st=suSteps(),n=st.filter(s=>s.ok).length;if(n===st.length)return'';
+ return`<div class="due su-home" id="su-home"><button class="due-go" data-suh="go"><b>Set up your office for emergencies</b><span>${n} of ${st.length} steps · about 10 minutes · posters, team, crash cart</span><i aria-hidden="true">›</i></button><button class="due-x" data-suh="hide" aria-label="Hide until the app is reopened">Not now</button></div>`}
+/* Go: open Readiness and bring the step's section into view; text fields get focus. */
+function suGo(id){if(S.view!=='emergency'){S.rdOpen=true;view('emergency')}const r=document.getElementById('ready');if(r&&id!=='sosrun')r.open=true;
+ const el=id==='tm'?document.querySelector('[data-tm]'):id==='eq'?document.querySelector('[data-eq]'):document.getElementById(id);if(!el)return;
+ try{el.scrollIntoView({block:id==='sosrun'?'start':'center'})}catch(x){}if(/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))try{el.focus({preventScroll:true})}catch(x){}}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-su],[data-suh]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.hasAttribute('data-su'))return suGo(b.getAttribute('data-su'));
+ if(b.getAttribute('data-suh')==='hide'){S.suHide=true;const d=document.getElementById('su-home');if(d)d.remove();return}
+ S.rdOpen=true;view('emergency');const r=document.getElementById('ready');if(r)r.open=true;const s=document.getElementById('su');if(s)try{s.scrollIntoView({block:'start'})}catch(x){}},true);
+/* Calendar reminders. Each event is all-day, with a 9 am alert; a date already past moves to today so it still shows. */
+const ICS_URL='https://gnuoyevets.github.io/oms-compass/';
+const isoD=ms=>ymd(ms),dAdd=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n).getTime())};
+const moStart=(x,off)=>{const[y,m]=x.split('-').map(Number);return ymd(new Date(y,m-1+(off||0),1).getTime())};
+function icsEvents(now){now=now||Date.now();const today=isoD(now),out=[],ids={},fix=d=>d<today?today:d,add=(id,d,t,x,rr)=>{ids[id]=(ids[id]||0)+1;out.push({id:ids[id]>1?id+'-'+ids[id]:id,d:fix(d),t,x,...(rr?{rr}:{})})};
+ cart().items.forEach(i=>{if(!i.x)return;const ex=i.x<today.slice(0,7);add('cart-'+rqHash(i.n+'|'+i.x),moStart(i.x,-1),`Crash cart: ${i.n} ${ex?'expired '+i.x:'expires end of '+i.x}`,'Replace it and update the expiry month in your Compass cart list.')});
+ const c=ctData();c.p.forEach(p=>{const end=moStart(p.x,1),ex=ctSt(p.x,now)[0]==='x';add('cert-'+rqHash(ctKey(p)),dAdd(end,-CT_WARN_DAYS),`${p.t} for ${p.n} ${ex?'expired':'expires end of'} ${p.x}`,'Book the renewal course, then update the month in Compass team certifications.')});
+ if(c.oae){const due=oaeDue(c.oae);add('oae-'+c.oae,dAdd(moStart(due,1),-CT_WARN_DAYS),`Office anesthesia evaluation due ${due}`,'Every 5 years. The Compass binder printout maps your records to the evaluation.')}
+ const rv=rvData(),byDay={};EMS.forEach(e=>{const r=rv.r[e.id];if(!r)return;const s=rvSt(r,now,e)[0],d=s==='chg'?today:fix(dAdd(isoD(rvDue(r.d)),-30));(byDay[d]=byDay[d]||[]).push(e.t)});
+ Object.entries(byDay).forEach(([d,ts])=>add('rv-'+d,d,ts.length===1?`SOS protocol review due: ${ts[0]}`:`SOS protocol reviews due: ${ts.length} cards`,'Review against your office protocol, then tap Reviewed today in Compass. Cards: '+ts.join(', ')+'.'));
+ const dl=drills();add('drill',dl.length?dAdd(isoD(dl[0].t0),90):today,'Emergency drill (AAOMS minimum: 4 a year)','Open Compass, SOS, Start drill. Add the debrief when it ends.','FREQ=DAILY;INTERVAL=90;COUNT=8');
+ return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r\n|\r|\n/g,'\\n');
+/* Lines fold at 75 bytes (RFC 5545), counting UTF-8 bytes so a split never lands inside a character. */
+function icsFold(l){const out=[];let cur='',n=0;for(const ch of l){const b=new TextEncoder().encode(ch).length;if(n+b>(out.length?74:75)){out.push(cur);cur='';n=0}cur+=ch;n+=b}out.push(cur);return out.join('\r\n ')}
+function icsText(now){now=now||Date.now();const st=new Date(now).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),pn=prName(),D=s=>s.replace(/-/g,'');
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//OMS Compass//Readiness reminders//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEsc((pn?pn+' · ':'')+'OMS Compass readiness')];
+ icsEvents(now).forEach(v=>L.push('BEGIN:VEVENT','UID:'+v.id+'@oms-compass','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+D(v.d),'DTEND;VALUE=DATE:'+D(dAdd(v.d,1)),...(v.rr?['RRULE:'+v.rr]:[]),'SUMMARY:'+icsEsc(v.t),
+  'DESCRIPTION:'+icsEsc(`${v.x}\nFrom OMS Compass v${VER} on ${isoD(now)}. Office records only; no patient data. ${ICS_URL}`),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(v.t),'TRIGGER:PT9H','END:VALARM','END:VEVENT'));
+ L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')+'\r\n'}
+function icsScreen(){const pn=bkPhi(prName());if(pn)return`The practice name ${pn}`;for(const v of icsEvents()){const why=bkPhi(v.t);if(why)return`“${rqShort(v.t,40)}” ${why}`}return''}
+function icsSave(){const phi=icsScreen();if(phi){S.icsMsg=`Not saved: ${phi}. Edit it in Readiness first; reminders hold office records only.`;return false}
+ const name=`oms-compass-reminders-${isoD(Date.now())}.ics`,n=icsEvents().length;
+ try{const u=URL.createObjectURL(new Blob([icsText()],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);S.icsMsg=`Saved ${name} with ${n} reminder${n===1?'':'s'}. Open it to add them to your calendar.`;return true}catch(e){S.icsMsg='This browser could not save the file.';return false}}
+function icsHTML(){const n=icsEvents().length;return`<h3>Calendar reminders</h3><p class="small">One file for your phone or office calendar: cart items the month before they expire, certifications and the office anesthesia evaluation 60 days ahead, SOS protocol reviews 30 days ahead, and a drill every 90 days. <span id="ics-n">${icsCount(n)}</span> Made on this device and sent nowhere; save a new file after you update your lists.</p>
+ <div class="sr-row"><button class="sr-btn" data-ics="save" style="grid-column:1/-1">Add reminders to calendar</button></div><p class="small" id="ics-msg" data-ics-msg role="status">${S.icsMsg?esc(S.icsMsg):''}</p>`}
+const icsCount=n=>`${n} reminder${n===1?'':'s'} from your records today.`;
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-ics]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();icsSave();document.querySelectorAll('[data-ics-msg]').forEach(m=>{m.textContent=S.icsMsg})},true);
+/* The checklist follows each saved change in Readiness (most fields save without a redraw). */
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#ready'))return;setTimeout(suRefresh,0)});
+/* In place: a redraw here could detach the button a tap is landing on (the edit's change fires on mousedown, the click after). */
+function suRefresh(){const s=document.getElementById('su'),st=suSteps(),n=st.filter(x=>x.ok).length,all=n===st.length,ic=document.getElementById('ics-n');if(ic)ic.textContent=icsCount(icsEvents().length);if(!s)return;
+ if(all!==!document.getElementById('su-h')){s.outerHTML=suHTML();return}if(all)return;document.getElementById('su-h').textContent=`Set up your office · ${n} of ${st.length} done`;
+ st.forEach(x=>{const li=s.querySelector(`[data-su-k="${x.k}"]`);if(!li)return;const b=li.querySelector('.rd-st'),h=li.querySelector('.small'),g=li.querySelector('[data-su]');b.className='rd-st '+(x.ok?'ok':'w');b.textContent=x.ok?'Done':'To do';h.textContent=x.h;g.textContent=x.ok?'Edit':'Go'})}
+/* ===== end v3.60.0 ===== */
 /* Start: every section above has loaded, so the first screen is drawn once with all features. */
 try{if(staff())document.body.classList.add('staff')}catch(e){}
 acked()?go():gate(go);

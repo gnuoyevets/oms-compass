@@ -2,6 +2,15 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.60.0 — Dec 20, 2026 (pending Steven's review) — Guided office setup and calendar reminders
+
+Steven chose this slice on Dec 20, 2026 (ideas 1 and 3 from the improvement brainstorm). Office data only: no clinical content, doses or cards change, and nothing new is stored.
+
+- **Set up your office.** A 7-step checklist at the top of SOS › Readiness: practice name, 911 address and call-back phone, team roles, crash-cart list, team certifications, equipment checklist (every row marked) and a first drill. Each step's Done or To do comes from records the device already keeps; Go opens the section and focuses its field. When all steps are done it shrinks to "Office setup complete", with the poster, calendar and sign-up actions still there.
+- **Home line.** "Set up your office for emergencies · N of 7 steps" until setup is done. Not now hides it until the app is reopened (memory only, like the Readiness due line). Never shown in Staff view.
+- **Add reminders to calendar.** One .ics file made on the device: each cart item on the 1st of the month before it expires, each certification and the next office anesthesia evaluation 60 days ahead, SOS protocol reviews 30 days ahead (cards due the same day share one reminder), and a drill every 90 days (8 reminders) from the last drill. These are the warning windows the app already shows. Dates already past move to today. Text that looks like a patient detail, including in the practice name, blocks the file. Gemini's code review (10 points, 9 fixed) is noted in the PR.
+- Browser suite section 53 (22 checks).
+
 ## v3.59.0 — Dec 20, 2026 (merge approved by Steven Dec 20, 2026) — Review batch 15: crash-cart vial strengths shown as mL on the SOS cards
 
 Steven approved all nine sheets on the batch 15 review page (Dec 20, 2026), with no notes. That includes the storage-list change, the IM split thresholds (over 3 mL adult, over 2 mL child) and leaving 503B compounded syringes off the list. Gemini checked every quote against the full DailyMed labels and found two wrong example labels (lidocaine, glucagon) and six safety gaps in the first draft; all were fixed and re-checked in the label text before the review.
