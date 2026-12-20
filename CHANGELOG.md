@@ -2,14 +2,14 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.60.0 — Dec 20, 2026 (pending Steven's review) — Guided office setup and calendar reminders
+## v3.60.0 — Dec 20, 2026 (merge approved by Steven Dec 20, 2026) — Guided office setup and calendar reminders
 
 Steven chose this slice on Dec 20, 2026 (ideas 1 and 3 from the improvement brainstorm). Office data only: no clinical content, doses or cards change. The one new saved item is the switch that hides the Home setup line; Steven approved that storage-list change on Dec 20, 2026 (AGENTS.md and README updated).
 
 - **Set up your office.** A 7-step checklist at the top of SOS › Readiness: practice name, 911 address and call-back phone, team roles, crash-cart list, team certifications, equipment checklist (every row marked) and a first drill. Each step's Done or To do comes from records the device already keeps; Go opens the section and focuses its field. When all steps are done it shrinks to "Office setup complete", with the poster, calendar and sign-up actions still there.
 - **Home line.** "Set up your office for emergencies · N of 7 steps" until setup is done. Not now hides it until the app is reopened (memory only, like the Readiness due line). Don't show again hides it on this device, for associates who don't run the office; a button in the checklist brings it back. The switch is a device setting and is not in the backup file. Never shown in Staff view.
-- **Add reminders to calendar.** One .ics file made on the device: each cart item on the 1st of the month before it expires, each certification and the next office anesthesia evaluation 60 days ahead, SOS protocol reviews 30 days ahead (cards due the same day share one reminder), and a drill every 90 days (8 reminders) from the last drill. These are the warning windows the app already shows. Dates already past move to today. Text that looks like a patient detail, including in the practice name, blocks the file. Gemini's code review (10 points, 9 fixed) is noted in the PR.
-- Browser suite section 53 (29 checks).
+- **Add reminders to calendar.** One .ics file made on the device: each cart item on the 1st of the month before it expires, each certification and the next office anesthesia evaluation 60 days ahead, SOS protocol reviews 30 days ahead (cards due the same day share one reminder), a drill every 90 days (8 reminders) from the last drill, and a "Crash cart and equipment check" on the 1st of each month for two years. Steven approved the monthly check on Dec 20, 2026; it is labeled a suggested office routine, not an AAOMS requirement. These are the warning windows the app already shows. Dates already past move to today. Text that looks like a patient detail, including in the practice name, blocks the file. Gemini's code review (10 points, 9 fixed) is noted in the PR.
+- Browser suite section 53 (30 checks).
 
 ## v3.59.0 — Dec 20, 2026 (merge approved by Steven Dec 20, 2026) — Review batch 15: crash-cart vial strengths shown as mL on the SOS cards
 
