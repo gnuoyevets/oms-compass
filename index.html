@@ -4617,12 +4617,13 @@ function bkPlan(d){const cur=bkCollect(),have=new Set(cur.drills.map(r=>r.t0)),k
   rv:newer(d.sosReview.r,cur.sosReview.r),rq:newer(d.contentReview.r,cur.contentReview.r),
   phone:!cur.office.phone&&!!d.office.phone,addr:Object.keys(d.office.addr).filter(k=>!cur.office.addr[k]).length,
   pname:!cur.practice.n&&!!d.practice.n,logo:!cur.practice.logo&&!!d.practice.logo,team:!tmAny(cur.team)&&tmAny(d.team),
-  equip:!Object.keys(cur.equip.s).length&&!cur.equip.checks.length&&(Object.keys(d.equip.s).length>0||d.equip.checks.length>0),
+  equip:Object.keys(d.equip.s).filter(k=>!cur.equip.s[k]).length+d.equip.checks.filter(t=>!cur.equip.checks.includes(t)).length,
+  cats:d.cart.items.filter(i=>i.k&&cur.cart.items.some(x=>key(x)===key(i)&&!x.k)).length,
   certs:d.certs.p.filter(x=>!cur.certs.p.some(y=>ctKey(y)===ctKey(x))).length,ems:Object.keys(d.office.ems).filter(k=>!cur.office.ems[k]).length,
   dbs:d.drills.filter(r=>r.db&&cur.drills.some(x=>x.t0===r.t0&&!x.db)).length,na:!cur.cart.na&&d.cart.na,oae:(!cur.certs.oae&&!!d.certs.oae)||(!cur.certs.sim&&!!d.certs.sim)}}
 function bkApply(d){const cur=bkCollect();
  const dl=[...cur.drills];d.drills.forEach(r=>{const h=dl.find(x=>x.t0===r.t0);if(!h)dl.push(r);else if(!h.db&&r.db)h.db=r.db});dl.sort((a,b)=>b.t0-a.t0);LS.set(DL_KEY,dl.length?JSON.stringify(dl.slice(0,60)):null);
- const key=i=>i.n.trim().toLowerCase()+'|'+(i.x||''),c=cur.cart;d.cart.items.forEach(i=>{if(!c.items.some(x=>key(x)===key(i)))c.items.push({n:i.n.trim().slice(0,60),x:i.x||'',...(i.k?{k:i.k}:{})})});if(!c.na&&d.cart.na)c.na=true;
+ const key=i=>i.n.trim().toLowerCase()+'|'+(i.x||''),c=cur.cart;d.cart.items.forEach(i=>{const h=c.items.find(x=>key(x)===key(i));if(h&&!h.k&&i.k)h.k=i.k;if(!h)c.items.push({n:i.n.trim().slice(0,60),x:i.x||'',...(i.k?{k:i.k}:{})})});if(!c.na&&d.cart.na)c.na=true;
  c.items.sort((a,b)=>(a.x||'0000')<(b.x||'0000')?-1:(a.x||'0000')>(b.x||'0000')?1:0);c.checks=[...new Set([...c.checks,...d.cart.checks])].sort((a,b)=>b-a);cartSave(c);
  const mrg=(a,b)=>{const r={...a.r};Object.entries(b.r).forEach(([k,x])=>{if(!r[k]||r[k].d<x.d)r[k]=x});return{by:a.by||b.by,r}};
  rvSave(mrg(cur.sosReview,d.sosReview));rqSave(mrg(cur.contentReview,d.contentReview));
@@ -4630,14 +4631,14 @@ function bkApply(d){const cur=bkCollect();
  if(!LS.get(SITE_KEY)&&d.office.site)LS.set(SITE_KEY,d.office.site);
  prSave({n:cur.practice.n||d.practice.n,logo:cur.practice.logo||d.practice.logo});if(!tmAny(cur.team)&&tmAny(d.team))tmSave(d.team);
  Object.entries(d.office.ems).forEach(([k,m])=>{if(!cur.office.ems[k])LS.set(EMS_KEY+k,m.trim().slice(0,80))});
- if(!Object.keys(cur.equip.s).length&&!cur.equip.checks.length)eqSave(d.equip);
+ const eq=cur.equip;Object.entries(d.equip.s).forEach(([k,v])=>{if(!eq.s[k])eq.s[k]=v});eq.checks=[...new Set([...eq.checks,...d.equip.checks])].sort((a,b)=>b-a);eqSave(eq);
  const cc=cur.certs;d.certs.p.forEach(x=>{if(!cc.p.some(y=>ctKey(y)===ctKey(x)))cc.p.push({n:x.n.trim().slice(0,40),t:x.t,x:x.x})});cc.oae=cc.oae||d.certs.oae;cc.sim=cc.sim||d.certs.sim;ctSave(cc)}
 function bkHTML(){const p=S.bkPend;
  return`<h3>Backup · this office’s records</h3><p class="small">One file with the drill logbook, crash-cart list and checks, SOS protocol reviews, clinical review decisions, the office’s 911 address, EMS entry and phone, the practice name, logo and drill team roles, drill debriefs, the equipment checklist and team certifications. Keep it with the office binder or move it to a new phone. No patient data; the SOS event log is not included.</p>
  <div class="sr-row"><button class="sr-btn" data-bk="save">Save backup file</button><label class="sr-btn bk-pick" for="bk-file">Restore from file</label></div>
  <p class="small" id="bk-msg" role="status">${S.bkMsg?esc(S.bkMsg):''}</p>
  ${p?`<div class="cw-card" id="bk-preview"><b>Restore from a backup made ${esc(p.made||'on an unknown date')}${p.ver?' (Compass v'+esc(p.ver)+')':''}</b><p class="small">Adds to this device; nothing here is erased. ${esc(bkPlanText(bkPlan(p.d)))}</p><div class="sr-row"><button class="sr-btn pri" data-bk="apply">Restore these records</button><button class="sr-btn" data-bk="cancel">Cancel</button></div></div>`:''}`}
-function bkPlanText(x){const a=[];if(x.drills)a.push(x.drills+' drill'+(x.drills===1?'':'s'));if(x.items)a.push(x.items+' cart item'+(x.items===1?'':'s'));if(x.checks)a.push(x.checks+' cart check'+(x.checks===1?'':'s'));if(x.rv)a.push(x.rv+' SOS review'+(x.rv===1?'':'s'));if(x.rq)a.push(x.rq+' review decision'+(x.rq===1?'':'s'));if(x.phone)a.push('the office phone');if(x.addr)a.push(x.addr+' office address'+(x.addr===1?'':'es'));if(x.pname)a.push('the practice name');if(x.logo)a.push('the practice logo');if(x.team)a.push('the drill team roles');if(x.equip)a.push('the equipment checklist');if(x.certs)a.push(x.certs+' certification'+(x.certs===1?'':'s'));if(x.ems)a.push(x.ems+' EMS entr'+(x.ems===1?'y':'ies'));if(x.dbs)a.push(x.dbs+' drill debrief'+(x.dbs===1?'':'s'));if(x.na)a.push('the dantrolene N/A mark');if(x.oae)a.push('the OAE or simulation-training date');
+function bkPlanText(x){const a=[];if(x.drills)a.push(x.drills+' drill'+(x.drills===1?'':'s'));if(x.items)a.push(x.items+' cart item'+(x.items===1?'':'s'));if(x.checks)a.push(x.checks+' cart check'+(x.checks===1?'':'s'));if(x.rv)a.push(x.rv+' SOS review'+(x.rv===1?'':'s'));if(x.rq)a.push(x.rq+' review decision'+(x.rq===1?'':'s'));if(x.phone)a.push('the office phone');if(x.addr)a.push(x.addr+' office address'+(x.addr===1?'':'es'));if(x.pname)a.push('the practice name');if(x.logo)a.push('the practice logo');if(x.team)a.push('the drill team roles');if(x.equip)a.push(x.equip+' equipment entr'+(x.equip===1?'y':'ies'));if(x.cats)a.push(x.cats+' drug categor'+(x.cats===1?'y':'ies'));if(x.certs)a.push(x.certs+' certification'+(x.certs===1?'':'s'));if(x.ems)a.push(x.ems+' EMS entr'+(x.ems===1?'y':'ies'));if(x.dbs)a.push(x.dbs+' drill debrief'+(x.dbs===1?'':'s'));if(x.na)a.push('the dantrolene N/A mark');if(x.oae)a.push('the OAE or simulation-training date');
  return a.length?'New from the file: '+a.join(', ')+'.':'Everything in the file is already on this device.'}
 function bkSave(){const f=bkFile(),phi=bkScreen(f.data);if(phi){S.bkMsg=`Not saved: ${phi}. Edit or remove it first; backups hold office records only.`;return}
  const txt=JSON.stringify(f,null,1),name=`oms-compass-office-backup-${f.made}.json`;

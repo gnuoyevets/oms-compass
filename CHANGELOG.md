@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.58.0 — Dec 19, 2026 (pending Steven's review) — Review batch 14: readiness mapped to the AAOMS Office Anesthesia Evaluation
+## v3.58.0 — Dec 19, 2026 (merge approved by Steven Dec 19, 2026) — Review batch 14: readiness mapped to the AAOMS Office Anesthesia Evaluation
 
 Steven approved all six sheets on the batch 14 review page (Dec 19, 2026), with no notes. That includes the storage-list changes for drill debriefs and team certifications, and the 60-day certification warning. Sources:
 - AAOMS Office Anesthesia Evaluation Manual, 10th ed., sample inspection form, pp. 8–10.
@@ -18,10 +18,10 @@ Gemini checked every quote against both PDFs. Wording is paraphrased and cited, 
   - Expired certifications, those expiring within 60 days, and an OAE due within 60 days appear on the Home readiness line.
   - DAANCE is never flagged as missing.
 - **EMS entry note:** which door or elevator EMS should use, per site (white paper pp. 30, 33; inspection form C.6.c). It appears in the 911 script and on the wall posters, which also name who meets EMS from the "911 and door" role.
-- **Office backup** carries all of the above. Older files still restore.
+- **Office backup** carries all of the above. Older files still restore. A restore fills in missing equipment rows, check dates and drug categories without overwriting what the device already has (Codex review).
 - **Fix:** editing a team role no longer redraws the SOS panel when the field loses focus. Before, the redraw could swallow a tap on "Start drill".
 - Gemini code review fixes: the scenario field accepts only SOS card titles; months are validated strictly; category, OAE-date and team-role changes update in place instead of redrawing the panel; an open debrief keeps typed text through redraws; the restore preview counts debriefs and dates it adds.
-- Tests: 26 new browser checks (1,041 total). The drill summary text changed, and its existing check was updated to match.
+- Tests: 27 new browser checks (1,042 total). The drill summary text changed, and its existing check was updated to match.
 
 ## v3.57.0 — Dec 19, 2026 (merge approved by Steven Dec 19, 2026) — Practice setup, drill team roles, SOS wall posters
 
