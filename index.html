@@ -161,6 +161,7 @@ body.staff #abar,body.staff .fx-tools [data-goasmt],body.staff .fx-tools [data-a
 .sr-idle p{grid-column:1/-1;margin:0}
 .sr-btn{min-height:52px;border-radius:12px;font:800 15px/1.2 var(--display);border:2px solid var(--ink);background:var(--surface);color:var(--ink);padding:6px 10px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .sr-btn.pri{background:var(--ink);color:var(--bg)}
+.sr-btn[aria-pressed="true"]{background:var(--chip);color:var(--chip-ink);border-color:var(--accent)}
 .sr-911{background:#a50000!important;border-color:#a50000!important;color:#fff!important}
 .sr-top{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:2px solid #a50000;border-radius:12px;padding:8px 10px}
 .sr-top.drill{border-style:dashed}
@@ -201,7 +202,7 @@ details.rd[open]>summary::after{content:'−'}
 .tm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:4px 8px}.tm-grid label{display:block}.sr-team{margin:6px 0 0}
 .pr-head{display:flex;gap:10px;align-items:center;margin-bottom:6px}.pr-head img{max-height:48px;max-width:140px}
 @media print{#rd-print .pst{font-size:13pt}#rd-print .pst+.pst{break-before:page;page-break-before:always}#rd-print .pst header{display:flex;gap:12px;align-items:center;border-bottom:2px solid #000;padding-bottom:6px}#rd-print .pst header img{max-height:56px;max-width:160px}#rd-print .pst h1{font-size:26pt;margin:8px 0 2px}#rd-print .pst ol li{margin:4px 0}#rd-print .pst-box{border:2px solid #000;padding:6px 8px;margin:8px 0}#rd-print .pst footer{font-size:8.5pt;margin-top:10px;color:#333}}
-@media print{body.rd-printing>*:not(#rd-print){display:none!important}body.rd-printing #rd-print{display:block!important;font:12pt/1.4 -apple-system,sans-serif;color:#000}#rd-print table{border-collapse:collapse;width:100%}#rd-print td,#rd-print th{border:1px solid #888;padding:4px 6px;text-align:left;vertical-align:top}}
+@media print{body.rd-printing{background:#fff!important}body.rd-printing>*:not(#rd-print){display:none!important}body.rd-printing #rd-print{display:block!important;font:12pt/1.4 -apple-system,sans-serif;color:#000}#rd-print table{border-collapse:collapse;width:100%}#rd-print td,#rd-print th{border:1px solid #888;padding:4px 6px;text-align:left;vertical-align:top}#rd-print .pkt-cover{font-size:10.5pt;line-height:1.4}#rd-print .pkt-sec{font-size:10pt;line-height:1.35;break-before:page;page-break-before:always}#rd-print .pkt-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}#rd-print .pkt-hd .pr-head{margin-bottom:0}#rd-print .pkt-hd img{max-height:52px;max-width:150px}#rd-print .pkt-meta{font-size:9pt;color:#333;text-align:right;white-space:nowrap}#rd-print .pkt-sec-hd{font-size:8.5pt;color:#444;border-bottom:1px solid #999;padding-bottom:3px;margin:0 0 8px;display:flex;justify-content:space-between;gap:12px}#rd-print h2,#rd-print h3{break-after:avoid;page-break-after:avoid;margin:10px 0 4px}#rd-print thead{display:table-header-group}#rd-print tr{break-inside:avoid;page-break-inside:avoid}#rd-print th{background:#eee;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}#rd-print .pkt-box{border:1.5px solid #000;padding:8px 10px;margin:10px 0;break-inside:avoid;page-break-inside:avoid}#rd-print .pkt-warn{border:2px solid #000;padding:7px 10px;margin:8px 0;font-weight:600;break-inside:avoid;page-break-inside:avoid}#rd-print .pkt-warn ul,#rd-print .pkt-box ul{margin:4px 0 0;padding-left:18px}#rd-print .pkt-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:9.5pt}#rd-print .pkt-span{grid-column:1/-1}#rd-print .pkt-st{font-weight:700}#rd-print .pkt-st-x{font-weight:700;text-decoration:underline;white-space:nowrap}#rd-print .pkt-nw{white-space:nowrap}#rd-print .pkt-sig{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:18px;break-inside:avoid;page-break-inside:avoid}#rd-print .pkt-sig div{border-top:1px solid #000;padding-top:3px;font-size:9pt;color:#333}#rd-print .pkt-foot{font-size:8.5pt;color:#333;margin-top:10px;border-top:1px solid #999;padding-top:6px}#rd-print .pkt-posters{break-before:page;page-break-before:always}}
 .askbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:10px;border:1px solid currentColor;background:none;color:inherit;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px}
 .askrow{margin:4px 0 12px}
 .fx-all{width:100%;min-height:56px;margin-top:14px;border-radius:12px;background:var(--accent);border:2px solid var(--accent);color:var(--accent-ink);font:800 16px var(--display);padding:8px 12px;text-align:center}
@@ -2339,8 +2340,9 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.61.0';
+const VER='3.62.0';
 const CHANGES=[
+{v:'3.62.0',d:'Dec 20, 2026',i:['One-click inspection packet: Print inspection packet (PDF) builds a cover summary with an open-items pre-inspection check, a sign-off block and five AAOMS-mapped sections (personnel and certifications, equipment checklist, crash cart and drug categories, full mock-drill logbook, and SOS protocol review).','Include SOS wall posters toggle adds all 20 adult wall posters after Section 5; leaving SOS resets the toggle.','The print dialog uses a clean dated PDF filename, waits until the print sheet closes before resetting, and runs the patient-detail screen across every typed field in the packet before printing.','Copy as text adds Office & 911 details, Open items before inspection, Equipment checks and MHAUS cart lines. No clinical content or storage rules change.']},
 {v:'3.61.0',d:'Dec 20, 2026',i:['Review batch 16 (Dr. Young, Dec 20, 2026): an empty crash-cart list offers Start from a list. It adds one drug for each AAOMS inspection category, chosen from the drugs the SOS cards use, with the category tagged. Not an official AAOMS list.','No strengths, expiry months or quantities are filled in: the office picks each strength and enters each month.','A second button adds the other drugs the SOS cards use (EpiPens, glucagon, dextrose, oral glucose, aspirin, midazolam, lipid emulsion, adenosine, phenylephrine, dexamethasone).','Succinylcholine on the list means dantrolene on the cart (MHAUS 2018): marking dantrolene N/A now shows a warning, and a dantrolene item shows the MHAUS minimum stock.']},
 {v:'3.60.0',d:'Dec 20, 2026',i:['Set up your office: a 7-step checklist at the top of SOS › Readiness (practice name, 911 details, team roles, crash cart, certifications, equipment, first drill). Each step shows Done or To do from records already on this device, and Go jumps to it.','Home shows one line until setup is done. Not now hides it until the app is reopened; Don’t show again hides it on this device, and the checklist can bring it back.','Add reminders to calendar: one file for your phone or office calendar with cart expiry, certification, office anesthesia evaluation, SOS review and 90-day drill reminders, plus a suggested monthly cart and equipment check on the 1st. Made on this device; nothing is sent.','The only new saved item is that on/off switch. No clinical content changes.']},
 {v:'3.59.0',d:'Dec 20, 2026',i:['Review batch 15 (Dr. Young, Dec 20, 2026): link each crash-cart item to its vial strength, picked from a list built from FDA labels (DailyMed). Nobody types a concentration.','SOS cards then show the volume to draw up, for example “1 mg (= 10 mL of your 0.1 mg/mL)”. The strength is printed every time. With nothing linked, the cards are unchanged; no dose changes.','Epinephrine by route: IM from 1 mg/mL, IV/IO from 0.1 mg/mL; if the matching strength is missing, the step says so. Midazolam IM or intranasal from 5 mg/mL only; atropine 0.05 mg/mL never on adult steps and 1 mg/mL never on pediatric steps. Two strengths for one step: no volume, check the vial label.','Ephedrine 50 mg/mL and phenylephrine 10 mg/mL keep the dilution recipe; ready-to-use vials say do not dilute. Amiodarone 150 mg goes in 100 mL D5W over 10 min; lorazepam is diluted 1:1; diazepam is not diluted. Large IM volumes say split between two sites.','Malignant hyperthermia: Ryanodex (250 mg + 5 mL water) mixing lines when it is on your cart, and a vial check line on every version.','Wall posters show fixed-dose volumes with a reprint reminder. Four small pediatric doses now show one decimal under 10 mg (diazepam, propofol, succinylcholine, dantrolene).']},
@@ -4355,9 +4357,9 @@ function drillArchive(r){if(!r||!r.drill||!r.end)return;const a=drills();if(a.so
 function drillSum(r){const titles=new Set(EMS.map(e=>e.t));return{c:r.c.filter(x=>titles.has(x)),t911:typeof r.t911==='number'?mmss(r.t911):'',dur:mmss(r.end-r.t0),n:r.n,tm:r.tm&&typeof r.tm==='object'?tmLine(tmNorm(r.tm)):''}}
 function cart(){const c=jget(CART_KEY,{})||{};return{items:Array.isArray(c.items)?c.items.filter(i=>i&&typeof i.n==='string'&&(!i.x||/^\d{4}-\d{2}$/.test(i.x))).map(i=>({n:i.n,x:i.x||'',...(DC_IDS.includes(i.k)?{k:i.k}:{}),...(VIAL_IDS.includes(i.v)?{v:i.v}:{})})):[],checks:Array.isArray(c.checks)?c.checks.filter(x=>typeof x==='number'):[],na:c.na===true}}
 function cartSave(c){LS.set(CART_KEY,(c.items.length||c.checks.length||c.na)?JSON.stringify({items:c.items.slice(0,80),checks:c.checks.slice(0,60),...(c.na?{na:true}:{})}):null)}
-function ymNow(off){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+(off||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function ymNow(off,now){const d=now?new Date(now):new Date();d.setDate(1);d.setMonth(d.getMonth()+(off||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 /* Status is calendar arithmetic only: before this month = expired; this month or next = due soon. Items without a month are flagged, not passed. */
-function expSt(x){if(!x)return['w','No expiry entered'];const n=ymNow(0);if(x<n)return['x','Expired '+x];if(x===n)return['w','Expires this month'];if(x===ymNow(1))return['w','Expires next month'];return['ok','Expires '+x]}
+function expSt(x,now){if(!x)return['w','No expiry entered'];const n=ymNow(0,now);if(x<n)return['x','Expired '+x];if(x===n)return['w','Expires this month'];if(x===ymNow(1,now))return['w','Expires next month'];return['ok','Expires '+x]}
 function rdSummaryCore(){const c=cart(),ex=c.items.filter(i=>expSt(i.x)[0]==='x').length,soon=c.items.filter(i=>expSt(i.x)[0]==='w').length;
  return[drillFreq(),c.items.length?`Cart: ${ex} expired, ${soon} to check`+(c.checks.length?` · checked ${ymd(c.checks[0])}`:''):'Cart list empty'].join(' · ')}
 function rdHTMLCore(){const d=drills(),c=cart();
@@ -4372,8 +4374,9 @@ function rdHTMLCore(){const d=drills(),c=cart();
  <select id="rd-vial" class="rd-cat" aria-label="Vial strength for the new item (optional)"><option value="">Vial strength (optional)</option>${vialOpts('')}</select>
  <div class="sr-row"><button class="sr-btn" data-rd="cadd">Add item</button><button class="sr-btn" data-rd="ccheck">Cart checked today</button></div>
  ${dcSumHTML(c)}<p class="small" id="rd-checks">${c.checks.length?`Last checked ${ymd(c.checks[0])} ${hm(c.checks[0])} · ${c.checks.length} check${c.checks.length===1?'':'s'} logged`:'No cart checks logged yet.'}</p>
- <h3>For the binder</h3><div class="sr-row"><button class="sr-btn pri" data-rd="print">Print or save PDF</button><button class="sr-btn" data-rd="copy">Copy as text</button></div>
- <div class="sr-row"><button class="sr-btn" data-pst="print" style="grid-column:1/-1">Print SOS wall posters</button></div><p class="small">One page per SOS card with your practice name, 911 details and team. Adult doses per kg. Choose pages in the print dialog.</p>
+ <h3>For the binder</h3><p class="small" id="pkt-sum">${esc(pktSummaryLine())}</p><div class="sr-row"><button class="sr-btn pri" data-rd="print" style="grid-column:1/-1">Print inspection packet (PDF)</button></div>
+ <div class="sr-row"><button class="sr-btn" data-pkt="posters" aria-pressed="${!!S.pktPosters}" style="grid-column:1/-1">${pktPostersLbl()}</button></div><p class="small" id="pkt-msg" data-pkt-msg role="status">${S.pktMsg?esc(S.pktMsg):''}</p>
+ <div class="sr-row"><button class="sr-btn" data-rd="copy">Copy as text</button><button class="sr-btn" data-pst="print">Print wall posters only</button></div><p class="small">Wall posters: one page per SOS card with your practice name, 911 details and team. Adult doses per kg. Choose pages in the print dialog.</p>
  <div class="sr-row"><button class="sr-btn" data-rd="dclear">${S.rdClr?'Tap again to erase drills':'Clear drill log'}</button><button class="sr-btn" data-rd="cclear">${S.rdCclr?'Tap again to erase cart':'Clear cart list'}</button></div>
  <p class="small">Saved on this device only, until cleared. Times come from this phone’s clock. No names or patient details.</p></div></details>`}
 function rdTextCore(){const d=drills(),c=cart();
@@ -4393,7 +4396,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  else if(k==='dclear'){if(!S.rdClr)S.rdClr=true;else{LS.set(DL_KEY,null);S.rdClr=false}}
  else if(k==='cclear'){if(!S.rdCclr)S.rdCclr=true;else{LS.set(CART_KEY,null);S.rdCclr=false}}
  else if(k==='copy'){const txt=rdText();const ok=()=>{b.textContent='Copied'};const fail=()=>{let x=document.getElementById('rd-copybox');if(!x){x=document.createElement('textarea');x.id='rd-copybox';x.className='copybox';x.setAttribute('aria-label','Readiness record');b.closest('.rd-in').appendChild(x)}x.value=txt;x.focus();x.select()};try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(x){fail()}return}
- else if(k==='print'){let p=document.getElementById('rd-print');if(!p){p=document.createElement('div');p.id='rd-print';document.body.appendChild(p)}p.innerHTML=rdPrintHTML();document.body.classList.add('rd-printing');const done=()=>{document.body.classList.remove('rd-printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);try{window.print()}catch(x){}setTimeout(done,1000);return}
+ else if(k==='print'){pktPrint();return}
  /* A linked vial added or removed changes the card volumes above: redraw the whole SOS screen. */
  if(cart().items.map(i=>i.v||'').join()!==vb)rebody();else rdRender()},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&(t.id==='rd-name'||t.id==='rd-exp')){e.preventDefault();const vv=(document.getElementById('rd-vial')||{}).value;if(rdAdd()){if(vv)rebody();else rdRender();const i=document.getElementById('rd-name');i&&i.focus()}}},true);
@@ -4421,8 +4424,8 @@ function rvSt(rec,now,e){now=now||Date.now();if(!rec)return['none','Office revie
  return['ok',`Protocol reviewed ${ymd(rec.d)} by ${rec.by} · next due ${ymd(due)}`]}
 /* v3.33.0: per-card protocol-review footer. */
 function emFoot(e){const[s,l]=rvSt(rvData().r[e.id],0,e);return`<p class="rv-foot ${s==='chg'?'w':s}" id="rvf-${e.id}">${esc(l)}</p>`}
-function rvCounts(){const v=rvData(),c={x:0,w:0,none:0,ok:0,chg:0};EMS.forEach(e=>c[rvSt(v.r[e.id],0,e)[0]]++);return c}
-function rvSummary(){const c=rvCounts(),n=EMS.length;if(c.ok===n)return`Protocol review: all ${n} current`;return`Protocol review: ${c.ok} of ${n} current`+(c.x?`, ${c.x} overdue`:'')+(c.w?`, ${c.w} due soon`:'')+(c.chg?`, ${c.chg} updated since review`:'')}
+function rvCounts(now){const v=rvData(),c={x:0,w:0,none:0,ok:0,chg:0};EMS.forEach(e=>c[rvSt(v.r[e.id],now||0,e)[0]]++);return c}
+function rvSummary(now){const c=rvCounts(now),n=EMS.length;if(c.ok===n)return`Protocol review: all ${n} current`;return`Protocol review: ${c.ok} of ${n} current`+(c.x?`, ${c.x} overdue`:'')+(c.w?`, ${c.w} due soon`:'')+(c.chg?`, ${c.chg} updated since review`:'')}
 function rvHTML(){const v=rvData();
  return`<h3>Yearly protocol review · SOS cards</h3><p class="small">Record when your office last reviewed each card against its own protocol. A review is due again 12 months later, or as soon as a Compass update changes that card. This adds a date and a reviewer only; it never changes a card.</p>
  <label class="small" for="rv-by">Reviewer name or role (saved on this device)</label><input id="rv-by" class="rv-by" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="e.g. Dr. Young or Office surgeon" value="${esc(v.by)}">
@@ -4433,8 +4436,8 @@ function rvText(){const v=rvData();return['SOS PROTOCOL REVIEW (12-month cycle)'
 function rvPrintHTML(){const v=rvData();return`<h3>SOS protocol review (12-month cycle)</h3><table><tr><th>SOS card</th><th>Last reviewed</th><th>Reviewer</th><th>Next due</th><th>Signature</th></tr>${EMS.map(e=>{const r=v.r[e.id];return`<tr><td>${esc(e.t)}</td><td>${r?ymd(r.d):'Not recorded'}</td><td>${r?esc(r.by):''}</td><td>${r?ymd(rvDue(r.d))+(rvSt(r,0,e)[0]==='x'?' (overdue)':rvSt(r,0,e)[0]==='chg'?' (card updated, review again)':''):''}</td><td></td></tr>`}).join('')}</table>`}
 function rvFootsRender(){EMS.forEach(e=>{const f=document.getElementById('rvf-'+e.id);if(f)f.outerHTML=emFoot(e)})}
 function rdSummary(){return rdSummaryCore()+' · '+rvSummary()}
-function rdText(){return rdTextCore().replace("\n\nTimes are from this device's clock.",'\n\n'+oaeText().join('\n')+'\n\n'+rvText().join('\n')+"\n\n"+OAE_NOTE+"\nTimes are from this device's clock.")}
-function rdPrintHTML(){return rdPrintHTMLCore().replace("<p>Times are from this device's clock.</p>",oaePrintHTML()+rvPrintHTML()+`<p>${esc(OAE_NOTE)}</p><p>Times are from this device's clock.</p>`)}
+function rdText(){return rdTextCore().replace(/^[^\n]*/,m=>m+'\n\n'+pktTextExtras()).replace("\n\nTimes are from this device's clock.",()=>'\n\n'+oaeText().join('\n')+'\n\n'+rvText().join('\n')+"\n\n"+OAE_NOTE+"\nTimes are from this device's clock.")}
+function rdPrintHTML(opts){return pktPrintHTML(opts)}
 function rdRender(){const by=document.getElementById('rv-by'),keep=by&&by.value;rdRenderCore();const n=document.getElementById('rv-by');if(n&&keep!=null&&by!==n)n.value=keep;rvFootsRender()}
 function rvBy(){const i=document.getElementById('rv-by');const by=(i&&i.value||'').trim().slice(0,40);if(!by){S.rvMsg='Type the reviewer name or role first.';i&&i.focus();return''}return by}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-rv]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-rv');
@@ -4658,9 +4661,9 @@ function bkSave(){const f=bkFile(),phi=bkScreen(f.data);if(phi){S.bkMsg=`Not sav
  try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);S.bkMsg=`Saved ${name}.`}catch(e){S.bkMsg='This browser could not save the file.'}}
 /* The file picker lives outside the Readiness panel so redraws never drop a chosen file; the label opens it. */
 try{if(!document.getElementById('bk-file')){const i=document.createElement('input');i.type='file';i.id='bk-file';i.accept='.json,application/json';i.hidden=true;i.setAttribute('aria-label','Backup file');document.body.appendChild(i)}}catch(e){}
-function rdHTML(){return rdHTMLCore().replace('<h3>Drill logbook</h3>',suHTML()+prHTML()+'<h3>Drill logbook</h3>').replace('<h3>For the binder</h3>',eqHTML()+ctHTML()+rvHTML()+icsHTML()+bkHTML()+'<h3>For the binder</h3>')}
+function rdHTML(){return rdHTMLCore().replace('<h3>Drill logbook</h3>',suHTML()+prHTML()+'<h3>Drill logbook</h3>').replace('<h3>For the binder</h3>',eqHTML()+ctHTML()+rvHTML()+icsHTML()+bkHTML()+'<h3>Inspection packet · for the binder</h3>')}
 /* view, composed (v3.38.1 fold): clear transient backup, review-queue and SOS-review state; Staff view limits. */
-function view(v){S.prMsg='';S.icsMsg='';S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(v==='review'){if(staff())return home();return rqView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
+function view(v){S.prMsg='';S.icsMsg='';S.pktMsg='';S.pktPosters=false;S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(v==='review'){if(staff())return home();return rqView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-bk]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-bk');S.bkMsg='';
  if(k==='save')bkSave();
  else if(k==='apply'&&S.bkPend){const x=bkPlan(S.bkPend.d);bkApply(S.bkPend.d);S.bkPend=null;S.bkMsg='Restored. '+bkPlanText(x).replace('New from the file: ','Added: ')}
@@ -4735,7 +4738,7 @@ try{if(!document.getElementById('pr-file')){const i=document.createElement('inpu
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-pr],[data-pst]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
  if(b.getAttribute('data-pr')==='logo'){const i=document.getElementById('pr-file');if(i)i.click();return}
  if(b.getAttribute('data-pr')==='nologo'){const p=prData();p.logo='';prSave(p);S.prMsg='Logo removed.';rdRender();return}
- if(b.getAttribute('data-pst')==='print'){let p=document.getElementById('rd-print');if(!p){p=document.createElement('div');p.id='rd-print';document.body.appendChild(p)}p.innerHTML=pstHTML();document.body.classList.add('rd-printing');const done=()=>{document.body.classList.remove('rd-printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);try{window.print()}catch(x){}}},true); /* rd-printing only changes print output, so it can wait for afterprint while a phone's print sheet is open */
+ if(b.getAttribute('data-pst')==='print'){rdPrintRun(pstHTML(),pktDocTitle('SOS Wall Posters'))}},true); /* rd-printing only changes print output, so it can wait for afterprint while a phone's print sheet is open */
 /* Wall posters: each SOS card's adult steps exactly as the app shows them with no weight entered. */
 function pstHTML(){const n=prName(),p=prData(),t=tmData(),rv=rvData().r,a=sosAddr(),ph=sosPhone(),w=S.wt,pf=S.pf;let cards;
  /* Patient-independent adult context: no weight and no profile (age), so sosKid() is false on every card. */
@@ -4761,8 +4764,8 @@ function dcSumHTML(c){const v=dcCover(c),n=v.filter(x=>x.items.length).length,na
  return`<div id="rd-dcw"><p class="small" id="rd-dc">Drug categories tagged: ${n} of ${DRUG_CATS.length}${na?' (dantrolene N/A)':''}. Categories follow the AAOMS inspection form; Compass adds no doses.</p>${stMhHTML(c)}<div class="sr-row"><button class="sr-btn" data-rd="dna" aria-pressed="${c.na}" style="grid-column:1/-1">${c.na?'Dantrolene: N/A, no triggering agents used, including succinylcholine (tap to undo)':'Dantrolene: mark N/A (no triggering agents used, including succinylcholine)'}</button></div></div>`}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.matches||!t.matches('[data-rd-k]'))return;const i=+t.getAttribute('data-rd-k'),c=cart();if(!c.items[i])return;const k=DC_IDS.includes(t.value)?t.value:'';if(k)c.items[i].k=k;else delete c.items[i].k;cartSave(c);const w=document.getElementById('rd-dcw');if(w)w.outerHTML=dcSumHTML(cart())},true);
 /* Drill count: at least four in 12 months (white paper p. 31); a reminder, not a rule failure, after 90 days without one. */
-function drillFreq(now){now=now||Date.now();const y=new Date(now);y.setFullYear(y.getFullYear()-1);const d=drills(),n12=d.filter(r=>r.t0>=y.getTime()).length,days=d.length?Math.floor((now-d[0].t0)/864e5):null;
- return(d.length?`Last drill ${ymd(d[0].t0)} · `:'No drills logged · ')+`${n12} of 4 in 12 months (AAOMS minimum)`+(days==null?' · drill due':days>90?' · drill due (over 90 days)':'')}
+function drillFreq(now){now=now||Date.now();const y=new Date(now);y.setFullYear(y.getFullYear()-1);const d=drills().filter(r=>r.t0<=now),last=d.length?d.reduce((m,r)=>r.t0>m?r.t0:m,d[0].t0):null,n12=d.filter(r=>r.t0>=y.getTime()).length,days=last!=null?Math.floor((now-last)/864e5):null;
+ return(last!=null?`Last drill ${ymd(last)} · `:'No drills logged · ')+`${n12} of 4 in 12 months (AAOMS minimum)`+(days==null?' · drill due':days>90?' · drill due (over 90 days)':'')}
 /* Drill debrief (white paper p. 37): scenario, what each role did, critique, improvement plan. Optional and screened for patient details. */
 const DB_SC=()=>[...EMS.map(e=>e.t),'Other'];
 const DB_LOCS=['Operatory','Recovery','Waiting room','Hallway','Restroom','Other'];
@@ -4838,9 +4841,12 @@ function oaePrintHTML(){const c=cart(),e=eqData(),ct=ctData();
  <h3>Equipment checklist (AAOMS inspection form, section C)</h3><p>${esc(eqSum(e))}</p><table><tr><th>Group</th><th>Item</th><th>Status</th></tr>${EQUIP.map(([g,items])=>items.map(([id,l])=>`<tr><td>${esc(g)}</td><td>${esc(l)}</td><td>${EQ_LBL[e.s[id]||'']}</td></tr>`).join('')).join('')}</table>
  <h3>Team certifications</h3>${ct.p.length?`<table><tr><th>Name or role</th><th>Certification</th><th>Status</th></tr>${ct.p.map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(x.t)}</td><td>${esc(ctSt(x.x)[1])}</td></tr>`).join('')}</table>`:'<p>No certifications entered.</p>'}
  <p>Last office anesthesia evaluation: ${ct.oae?esc(ct.oae)+' · '+esc(ctSt(oaeDue(ct.oae),0,'next due')[1]):'not recorded'}. AAOMS simulation training: ${ct.sim?'completed '+esc(ct.sim):'not recorded'}.</p>`}
-function oaeText(){const c=cart(),e=eqData(),ct=ctData();
- return['DRUG CATEGORIES (AAOMS inspection form, section D)',...dcCover(c).map(x=>`${x.l}: ${x.items.length?x.items.join(', '):x.na?'N/A, no triggering agents used':'no item tagged'}`),'',
+function oaeText(){const c=cart(),e=eqData(),ct=ctData(),mh=[];
+ if(c.na&&stSux(c))mh.push('WARNING: Succinylcholine is on your cart list. MHAUS (2018): an office that stocks succinylcholine, even only for emergencies, should be able to give dantrolene within 10 minutes.');
+ if(stDant(c))mh.push('MHAUS minimum stock: 36 Dantrium or Revonto 20 mg vials, or 3 Ryanodex 250 mg vials (MHAUS, 2018).');
+ return['DRUG CATEGORIES (AAOMS inspection form, section D)',...dcCover(c).map(x=>`${x.l}: ${x.items.length?x.items.join(', '):x.na?'N/A, no triggering agents used':'no item tagged'}`),...mh,'',
   'EQUIPMENT CHECKLIST (AAOMS inspection form, section C)',eqSum(e),...EQUIP.flatMap(([g,items])=>items.map(([id,l])=>`${g} · ${l}: ${EQ_LBL[e.s[id]||'']}`)),'',
+  'EQUIPMENT CHECKS',...(e.checks.length?e.checks.map(t=>ymd(t)+' '+hm(t)):['None logged']),'',
   'TEAM CERTIFICATIONS',...(ct.p.length?ct.p.map(x=>`${x.n} · ${x.t} · ${ctSt(x.x)[1]}`):['None entered']),`Last office anesthesia evaluation: ${ct.oae?ct.oae+' · '+ctSt(oaeDue(ct.oae),0,'next due')[1]:'not recorded'}`,`AAOMS simulation training: ${ct.sim?'completed '+ct.sim:'not recorded'}`]}
 /* ===== v3.59.0 (review batch 15, approved by Steven Dec 20, 2026; merge pending his review): crash-cart vial strengths shown as mL on the SOS cards =====
    The office links a cart item to one strength from VIALS (FDA label strengths, DailyMed, Dec 20, 2026). Nobody types a concentration.
@@ -4952,7 +4958,8 @@ function suSteps(){const c=cart(),e=eqData(),eqn=EQ_IDS.filter(k=>e.s[k]).length
   {k:'drill',t:'First drill',h:'Tap Start drill at the top of SOS. No call is placed.',ok:drills().length>0,go:'sosrun'}]}
 function suDone(){return suSteps().filter(s=>s.ok).length}
 function suHTML(){const st=suSteps(),n=st.filter(s=>s.ok).length,all=n===st.length;
- const acts=`<div class="sr-row"><button class="sr-btn" data-pst="print">Print SOS wall posters</button><button class="sr-btn" data-ics="save">Add reminders to calendar</button></div><p class="small" data-ics-msg role="status">${S.icsMsg?esc(S.icsMsg):''}</p>
+ const acts=`<div class="sr-row"><button class="sr-btn pri" data-pkt="print" style="grid-column:1/-1">Print inspection packet (PDF)</button></div>
+ <div class="sr-row"><button class="sr-btn" data-pst="print">Print SOS wall posters</button><button class="sr-btn" data-ics="save">Add reminders to calendar</button></div><p class="small" data-pkt-msg role="status">${S.pktMsg?esc(S.pktMsg):''}</p><p class="small" data-ics-msg role="status">${S.icsMsg?esc(S.icsMsg):''}</p>
  <p class="small">Using Compass at your practice? <a href="${esc(prSignup())}">Tell Dr. Young</a> (your email app opens; nothing is sent until you send it).</p>`;
  if(all)return`<div id="su"><h3>Office setup complete</h3><p class="small">All ${st.length} steps done. Reprint the posters when your cart or team changes.</p>${acts}</div>`;
  return`<div id="su"><h3 id="su-h">Set up your office · ${n} of ${st.length} done</h3><p class="small">About 10 minutes. Each step is a section below; everything saves on this device only.</p>
@@ -5003,7 +5010,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
 /* The checklist follows each saved change in Readiness (most fields save without a redraw). */
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#ready'))return;setTimeout(suRefresh,0)});
 /* In place: a redraw here could detach the button a tap is landing on (the edit's change fires on mousedown, the click after). */
-function suRefresh(){const s=document.getElementById('su'),st=suSteps(),n=st.filter(x=>x.ok).length,all=n===st.length,ic=document.getElementById('ics-n');if(ic)ic.textContent=icsCount(icsEvents().length);if(!s)return;
+function suRefresh(){const s=document.getElementById('su'),st=suSteps(),n=st.filter(x=>x.ok).length,all=n===st.length,ic=document.getElementById('ics-n'),ps=document.getElementById('pkt-sum');if(ic)ic.textContent=icsCount(icsEvents().length);if(ps)ps.textContent=pktSummaryLine();if(!s)return;
  if(all!==!document.getElementById('su-h')){s.outerHTML=suHTML();return}if(all)return;document.getElementById('su-h').textContent=`Set up your office · ${n} of ${st.length} done`;
  st.forEach(x=>{const li=s.querySelector(`[data-su-k="${x.k}"]`);if(!li)return;const b=li.querySelector('.rd-st'),h=li.querySelector('.small'),g=li.querySelector('[data-su]');b.className='rd-st '+(x.ok?'ok':'w');b.textContent=x.ok?'Done':'To do';h.textContent=x.h;g.textContent=x.ok?'Edit':'Go'})}
 /* ===== end v3.60.0 ===== */
@@ -5032,6 +5039,107 @@ function stMhHTML(c){const o=[];if(c.na&&stSux(c))o.push('<p class="rd-mhw" id="
  if(stDant(c))o.push('<p class="small" id="rd-mhq">MHAUS minimum stock: 36 Dantrium or Revonto 20 mg vials, or 3 Ryanodex 250 mg vials (MHAUS, 2018).</p>');return o.join('')}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-st]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();S.rdDel=null;stAdd(b.getAttribute('data-st'));rdRender();if(typeof suRefresh==='function')suRefresh()},true);
 /* ===== end v3.61.0 ===== */
+/* ===== v3.62.0 (merge approved by Steven Dec 20, 2026): one-click inspection packet =====
+   Assembles the existing Readiness records (practice & 911 details, certifications, equipment checklist & checks, crash cart & AAOMS
+   drug categories, full drill logbook & debriefs, SOS protocol review, and optional adult wall posters) into one print-ready PDF packet
+   with a cover summary, open-items pre-inspection check and sign-off lines. No clinical content changes and no new stored keys. */
+let PKT_ORIG_TITLE=null,PKT_DONE=null;
+function rdPrintRun(html,title){let p=document.getElementById('rd-print');if(!p){p=document.createElement('div');p.id='rd-print';document.body.appendChild(p)}
+ p.innerHTML=html;
+ if(title){if(PKT_ORIG_TITLE===null)PKT_ORIG_TITLE=document.title;document.title=title}
+ if(PKT_DONE)window.removeEventListener('afterprint',PKT_DONE);
+ const done=()=>{document.body.classList.remove('rd-printing');if(PKT_ORIG_TITLE!==null){document.title=PKT_ORIG_TITLE;PKT_ORIG_TITLE=null}window.removeEventListener('afterprint',done);if(PKT_DONE===done)PKT_DONE=null};
+ PKT_DONE=done;document.body.classList.add('rd-printing');window.addEventListener('afterprint',done);
+ try{window.print()}catch(x){done()}}
+function pktDocTitle(kind,now){const pn=prName().replace(/[\\/:*?"<>|\r\n]+/g,' ').replace(/\s+/g,' ').trim();return`${pn?pn+' - ':''}OMS Compass ${kind||'Inspection Packet'} ${ymd(now||Date.now())}`}
+function pktScreen(){const chk=(lbl,v)=>{const w=bkPhi(v);return w?`${lbl} ${w}`:''};
+ let m=chk('The practice name',prName());if(m)return m;
+ const a=sosAddr();if(a&&!BK_ADDR_OK(a))return'The 911 address looks like it holds a patient detail';
+ const ems=emsEntry();if(ems&&(!BK_ADDR_OK(ems)||bkPhi(ems)))return`The EMS entry ${bkPhi(ems)||'looks like it holds a patient detail'}`;
+ const tm=tmData();for(const[k,l]of TM_ROLES){if(tm[k]){m=chk(`Team role (${l}) “${rqShort(tm[k],40)}”`,tm[k]);if(m)return m}}
+ for(const r of drills()){
+  if(r.tm)for(const[k,l]of TM_ROLES){if(r.tm[k]){m=chk(`Drill team (${l}) “${rqShort(r.tm[k],40)}”`,r.tm[k]);if(m)return m}}
+  if(r.db)for(const[k,v]of Object.entries(r.db)){if(v&&k!=='sc'&&k!=='loc'){m=chk(`Drill debrief “${rqShort(v,40)}”`,v);if(m)return m}}}
+ for(const i of cart().items){m=chk(`Cart item “${rqShort(i.n,40)}”`,i.n);if(m)return m}
+ for(const x of ctData().p){m=chk(`Certification holder “${rqShort(x.n,40)}”`,x.n);if(m)return m}
+ const rv=rvData().r;for(const e of EMS){const r=rv[e.id];if(r&&r.by){m=chk(`SOS reviewer (${e.t}) “${rqShort(r.by,40)}”`,r.by);if(m)return m}}
+ return''}
+function pktGaps(now){now=now||Date.now();const out=[],c=cart(),e=eqData(),ct=ctData(),d=drills(),tm=tmData();
+ if(!prName())out.push('Practice name not entered');
+ if(!sosAddr())out.push('911 address not entered');
+ if(!sosPhone())out.push('911 call-back phone not entered');
+ if(!emsEntry())out.push('EMS entry note not entered');
+ if(!tmAny(tm))out.push('No standing emergency team roles entered');
+ if(!ct.p.length)out.push('No team certifications entered');
+ else{const st=ct.p.map(x=>ctSt(x.x,now)[0]),cx=st.filter(s=>s==='x').length,cw=st.filter(s=>s==='w').length;
+  if(!ct.p.some(x=>x.t==='ACLS'))out.push('No ACLS certification entered (required for surgeon)');
+  if(!ct.p.some(x=>x.t==='BLS'))out.push('No BLS certification entered (required for monitor and assistant)');
+  if(cx)out.push(`${cx} team certification${cx===1?'':'s'} expired`);
+  if(cw)out.push(`${cw} team certification${cw===1?'':'s'} expiring within ${CT_WARN_DAYS} days`)}
+ if(!ct.oae)out.push('Last office anesthesia evaluation date not recorded');
+ else{const s=ctSt(oaeDue(ct.oae),now,'OAE due')[0];if(s==='x')out.push(`Office anesthesia evaluation overdue (due ${oaeDue(ct.oae)})`);else if(s==='w')out.push(`Office anesthesia evaluation due within ${CT_WARN_DAYS} days (${oaeDue(ct.oae)})`)}
+ const ev=Object.values(e.s),eun=EQ_IDS.length-ev.filter(x=>x==='ok'||x==='na').length;
+ if(eun)out.push(`${eun} of ${EQ_IDS.length} equipment row${eun===1?'':'s'} not checked`);
+ if(!e.checks.length)out.push('No dated equipment check logged');
+ if(!c.items.length)out.push('Crash-cart list is empty');
+ else{const kx=c.items.filter(i=>i.x&&expSt(i.x,now)[0]==='x').length,kw=c.items.filter(i=>i.x&&expSt(i.x,now)[0]==='w').length,kn=c.items.filter(i=>!i.x).length;
+  if(kx)out.push(`${kx} crash-cart item${kx===1?'':'s'} expired`);
+  if(kw)out.push(`${kw} crash-cart item${kw===1?'':'s'} expiring this or next month`);
+  if(kn)out.push(`${kn} crash-cart item${kn===1?'':'s'} with no expiry month entered`)}
+ const dcMiss=dcCover(c).filter(x=>!x.items.length&&!x.na);
+ if(dcMiss.length)out.push(`${dcMiss.length} of ${DRUG_CATS.length} AAOMS drug categor${dcMiss.length===1?'y':'ies'} untagged${dcMiss.length<=5?' ('+dcMiss.map(x=>x.l).join(', ')+')':''}`);
+ if(c.na&&stSux(c))out.push('Dantrolene marked N/A while succinylcholine is on the cart (MHAUS 2018: dantrolene within 10 minutes)');
+ if(!c.checks.length)out.push('No dated crash-cart check logged');
+ const yr=new Date(now);yr.setFullYear(yr.getFullYear()-1);const past=d.filter(r=>r.t0<=now),n12=past.filter(r=>r.t0>=yr.getTime()).length;
+ if(n12<4)out.push(`${n12} of 4 mock drills logged in the last 12 months (AAOMS minimum)`);
+ if(past.length){const last=past.reduce((m,r)=>r.t0>m?r.t0:m,past[0].t0),days=Math.floor((now-last)/864e5);if(days>90)out.push(`Last drill was ${days} days ago (over 90 days)`)}
+ const rvc=rvCounts(now);if(rvc.ok<EMS.length){const ps=[];
+  if(rvc.none)ps.push(`${rvc.none} not recorded`);if(rvc.x)ps.push(`${rvc.x} overdue`);if(rvc.w)ps.push(`${rvc.w} due within 30 days`);if(rvc.chg)ps.push(`${rvc.chg} updated since review`);
+  out.push(`${EMS.length-rvc.ok} of ${EMS.length} SOS cards need protocol review (${ps.join(', ')})`)}
+ return out}
+const pktPostersLbl=()=>S.pktPosters?`Included: ${EMS.length} SOS wall posters (tap to remove)`:`Include ${EMS.length} SOS wall posters in packet`;
+function pktSummaryLine(now){const g=pktGaps(now).length;return`Cover summary + 5 AAOMS-mapped sections${S.pktPosters?' + '+EMS.length+' wall posters':''} · ${g?`${g} open item${g===1?'':'s'} to check before inspection`:'all tracked items complete'}.`}
+function pktTextExtras(now){const tm=tmData(),a=sosAddr(),ph=sosPhone(),ems=emsEntry(),g=pktGaps(now);
+ return['OFFICE & 911 DETAILS',`Practice: ${prName()||'not entered'}`,`911 address: ${a||'not entered'}`,`911 call-back phone: ${ph||'not entered'}`,`EMS entry: ${ems||'not entered'}`,`Standing team: ${tmAny(tm)?tmLine(tm):'not entered'}`,'',
+  'OPEN ITEMS BEFORE INSPECTION',...(g.length?g.map(x=>'- '+x):['None found in the records on this device.'])].join('\n')}
+function pktPrintHTML(opts,now){opts=opts||{};now=now||Date.now();
+ const d=drills(),c=cart(),e=eqData(),ct=ctData(),tm=tmData(),rv=rvData(),today=ymd(now),pn=prName(),a=sosAddr(),ph=sosPhone(),ems=emsEntry(),gaps=pktGaps(now),totSec=opts.posters?6:5,dcMap=Object.fromEntries(DRUG_CATS),dc=dcCover(c),dcN=dc.filter(x=>x.items.length).length,dcNa=dc.some(x=>x.na),stCls=s=>s==='x'?'pkt-st-x':s==='ok'?'':'pkt-st';
+ const secHdr=(n,lbl)=>`<div class="pkt-sec-hd"><span>${esc(pn||'OMS Compass')} · Section ${n} of ${totSec}: ${esc(lbl)}</span><span>Printed ${today}</span></div>`;
+ const sumRows=[['1. Personnel & certifications','AAOMS form, section A',`${ct.p.length} certification${ct.p.length===1?'':'s'} · OAE: ${ct.oae?ctSt(oaeDue(ct.oae),now,'next due')[1]:'not recorded'}`],
+  ['2. Equipment checklist','AAOMS form, section C',eqSum(e)],
+  ['3. Crash cart & drug categories','AAOMS form, section D',`${dcN} of ${DRUG_CATS.length} categories tagged${dcNa?' (dantrolene N/A)':''} · ${c.items.length} item${c.items.length===1?'':'s'}`],
+  ['4. Mock emergency drills','2022 white paper, pp. 31, 37',drillFreq(now)],
+  ['5. SOS protocol review','12-month office review',rvSummary(now)],
+  ...(opts.posters?[['6. SOS wall posters','Adult emergency cards',`${EMS.length} printable wall poster pages (per-kg doses)`]]:[])];
+ const cover=`<section class="pkt-cover"><div class="pkt-hd"><div>${prHeadHTML()}<h2>Emergency readiness inspection packet</h2>${pn?'':'<p>Practice name: add it in Readiness</p>'}</div><div class="pkt-meta">OMS Compass v${esc(VER)}<br>Printed ${today}<br>No patient identifiers</div></div>
+  <div class="pkt-box"><div class="pkt-grid"><div><b>Practice:</b> ${esc(pn||'Not entered')}</div><div><b>911 call-back phone:</b> ${esc(ph||'Not entered')}</div><div><b>911 address:</b> ${esc(a||'Not entered')}</div><div><b>EMS entry:</b> ${esc(ems||'Not entered')}</div><div class="pkt-span"><b>Standing emergency team:</b> ${tmAny(tm)?esc(tmLine(tm)):'Not entered'}</div></div></div>
+  <table><thead><tr><th>Packet section</th><th>AAOMS area</th><th>Status on ${today}</th></tr></thead><tbody>${sumRows.map(([s,ar,st])=>`<tr><td>${esc(s)}</td><td>${esc(ar)}</td><td>${esc(st)}</td></tr>`).join('')}</tbody></table>
+  ${gaps.length?`<div class="pkt-warn"><b>Open items to check before inspection (${gaps.length})</b><ul>${gaps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:`<div class="pkt-box"><b>Pre-inspection check:</b> No open items found in the records on this device.</div>`}
+  <div class="pkt-box"><b>Office verification &amp; sign-off</b><p>Records reflect this device on ${today}. Verify drug labels, expiry dates, equipment function and credentials in person before an evaluation.</p><div class="pkt-sig"><div>Surgeon / Medical Director signature</div><div>Date</div></div><div class="pkt-sig"><div>Evaluator / Reviewer notes &amp; initials</div><div>Date</div></div></div>
+  <div class="pkt-foot">${esc(OAE_NOTE)} Times are from this device's clock.</div></section>`;
+ const sec1=`<section class="pkt-sec">${secHdr(1,'Personnel & certifications')}<h3>Team certifications (AAOMS inspection form, section A)</h3>${ct.p.length?`<table><thead><tr><th>Name or role</th><th>Certification</th><th>Expiry</th><th>Status</th></tr></thead><tbody>${ct.p.map(x=>{const[s,l]=ctSt(x.x,now);return`<tr><td>${esc(x.n)}</td><td>${esc(x.t)}</td><td>${esc(x.x)}</td><td class="${stCls(s)}">${esc(l)}</td></tr>`}).join('')}</tbody></table>`:'<p>No certifications entered.</p>'}
+  <p>Last office anesthesia evaluation (5-year cycle): ${ct.oae?esc(ct.oae)+' · '+esc(ctSt(oaeDue(ct.oae),now,'next due')[1]):'not recorded'}. AAOMS simulation training: ${ct.sim?'completed '+esc(ct.sim):'not recorded'}.</p>
+  <h3>Standing emergency team roles &amp; 911 details</h3><table><thead><tr><th>Role / detail</th><th>Assigned / entered</th></tr></thead><tbody>${TM_ROLES.map(([k,l])=>`<tr><td>${esc(l)}</td><td>${esc(tm[k]||'Not assigned')}</td></tr>`).join('')}<tr><td>911 address</td><td>${esc(a||'Not entered')}</td></tr><tr><td>911 call-back phone</td><td>${esc(ph||'Not entered')}</td></tr><tr><td>EMS entry</td><td>${esc(ems||'Not entered')}</td></tr></tbody></table></section>`;
+ const sec2=`<section class="pkt-sec">${secHdr(2,'Equipment checklist')}<h3>Equipment checklist (AAOMS inspection form, section C)</h3><p>${esc(eqSum(e))}</p><table><thead><tr><th>Group</th><th>Item</th><th>Status</th></tr></thead><tbody>${EQUIP.map(([g,items])=>items.map(([id,l])=>`<tr><td>${esc(g)}</td><td>${esc(l)}</td><td>${EQ_LBL[e.s[id]||'']}</td></tr>`).join('')).join('')}</tbody></table>
+  <h3>Equipment checks</h3><p>${e.checks.length?e.checks.map(t=>ymd(t)+' '+hm(t)).join(' · '):'None logged.'}</p></section>`;
+ const sec3=`<section class="pkt-sec">${secHdr(3,'Crash cart & drug categories')}<h3>Drug categories (AAOMS inspection form, section D)</h3><table><thead><tr><th>Category</th><th>Items tagged</th></tr></thead><tbody>${dc.map(x=>`<tr><td>${esc(x.l)}</td><td>${x.items.length?esc(x.items.join(', ')):x.na?'N/A: no triggering agents used':'No item tagged'}</td></tr>`).join('')}</tbody></table>
+  ${c.na&&stSux(c)?'<div class="pkt-warn">Succinylcholine is on your cart list. MHAUS (2018): an office that stocks succinylcholine, even only for emergencies, should be able to give dantrolene within 10 minutes.</div>':''}
+  ${stDant(c)?'<p>MHAUS minimum stock: 36 Dantrium or Revonto 20 mg vials, or 3 Ryanodex 250 mg vials (MHAUS, 2018).</p>':''}
+  <h3>Crash cart (office list)</h3>${c.items.length?`<table><thead><tr><th>Item</th><th>Category</th><th>Linked vial strength</th><th>Status</th></tr></thead><tbody>${c.items.map(i=>{const[s,l]=expSt(i.x,now);return`<tr><td>${esc(i.n)}</td><td>${esc(i.k?dcMap[i.k]||'':'Untagged')}</td><td>${i.v?esc(VIALS[i.v].l):'—'}</td><td class="${stCls(s)}">${esc(l)}</td></tr>`}).join('')}</tbody></table>`:'<p>No items entered.</p>'}
+  <h3>Cart checks</h3><p>${c.checks.length?c.checks.map(t=>ymd(t)+' '+hm(t)).join(' · '):'None logged.'}</p></section>`;
+ const sec4=`<section class="pkt-sec">${secHdr(4,'Mock emergency drills')}<h3>Drill logbook</h3><p>${esc(drillFreq(now))}</p>${d.length?`<table><thead><tr><th>Date</th><th>Duration</th><th>Entries</th><th>911</th><th>Cards opened</th><th>Team</th><th>Debrief / initials</th></tr></thead><tbody>${d.map(r=>{const s=drillSum(r);return`<tr><td class="pkt-nw">${ymd(r.t0)}<br>${hm(r.t0)}</td><td>${s.dur}</td><td>${s.n}</td><td>${s.t911?'+'+s.t911:''}</td><td>${esc(s.c.join(', '))}</td><td>${esc(s.tm)}</td><td>${r.db?esc(dbLines(r.db).join('; ')):''}</td></tr>`}).join('')}</tbody></table>`:'<p>No drills logged.</p>'}</section>`;
+ const sec5=`<section class="pkt-sec">${secHdr(5,'SOS protocol review')}<h3>SOS protocol review (12-month cycle)</h3><p>${esc(rvSummary(now))}</p><table><thead><tr><th>SOS card</th><th>Last reviewed</th><th>Reviewer</th><th>Next due</th><th>Signature</th></tr></thead><tbody>${EMS.map(em=>{const r=rv.r[em.id],st=rvSt(r,now,em)[0];return`<tr><td>${esc(em.t)}</td><td>${r?ymd(r.d):'Not recorded'}</td><td>${r?esc(r.by):''}</td><td class="${st==='x'?'pkt-st-x':''}">${r?ymd(rvDue(r.d))+(st==='x'?' (overdue)':st==='chg'?' (card updated, review again)':''):''}</td><td></td></tr>`}).join('')}</tbody></table>
+  <div class="pkt-foot"><p>${esc(OAE_NOTE)}</p><p>Times are from this device's clock.</p></div></section>`;
+ return cover+sec1+sec2+sec3+sec4+sec5+(opts.posters?`<div class="pkt-posters">${pstHTML()}</div>`:'')}
+function pktPrint(){const phi=pktScreen();
+ if(phi){S.pktMsg=`Not printed: ${phi}. Edit it in Readiness first; the inspection packet holds office records only.`;document.querySelectorAll('[data-pkt-msg]').forEach(m=>{m.textContent=S.pktMsg});return false}
+ S.pktMsg='';document.querySelectorAll('[data-pkt-msg]').forEach(m=>{m.textContent=''});
+ rdPrintRun(rdPrintHTML({posters:!!S.pktPosters}),pktDocTitle('Inspection Packet'));return true}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-pkt]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ const k=b.getAttribute('data-pkt');
+ if(k==='print'){pktPrint();return}
+ if(k==='posters'){S.pktPosters=!S.pktPosters;b.setAttribute('aria-pressed',String(S.pktPosters));b.textContent=pktPostersLbl();const ps=document.getElementById('pkt-sum');if(ps)ps.textContent=pktSummaryLine()}},true);
+/* ===== end v3.62.0 ===== */
 /* Start: every section above has loaded, so the first screen is drawn once with all features. */
 try{if(staff())document.body.classList.add('staff')}catch(e){}
 acked()?go():gate(go);

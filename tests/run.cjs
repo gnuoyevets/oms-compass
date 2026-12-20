@@ -1963,6 +1963,112 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_cart','oms_compass_recents'].includes(k))),'Nothing new is stored');
   await c.close()}
 
+ console.log('55. v3.62.0: one-click inspection packet');
+ {const c=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){};window.__clip='';try{navigator.clipboard.writeText=async t=>{window.__clip=t}}catch(e){}});
+  const p=await c.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.62 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  await X(()=>{view('emergency');document.getElementById('ready').open=true});
+  ok(await X(()=>!!document.querySelector('#su [data-pkt="print"]')&&/open items? to check/.test(document.getElementById('pkt-sum').textContent)&&!!document.querySelector('[data-rd="print"]')&&document.querySelector('[data-pkt="posters"]').getAttribute('aria-pressed')==='false'&&!!document.querySelector('[data-rd="copy"]')&&!!document.querySelector('[data-pst="print"]')),'Empty office shows inspection packet controls, setup button, open-items summary, posters toggle off, copy and posters-only');
+  /* Live #pkt-sum updates in place when editing a Readiness field. */
+  await p.fill('#pr-name','Harbor: Oral/Surgery');await p.press('#pr-name','Tab');await p.waitForTimeout(30);
+  ok(await X(()=>/Harbor: Oral\/Surgery/.test(prData().n)&&/open items? to check/.test(document.getElementById('pkt-sum').textContent)),'Editing practice name refreshes packet summary in place');
+  /* Populate a full office record with 15 drills (>12 cap), expired items, linked vials, certs, OAE/sim, equipment checks and SOS reviews. */
+  await X(()=>{
+   const now=Date.now(),logo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+   prSave({n:'Harbor: Oral/Surgery',logo});setOwnPh('4015551234');LS.set(AD_KEY+sosSite(),'10 Main St, Providence, RI');LS.set(EMS_KEY+sosSite(),'Rear door, elevator B');
+   tmSave({a:'Dr. Lee',d:'Assistant 1',c:'Front desk',r:'Hygienist'});
+   const ymo=o=>{const d=new Date(now);d.setDate(1);d.setMonth(d.getMonth()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+   ctSave({p:[{n:'Dr. Lee',t:'ACLS',x:ymo(12)},{n:'Assistant 1',t:'BLS',x:ymo(6)},{n:'Front desk',t:'BLS',x:ymo(-1)},{n:'Assistant 2',t:'DAANCE',x:ymo(24)}],oae:ymo(-59),sim:ymo(-3)});
+   const es={};EQ_IDS.forEach((k,i)=>{es[k]=i===0?'na':'ok'});eqSave({s:es,checks:[now-864e5,now-10*864e5]});
+   cartSave({items:[],checks:[],na:false});stAdd('start');
+   const cc=cart();cc.items[0].x=ymo(6);cc.items[1].x=ymo(6);cc.items[1].v='epi1';cc.items[5].v='epi01';cc.items[6].x=ymo(-1);cc.checks=[now-864e5,now-30*864e5];cc.na=true;cartSave(cc);
+   const dl=Array.from({length:15},(_,i)=>{const t0=now-(i*20+2)*864e5;return{t0,end:t0+300000,n:5,t911:45000,c:[EMS[i%EMS.length].t],tm:{a:'Dr. Lee',d:'Assistant 1',c:'Front desk',r:'Hygienist'},...(i===0?{db:{sc:'Anaphylaxis',loc:'Operatory',a:'Airway open',cr:'Slow epi',im:'Pre-label kit'}}:{})}});
+   LS.set(DL_KEY,JSON.stringify(dl));
+   const rv={by:'Dr. Lee',r:{}};EMS.slice(0,18).forEach(e=>{rv.r[e.id]={d:now-15*864e5,by:'Dr. Lee',h:rvHash(e)}});rvSave(rv);
+   window.__printCalls=0;window.print=()=>{window.__printCalls++;window.__printTitle=document.title;window.__printed=document.body.classList.contains('rd-printing')&&document.getElementById('rd-print').innerHTML};
+   rdRender();document.getElementById('ready').open=true});
+  await p.click('[data-rd="print"]');
+  ok(await X(()=>{
+   const h=window.__printed||'',d=document.createElement('div');d.innerHTML=h;
+   const cov=d.querySelector('section.pkt-cover'),secs=d.querySelectorAll('section.pkt-sec');
+   return window.__printCalls===1&&/^Harbor Oral Surgery - OMS Compass Inspection Packet \d{4}-\d\d-\d\d$/.test(window.__printTitle)&&!!cov&&secs.length===5&&d.querySelectorAll('section.pst').length===0}),'Packet prints cover + 5 sections, 0 posters when toggle is off, with sanitized dated PDF title');
+  ok(await X(()=>{
+   const d=document.createElement('div');d.innerHTML=window.__printed||'';
+   const cov=d.querySelector('.pkt-cover'),s1=d.querySelectorAll('.pkt-sec')[0],s2=d.querySelectorAll('.pkt-sec')[1],s3=d.querySelectorAll('.pkt-sec')[2],s4=d.querySelectorAll('.pkt-sec')[3],s5=d.querySelectorAll('.pkt-sec')[4];
+   return !!cov.querySelector('img')&&/10 Main St/.test(cov.textContent)&&/\(401\) 555-1234/.test(cov.textContent)&&/Rear door, elevator B/.test(cov.textContent)&&/Airway: Dr\. Lee/.test(cov.textContent)&&cov.querySelectorAll('table tbody tr').length===5&&!!cov.querySelector('.pkt-warn')&&/Surgeon \/ Medical Director signature/.test(cov.textContent)&&/Not an official AAOMS form/.test(cov.textContent)
+    &&!!s1.querySelector('thead')&&s1.querySelectorAll('table')[0].querySelectorAll('tbody tr').length===4&&/AAOMS simulation training: completed/.test(s1.textContent)&&/Last office anesthesia evaluation/.test(s1.textContent)&&/Rear door, elevator B/.test(s1.textContent)
+    &&s2.querySelectorAll('table tbody tr').length===EQ_IDS.length&&/Equipment checks/.test(s2.textContent)&&/\d{4}-\d\d-\d\d/.test(s2.textContent)
+    &&s3.querySelectorAll('table')[0].querySelectorAll('tbody tr').length===DRUG_CATS.length&&/MHAUS minimum stock/.test(s3.textContent)&&/MHAUS \(2018\)/.test(s3.textContent)&&/within 10 minutes/.test(s3.textContent)&&/Linked vial strength/.test(s3.textContent)&&/Epinephrine 0\.1 mg\/mL \(10 mL syringe\)/.test(s3.textContent)&&/Cart checks/.test(s3.textContent)
+    &&s4.querySelectorAll('table tbody tr').length===15&&/<th>Team<\/th>/.test(s4.innerHTML)&&/<th>Debrief \/ initials<\/th>/.test(s4.innerHTML)&&/Pre-label kit/.test(s4.textContent)
+    &&!!s5.querySelector('thead')&&s5.querySelectorAll('table tbody tr').length===EMS.length&&/Signature/.test(s5.textContent)}),'Cover and all 5 AAOMS-mapped sections hold complete records including all 15 drills, 24 equipment rows, 13 drug categories, MHAUS notes and 20 SOS cards');
+  await X(()=>{const first=window.__printed;document.querySelector('#su [data-pkt="print"]').click();window.__samePkt=window.__printed===first});
+  ok(await X(()=>window.__samePkt),'Setup checklist button prints the exact same inspection packet');
+  ok(await X(()=>{window.dispatchEvent(new Event('afterprint'));return !document.body.classList.contains('rd-printing')&&document.title==='OMS Compass'}),'afterprint clears rd-printing and restores document.title');
+  ok(await X(()=>{document.querySelector('[data-rd="print"]').click();document.querySelector('[data-pst="print"]').click();const mid=/SOS Wall Posters/.test(document.title);window.dispatchEvent(new Event('afterprint'));return mid&&!document.body.classList.contains('rd-printing')&&document.title==='OMS Compass'}),'Printing twice before afterprint still restores original document.title');
+  /* Optional wall posters toggle. */
+  await p.click('[data-pkt="posters"]');
+  ok(await X(()=>{const b=document.querySelector('[data-pkt="posters"]');return S.pktPosters===true&&b.getAttribute('aria-pressed')==='true'&&/Included: 20 SOS wall posters/.test(b.textContent)&&/\+ 20 wall posters/.test(document.getElementById('pkt-sum').textContent)&&document.activeElement===b}),'Posters toggle turns on in place, keeps focus and updates summary');
+  await X(()=>{S.pf={age:'8'};S.wt=25;document.querySelector('[data-rd="print"]').click()});
+  ok(await X(()=>{const d=document.createElement('div');d.innerHTML=window.__printed||'';const kept=S.pf.age==='8'&&S.wt===25;S.pf={};delete S.wt;return !!d.querySelector('.pkt-posters')&&d.querySelectorAll('section.pst').length===EMS.length&&d.querySelector('.pkt-cover table tbody').children.length===6&&kept}),'When enabled, packet appends all 20 adult wall posters and keeps child patient context untouched');
+  await p.click('[data-pkt="posters"]');
+  ok(await X(()=>S.pktPosters===false&&document.querySelector('[data-pkt="posters"]').getAttribute('aria-pressed')==='false'),'Posters toggle turns back off');
+  await X(()=>{S.pktPosters=true;S.pktMsg='Old msg';view('decide');view('emergency')});
+  ok(await X(()=>S.pktPosters===false&&S.pktMsg===''),'Leaving SOS resets posters toggle and packet message');
+  /* Complete office with fixed clock (without DAANCE or PALS). */
+  ok(await X(()=>{
+   const now=new Date(2026,11,20,12,0,0).getTime(),ymo=o=>{const d=new Date(now);d.setDate(1);d.setMonth(d.getMonth()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+   prSave({n:'Harbor Oral Surgery',logo:''});setOwnPh('4015551234');LS.set(AD_KEY+sosSite(),'10 Main St, Providence, RI');LS.set(EMS_KEY+sosSite(),'Front door');
+   tmSave({a:'Dr. Lee',d:'Assistant 1',c:'Front desk',r:'Hygienist'});
+   ctSave({p:[{n:'Dr. Lee',t:'ACLS',x:ymo(12)},{n:'Assistant 1',t:'BLS',x:ymo(12)}],oae:ymo(-12),sim:''});
+   const es={};EQ_IDS.forEach(k=>es[k]='ok');eqSave({s:es,checks:[now-864e5]});
+   cartSave({items:[],checks:[],na:false});stAdd('start');const cc=cart();cc.items.forEach(i=>i.x=ymo(12));cc.checks=[now-864e5];cartSave(cc);
+   const dl=[10,40,100,200].map(k=>({t0:now-k*864e5,end:now-k*864e5+300000,n:4,t911:30000,c:[]}));LS.set(DL_KEY,JSON.stringify(dl));
+   const rv={by:'Dr. Lee',r:{}};EMS.forEach(e=>{rv.r[e.id]={d:now-10*864e5,by:'Dr. Lee',h:rvHash(e)}});rvSave(rv);
+   const g=pktGaps(now),h=pktPrintHTML({},now),sum=pktSummaryLine(now);
+   return g.length===0&&/No open items found in the records on this device\./.test(h)&&/all tracked items complete/.test(sum)}),'Complete office without DAANCE or PALS has zero open items');
+  ok(await X(()=>{
+   const now=new Date(2026,11,20,12,0,0).getTime(),ymo=o=>{const d=new Date(now);d.setDate(1);d.setMonth(d.getMonth()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+   ctSave({p:[{n:'Assistant 2',t:'DAANCE',x:ymo(12)}],oae:ymo(-12),sim:''});const g1=pktGaps(now).join(' | ');
+   ctSave({p:[{n:'Dr. Lee',t:'ACLS',x:ymo(12)}],oae:ymo(-12),sim:''});const g2=pktGaps(now).join(' | ');
+   ctSave({p:[{n:'Dr. Lee',t:'ACLS',x:ymo(12)},{n:'Assistant 1',t:'BLS',x:ymo(12)}],oae:ymo(-12),sim:''});
+   return /No ACLS certification entered/.test(g1)&&/No BLS certification entered/.test(g1)&&!/DAANCE|PALS/.test(g1)&&!/No ACLS/.test(g2)&&/No BLS certification entered/.test(g2)}),'Missing required ACLS or BLS is flagged even when optional certifications are present');
+  ok(await X(()=>{
+   const now=new Date(2026,11,20,12,0,0).getTime();
+   const fut=[40,30,20,10,-100].map(k=>({t0:now+k*864e5,end:now+k*864e5+300000,n:4,t911:30000,c:[]}));LS.set(DL_KEY,JSON.stringify(fut));
+   const g=pktGaps(now).join(' | '),fr=drillFreq(now);
+   const dl=[10,40,100,200].map(k=>({t0:now-k*864e5,end:now-k*864e5+300000,n:4,t911:30000,c:[]}));LS.set(DL_KEY,JSON.stringify(dl));
+   return /1 of 4 mock drills/.test(g)&&/over 90 days/.test(g)&&/1 of 4 in 12 months/.test(fr)&&/drill due \(over 90 days\)/.test(fr)}),'Future-dated drills do not count toward the 12-month minimum or suppress the 90-day reminder');
+  /* Print CSS check under emulateMedia(print). */
+  await X(()=>{document.querySelector('[data-rd="print"]').click();window.dispatchEvent(new Event('afterprint'));document.getElementById('rd-print').innerHTML=pktPrintHTML();document.body.classList.add('rd-printing')});
+  await p.emulateMedia({media:'print'});
+  ok(await X(()=>{const r=getComputedStyle(document.getElementById('rd-print')),ap=getComputedStyle(document.getElementById('app')),sc=getComputedStyle(document.querySelector('#rd-print .pkt-sec')),th=getComputedStyle(document.querySelector('#rd-print thead'));
+   return r.display!=='none'&&ap.display==='none'&&(sc.breakBefore==='page'||sc.pageBreakBefore==='always')&&th.display==='table-header-group'}),'Print media shows packet only, paginates sections and repeats table headers');
+  await X(()=>document.body.classList.remove('rd-printing'));await p.emulateMedia({media:'screen'});
+  /* Copy as text enrichments. */
+  await X(()=>{rdRender();document.getElementById('ready').open=true});await p.click('[data-rd="copy"]');
+  ok(await X(()=>{const t=window.__clip||'';return /OFFICE & 911 DETAILS/.test(t)&&/OPEN ITEMS BEFORE INSPECTION/.test(t)&&/EQUIPMENT CHECKS/.test(t)&&/MHAUS minimum stock/.test(t)}),'Copy as text includes office & 911 details, open items, equipment checks and MHAUS stock line');
+  /* PHI blocking and XSS escaping. */
+  ok(await X(()=>{
+   window.__printCalls=0;const c=cart();c.items.push({n:'Patient DOB 01/02/1990',x:'2030-01'});cartSave(c);
+   const r1=pktPrint(),m1=document.getElementById('pkt-msg').textContent,r2=!document.body.classList.contains('rd-printing')&&window.__printCalls===0;
+   document.querySelector('#su [data-pkt="print"]').click();const m2=document.querySelector('#su [data-pkt-msg]').textContent;
+   c.items.pop();cartSave(c);
+   const rv=rvData();rv.r[EMS[0].id]={d:Date.now(),by:'Mrs. Smith',h:rvHash(EMS[0])};rvSave(rv);
+   const r3=pktPrint(),m3=document.getElementById('pkt-msg').textContent;
+   rv.r[EMS[0].id].by='Dr. Lee';rvSave(rv);S.pktMsg='';
+   return r1===false&&/^Not printed:/.test(m1)&&/^Not printed:/.test(m2)&&r2&&r3===false&&/^Not printed:/.test(m3)&&window.__printCalls===0}),'PHI screen blocks packet printing from both buttons for cart items and SOS reviewers');
+  ok(await X(()=>{
+   window.__xss=0;prSave({n:'<img src=x onerror=window.__xss=1>',logo:''});
+   const c=cart();c.items[0].n='<b>Cart</b>';cartSave(c);
+   const rv=rvData();rv.r[EMS[0].id]={d:Date.now(),by:'<i>Rev</i>',h:rvHash(EMS[0])};rvSave(rv);
+   const d=document.createElement('div');d.innerHTML=pktPrintHTML();
+   return !window.__xss&&!d.querySelector('img[src="x"]')&&d.querySelector('.pr-head b').textContent==='<img src=x onerror=window.__xss=1>'&&!d.querySelector('td b, td i')}),'Typed practice name, cart item and reviewer are HTML-escaped in the packet');
+  ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_practice','compass-office-ph','oms_compass_team','oms_compass_cart','oms_compass_certs','oms_compass_equip','oms_compass_drill_log','oms_compass_sos_review','oms_compass_recents','oms_compass_ems_own'].includes(k)||k.startsWith(AD_KEY))&&sessionStorage.length===0&&!JSON.stringify(bkFile()).includes('pktPosters')),'Zero new storage keys and backup schema unchanged');
+  await c.close()}
+ {const c=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true,deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
+  const p=await c.newPage();await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');await p.evaluate(()=>{view('emergency');document.getElementById('ready').open=true});await p.waitForTimeout(30);
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&[...document.querySelectorAll('#su button, #ready button')].every(b=>b.getBoundingClientRect().height>=44)),'v3.62 inspection packet controls at 320 px: no sideways scroll, all buttons at least 44 px tall');
+  await c.close()}
+
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}

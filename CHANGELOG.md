@@ -2,6 +2,18 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.62.0 — Dec 20, 2026 (merge approved by Steven Dec 20, 2026) — One-click inspection packet
+
+Builds on the AAOMS-mapped Readiness records from v3.58.0–v3.61.0 to assemble one print-ready inspection binder packet. Office data only: no clinical content, doses, SOS cards or storage rules change.
+
+- **One-click inspection packet.** Under SOS › Readiness › Inspection packet · for the binder (and at the top of the guided setup actions), **Print inspection packet (PDF)** formats a cover sheet and five paginated, AAOMS-mapped sections: (1) personnel and certifications with standing team roles and 911 details, (2) equipment checklist and dated equipment checks, (3) crash cart, AAOMS drug categories and MHAUS dantrolene notes, (4) full mock-drill logbook (no 12-drill cap) with team and debrief columns, and (5) yearly SOS protocol review with signature lines.
+- **Cover summary and pre-inspection check.** Displays the practice header/logo, 911 response profile, a section status table, an open-items checklist derived from the app's existing thresholds (never flagging optional DAANCE, PALS or simulation training as missing), and Surgeon/Medical Director plus Evaluator/Reviewer sign-off lines.
+- **Optional SOS wall posters.** An **Include 20 SOS wall posters in packet** toggle button (touch-friendly, `aria-pressed`) appends all 20 adult wall posters after Section 5; leaving SOS resets the toggle. **Print wall posters only** remains available.
+- **Print polish and safety.** Uses a sanitized dated PDF filename (`document.title`), restores it and cleans up `rd-printing` on `afterprint` (no 1-second timeout clipping open print sheets), repeats table headers across page breaks, avoids splitting rows/boxes across pages, and runs a patient-detail screen across every typed field printed in the packet before printing.
+- **Copy as text.** Adds `OFFICE & 911 DETAILS`, `OPEN ITEMS BEFORE INSPECTION`, `EQUIPMENT CHECKS`, and applicable MHAUS warning/stock lines while keeping existing headings intact.
+- Codex review fixes: missing required ACLS/BLS certifications are flagged even when other certifications (such as optional DAANCE) are entered; future-dated drills are excluded from the 12-month drill count and 90-day reminder in both the packet and `drillFreq()`.
+- Browser suite section 55 (20 checks).
+
 ## v3.61.0 — Dec 20, 2026 (merge approved by Steven Dec 20, 2026) — Review batch 16: a starter crash-cart list
 
 Steven approved all seven sheets on the batch 16 review page on Dec 20, 2026. His one note, on the antihypertensive sheet, was "Hydralazine in asthmatics", so that item reads "Labetalol (hydralazine if asthmatic)". Gemini cross-checked every source before he saw it and changed three things in the first draft: ephedrine fills the vasopressor slot (state rules list it separately from epinephrine), no vial strengths are pre-filled (a guessed strength would put wrong volumes on the SOS cards), and sterile water joins dantrolene.
