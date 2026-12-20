@@ -1884,6 +1884,54 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_cart','oms_compass_recents'].includes(k))&&!/"c":/.test(localStorage.getItem('oms_compass_cart'))),'Only the cart list stores the strength, as an ID');
   await c.close()}
 
+ console.log('53. v3.60.0: guided office setup and calendar reminders');
+ {const c=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
+  const p=await c.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.60 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  ok(await X(()=>suDone()===0&&suSteps().length===7&&!!document.getElementById('su-home')&&/0 of 7 steps/.test(document.getElementById('su-home').textContent)),'New office: Home shows the setup line with 0 of 7 steps');
+  await p.click('[data-suh="go"]');
+  ok(await X(()=>S.view==='emergency'&&document.getElementById('ready').open&&/Set up your office · 0 of 7 done/.test(document.getElementById('su').textContent)),'Setup line opens SOS with Readiness open at the checklist');
+  await p.click('[data-su="pr-name"]');ok(await X(()=>document.activeElement&&document.activeElement.id==='pr-name'),'Go focuses the step\'s field');
+  await p.fill('#pr-name','Harbor Oral Surgery');await p.press('#pr-name','Tab');await p.waitForTimeout(30);
+  ok(await X(()=>/1 of 7 done/.test(document.getElementById('su').textContent)&&!!prData().n),'Saving the practice name ticks step 1 without a reload');
+  await X(()=>{window.__b=document.querySelector('[data-su="rd-name"]');document.getElementById('pr-name').dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(30);ok(await X(()=>window.__b.isConnected),'A saved edit updates the checklist in place (its buttons stay put for the tap)');
+  await p.click('[data-su="sosrun"]');ok(await X(()=>{const r=document.getElementById('sosrun').getBoundingClientRect();return r.top<window.innerHeight&&r.bottom>0}),'First-drill step scrolls to the drill button');
+  await X(()=>{home()});ok(await X(()=>/1 of 7 steps/.test(document.getElementById('su-home').textContent)),'Home line counts done steps');
+  await p.click('[data-suh="hide"]');ok(await X(()=>{home();return !document.getElementById('su-home')}),'Not now hides the Home line for this session');
+  ok(await X(()=>{S.suHide=false;localStorage.setItem('oms_compass_staff','1');let r;try{r=suHomeHTML()===''}finally{localStorage.removeItem('oms_compass_staff')}return r&&suHomeHTML()!==''}),'Staff view never shows the setup line');
+  /* Fill every step from records, then the checklist reports done and Home stays quiet. */
+  await X(()=>{setOwnPh('6175550100');LS.set(AD_KEY+sosSite(),'1 Main St, Boston');tmSave({a:'Dr. Lee',d:'',c:'',r:''});cartSave({items:[{n:'Epinephrine 1 mg/mL',x:'2030-03'},{n:'Old naloxone',x:'2020-01'}],checks:[],na:false});
+   ctSave({p:[{n:'Front desk',t:'BLS',x:'2030-05'}],oae:'2026-01',sim:''});const s={};EQ_IDS.forEach(k=>s[k]='ok');eqSave({s,checks:[]});
+   {const t0=new Date(2026,11,10).getTime();LS.set(DL_KEY,JSON.stringify([{t0,end:t0+6e5,n:4,t911:null,c:[]}]))}});
+  ok(await X(()=>{home();return suDone()===7&&!document.getElementById('su-home')}),'All seven steps done: no Home line');
+  ok(await X(()=>{view('emergency');return /Office setup complete/.test(document.getElementById('su').textContent)&&!!document.querySelector('#su [data-pst="print"]')&&!!document.querySelector('#su [data-ics="save"]')}),'Completed setup keeps posters and reminders one tap away');
+  ok(await X(()=>{const ev=icsEvents(new Date(2026,11,20).getTime()),f=x=>ev.find(v=>v.t.includes(x));
+   return f('Epinephrine').d==='2030-02-01'&&f('Old naloxone').d==='2026-12-20'&&/expired 2020-01/.test(f('Old naloxone').t)&&f('BLS for Front desk').d==='2030-04-02'&&f('Office anesthesia evaluation due 2031-01').d==='2030-12-03'&&f('Emergency drill').rr==='FREQ=DAILY;INTERVAL=90;COUNT=8'&&f('Crash cart and equipment check').d==='2027-01-01'&&f('Crash cart and equipment check').rr==='FREQ=MONTHLY;BYMONTHDAY=1;COUNT=24'&&/not an AAOMS requirement/.test(f('Crash cart and equipment check').x)&&f('Emergency drill').d===dAdd(ymd(drills()[0].t0),90)}),'Reminder dates follow the app\'s own warning windows; past dates move to today');
+  ok(await X(()=>icsEvents(new Date(2027,0,1).getTime()).find(v=>v.id==='check').d==='2027-01-01'),'On the 1st, the monthly check starts that day');
+  ok(await X(()=>{const t0=new Date(2026,2,15).getTime(),v={by:'Dr. Lee',r:{}};EMS.slice(0,2).forEach(e=>v.r[e.id]={d:t0,by:'Dr. Lee',h:rvHash(e)});rvSave(v);const ev=icsEvents(new Date(2026,11,20).getTime()).filter(x=>x.id.startsWith('rv-'));return ev.length===1&&/2 cards/.test(ev[0].t)&&ev[0].d==='2027-02-13'}),'SOS reviews due on the same day share one reminder, 30 days ahead');
+  ok(await X(()=>{const t=icsText(new Date(2026,11,20).getTime()),ls=t.split('\r\n');const enc=new TextEncoder();return t.startsWith('BEGIN:VCALENDAR\r\n')&&t.endsWith('END:VCALENDAR\r\n')&&ls.every(l=>enc.encode(l).length<=75)&&!/[^\r]\n/.test(t)&&/SUMMARY:Crash cart: Epinephrine 1 mg\/mL expires end of 2030-03/.test(t)&&/X-WR-CALNAME:Harbor Oral Surgery · OMS Compass readiness/.test(t)&&(t.match(/BEGIN:VEVENT/g)||[]).length===(t.match(/END:VEVENT/g)||[]).length}),'Calendar file is valid: CRLF lines folded at 75 bytes, balanced events');
+  ok(await X(()=>icsEsc('a,b;c\\d\ne\rf')==='a\\,b\\;c\\\\d\\ne\\nf'),'Calendar text escapes commas, semicolons, backslashes and new lines');
+  ok(await X(()=>{window.__ics='';const o=URL.createObjectURL;URL.createObjectURL=b=>{b.text().then(x=>window.__ics=x);return 'blob:x'};try{return icsSave()}finally{URL.createObjectURL=o}}),'Add reminders saves the file');
+  await p.waitForTimeout(30);ok(await X(()=>/BEGIN:VEVENT/.test(window.__ics)&&/with \d+ reminders/.test(S.icsMsg)),'Saved file holds the reminders and the message counts them');
+  ok(await X(()=>{const c=cart();c.items.push({n:'Epinephrine 1 mg/mL',x:'2030-03'});cartSave(c);const ids=icsEvents().map(v=>v.id);c.items.pop();cartSave(c);return new Set(ids).size===ids.length}),'Two identical cart items still get distinct calendar IDs');
+  ok(await X(()=>{const p=prData();localStorage.setItem('oms_compass_practice',JSON.stringify({n:'Patient DOB 01/02/1990'}));const r=icsSave();prSave(p);return r===false&&/practice name/.test(S.icsMsg)}),'Reminders refuse a practice name that looks like a patient detail');
+  ok(await X(()=>{const c=cart();c.items.push({n:'DOB 01/02/1990',x:'2030-01'});cartSave(c);const r=icsSave();const c2=cart();c2.items.pop();cartSave(c2);return r===false&&/^Not saved/.test(S.icsMsg)}),'Reminders refuse text that looks like a patient detail');
+  ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_practice','compass-office-ph','oms_compass_team','oms_compass_cart','oms_compass_certs','oms_compass_equip','oms_compass_drill_log','oms_compass_sos_review','oms_compass_recents'].includes(k)||k.startsWith('oms_compass_addr')||k.startsWith(AD_KEY))),'The setup steps and reminders store nothing new: only the existing office records');
+  await X(()=>{localStorage.removeItem('oms_compass_equip');S.suHide=false;home()});ok(await X(()=>!!document.getElementById('su-home')),'Setup line back once a step is undone');
+  await p.click('[data-suh="off"]');ok(await X(()=>!document.getElementById('su-home')&&localStorage.getItem('oms_compass_setup_hide')==='1'),'Don\'t show again hides the line and saves only the switch');
+  await p.reload();await p.waitForSelector('#in-q');ok(await X(()=>!document.getElementById('su-home')),'Don\'t show again lasts after the app is reopened');
+  await X(()=>{view('emergency');document.getElementById('ready').open=true});await p.click('#su [data-suh="home"]');
+  ok(await X(()=>localStorage.getItem('oms_compass_setup_hide')===null&&/Don’t show this checklist on Home/.test(document.getElementById('su').textContent)&&(home(),!!document.getElementById('su-home'))),'The checklist turns the Home line back on');
+  await X(()=>{view('emergency');document.getElementById('ready').open=true});  await p.click('#su [data-suh="home"]');ok(await X(()=>localStorage.getItem('oms_compass_setup_hide')==='1'&&(home(),!document.getElementById('su-home'))&&(view('emergency'),document.getElementById('ready').open=true,true)),'The checklist can also turn the Home line off');
+  await p.click('#su [data-suh="home"]');ok(await X(()=>document.activeElement&&document.activeElement.getAttribute('data-suh')==='home'&&localStorage.getItem('oms_compass_setup_hide')===null),'Focus stays on the toggle after it redraws');
+  ok(await X(()=>!JSON.stringify(bkFile()).includes('setup_hide')),'The switch is a device setting, never in the backup');
+  await c.close()}
+ {const c=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true,deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
+  const p=await c.newPage();await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'v3.60 Home setup line at 320 px: no sideways scroll');
+  await p.evaluate(()=>{view('emergency');document.getElementById('ready').open=true});await p.waitForTimeout(30);
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&[...document.querySelectorAll('#su button')].every(b=>b.getBoundingClientRect().height>=44)),'v3.60 setup checklist at 320 px: no sideways scroll, buttons at least 44 px');
+  await c.close()}
+
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}
