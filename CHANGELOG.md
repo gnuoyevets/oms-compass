@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.61.0 — Dec 20, 2026 (pending Steven's review) — Review batch 16: a starter crash-cart list
+## v3.61.0 — Dec 20, 2026 (merge approved by Steven Dec 20, 2026) — Review batch 16: a starter crash-cart list
 
 Steven approved all seven sheets on the batch 16 review page on Dec 20, 2026. His one note, on the antihypertensive sheet, was "Hydralazine in asthmatics", so that item reads "Labetalol (hydralazine if asthmatic)". Gemini cross-checked every source before he saw it and changed three things in the first draft: ephedrine fills the vasopressor slot (state rules list it separately from epinephrine), no vial strengths are pre-filled (a guessed strength would put wrong volumes on the SOS cards), and sterile water joins dantrolene.
 
