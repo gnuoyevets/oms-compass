@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.59.0 — Dec 20, 2026 (pending Steven's review) — Review batch 15: crash-cart vial strengths shown as mL on the SOS cards
+## v3.59.0 — Dec 20, 2026 (merge approved by Steven Dec 20, 2026) — Review batch 15: crash-cart vial strengths shown as mL on the SOS cards
 
 Steven approved all nine sheets on the batch 15 review page (Dec 20, 2026), with no notes. That includes the storage-list change, the IM split thresholds (over 3 mL adult, over 2 mL child) and leaving 503B compounded syringes off the list. Gemini checked every quote against the full DailyMed labels and found two wrong example labels (lidocaine, glucagon) and six safety gaps in the first draft; all were fixed and re-checked in the label text before the review.
 
