@@ -2178,6 +2178,203 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(!errs.length&&!wide&&short===0&&sosOk,'Cold start #resident + 320 px layout (Quiz, Flashcards, Drill practice, #dr-rot, #sos-res): zero errors, no sideways scroll, 44 px targets'+(errs.length?' err='+errs[0]:'')+(wide?' wide='+wide:'')+(short?' short='+short:''));
   await c.close()}
 
+ console.log('57. v3.64.0: SOS accessibility, stress-proof layout, and clean-install offline resilience');
+ {const ratioHelper=`
+   const parseRGB=str=>{const m=String(str||'').match(/rgba?\\(\\s*([\\d.]+)\\s*,\\s*([\\d.]+)\\s*,\\s*([\\d.]+)(?:\\s*,\\s*([\\d.]+))?\\s*\\)/);return m?[+m[1],+m[2],+m[3],m[4]===undefined?1:+m[4]]:null};
+   const blend=(fg,bg)=>{const a=fg[3];return[fg[0]*a+bg[0]*(1-a),fg[1]*a+bg[1]*(1-a),fg[2]*a+bg[2]*(1-a),1]};
+   const effBg=el=>{const ch=[];for(let n=el;n;n=n.parentElement){const bg=parseRGB(getComputedStyle(n).backgroundColor);if(bg&&bg[3]>0)ch.unshift(bg)}let cur=[255,255,255,1];for(const c of ch)cur=blend(c,cur);return cur};
+   const lum=rgb=>{const c=rgb.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+   const cr=(fg,bg)=>{const f=fg[3]<1?blend(fg,bg):fg,l1=lum(f),l2=lum(bg);return(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)};
+ `;
+  const checkContrast=async(label,opts,hc)=>{
+   const c=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1,...opts});
+   await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
+   const p=await c.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.64 contrast '+label+' pageerror: '+e.message)});
+   await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');
+   await p.evaluate(hc=>{if(hc){localStorage.setItem('omsCompassContrast','high');applyHC()}
+    LS.set('oms_compass_cart',JSON.stringify({items:[{n:'Old Epi',x:'2020-01',v:'epi1'},{n:'Epi IV',x:'2030-01',v:'epi01'},{n:'Atr A',x:'2030-01',v:'atr01'},{n:'Atr B',x:'2030-01',v:'atr04'}],checks:[]}));
+    S.pf.age='6';S.wt=20;sosStart(true);sosLog('O₂ on');S.srScript=true;view('emergency');
+    ['em-arrest','em-anaph','em-brady','em-mh'].forEach(id=>{const d=document.getElementById(id);if(d)d.open=true})},hc);
+   await p.waitForTimeout(40);
+   const r=await p.evaluate(`(()=>{${ratioHelper}
+    const failAA=[],failHC=[],failCore=[];
+    const coreSel='details.em>summary, details.em>summary span, .em ol li, .dose, .vol, .vol.vol-warn, .vol.vol-exp, .jump .tg, .sr-top b, .sr-top span, .sr-log>summary, .wtbar.sos-wt .fld, .wtbar.sos-wt .note';
+    const coreEls=new Set(document.querySelectorAll(coreSel));
+    for(const el of document.querySelectorAll('#app *')){
+     if(el.closest('#ready')&&!el.closest('#ready > summary'))continue;
+     if(el.classList&&el.classList.contains('sr-only'))continue;
+     const rect=el.getBoundingClientRect();if(rect.width===0||rect.height===0)continue;
+     const hasTxt=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>0);if(!hasTxt)continue;
+     const cs=getComputedStyle(el),fg=parseRGB(cs.color),bg=effBg(el);if(!fg||!bg)continue;
+     const ratio=cr(fg,bg),fs=parseFloat(cs.fontSize),fw=parseInt(cs.fontWeight,10)||400;
+     const large=fs>=24||(fs>=18.66&&fw>=700),aa=large?3:4.5,aaa=large?4.5:7;
+     const tag=el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(typeof el.className==='string'&&el.className.trim()?'.'+el.className.trim().split(/\\s+/).join('.'):'');
+     if(ratio<aa)failAA.push(tag+'='+ratio.toFixed(2));
+     if(${hc?'true':'false'}&&ratio<aaa)failHC.push(tag+'='+ratio.toFixed(2));
+     if(coreEls.has(el)&&ratio<aaa)failCore.push(tag+'='+ratio.toFixed(2)+' ('+el.textContent.trim().slice(0,22)+')');
+    }
+    return{failAA:[...new Set(failAA)],failHC:[...new Set(failHC)],failCore:[...new Set(failCore)]}})()`);
+   ok(r.failAA.length===0,'SOS '+label+': zero text below WCAG AA'+(r.failAA.length?' ('+r.failAA.slice(0,5).join(', ')+')':''));
+   ok(hc?r.failHC.length===0:r.failCore.length===0,'SOS '+label+': '+(hc?'all visible text ≥7:1 AAA':'core SOS elements ≥7:1 AAA')+(r.failHC.length?' ('+r.failHC.slice(0,5).join(', ')+')':'')+(r.failCore.length?' ('+r.failCore.slice(0,5).join(', ')+')':''));
+   await c.close()};
+  await checkContrast('light',{colorScheme:'light'},false);
+  await checkContrast('dark',{colorScheme:'dark'},false);
+  await checkContrast('high-contrast',{colorScheme:'light'},true);
+
+  /* Semantics, tap targets, overflow, and stress-proof interactions */
+  for(const w of [320,390]){
+   const c=await browser.newContext({viewport:{width:w,height:740},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+   await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
+   const p=await c.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.64 layout '+w+' pageerror: '+e.message)});
+   await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');
+   const lay=await p.evaluate(()=>{
+    LS.set('oms_compass_cart',JSON.stringify({items:[{n:'Old Epi',x:'2020-01',v:'epi1'},{n:'Epi IV',x:'2030-01',v:'epi01'},{n:'Atr A',x:'2030-01',v:'atr01'},{n:'Atr B',x:'2030-01',v:'atr04'}],checks:[]}));
+    S.pf.age='6';S.wt=20;sosStart(true);view('emergency');
+    const compactH=Math.round(document.getElementById('sosrun').getBoundingClientRect().height);
+    S.srScript=true;rebody();document.querySelectorAll('details.em').forEach(d=>d.open=true);
+    const small=[];
+    for(const el of document.querySelectorAll('#app button, #app a, #app summary, #app input, #app select')){
+     if(el.closest('#ready')&&!el.closest('#ready > summary'))continue;
+     const r=el.getBoundingClientRect();if(r.width===0||r.height===0)continue;
+     if(r.height<44||((el.tagName==='BUTTON'||el.classList.contains('sr-btn')||el.classList.contains('vbtn'))&&r.width<44))
+      small.push(el.tagName+'.'+(el.className||'')+' '+Math.round(r.width)+'x'+Math.round(r.height)+' '+el.textContent.trim().slice(0,20));
+    }
+    const overflow=document.documentElement.scrollWidth>document.documentElement.clientWidth+1;
+    const hs=[...document.querySelectorAll('h1,h2,h3')].filter(h=>!h.closest('#ready')).map(h=>h.tagName);
+    const roles=!!document.querySelector('#peds-sos[role="alert"]')&&!!document.querySelector('#sr-el[role="timer"]')&&!!document.querySelector('#sr-live[role="status"]');
+    return{compactH,small,overflow,hs,roles};
+   });
+   ok(lay.compactH<260&&!lay.overflow&&lay.small.length===0&&lay.hs[0]==='H1'&&lay.hs[1]==='H2'&&lay.roles,
+    'SOS at '+w+' px: compact #sosrun ('+lay.compactH+'px), no overflow, all targets ≥44 px, semantic headings/ARIA'+(lay.small.length?' small='+lay.small.slice(0,4).join('; '):'')+(lay.overflow?' overflow':'')+' hs='+lay.hs.join('>'));
+   await c.close()}
+
+  /* Stress-proof interactions */
+  {const c=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});
+   await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
+   const p=await c.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.64 interact pageerror: '+e.message)});
+   await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+   await X(()=>{view('emergency')});
+   await p.click('[data-sr="drill"]');await p.fill('#sr-note','epi 0.3 mg');
+   await p.click('.jump [data-em="mh"]');await p.waitForTimeout(60);
+   const j=await X(()=>{const r=sosRun(),mh=document.getElementById('em-mh'),ch=document.querySelector('.jump [data-em="mh"]'),dk=document.getElementById('sr-dock'),top=document.querySelector('#sosrun .sr-top');
+    const stickB=dk&&!dk.hidden?dk.getBoundingClientRect().bottom:top.getBoundingClientRect().bottom;
+    return{note:(document.getElementById('sr-note')||{}).value,logged:r.ev.some(e=>e[1]==='Opened card: Malignant hyperthermia'),pressed:ch.getAttribute('aria-pressed'),focusSum:document.activeElement===mh.querySelector('summary'),cov:Math.max(0,Math.round(stickB-mh.getBoundingClientRect().top)),dockVis:dk&&!dk.hidden,telCount:document.querySelectorAll('a[href^="tel:"]').length}});
+   ok(j.note==='epi 0.3 mg'&&j.logged&&j.pressed==='true'&&j.focusSum&&j.cov<=1,'Jump chip during drill keeps typed note, logs card, sets aria-pressed, focuses summary, zero sticky overlap (covered '+j.cov+'px)');
+   ok(j.dockVis&&j.telCount===0,'Scrolling down during drill shows live #sr-dock with zero tel: links anywhere');
+   await p.click('[data-em-close="mh"]');
+   await p.fill('#in-wt','70');await p.waitForTimeout(40);
+   ok(await X(()=>!document.getElementById('em-mh').open&&document.querySelector('.jump [data-em="mh"]').getAttribute('aria-pressed')==='false'),'Closing a jumped-to card then editing weight does not reopen it');
+   await p.click('[data-sr-dock="top"]');await p.waitForTimeout(40);
+   ok(await X(()=>document.getElementById('sr-dock').hidden),'Log ↑ hides #sr-dock back at the top');
+   await p.click('[data-sr-log="O₂ on"]');await p.click('[data-sr-log="O₂ on"]');
+   ok(await X(()=>{const b=document.querySelector('[data-sr-log="O₂ on"]');return b.classList.contains('logged')&&/✓/.test(b.textContent)&&/· 2/.test(b.textContent)&&/Logged: O₂ on/.test(document.getElementById('sr-live').textContent)}),'Quick-log chips show checkmark, repeat count and live-region announcement');
+   await p.fill('#sos-q','dantrolene');
+   const f1=await X(()=>({st:document.getElementById('sos-q-st').textContent,vis:[...document.querySelectorAll('details.em')].filter(d=>!d.hidden).map(d=>d.id)}));
+   await p.fill('#sos-q','stridor');
+   const f2=await X(()=>({n:[...document.querySelectorAll('details.em')].filter(d=>!d.hidden).length,st:document.getElementById('sos-q-st').textContent}));
+   await p.click('#sos-q-clr');
+   const f3=await X(()=>({n:[...document.querySelectorAll('details.em')].filter(d=>!d.hidden).length,st:document.getElementById('sos-q-st').textContent}));
+   ok(f1.st==='1 of 20 SOS cards'&&f1.vis.join()==='em-mh'&&f2.n>=2&&f2.n<20&&f3.n===20&&f3.st==='','SOS filter matches dantrolene (1/20) and stridor (≥2), announces count, and Clear restores all 20');
+   const vc=await X(()=>{S.wt=70;S.pf={};
+    const mk=items=>cartSave({items,checks:[],na:false});
+    mk([{n:'Epi IV',x:'2030-01',v:'epi01'}]);const n=EMS.find(e=>e.id==='arrest').steps().join(' ');
+    mk([{n:'Epi IM',x:'2030-01',v:'epi1'}]);const m=EMS.find(e=>e.id==='arrest').steps().join(' ');
+    mk([{n:'Atr A',x:'2030-01',v:'atr01'},{n:'Atr B',x:'2030-01',v:'atr04'}]);const t=EMS.find(e=>e.id==='brady').steps().join(' ');
+    mk([{n:'Old Epi',x:'2020-01',v:'epi01'}]);const ex=EMS.find(e=>e.id==='arrest').steps().join(' ');
+    return{norm:/<span class="vol">/.test(n)&&!/vol-warn|vol-exp/.test(n),miss:/vol-warn/.test(m),two:/vol-warn/.test(t),exp:/vol-exp/.test(ex)}});
+   ok(vc.norm&&vc.miss&&vc.two&&vc.exp,'Vial volume classes: normal=vol, missing/two-strength=vol-warn, expired=vol-exp');
+   await p.click('#sos-hc');
+   const hc1=await X(()=>({attr:document.documentElement.dataset.contrast,tc:document.getElementById('tc-hc')?.content||''}));
+   await p.click('#sos-hc');
+   const hc2=await X(()=>({attr:document.documentElement.dataset.contrast,tc:!!document.getElementById('tc-hc')}));
+   ok(hc1.attr==='high'&&hc1.tc==='#ffffff'&&hc2.attr==='normal'&&!hc2.tc,'#sos-hc toggles High contrast and syncs light theme-color meta');
+   await X(()=>view('ref'));
+   ok(await X(()=>document.getElementById('sr-dock').hidden),'Leaving SOS hides #sr-dock');
+   ok(await X(()=>Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','omsCompassContrast','oms_compass_sos_run','oms_compass_cart','oms_compass_recents'].includes(k))&&sessionStorage.length===0),'SOS polish adds zero new localStorage keys');
+   await c.close()}
+
+  /* Clean-install iPhone offline (NO reload before offline!), lie-fi recovery, handouts cold install, and safe waiting-update apply */
+  {const fs=require('fs'),os=require('os'),http=require('http');
+   const root=fs.mkdtempSync(path.join(os.tmpdir(),'compass-off-'));
+   const appDir=path.join(root,'oms-compass');fs.mkdirSync(appDir);
+   for(const f of fs.readdirSync(path.resolve(__dirname,'..')))if(/\.(html|js|css|png|webmanifest)$/.test(f))fs.copyFileSync(path.resolve(__dirname,'..',f),path.join(appDir,f));
+   fs.mkdirSync(path.join(appDir,'handouts'));
+   for(const f of ['index.html','v2.js','data.js'])fs.copyFileSync(path.resolve(__dirname,'..','handouts',f),path.join(appDir,'handouts',f));
+   let hangMode=false;const hung=[];
+   const T={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'};
+   const srv=http.createServer((q,r)=>{if(hangMode){hung.push(r);return}let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const f=path.join(root,u);if(!f.startsWith(root)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[f.split('.').pop()]||'application/octet-stream','cache-control':'no-cache'});fs.createReadStream(f).pipe(r)});
+   await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+   const base=`http://127.0.0.1:${srv.address().port}/oms-compass/`;
+   const oc=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});
+   const op=await oc.newPage();const errs=[];op.on('pageerror',e=>errs.push(e.message));
+   await op.goto(base);await op.waitForSelector('[data-ack]');
+   await op.waitForFunction(()=>!!(navigator.serviceWorker&&navigator.serviceWorker.controller),null,{timeout:5000});
+   ok(await op.evaluate(()=>!document.getElementById('offl').hidden),'Clean install (no reload): #offl lights up via clients.claim()');
+   await op.click('[data-ack]');await op.waitForSelector('#in-q');
+   await op.click('#settings summary');
+   await op.waitForFunction(()=>/10 of 10 core files cached/.test(document.getElementById('off-st')?.textContent||''),null,{timeout:5000});
+   ok(await op.evaluate(()=>/10 of 10 core files cached/.test(document.getElementById('off-st').textContent)&&/Add to Home Screen/.test(document.getElementById('off-st').textContent)),'Settings Offline readiness reports 10 of 10 core files cached and iPhone install hint');
+
+   /* Immediately go offline WITHOUT any second online reload */
+   await oc.setOffline(true);
+   const offURLs=[
+    [base,'#in-q'],[base+'index.html','#in-q'],[base+'#emergency','details.em'],[base+'?source=pwa','#in-q'],
+    [base+'handouts/','.card'],[base+'handouts/index.html','.card'],[base+'handouts/?site=bayside#ext-es','h2'],[base+'handouts/?ph=4015551234#v-ext3-r-sed-en','.v2']
+   ];
+   const offBad=[];
+   for(const [u,sel] of offURLs){
+    try{const resp=await op.goto(u,{waitUntil:'domcontentloaded',timeout:5000});await op.waitForSelector(sel,{timeout:5000});
+     const miss=await op.evaluate(()=>!!document.getElementById('data-missing'));
+     if(!resp||resp.status()!==200||miss)offBad.push(u)}
+    catch(e){offBad.push(u+' ('+e.message.split('\n')[0]+')')}}
+   ok(offBad.length===0&&!errs.length,'Clean-install offline (no reload): all 8 app & handout URLs open offline'+(offBad.length?' bad='+offBad.join(', '):'')+(errs.length?' err='+errs[0]:''));
+   await op.goto(base+'#emergency',{waitUntil:'domcontentloaded'});
+   ok(await op.evaluate(async()=>{const m=await fetch('./manifest.webmanifest'),ic=await fetch('./icon-192.png'),ap=await fetch('./apple-touch-icon.png');return m.ok&&ic.ok&&ap.ok}),'Clean-install offline: manifest and app icons serve from cache');
+   await op.evaluate(()=>{S.pf.age='6';S.wt=20;sosStart(true);rebody()});
+   ok(await op.evaluate(()=>!!document.getElementById('peds-sos')&&document.querySelectorAll('details.em').length===20&&document.getElementById('offl').textContent.includes('Offline · cached')),'Offline: 20 kg pediatric SOS works and badge switches to Offline · cached');
+   await op.reload({waitUntil:'domcontentloaded'});await op.waitForSelector('details.em');
+   ok(await op.evaluate(()=>!!sosRun()&&sosRun().drill===true),'Offline reload preserves active SOS timer');
+   await op.evaluate(()=>{sosSave(null);view('calc');S.wt=70;rebody();openFind('doac')});
+   ok(await op.evaluate(()=>!!fPlan(FX.doac).act),'Offline: Calc and Decide compute');
+
+   /* Lie-fi recovery: server stalls while online (real navigation from about:blank hits sw.js) */
+   await oc.setOffline(false);hangMode=true;
+   await op.goto('about:blank');
+   const t0=Date.now();await op.goto(base+'#emergency',{waitUntil:'domcontentloaded',timeout:6000});const dt=Date.now()-t0;
+   hangMode=false;while(hung.length)try{hung.pop().destroy()}catch(e){}
+   ok(dt>=2000&&dt<5000&&await op.locator('details.em').count()===20,'Lie-fi recovery: stalled network still opens SOS offline in '+dt+' ms');
+
+   /* Clean-install starting from handouts/ */
+   const hc=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});
+   const hp=await hc.newPage();await hp.goto(base+'handouts/#ext-en');
+   await hp.waitForFunction(()=>!!(navigator.serviceWorker&&navigator.serviceWorker.controller),null,{timeout:5000});
+   await hc.setOffline(true);
+   await hp.goto(base+'handouts/#ext-es',{waitUntil:'domcontentloaded',timeout:5000});await hp.waitForSelector('h2');
+   const esOk=/Extracci|extraer|Instrucciones/i.test(await hp.locator('h2').innerText());
+   await hp.goto(base+'#emergency',{waitUntil:'domcontentloaded',timeout:5000});await hp.waitForSelector('[data-ack]');
+   ok(esOk&&await hp.locator('[data-ack]').count()===1,'Clean-install from handouts/: SW caches both Spanish handout and main app for offline use');
+   await hc.close();
+
+   /* Safe waiting-update apply from Settings */
+   await op.goto('about:blank');
+   await op.goto(base,{waitUntil:'domcontentloaded'});await op.waitForSelector('#in-q');
+   fs.writeFileSync(path.join(appDir,'sw.js'),fs.readFileSync(path.join(appDir,'sw.js'),'utf8').replace(/const VERSION = '[^']+'/,"const VERSION = 'compass-test-v364-upd'"));
+   fs.writeFileSync(path.join(appDir,'index.html'),fs.readFileSync(path.join(appDir,'index.html'),'utf8').replace(/const VER='[^']+'/,"const VER='9.9.8-updtest'"));
+   await op.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.update()));
+   await op.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting,null,{timeout:5000});
+   await op.evaluate(()=>{S.wt=70;home()});await op.click('#settings summary');
+   await op.waitForFunction(()=>/Update waiting/.test(document.getElementById('off-st')?.textContent||''),null,{timeout:5000});
+   ok(await op.evaluate(()=>document.getElementById('off-upd').hidden),'Waiting update button stays hidden while patient data is entered');
+   await op.evaluate(()=>{newPatient();sosStart(true);home()});await openSet(op);
+   await op.waitForFunction(()=>/Update waiting/.test(document.getElementById('off-st')?.textContent||''),null,{timeout:5000});
+   ok(await op.evaluate(()=>document.getElementById('off-upd').hidden),'Waiting update button stays hidden while an SOS timer is actively running');
+   await op.evaluate(()=>{const r=sosRun();r.end=Date.now();sosSave(r);home();offInspect(false)});await openSet(op);
+   await op.waitForFunction(()=>!document.getElementById('off-upd').hidden,null,{timeout:5000});
+   await op.click('#off-upd');
+   await op.waitForFunction(()=>VER==='9.9.8-updtest',null,{timeout:5000});
+   ok(await op.evaluate(()=>VER==='9.9.8-updtest'&&!!sosRun()&&!!sosRun().end),'Apply waiting update reloads cleanly into the new version after SOS timer ends and preserves the ended log');
+   await oc.close();srv.close();fs.rmSync(root,{recursive:true,force:true})}}
+
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}

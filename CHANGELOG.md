@@ -2,6 +2,18 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.64.0 — Dec 22, 2026 (merge approved by Steven Dec 22, 2026) — SOS accessibility, stress-proof layout, and clean-install offline resilience
+
+An accessibility, readability, emergency-ergonomics and offline-reliability pass across the SOS tab, Service Worker and patient handouts page. Zero clinical content, doses, SOS card wording or storage rules change (zero new `localStorage` keys).
+
+- **SOS contrast and readability.** Added dedicated `--sos-sub` subtitle color across Light, Dark and High-Contrast themes, bumped dark-mode `--accent` from `#4fb8a5` to `#56c4b0` for AAA contrast on cards, strengthened focus rings to 3 px, added numbered red step badges (`16 px` body steps) and distinct `vol-warn` / `vol-exp` callouts for multi-strength, missing-strength and expired cart vials, plus a quick **High contrast** toggle beside the SOS filter (with matching light `theme-color`).
+- **44 px touch targets and phone layout.** Lifted every interactive SOS element to at least 44 px tall (header version button, collapsed event-log summary, source links, vial-note link, filter clear button and per-card **Close card** / **All cards ↑** controls). Compacted the weight bar on SOS and removed double-stacking of sticky bars when an emergency timer is active.
+- **Stress-proof emergency ergonomics.** Added a quick-filter search bar (`Filter cards: dantrolene, stridor…`) with polite match announcements, **Collapse open cards**, in-place jump chips that keep typed `#sr-note` text, move focus to the card summary, scroll cleanly below sticky headers and never reopen a closed card on weight edit. Added a fixed live emergency dock (`#sr-dock`) when scrolling down during a running timer or drill (showing elapsed time, weight/pediatric status, `Log ↑`, and 911 — never a `tel:` link in drill mode). Preset log chips show checkmarks and repeat counts, with polite live-region announcements.
+- **Clean-install iPhone offline and lie-fi resilience.** `sw.js` precaches with cache-busting reloads, adds bounded network-first timeouts (2.5 s) when a cached copy exists so weak/stalled cellular falls back cleanly, reads its own versioned cache first to prevent version skew while an update waits, wraps cache writes in `e.waitUntil` for iOS WebKit, handles missing trailing slashes on `/handouts`, and supports clinician-triggered `SKIP_WAITING` updates. `handouts/index.html` adds light/dark `theme-color`, safe-area top inset for the sticky call button, and registers the Service Worker on HTTPS and localhost.
+- **Settings Offline readiness card.** Shows live online/offline state, cached core-file count (`10 of 10`), Home Screen install hint, **Check offline readiness**, and a safe **Apply waiting update** button hidden whenever patient data or an active SOS timer is open. Live `#offl` badge switches to `Offline · cached` when offline.
+- Codex review fix: allow applying a waiting Service Worker update after an SOS timer has ended (blocking only while a timer is actively running so ended incident logs are not forced to be erased first).
+- Browser suite section 57 (contrast, semantics, tap targets, overflow, stress-proof interactions, clean-install offline without reload, lie-fi recovery, `handouts/` cold install and safe waiting update).
+
 ## v3.63.0 — Dec 21, 2026 (merge approved by Steven Dec 21, 2026) — Drill rotation and Resident mode
 
 Builds on the AAOMS-mapped Readiness records and SOS/Decide teaching content to add drill rotation and an in-memory Resident study mode. Office and study state only: no clinical content, doses, SOS cards or storage rules change (zero new `localStorage` keys).
