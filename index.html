@@ -529,6 +529,19 @@ html[data-contrast="high"] .fx-sheet{box-shadow:none;border:2px solid #000;borde
 .su-x{display:grid;gap:6px}.su-x .due-x{min-height:44px}
 .su-home .due-go{border-color:var(--line);background:var(--surface);color:inherit}
 .due-go b{grid-column:1;font:800 13px var(--sans)}.due-go span{grid-column:1;font-size:13px}.due-go i{grid-column:2;grid-row:1/3;font-style:normal;font-size:20px}.due-x{min-height:48px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0 10px;font-size:12.5px;color:var(--muted)}
+.dr-box{margin:8px 0 10px}.dr-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+.dr-box,#sos-res-card,#res .cw-card{background:var(--surface)}
+#res{min-width:0;overflow-wrap:anywhere}#res .sr-row>*{min-width:0}
+.res-tabs,.res-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.res-tabs .tg,.res-chips .tg{min-height:44px}
+.res-opt{width:100%;min-height:48px;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 12px;font:600 14.5px/1.35 var(--sans);margin-top:8px;display:block}
+.res-opt.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
+.res-opt.x{background:var(--red-bg);border-color:var(--red-line);color:var(--red-ink)}
+.res-opt:disabled{opacity:1;cursor:default}
+.res-reveal{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.res-reveal ol{margin:6px 0;padding-left:20px;line-height:1.5}.res-reveal li{margin:4px 0}
+.res-reveal .meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
+.res-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
 </style>
 </head><body>
 
@@ -2229,7 +2242,7 @@ function rebody(){const b=document.getElementById('vbody');if(!b)return;
  const open=[...b.querySelectorAll('details[open]')].map(d=>d.id||d.querySelector('summary').textContent);
  const shown=[...b.querySelectorAll('.audisc[aria-expanded="true"]')].length;
  const a=document.activeElement,fid=a&&a.id&&b.contains(a)&&a.matches('input')?a.id:null,pos=fid?a.selectionStart:null;
- const html=S.view==='emergency'?emHTML():S.view==='ref'?refHTML():S.view==='new'?newHTML():S.view==='handouts'?hoHTML():calcHTML();
+ const html=S.view==='emergency'?emHTML():S.view==='ref'?refHTML():S.view==='new'?newHTML():S.view==='handouts'?hoHTML():S.view==='resident'?resHTML():calcHTML();
  /* Never replace the block holding the field being typed in: on phones that closes the keyboard after one character.
     Swap every other top-level block; fall back to a full redraw only if the layout changed. */
  const live=fid?[...b.children].find(c=>c.contains(a)):null;let morphed=false;
@@ -2340,8 +2353,9 @@ function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} tit
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.62.0';
+const VER='3.63.0';
 const CHANGES=[
+{v:'3.63.0',d:'Dec 21, 2026',i:['Drill rotation in SOS › Readiness › Drill logbook: suggests the never-drilled or longest-ago SOS scenario, reports undrilled office rooms (from debriefs) and unlogged team roles, cycles suggestions in place, and starts a timed drill on the chosen card (never interrupting a running emergency). Inspection packet Section 4 adds the drill-rotation summary line.','Resident mode (#resident; open from Settings or the card below Readiness on SOS): Quiz (20 SOS recognition + 12 pediatric SOS safety questions), Flashcards (20 SOS cards with isolated practice-patient presets + 16 guideline/evidence urgent-triage cards from Decide), and Drill practice (rotation, random, blind mode, room/role checklist, and graduating-resident office setup shortcut).','All teaching content comes live from Compass’s reviewed SOS cards and guideline pathways; no clinical content, doses or storage rules change (all rotation and study state stays in memory only).']},
 {v:'3.62.0',d:'Dec 20, 2026',i:['One-click inspection packet: Print inspection packet (PDF) builds a cover summary with an open-items pre-inspection check, a sign-off block and five AAOMS-mapped sections (personnel and certifications, equipment checklist, crash cart and drug categories, full mock-drill logbook, and SOS protocol review).','Include SOS wall posters toggle adds all 20 adult wall posters after Section 5; leaving SOS resets the toggle.','The print dialog uses a clean dated PDF filename, waits until the print sheet closes before resetting, and runs the patient-detail screen across every typed field in the packet before printing.','Copy as text adds Office & 911 details, Open items before inspection, Equipment checks and MHAUS cart lines. No clinical content or storage rules change.']},
 {v:'3.61.0',d:'Dec 20, 2026',i:['Review batch 16 (Dr. Young, Dec 20, 2026): an empty crash-cart list offers Start from a list. It adds one drug for each AAOMS inspection category, chosen from the drugs the SOS cards use, with the category tagged. Not an official AAOMS list.','No strengths, expiry months or quantities are filled in: the office picks each strength and enters each month.','A second button adds the other drugs the SOS cards use (EpiPens, glucagon, dextrose, oral glucose, aspirin, midazolam, lipid emulsion, adenosine, phenylephrine, dexamethasone).','Succinylcholine on the list means dantrolene on the cart (MHAUS 2018): marking dantrolene N/A now shows a warning, and a dantrolene item shows the MHAUS minimum stock.']},
 {v:'3.60.0',d:'Dec 20, 2026',i:['Set up your office: a 7-step checklist at the top of SOS › Readiness (practice name, 911 details, team roles, crash cart, certifications, equipment, first drill). Each step shows Done or To do from records already on this device, and Go jumps to it.','Home shows one line until setup is done. Not now hides it until the app is reopened; Don’t show again hides it on this device, and the checklist can bring it back.','Add reminders to calendar: one file for your phone or office calendar with cart expiry, certification, office anesthesia evaluation, SOS review and 90-day drill reminders, plus a suggested monthly cart and equipment check on the 1st. Made on this device; nothing is sent.','The only new saved item is that on/off switch. No clinical content changes.']},
@@ -4140,7 +4154,7 @@ if(/^triage=/i.test(start)){try{history.replaceState(null,'',location.pathname+l
 addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(/^triage=/i.test(h)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}S.triErr=TRI_URL_MSG;if(acked())open('preop')}});
 /* Start on Decide. A module left open last time (its #id in the address) is not reopened; deliberate tab links (#handouts, #emergency…) and an old triage link still work. */
 if(M(start)&&!S.triErr){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}start=''}
-const go=()=>start==='emergency'||start==='calc'||start==='ref'||start==='new'||start==='handouts'||start==='review'?view(start):M(start)?open(start):home();
+const go=()=>start==='emergency'||start==='calc'||start==='ref'||start==='new'||start==='handouts'||start==='review'||start==='resident'?view(start):M(start)?open(start):home();
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
  const lit=()=>{const o=document.getElementById('offl');if(o)o.hidden=!swOK()};navigator.serviceWorker.addEventListener('controllerchange',lit);navigator.serviceWorker.ready.then(lit).catch(()=>{})}
 </script>
@@ -4366,7 +4380,7 @@ function rdHTMLCore(){const d=drills(),c=cart();
  const dl=d.length?`<ul class="rd-list" id="rd-drills">${d.slice(0,12).map(r=>{const s=drillSum(r);return`<li><b>${ymd(r.t0)} ${hm(r.t0)}</b> · ${s.dur} · ${s.n} entries${s.t911?' · 911 at +'+s.t911:''}${s.c.length?`<br><span class="small">Cards: ${esc(s.c.join(', '))}</span>`:''}${s.tm?`<br><span class="small">Team: ${esc(s.tm)}</span>`:''}${dbBlockHTML(r)}</li>`}).join('')}</ul>${d.length>12?`<p class="small">${d.length-12} older drills are in the copy and the printout.</p>`:''}`:'<p class="small" id="rd-drills">No drills yet. Tap <b>Start drill</b> at the top of SOS; when you end it, it is saved here.</p>';
  const it=c.items.map((i,k)=>{const[s,l]=expSt(i.x);return`<li class="rd-item"><div><b>${esc(i.n)}</b><br><span class="rd-st ${s}">${esc(l)}</span>${dcSelHTML(k,i)}${vialSelHTML(k,i)}</div><button class="rd-del" data-rd="cdel" data-i="${k}" aria-label="Remove ${esc(i.n)}">${S.rdDel===k?'Tap again':'Remove'}</button></li>`}).join('');
  return`<details class="rd" id="ready"${S.rdOpen?' open':''}><summary><div>Readiness · drill log and crash cart<span id="rd-sum">${esc(rdSummary())}</span></div></summary><div class="rd-in">
- <h3>Drill logbook</h3><p class="small">AAOMS requires mock drills at least four times a year (2022 office-based anesthesia white paper).</p>${dl}
+ <h3>Drill logbook</h3><p class="small">AAOMS requires mock drills at least four times a year (2022 office-based anesthesia white paper).</p>${drHTML()}${dl}
  <h3>Crash cart and drug expiry</h3><p class="small">Your office’s own list. The starter list is a suggestion; edit it to match your cart, and follow your office protocol and your AAOMS office anesthesia evaluation requirements. Link a vial strength and the SOS cards show the volume to draw up from it.</p>
  ${c.items.length?`<ul class="rd-list" id="rd-cart">${it}</ul>`:'<p class="small" id="rd-cart">No items yet.</p>'}${stHTML(c)}
  <div class="rd-add"><input id="rd-name" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Item, as labeled on your cart" aria-label="Cart item"><input id="rd-exp" type="month" aria-label="Expiry month"></div>
@@ -4385,7 +4399,7 @@ function rdPrintHTMLCore(){const d=drills(),c=cart();
  return`${prHeadHTML()}<h2>Readiness record</h2><p>OMS Compass v${esc(VER)} · printed ${ymd(Date.now())} · no patient identifiers</p><h3>Drill logbook</h3><p>${esc(drillFreq())}</p>${d.length?`<table><tr><th>Date</th><th>Duration</th><th>Entries</th><th>911</th><th>Cards opened</th><th>Team</th><th>Debrief / initials</th></tr>${d.map(r=>{const s=drillSum(r);return`<tr><td>${ymd(r.t0)} ${hm(r.t0)}</td><td>${s.dur}</td><td>${s.n}</td><td>${s.t911?'+'+s.t911:''}</td><td>${esc(s.c.join(', '))}</td><td>${esc(s.tm)}</td><td>${r.db?esc(dbLines(r.db).join('; ')):''}</td></tr>`}).join('')}</table>`:'<p>No drills logged.</p>'}<h3>Crash cart (office list)</h3>${c.items.length?`<table><tr><th>Item</th><th>Status</th></tr>${c.items.map(i=>`<tr><td>${esc(i.n)}${i.v?'<br><small>'+esc(VIALS[i.v].l)+'</small>':''}</td><td>${esc(expSt(i.x)[1])}</td></tr>`).join('')}</table>`:'<p>No items entered.</p>'}<h3>Cart checks</h3><p>${c.checks.length?c.checks.map(t=>ymd(t)+' '+hm(t)).join(' · '):'None logged.'}</p><p>Times are from this device's clock.</p>`}
 function rdRenderCore(){const el=document.getElementById('ready');if(!el)return;S.rdOpen=!!el.open;const keep=['rd-name','rd-exp','rd-cat','rd-vial','ct-name','ct-type','ct-exp','db-sc','db-loc','db-a','db-d','db-c','db-r','db-cr','db-im'].map(id=>[id,(document.getElementById(id)||{}).value]);el.outerHTML=rdHTML();keep.forEach(([id,v])=>{const i=document.getElementById(id);if(i&&v)i.value=v})}
 function rdAdd(){const i=document.getElementById('rd-name'),x=document.getElementById('rd-exp');const n=(i&&i.value||'').trim().slice(0,60);if(!n){i&&i.focus();return false}const v=x&&/^\d{4}-\d{2}$/.test(x.value)?x.value:'';const kc=document.getElementById('rd-cat'),kv=kc&&DC_IDS.includes(kc.value)?kc.value:'';if(kc)kc.value='';const vc=document.getElementById('rd-vial'),vv=vc&&VIAL_IDS.includes(vc.value)?vc.value:'';if(vc)vc.value='';const c=cart();c.items.push({n,x:v,...(kv?{k:kv}:{}),...(vv?{v:vv}:{})});c.items.sort((a,b)=>(a.x||'0000')<(b.x||'0000')?-1:(a.x||'0000')>(b.x||'0000')?1:0);cartSave(c);i.value='';if(x)x.value='';return true}
-function emHTML(){return sosRunHTML()+emHTMLCore()+rdHTML()}
+function emHTML(){return sosRunHTML()+emHTMLCore()+rdHTML()+(staff()?'':resSosCardHTML())}
 function srRender(){const r=sosRun();if(r&&r.drill&&r.end)drillArchive(r);srRenderCore();rdRender()}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-rd]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-rd'),vb=cart().items.map(i=>i.v||'').join();
  if(k!=='cdel')S.rdDel=null;if(k!=='dclear')S.rdClr=false;if(k!=='cclear')S.rdCclr=false;
@@ -4559,7 +4573,7 @@ function rqView(){S.mod=null;S.view='review';
 function rqBtnLabel(){if(!RQ_CACHE)return'Clinical review queue';const c=rqCounts();return`Clinical review queue · ${c.none+c.chg} to review${c.edit?` · ${c.edit} edit requested`:''}`}
 function rqBtnHTML(){return`<div class="toggles" style="margin-top:10px"><button class="tg" data-view="review" id="rq-open">${esc(rqBtnLabel())}</button></div>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='settings'&&d.open){rqAll();const b=document.getElementById('rq-open');if(b)b.textContent=rqBtnLabel()}},true);
-function pmodeHTML(){return pmodeHTMLCore()+'<div class="toggles" style="margin-top:10px"><button class="tg" data-staff="1">Switch to Staff view · call triage, handouts and SOS only</button></div>'+rqBtnHTML()}
+function pmodeHTML(){return pmodeHTMLCore()+'<div class="toggles" style="margin-top:10px"><button class="tg" data-staff="1">Switch to Staff view · call triage, handouts and SOS only</button></div><div class="toggles" style="margin-top:10px"><button class="tg" data-view="resident" id="res-open">Resident mode · SOS flashcards, drill practice &amp; quiz</button></div>'+rqBtnHTML()}
 function rqBy(){const i=document.getElementById('rq-by');const by=(i&&i.value||'').trim().slice(0,40);if(!by){S.rqMsg='Type the reviewer name or role first.';i&&i.focus();return''}return by}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  const fb=t.closest('[data-rq-f]');if(fb){e.preventDefault();e.stopImmediatePropagation();S.rqF=fb.getAttribute('data-rq-f');S.rqEdit=null;S.rqMsg='';rqRender();return}
@@ -4663,7 +4677,7 @@ function bkSave(){const f=bkFile(),phi=bkScreen(f.data);if(phi){S.bkMsg=`Not sav
 try{if(!document.getElementById('bk-file')){const i=document.createElement('input');i.type='file';i.id='bk-file';i.accept='.json,application/json';i.hidden=true;i.setAttribute('aria-label','Backup file');document.body.appendChild(i)}}catch(e){}
 function rdHTML(){return rdHTMLCore().replace('<h3>Drill logbook</h3>',suHTML()+prHTML()+'<h3>Drill logbook</h3>').replace('<h3>For the binder</h3>',eqHTML()+ctHTML()+rvHTML()+icsHTML()+bkHTML()+'<h3>Inspection packet · for the binder</h3>')}
 /* view, composed (v3.38.1 fold): clear transient backup, review-queue and SOS-review state; Staff view limits. */
-function view(v){S.prMsg='';S.icsMsg='';S.pktMsg='';S.pktPosters=false;S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(v==='review'){if(staff())return home();return rqView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
+function view(v){S.prMsg='';S.icsMsg='';S.pktMsg='';S.drMsg='';S.pktPosters=false;S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(v==='review'){if(staff())return home();return rqView()}if(v==='resident'){if(staff())return home();return resView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-bk]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-bk');S.bkMsg='';
  if(k==='save')bkSave();
  else if(k==='apply'&&S.bkPend){const x=bkPlan(S.bkPend.d);bkApply(S.bkPend.d);S.bkPend=null;S.bkMsg='Restored. '+bkPlanText(x).replace('New from the file: ','Added: ')}
@@ -5103,7 +5117,7 @@ function pktTextExtras(now){const tm=tmData(),a=sosAddr(),ph=sosPhone(),ems=emsE
  return['OFFICE & 911 DETAILS',`Practice: ${prName()||'not entered'}`,`911 address: ${a||'not entered'}`,`911 call-back phone: ${ph||'not entered'}`,`EMS entry: ${ems||'not entered'}`,`Standing team: ${tmAny(tm)?tmLine(tm):'not entered'}`,'',
   'OPEN ITEMS BEFORE INSPECTION',...(g.length?g.map(x=>'- '+x):['None found in the records on this device.'])].join('\n')}
 function pktPrintHTML(opts,now){opts=opts||{};now=now||Date.now();
- const d=drills(),c=cart(),e=eqData(),ct=ctData(),tm=tmData(),rv=rvData(),today=ymd(now),pn=prName(),a=sosAddr(),ph=sosPhone(),ems=emsEntry(),gaps=pktGaps(now),totSec=opts.posters?6:5,dcMap=Object.fromEntries(DRUG_CATS),dc=dcCover(c),dcN=dc.filter(x=>x.items.length).length,dcNa=dc.some(x=>x.na),stCls=s=>s==='x'?'pkt-st-x':s==='ok'?'':'pkt-st';
+ const d=drills(),c=cart(),e=eqData(),ct=ctData(),tm=tmData(),rv=rvData(),dr=drStats(now),today=ymd(now),pn=prName(),a=sosAddr(),ph=sosPhone(),ems=emsEntry(),gaps=pktGaps(now),totSec=opts.posters?6:5,dcMap=Object.fromEntries(DRUG_CATS),dc=dcCover(c),dcN=dc.filter(x=>x.items.length).length,dcNa=dc.some(x=>x.na),stCls=s=>s==='x'?'pkt-st-x':s==='ok'?'':'pkt-st';
  const secHdr=(n,lbl)=>`<div class="pkt-sec-hd"><span>${esc(pn||'OMS Compass')} · Section ${n} of ${totSec}: ${esc(lbl)}</span><span>Printed ${today}</span></div>`;
  const sumRows=[['1. Personnel & certifications','AAOMS form, section A',`${ct.p.length} certification${ct.p.length===1?'':'s'} · OAE: ${ct.oae?ctSt(oaeDue(ct.oae),now,'next due')[1]:'not recorded'}`],
   ['2. Equipment checklist','AAOMS form, section C',eqSum(e)],
@@ -5127,7 +5141,7 @@ function pktPrintHTML(opts,now){opts=opts||{};now=now||Date.now();
   ${stDant(c)?'<p>MHAUS minimum stock: 36 Dantrium or Revonto 20 mg vials, or 3 Ryanodex 250 mg vials (MHAUS, 2018).</p>':''}
   <h3>Crash cart (office list)</h3>${c.items.length?`<table><thead><tr><th>Item</th><th>Category</th><th>Linked vial strength</th><th>Status</th></tr></thead><tbody>${c.items.map(i=>{const[s,l]=expSt(i.x,now);return`<tr><td>${esc(i.n)}</td><td>${esc(i.k?dcMap[i.k]||'':'Untagged')}</td><td>${i.v?esc(VIALS[i.v].l):'—'}</td><td class="${stCls(s)}">${esc(l)}</td></tr>`}).join('')}</tbody></table>`:'<p>No items entered.</p>'}
   <h3>Cart checks</h3><p>${c.checks.length?c.checks.map(t=>ymd(t)+' '+hm(t)).join(' · '):'None logged.'}</p></section>`;
- const sec4=`<section class="pkt-sec">${secHdr(4,'Mock emergency drills')}<h3>Drill logbook</h3><p>${esc(drillFreq(now))}</p>${d.length?`<table><thead><tr><th>Date</th><th>Duration</th><th>Entries</th><th>911</th><th>Cards opened</th><th>Team</th><th>Debrief / initials</th></tr></thead><tbody>${d.map(r=>{const s=drillSum(r);return`<tr><td class="pkt-nw">${ymd(r.t0)}<br>${hm(r.t0)}</td><td>${s.dur}</td><td>${s.n}</td><td>${s.t911?'+'+s.t911:''}</td><td>${esc(s.c.join(', '))}</td><td>${esc(s.tm)}</td><td>${r.db?esc(dbLines(r.db).join('; ')):''}</td></tr>`}).join('')}</tbody></table>`:'<p>No drills logged.</p>'}</section>`;
+ const sec4=`<section class="pkt-sec">${secHdr(4,'Mock emergency drills')}<h3>Drill logbook</h3><p>${esc(drillFreq(now))}</p><p>Drill rotation: ${dr.drilledCount} of ${EMS.length} SOS scenarios drilled · next suggested: ${esc(dr.ranked[0].e.t)}${dr.hasAnyRoom&&dr.roomsMissing.length?' · rooms not yet drilled: '+esc(dr.roomsMissing.join(', ')):''}${dr.pastCount&&dr.rolesMissing.length?' · roles not yet logged: '+esc(dr.rolesMissing.map(x=>x[1]).join(', ')):''}.</p>${d.length?`<table><thead><tr><th>Date</th><th>Duration</th><th>Entries</th><th>911</th><th>Cards opened</th><th>Team</th><th>Debrief / initials</th></tr></thead><tbody>${d.map(r=>{const s=drillSum(r);return`<tr><td class="pkt-nw">${ymd(r.t0)}<br>${hm(r.t0)}</td><td>${s.dur}</td><td>${s.n}</td><td>${s.t911?'+'+s.t911:''}</td><td>${esc(s.c.join(', '))}</td><td>${esc(s.tm)}</td><td>${r.db?esc(dbLines(r.db).join('; ')):''}</td></tr>`}).join('')}</tbody></table>`:'<p>No drills logged.</p>'}</section>`;
  const sec5=`<section class="pkt-sec">${secHdr(5,'SOS protocol review')}<h3>SOS protocol review (12-month cycle)</h3><p>${esc(rvSummary(now))}</p><table><thead><tr><th>SOS card</th><th>Last reviewed</th><th>Reviewer</th><th>Next due</th><th>Signature</th></tr></thead><tbody>${EMS.map(em=>{const r=rv.r[em.id],st=rvSt(r,now,em)[0];return`<tr><td>${esc(em.t)}</td><td>${r?ymd(r.d):'Not recorded'}</td><td>${r?esc(r.by):''}</td><td class="${st==='x'?'pkt-st-x':''}">${r?ymd(rvDue(r.d))+(st==='x'?' (overdue)':st==='chg'?' (card updated, review again)':''):''}</td><td></td></tr>`}).join('')}</tbody></table>
   <div class="pkt-foot"><p>${esc(OAE_NOTE)}</p><p>Times are from this device's clock.</p></div></section>`;
  return cover+sec1+sec2+sec3+sec4+sec5+(opts.posters?`<div class="pkt-posters">${pstHTML()}</div>`:'')}
@@ -5140,6 +5154,128 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  if(k==='print'){pktPrint();return}
  if(k==='posters'){S.pktPosters=!S.pktPosters;b.setAttribute('aria-pressed',String(S.pktPosters));b.textContent=pktPostersLbl();const ps=document.getElementById('pkt-sum');if(ps)ps.textContent=pktSummaryLine()}},true);
 /* ===== end v3.62.0 ===== */
+/* ===== v3.63.0 (merge approved by Steven Dec 21, 2026): drill rotation and Resident mode =====
+   Drill rotation reads the existing drill logbook (excluding future-dated rows) to suggest never-drilled or longest-ago SOS scenarios and
+   surface undrilled office rooms and unlogged team roles. Resident mode builds Quiz, Flashcards and Drill practice live from Compass's
+   reviewed SOS cards, pediatric guidance and guideline/evidence Decide pathways. No clinical content changes and no new stored keys. */
+const DR_ROOMS=DB_LOCS.filter(x=>x!=='Other');
+function drStats(now){now=now||Date.now();const past=drills().filter(r=>r.t0<=now);
+ const ranked=EMS.map((e,idx)=>{let lastT0=null,count=0;past.forEach(r=>{if((r.db&&r.db.sc===e.t)||(Array.isArray(r.c)&&r.c.includes(e.t))){count++;if(lastT0==null||r.t0>lastT0)lastT0=r.t0}});return{e,idx,lastT0,count}})
+  .sort((a,b)=>a.lastT0==null&&b.lastT0==null?a.idx-b.idx:a.lastT0==null?-1:b.lastT0==null?1:a.lastT0!==b.lastT0?a.lastT0-b.lastT0:a.idx-b.idx);
+ const locSet=new Set(past.filter(r=>r.db&&r.db.loc).map(r=>r.db.loc));
+ const rolesDone=TM_ROLES.filter(([k])=>past.some(r=>(r.tm&&r.tm[k])||(r.db&&r.db[k]))),rolesMissing=TM_ROLES.filter(([k])=>!rolesDone.some(x=>x[0]===k));
+ return{ranked,drilledCount:ranked.filter(x=>x.lastT0!=null).length,hasAnyRoom:locSet.size>0,roomsDone:DR_ROOMS.filter(x=>locSet.has(x)),roomsMissing:DR_ROOMS.filter(x=>!locSet.has(x)),rolesDone,rolesMissing,pastCount:past.length}}
+function drPickItem(st){return st.ranked[((S.drPick||0)%st.ranked.length+st.ranked.length)%st.ranked.length]}
+function drWhen(it,now){if(it.lastT0==null)return'Never drilled';const days=Math.max(0,Math.floor(((now||Date.now())-it.lastT0)/864e5));return`Last drilled ${ymd(it.lastT0)} (${days} day${days===1?'':'s'} ago)`}
+function drHTML(now){const st=drStats(now),it=drPickItem(st),chip=EM_CHIP[it.e.id]||it.e.t.split(/ [\/(]/)[0];
+ const cov=!st.pastCount?'<p class="small">Add a debrief after each drill to track office rooms and team roles.</p>'
+  :`<p class="small">${esc(!st.hasAnyRoom?'Rooms: none logged in debriefs yet (Operatory, Recovery, Waiting room, Hallway, Restroom).':st.roomsMissing.length?'Rooms not yet drilled: '+st.roomsMissing.join(', ')+'.':'Rooms drilled: all 5 office areas covered.')}</p>`
+   +`<p class="small">${esc(st.rolesMissing.length?'Roles not yet logged in a drill: '+st.rolesMissing.map(x=>x[1]).join(', ')+'.':'Team roles logged: all 4 roles covered.')}</p>`;
+ return`<div class="cw-card dr-box" id="dr-rot"><div class="dr-hd"><b>Next suggested drill</b><span class="rd-st ${st.drilledCount?'ok':'w'}">${st.drilledCount} of ${EMS.length} scenarios drilled</span></div>
+  <div><b>${esc(it.e.t)}</b> — ${esc(it.e.s)}<br><span class="small">${esc(drWhen(it,now))}</span></div>${cov}
+  <div class="sr-row"><button class="sr-btn pri" data-dr="start" data-id="${it.e.id}">Start drill: ${esc(chip)}</button><button class="sr-btn" data-dr="next">Next suggestion</button></div>
+  <p class="small" id="dr-msg" role="status">${S.drMsg?esc(S.drMsg):''}</p></div>`}
+function drMsgSet(m){S.drMsg=m;['dr-msg','res-dr-msg'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=m})}
+function drStart(id,blind){const card=EMS.find(e=>e.id===id);if(!card)return false;const cur=sosRun();
+ if(cur&&!cur.end&&!cur.drill){drMsgSet('An emergency timer is running. End or clear it at the top of SOS first.');return false}
+ if(cur&&cur.end){drMsgSet('Clear the ended run at the top of SOS first, then start a new drill.');const sr=document.getElementById('sosrun');if(sr)try{sr.scrollIntoView({block:'start'})}catch(x){}return false}
+ if(cur&&cur.drill){if(!blind){const last=cur.ev[cur.ev.length-1];if(!last||last[1]!=='Opened card: '+card.t)sosLog('Opened card: '+card.t);S.emOpen=card.id}else S.emOpen=null;
+  S.drMsg=blind?'Blind drill active — find and open the matching SOS card.':'Opened '+card.t+' in the running drill.';
+  if(S.view!=='emergency')view('emergency');else rebody();
+  const target=document.getElementById(blind?'sosrun':'em-'+card.id);if(target){if(!blind)target.open=true;try{target.scrollIntoView({block:'start'})}catch(x){}}return true}
+ sosStart(true);if(!blind){sosLog('Opened card: '+card.t);S.emOpen=card.id}else S.emOpen=null;
+ S.srScript=false;S.srEnd=false;S.srClear=false;S.drMsg='';S.rdOpen=false;view('emergency');
+ const target=document.getElementById(blind?'sosrun':'em-'+card.id);if(target){if(!blind)target.open=true;try{target.scrollIntoView({block:'start'})}catch(x){}}return true}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-dr]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ const k=b.getAttribute('data-dr');
+ if(k==='next'){S.drPick=((S.drPick||0)+1)%EMS.length;S.drMsg='';const el=document.getElementById('dr-rot');if(el){el.outerHTML=drHTML();const n=document.querySelector('#dr-rot [data-dr="next"]');if(n)n.focus()}return}
+ if(k==='start')drStart(b.getAttribute('data-id'),false)},true);
+
+const RES_PRESETS=[
+ {id:'adult',l:'Adult · mg/kg',age:'',wt:null},
+ {id:'a70',l:'Adult · 70 kg',age:'40',wt:70},
+ {id:'a100',l:'Adult · 100 kg',age:'40',wt:100},
+ {id:'k20',l:'Child · 6 y, 20 kg',age:'6',wt:20},
+ {id:'k35',l:'Child · 10 y, 35 kg',age:'10',wt:35}];
+const resPreset=id=>RES_PRESETS.find(p=>p.id===id)||RES_PRESETS[1];
+function resWithPreset(p,fn){const had='wt' in S,w=S.wt,pf=S.pf,vo=VOL.off;
+ S.wt=p&&p.wt!=null?p.wt:null;S.pf=p&&p.age?{age:p.age}:{};VOL.off=true;
+ try{return fn()}finally{if(had)S.wt=w;else delete S.wt;S.pf=pf;VOL.off=vo}}
+function resShuffle(arr,seed){const out=arr.slice();let s=seed>>>0;for(let i=out.length-1;i>0;i--){s=(Math.imul(s,1664525)+1013904223)>>>0;const j=s%(i+1);[out[i],out[j]]=[out[j],out[i]]}return out}
+function resDecideItems(){const out=[];for(const m of MODS){if(m.hidden||CW_DRAFT_MODULES.has(m.id))continue;const n=m.nodes[m.start];if(!n||!n.q||!n.yes)continue;const o=m.nodes[n.yes];if(!o||!o.out||o.tone!=='urgent'||o.route)continue;const src=[o.src,o.src2].filter(Boolean),bas=basisOf(src,[o.out,o.ex].join(' '));if(bas==='un'||bas==='au')continue;
+ const hint=n.h&&n.h.length&&n.q.length<70?n.h[0]:/red box/i.test(n.q)&&m.red?m.red.replace(/<[^>]+>/g,''):'';
+ out.push({id:m.id,title:m.title,q:n.q,hint,out:o.out,ex:o.ex||'',src})}return out}
+function resQuizBank(deck,seed){const s=seed||1;
+ const sos=EMS.map((e,i)=>{const d=resShuffle(EMS.filter(x=>x.id!==e.id),s+i*31).slice(0,3),opts=resShuffle([e,...d],s+i*97);return{k:'sos:'+e.id,kind:'sos',id:e.id,badge:'SOS recognition',stem:e.s,q:'Which SOS emergency protocol applies?',opts:opts.map(x=>({id:x.id,label:x.t,ok:x.id===e.id}))}});
+ const peds=Object.keys(PEDS).filter(id=>EMS.some(e=>e.id===id)).map(id=>{const e=EMS.find(x=>x.id===id),isAlg=typeof PEDS[id]!=='string';return{k:'peds:'+id,kind:'peds',id,badge:'Pediatric SOS safety',stem:`${e.t} — ${e.s}`,q:'For a child (age <12 y, or <18 y / age unknown and <40 kg), does Compass use a weight-based pediatric algorithm or suppress the adult card for referral / PALS?',opts:[{id:'alg',label:'Weight-based pediatric algorithm in Compass',ok:isAlg},{id:'ref',label:'Adult card suppressed — pediatric referral / PALS guidance',ok:!isAlg}]}});
+ return resShuffle(deck==='sos'?sos:deck==='peds'?peds:[...sos,...peds],s+7)}
+function resState(){if(!S.res)S.res={tab:'quiz',deck:'all',seed:1,qi:0,pick:null,right:0,done:0,fcDeck:'sos',fcQueue:EMS.map(e=>e.id),fcDone:[],fcRev:false,preset:'a70',drId:null,blind:false};return S.res}
+function resResetQuiz(deck,newSeed){const st=resState();if(deck)st.deck=deck;if(newSeed)st.seed=(st.seed||1)+1;st.qi=0;st.pick=null;st.right=0;st.done=0}
+function resResetFlash(fcDeck){const st=resState();if(fcDeck)st.fcDeck=fcDeck;st.fcQueue=st.fcDeck==='decide'?resDecideItems().map(x=>x.id):EMS.map(e=>e.id);st.fcDone=[];st.fcRev=false}
+function resSosCardHTML(){return`<div class="cw-card" id="sos-res-card"><b>Resident study mode</b><p class="small">Self-test quiz, SOS and urgent-triage flashcards with practice patient presets, and blind drill practice. Teaching only; stays in memory.</p><div class="sr-row"><button class="sr-btn" data-view="resident" id="sos-res" style="grid-column:1/-1">Open Resident mode ›</button></div></div>`}
+function resPreChips(curId){return`<div class="res-chips" role="group" aria-label="Practice patient">${RES_PRESETS.map(p=>`<button class="tg${curId===p.id?' on':''}" data-res-pre="${p.id}" aria-pressed="${curId===p.id}">${esc(p.l)}</button>`).join('')}</div>`}
+function resQuizHTML(st){const bank=resQuizBank(st.deck,st.seed),pc=Object.keys(PEDS).filter(id=>EMS.some(e=>e.id===id)).length,pre=resPreset(st.preset);
+ const decks=`<div class="res-chips" role="group" aria-label="Quiz deck">${[['all',`All (${EMS.length+pc})`],['sos',`SOS recognition (${EMS.length})`],['peds',`Pediatric SOS (${pc})`]].map(([k,l])=>`<button class="tg${st.deck===k?' on':''}" data-res-deck="${k}" aria-pressed="${st.deck===k}">${esc(l)}</button>`).join('')}</div>`;
+ if(st.qi>=bank.length){const pct=bank.length?Math.round(100*st.right/bank.length):0;return`${decks}<div class="cw-card" id="res-done"><b>Quiz complete · ${st.right} of ${bank.length} correct (${pct}%)</b><p class="small">Self-test only. Review any missed card directly in SOS or Flashcards.</p><div class="sr-row"><button class="sr-btn pri" data-res="q-shuf">New shuffle</button><button class="sr-btn" data-res="q-retry">Retry same order</button></div></div>`}
+ const item=bank[st.qi],ans=st.pick!=null,e=EMS.find(x=>x.id===item.id),picked=ans?item.opts[st.pick]:null;
+ const revPre=item.kind==='peds'?(pre.age&&+pre.age<12?pre:resPreset('k20')):pre;
+ const opts=item.opts.map((o,idx)=>{const cl=ans?(o.ok?' ok':idx===st.pick?' x':''):'';return`<button class="res-opt${cl}" data-res-ans="${idx}"${ans?' disabled':''}>${esc(o.label)}</button>`}).join('');
+ const rev=ans?`<div class="res-reveal" id="res-rev"><p><b>${picked.ok?'Correct':'Review'}</b> — ${esc(e.t)}</p>${resWithPreset(revPre,()=>sosKid()?pedCard(e):emSteps(e))}<div class="sr-row"><button class="sr-btn pri" data-res="q-next">${st.qi+1>=bank.length?'See results':'Next question ›'}</button><button class="sr-btn" data-em="${e.id}">Open in SOS ›</button></div></div>`:'';
+ return`${decks}<div class="res-meta"><span class="small">Question ${st.qi+1} of ${bank.length}</span><span class="small" id="res-score">Score: ${st.right}/${st.done}</span></div>
+  <div class="cw-card" id="res-q"><span class="rd-st ok">${esc(item.badge)}</span><p style="margin:8px 0 4px"><b>${esc(item.stem)}</b></p><p class="small" style="margin:0 0 6px">${esc(item.q)}</p>${opts}${rev}</div>
+  <div class="sr-row"><button class="sr-btn" data-res="q-shuf" style="grid-column:1/-1">Shuffle &amp; restart</button></div>`}
+function resFlashHTML(st){const dItems=resDecideItems(),total=st.fcDeck==='decide'?dItems.length:EMS.length,pre=resPreset(st.preset);
+ const decks=`<div class="res-chips" role="group" aria-label="Flashcard deck">${[['sos',`SOS cards (${EMS.length})`],['decide',`Decide urgent triage (${dItems.length})`]].map(([k,l])=>`<button class="tg${st.fcDeck===k?' on':''}" data-res-fc="${k}" aria-pressed="${st.fcDeck===k}">${esc(l)}</button>`).join('')}</div>`;
+ const preRow=st.fcDeck==='sos'?resPreChips(st.preset):'';
+ const prog=`<p class="small" id="res-fc-prog">${st.fcDone.length} of ${total} mastered this session · ${st.fcQueue.length} remaining</p>`;
+ if(!st.fcQueue.length)return`${decks}${preRow}${prog}<div class="cw-card"><b>Deck complete</b><p class="small">You marked all ${total} cards mastered this session. Memory only — nothing is stored.</p><div class="sr-row"><button class="sr-btn pri" data-res="fc-reset" style="grid-column:1/-1">Practice again</button></div></div>`;
+ const cid=st.fcQueue[0];let card='';
+ if(st.fcDeck==='sos'){const e=EMS.find(x=>x.id===cid)||EMS[0];
+  card=`<div class="cw-card" id="res-fc"><div class="res-meta"><span class="rd-st ok">${esc(pre.l)}</span><span class="small">SOS card</span></div><p style="margin:4px 0"><b>${esc(e.t)}</b></p><p class="small" style="margin:0">${esc(e.s)}</p>${st.fcRev?`<div class="res-reveal">${resWithPreset(pre,()=>sosKid()?pedCard(e):emSteps(e))}<div class="sr-row"><button class="sr-btn pri" data-res="fc-ok">Got it</button><button class="sr-btn" data-res="fc-again">Review again</button></div><div class="sr-row"><button class="sr-btn" data-em="${e.id}" style="grid-column:1/-1">Open in SOS ›</button></div></div>`:`<div class="sr-row"><button class="sr-btn pri" data-res="fc-rev" style="grid-column:1/-1">Reveal protocol &amp; doses</button></div>`}</div>`}
+ else{const it=dItems.find(x=>x.id===cid)||dItems[0];
+  card=`<div class="cw-card" id="res-fc"><span class="rd-st ok">${esc(it.title)}</span><p style="margin:8px 0 4px"><b>${esc(it.q)}</b></p>${it.hint?`<p class="small" style="margin:0">${esc(it.hint)}</p>`:''}${st.fcRev?`<div class="res-reveal"><p style="margin:0 0 6px"><b>${esc(it.out)}</b></p>${it.ex?`<p class="small" style="margin:0 0 6px">${esc(it.ex)}</p>`:''}<div class="meta">${it.src.map(srcLink).join('')}</div><div class="sr-row"><button class="sr-btn pri" data-res="fc-ok">Got it</button><button class="sr-btn" data-res="fc-again">Review again</button></div><div class="sr-row"><button class="sr-btn" data-open="${it.id}" style="grid-column:1/-1">Open pathway ›</button></div></div>`:`<div class="sr-row"><button class="sr-btn pri" data-res="fc-rev" style="grid-column:1/-1">Reveal disposition</button></div>`}</div>`}
+ return`${decks}${preRow}${prog}${card}<div class="sr-row"><button class="sr-btn" data-res="fc-reset" style="grid-column:1/-1">Reset deck</button></div>`}
+function resDrillHTML(st){const sd=drStats(),pre=resPreset(st.preset);if(!st.drId||!EMS.some(e=>e.id===st.drId))st.drId=sd.ranked[0].e.id;
+ const card=EMS.find(e=>e.id===st.drId),room=sd.roomsMissing[0]||DR_ROOMS[0];
+ const scOpts=sd.ranked.map(x=>`<option value="${x.e.id}"${x.e.id===st.drId?' selected':''}>${esc(x.e.t)} (${x.lastT0==null?'never drilled':'last '+ymd(x.lastT0)})</option>`).join('');
+ const cov=`<div class="cw-card"><div class="dr-hd"><b>Rotation coverage</b><span class="rd-st ${sd.drilledCount?'ok':'w'}">${sd.drilledCount} of ${EMS.length} drilled</span></div><p class="small">${esc(sd.hasAnyRoom&&sd.roomsMissing.length?'Rooms not yet drilled: '+sd.roomsMissing.join(', ')+'.':sd.hasAnyRoom?'Rooms drilled: all 5 office areas covered.':'Log drill debriefs in SOS › Readiness to track rooms.')}</p><p class="small">${esc(sd.pastCount&&sd.rolesMissing.length?'Roles not yet logged: '+sd.rolesMissing.map(x=>x[1]).join(', ')+'.':sd.pastCount?'Team roles logged: all 4 roles covered.':'No past drills logged yet.')}</p></div>`;
+ const brief=`<div class="cw-card" id="res-brief"><b>Practice briefing</b><p style="margin:6px 0 4px"><b>Scenario:</b> ${st.blind?'Hidden (blind drill — identify from presentation)':esc(card.t)}</p><p style="margin:0 0 4px"><b>Presentation:</b> ${esc(card.s)}</p><p class="small" style="margin:0"><b>Practice patient:</b> ${esc(pre.l)} · <b>Suggested room:</b> ${esc(room)}<br><b>Roles to assign:</b> ${esc(TM_ROLES.map(x=>x[1]).join(' · '))}</p></div>`;
+ const setup=`<div class="cw-card"><b>Starting at a new practice?</b><p class="small">Compass runs offline under your office’s name, 911 details and crash cart.</p><div class="sr-row"><button class="sr-btn" data-res="setup" style="grid-column:1/-1">Open office setup ›</button></div></div>`;
+ return`${cov}<label class="small" for="res-sc">Drill scenario</label><select id="res-sc" class="rd-cat" aria-label="Drill scenario">${scOpts}</select>
+  <div class="sr-row"><button class="sr-btn" data-res="dr-rot">Next in rotation</button><button class="sr-btn" data-res="dr-rand">Random scenario</button></div>
+  ${resPreChips(st.preset)}
+  <div class="sr-row"><button class="sr-btn" data-res="dr-blind" aria-pressed="${!!st.blind}" style="grid-column:1/-1">${st.blind?'Blind mode: ON — hides title & card':'Blind mode: OFF — opens matching card'}</button></div>
+  ${brief}<div class="sr-row"><button class="sr-btn pri" data-res="dr-go" style="grid-column:1/-1">${st.blind?'Start blind drill in SOS':'Start timed drill in SOS'}</button></div>
+  <p class="small" id="res-dr-msg" role="status">${S.drMsg?esc(S.drMsg):''}</p>${setup}`}
+function resHTML(){const st=resState(),tabs=[['quiz','Quiz'],['flash','Flashcards'],['drill','Drill practice']];
+ const body=st.tab==='flash'?resFlashHTML(st):st.tab==='drill'?resDrillHTML(st):resQuizHTML(st);
+ return`<div id="res"><h2 class="rq-h">Resident study mode</h2><p class="caveat">Teaching and self-test only. Built live from Compass’s reviewed SOS cards and guideline pathways; not a substitute for attending oversight or live clinical care. Stays in memory only.</p>
+  <div class="res-tabs" role="tablist" aria-label="Resident study tools">${tabs.map(([k,l])=>`<button class="tg${st.tab===k?' on':''}" role="tab" data-res-tab="${k}" aria-selected="${st.tab===k}">${l}</button>`).join('')}</div>${body}</div>`}
+function resRender(){const el=document.getElementById('res');if(!el)return;const y=window.scrollY;el.outerHTML=resHTML();try{window.scrollTo(0,y)}catch(e){}}
+function resView(){S.mod=null;S.view='resident';
+ app.innerHTML=`${topHTML(1)}${tabsHTML('resident')}<div id="vbody">${resHTML()}</div>${fbHTML('Resident mode')}`;
+ window.scrollTo(0,0);try{history.replaceState(null,'','#resident')}catch(e){}updBar()}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+ const tb=t.closest('[data-res-tab]');if(tb){e.preventDefault();e.stopImmediatePropagation();resState().tab=tb.getAttribute('data-res-tab');S.drMsg='';resRender();return}
+ const dk=t.closest('[data-res-deck]');if(dk){e.preventDefault();e.stopImmediatePropagation();resResetQuiz(dk.getAttribute('data-res-deck'),false);resRender();return}
+ const fc=t.closest('[data-res-fc]');if(fc){e.preventDefault();e.stopImmediatePropagation();resResetFlash(fc.getAttribute('data-res-fc'));resRender();return}
+ const pr=t.closest('[data-res-pre]');if(pr){e.preventDefault();e.stopImmediatePropagation();resState().preset=pr.getAttribute('data-res-pre');resRender();return}
+ const an=t.closest('[data-res-ans]');if(an){e.preventDefault();e.stopImmediatePropagation();const st=resState();if(st.pick!=null)return;const bank=resQuizBank(st.deck,st.seed),item=bank[st.qi];if(!item)return;const idx=+an.getAttribute('data-res-ans');if(!item.opts[idx])return;st.pick=idx;st.done++;if(item.opts[idx].ok)st.right++;resRender();return}
+ const b=t.closest('[data-res]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const st=resState(),k=b.getAttribute('data-res');
+ if(k==='q-next'){st.qi++;st.pick=null;resRender();return}
+ if(k==='q-shuf'){resResetQuiz(null,true);resRender();return}
+ if(k==='q-retry'){resResetQuiz(null,false);resRender();return}
+ if(k==='fc-rev'){st.fcRev=true;resRender();return}
+ if(k==='fc-ok'){const x=st.fcQueue.shift();if(x!=null)st.fcDone.push(x);st.fcRev=false;resRender();return}
+ if(k==='fc-again'){const x=st.fcQueue.shift();if(x!=null)st.fcQueue.push(x);st.fcRev=false;resRender();return}
+ if(k==='fc-reset'){resResetFlash();resRender();return}
+ if(k==='dr-rot'){const sd=drStats(),i=sd.ranked.findIndex(x=>x.e.id===st.drId);st.drId=sd.ranked[(i+1)%sd.ranked.length].e.id;S.drMsg='';resRender();return}
+ if(k==='dr-rand'){const pool=EMS.filter(x=>x.id!==st.drId);st.drId=pool[Math.floor(Math.random()*pool.length)].id;S.drMsg='';resRender();return}
+ if(k==='dr-blind'){st.blind=!st.blind;resRender();const nb=document.querySelector('[data-res="dr-blind"]');if(nb)nb.focus();return}
+ if(k==='dr-go'){drStart(st.drId,!!st.blind);return}
+ if(k==='setup'){S.rdOpen=true;view('emergency');const r=document.getElementById('ready');if(r)r.open=true;const s=document.getElementById('su');if(s)try{s.scrollIntoView({block:'start'})}catch(x){}}},true);
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='res-sc'){resState().drId=t.value;S.drMsg='';resRender()}},true);
+/* ===== end v3.63.0 ===== */
 /* Start: every section above has loaded, so the first screen is drawn once with all features. */
 try{if(staff())document.body.classList.add('staff')}catch(e){}
 acked()?go():gate(go);
