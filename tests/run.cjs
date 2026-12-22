@@ -2120,6 +2120,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
    const a=resQuizBank('all',1),s=resQuizBank('sos',1),pd=resQuizBank('peds',1);
    const valid=xs=>xs.every(q=>new Set(q.opts.map(o=>o.label)).size===q.opts.length&&q.opts.filter(o=>o.ok).length===1);
    return a.length===EMS.length+Object.keys(PEDS).length&&s.length===EMS.length&&pd.length===Object.keys(PEDS).length&&valid(a)&&valid(s)&&valid(pd)}),'Quiz banks: 32 total (20 SOS + 12 pediatric), unique options, exactly 1 right answer each');
+  ok(await X(()=>resQuizBank('peds',1).every(q=>/age <12 y, or <18 y \/ age unknown and <40 kg/.test(q.q))),'Pediatric quiz prompts match the sosKid() age and weight rule');
   await p.click('[data-res-deck="sos"]');
   await X(()=>{S.wt=82;S.pf={age:'55'}});
   const firstOk=await X(()=>resQuizBank('sos',resState().seed)[0].opts.findIndex(o=>o.ok));

@@ -5154,7 +5154,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  if(k==='print'){pktPrint();return}
  if(k==='posters'){S.pktPosters=!S.pktPosters;b.setAttribute('aria-pressed',String(S.pktPosters));b.textContent=pktPostersLbl();const ps=document.getElementById('pkt-sum');if(ps)ps.textContent=pktSummaryLine()}},true);
 /* ===== end v3.62.0 ===== */
-/* ===== v3.63.0 (pending Steven's review): drill rotation and Resident mode =====
+/* ===== v3.63.0 (merge approved by Steven Dec 21, 2026): drill rotation and Resident mode =====
    Drill rotation reads the existing drill logbook (excluding future-dated rows) to suggest never-drilled or longest-ago SOS scenarios and
    surface undrilled office rooms and unlogged team roles. Resident mode builds Quiz, Flashcards and Drill practice live from Compass's
    reviewed SOS cards, pediatric guidance and guideline/evidence Decide pathways. No clinical content changes and no new stored keys. */
@@ -5207,7 +5207,7 @@ function resDecideItems(){const out=[];for(const m of MODS){if(m.hidden||CW_DRAF
  out.push({id:m.id,title:m.title,q:n.q,hint,out:o.out,ex:o.ex||'',src})}return out}
 function resQuizBank(deck,seed){const s=seed||1;
  const sos=EMS.map((e,i)=>{const d=resShuffle(EMS.filter(x=>x.id!==e.id),s+i*31).slice(0,3),opts=resShuffle([e,...d],s+i*97);return{k:'sos:'+e.id,kind:'sos',id:e.id,badge:'SOS recognition',stem:e.s,q:'Which SOS emergency protocol applies?',opts:opts.map(x=>({id:x.id,label:x.t,ok:x.id===e.id}))}});
- const peds=Object.keys(PEDS).filter(id=>EMS.some(e=>e.id===id)).map(id=>{const e=EMS.find(x=>x.id===id),isAlg=typeof PEDS[id]!=='string';return{k:'peds:'+id,kind:'peds',id,badge:'Pediatric SOS safety',stem:`${e.t} — ${e.s}`,q:'For a child (<12 y or <40 kg), does Compass use a weight-based pediatric algorithm or suppress the adult card for referral / PALS?',opts:[{id:'alg',label:'Weight-based pediatric algorithm in Compass',ok:isAlg},{id:'ref',label:'Adult card suppressed — pediatric referral / PALS guidance',ok:!isAlg}]}});
+ const peds=Object.keys(PEDS).filter(id=>EMS.some(e=>e.id===id)).map(id=>{const e=EMS.find(x=>x.id===id),isAlg=typeof PEDS[id]!=='string';return{k:'peds:'+id,kind:'peds',id,badge:'Pediatric SOS safety',stem:`${e.t} — ${e.s}`,q:'For a child (age <12 y, or <18 y / age unknown and <40 kg), does Compass use a weight-based pediatric algorithm or suppress the adult card for referral / PALS?',opts:[{id:'alg',label:'Weight-based pediatric algorithm in Compass',ok:isAlg},{id:'ref',label:'Adult card suppressed — pediatric referral / PALS guidance',ok:!isAlg}]}});
  return resShuffle(deck==='sos'?sos:deck==='peds'?peds:[...sos,...peds],s+7)}
 function resState(){if(!S.res)S.res={tab:'quiz',deck:'all',seed:1,qi:0,pick:null,right:0,done:0,fcDeck:'sos',fcQueue:EMS.map(e=>e.id),fcDone:[],fcRev:false,preset:'a70',drId:null,blind:false};return S.res}
 function resResetQuiz(deck,newSeed){const st=resState();if(deck)st.deck=deck;if(newSeed)st.seed=(st.seed||1)+1;st.qi=0;st.pick=null;st.right=0;st.done=0}

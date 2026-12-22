@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.63.0 — Dec 21, 2026 (pending Steven's review) — Drill rotation and Resident mode
+## v3.63.0 — Dec 21, 2026 (merge approved by Steven Dec 21, 2026) — Drill rotation and Resident mode
 
 Builds on the AAOMS-mapped Readiness records and SOS/Decide teaching content to add drill rotation and an in-memory Resident study mode. Office and study state only: no clinical content, doses, SOS cards or storage rules change (zero new `localStorage` keys).
 
@@ -11,7 +11,8 @@ Builds on the AAOMS-mapped Readiness records and SOS/Decide teaching content to 
   - **Quiz:** 20 SOS recognition + 12 pediatric SOS safety questions (`All`, `SOS recognition`, `Pediatric SOS` decks), live score, deterministic shuffle, and full vetted protocol reveal (keeping clinical `S.wt`/`S.pf` untouched).
   - **Flashcards:** 20 SOS cards with 5 isolated practice-patient presets (`Adult · mg/kg`, `Adult · 70 kg`, `Adult · 100 kg`, `Child · 6 y, 20 kg`, `Child · 10 y, 35 kg`) plus 16 guideline/evidence urgent-triage cards from Decide, with Reveal / Got it / Review again / Reset deck.
   - **Drill practice:** rotation coverage, next-in-rotation or random scenario picker, practice-patient presets, optional Blind mode (hides the title and starts the SOS drill with cards collapsed), and a shortcut to office setup for graduating residents.
-- Browser suite section 56 (33 checks).
+- Codex review fix: aligned the Pediatric SOS quiz prompt with the SOS pediatric rule (`age <12 y, or <18 y / age unknown and <40 kg`).
+- Browser suite section 56 (34 checks).
 
 ## v3.62.0 — Dec 20, 2026 (merge approved by Steven Dec 20, 2026) — One-click inspection packet
 
