@@ -2389,6 +2389,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p58.evaluate(()=>{setStaff('sos');home()});ok(await p58.evaluate(()=>navKey()==='h'&&!NAV.st.length&&!document.querySelector('[data-navback]')),'SOS-only view: the emergency list is the root screen, so Back is never trapped');
   await p58.evaluate(()=>{setStaff(null);home();open('preop')});await p58.click('.cur [data-a="a"][data-v="0"]');await p58.goto(FILE+'#lac');
   ok(await p58.evaluate(()=>S.mod==='preop'&&S.ans.preop.a===false),'Following another link inside a decision never deletes an answer');
+  ok(await p58.evaluate(()=>MODS.every(m=>{open(m.id);return S.view!=='mod'||document.querySelectorAll('[data-view="about"]').length===1})&&FIND.every(f=>{openFind(f.id);return document.querySelectorAll('[data-view="about"]').length===1})),'Every module and finding card links to About');
   const g58=await (await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1})).newPage();await g58.route(/^https?:\/\//,localOnly);await g58.goto(FILE);await g58.goto(FILE+'#calc');
   ok(await g58.locator('[data-ack]').count()===1&&await g58.locator('#vbody').count()===0,'A tab link never skips the first-use screen');await g58.context().close();
   await x58.close()}
