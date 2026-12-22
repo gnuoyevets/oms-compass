@@ -2069,6 +2069,114 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&[...document.querySelectorAll('#su button, #ready button')].every(b=>b.getBoundingClientRect().height>=44)),'v3.62 inspection packet controls at 320 px: no sideways scroll, all buttons at least 44 px tall');
   await c.close()}
 
+ console.log('56. v3.63.0: drill rotation and Resident mode');
+ {const c=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
+  const p=await c.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.63 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
+  /* 1. Drill rotation — empty log */
+  await X(()=>{view('emergency');document.getElementById('ready').open=true});
+  ok(await X(()=>{const el=document.getElementById('dr-rot');return !!el&&/0 of 20 scenarios drilled/.test(el.textContent)&&/Cardiac arrest/.test(el.textContent)&&/Never drilled/.test(el.textContent)}),'Empty drill log suggests Cardiac arrest as never drilled (0 of 20)');
+  await X(()=>{window.__rd=document.getElementById('ready')});
+  await p.click('#dr-rot [data-dr="next"]');
+  ok(await X(()=>document.getElementById('ready')===window.__rd&&/Anaphylaxis/.test(document.getElementById('dr-rot').textContent)&&document.activeElement&&document.activeElement.getAttribute('data-dr')==='next'),'Next suggestion cycles to Anaphylaxis in place and keeps focus');
+  await p.click('#dr-rot [data-dr="start"]');
+  ok(await X(()=>{const r=sosRun();return !!r&&r.drill===true&&!r.end&&r.ev.some(x=>x[1]==='Opened card: Anaphylaxis')&&!r.ev.some(x=>/911/.test(x[1]))&&document.getElementById('em-anaph').open}),'Start drill launches a timed drill, opens Anaphylaxis and never dials 911');
+  /* 2. Safety around active emergency and un-cleared ended run */
+  await X(()=>{sosSave({t0:Date.now()-5000,drill:false,ev:[[Date.now()-5000,'Timer started']]});view('emergency');document.getElementById('ready').open=true});
+  await p.click('#dr-rot [data-dr="start"]');
+  ok(await X(()=>sosRun().drill===false&&/emergency timer is running/.test(document.getElementById('dr-msg').textContent)),'Drill rotation refuses to interrupt an active emergency timer');
+  await X(()=>{const t=Date.now();sosSave({t0:t-10000,end:t-1000,drill:true,ev:[[t-10000,'DRILL started'],[t-1000,'Ended']]});view('emergency');document.getElementById('ready').open=true});
+  await p.click('#dr-rot [data-dr="start"]');
+  ok(await X(()=>!!sosRun().end&&/Clear the ended run/.test(document.getElementById('dr-msg').textContent)),'Drill rotation asks to clear an ended run before starting a new drill');
+  await X(()=>{sosSave(null)});
+  /* 3. Ranking, future exclusion, rooms, roles and inspection packet line */
+  ok(await X(()=>{
+   const now=new Date(2026,11,21,12,0,0).getTime();
+   const dl=[
+    {t0:now-10*864e5,end:now-10*864e5+300000,n:4,t911:null,c:['Cardiac arrest']},
+    {t0:now-60*864e5,end:now-60*864e5+300000,n:4,t911:null,c:['Anaphylaxis'],tm:{a:'Dr. Lee',d:'RN 1',c:'',r:''},db:{sc:'Anaphylaxis',loc:'Operatory',a:'Airway',d:'',c:'',r:'',cr:'',im:''}},
+    {t0:now+15*864e5,end:now+15*864e5+300000,n:4,t911:null,c:['Angioedema']}];
+   LS.set(DL_KEY,JSON.stringify(dl));
+   const st=drStats(now),pkt=pktPrintHTML({},now);
+   const r1=st.drilledCount===2&&st.ranked[0].e.id==='angio'&&st.roomsMissing.join(',')==='Recovery,Waiting room,Hallway,Restroom'&&st.rolesMissing.map(x=>x[1]).join(',')==='911 and door,Recorder'&&/Drill rotation: 2 of 20 SOS scenarios drilled · next suggested: Angioedema · rooms not yet drilled: Recovery, Waiting room, Hallway, Restroom · roles not yet logged: 911 and door, Recorder\./.test(pkt);
+   const all=EMS.map((e,i)=>({t0:now-(i===3?200:i+5)*864e5,end:now-(i===3?200:i+5)*864e5+300000,n:4,t911:null,c:[e.t]}));
+   LS.set(DL_KEY,JSON.stringify(all));const stAll=drStats(now);
+   LS.set(DL_KEY,JSON.stringify(dl));
+   return r1&&stAll.drilledCount===20&&stAll.ranked[0].e.id===EMS[3].id}),'Rotation excludes future drills, tracks missing rooms/roles, updates packet Section 4 and ranks longest-ago first when all 20 are drilled');
+  /* 4. Resident mode entry points, Staff view block and empty review queue */
+  ok(await X(()=>rqAll().length===0),'Review queue stays empty (zero [verify tags added)');
+  await X(()=>home());await openSet(p);
+  ok(await p.locator('#res-open').count()===1,'Settings offers Resident mode');
+  await p.click('#res-open');await p.waitForSelector('#res');
+  ok(await X(()=>S.view==='resident'&&location.hash==='#resident'),'Settings button opens Resident mode');
+  await X(()=>{view('emergency')});
+  ok(await p.locator('#sos-res').count()===1,'SOS offers Resident mode below Readiness');
+  await X(()=>{LS.set('oms_compass_staff','1');document.body.classList.add('staff');view('emergency')});
+  ok(await p.locator('#sos-res').count()===0,'SOS hides Resident mode in Staff view');
+  await X(()=>{view('resident')});ok(await p.locator('.staffhome').count()===1,'Staff view cannot open Resident mode');
+  await X(()=>{LS.set('oms_compass_staff',null);document.body.classList.remove('staff')});
+  /* 5. Quiz tab */
+  await X(()=>{view('resident')});
+  ok(await X(()=>{
+   const a=resQuizBank('all',1),s=resQuizBank('sos',1),pd=resQuizBank('peds',1);
+   const valid=xs=>xs.every(q=>new Set(q.opts.map(o=>o.label)).size===q.opts.length&&q.opts.filter(o=>o.ok).length===1);
+   return a.length===EMS.length+Object.keys(PEDS).length&&s.length===EMS.length&&pd.length===Object.keys(PEDS).length&&valid(a)&&valid(s)&&valid(pd)}),'Quiz banks: 32 total (20 SOS + 12 pediatric), unique options, exactly 1 right answer each');
+  await p.click('[data-res-deck="sos"]');
+  await X(()=>{S.wt=82;S.pf={age:'55'}});
+  const firstOk=await X(()=>resQuizBank('sos',resState().seed)[0].opts.findIndex(o=>o.ok));
+  await p.click(`[data-res-ans="${firstOk}"]`);
+  ok(await X(()=>document.getElementById('res-score').textContent==='Score: 1/1'&&!!document.getElementById('res-rev')&&document.querySelector('[data-res-ans="0"]').disabled&&document.querySelectorAll('.res-opt.ok').length===1&&S.wt===82&&S.pf.age==='55'),'Answering SOS quiz updates score, locks options, reveals protocol and keeps clinical weight/age untouched');
+  await p.click('[data-res="q-next"]');ok(await X(()=>resState().qi===1&&resState().pick===null),'Next question advances cleanly');
+  await p.click('[data-res-deck="peds"]');
+  await p.click('[data-res-ans="0"]');
+  ok(await X(()=>/Pediatric|pediatric|adult card suppressed|PALS/i.test(document.getElementById('res-rev').textContent)&&S.wt===82&&S.pf.age==='55'),'Pediatric quiz reveal shows pediatric guidance even with adult preset and leaves clinical state untouched');
+  await p.click('[data-res="q-shuf"]');ok(await X(()=>resState().qi===0&&resState().done===0&&resState().right===0),'Shuffle & restart resets score and progress');
+  /* 6. Flashcards tab */
+  await p.click('[data-res-tab="flash"]');
+  ok(await X(()=>/0 of 20 mastered.*20 remaining/.test(document.getElementById('res-fc-prog').textContent)&&!document.querySelector('#res-fc .res-reveal')),'SOS flashcards start hidden at 0 of 20 mastered');
+  await p.click('[data-res="fc-rev"]');
+  ok(await X(()=>!!document.querySelector('#res-fc .res-reveal')&&document.querySelector('#res-fc .res-reveal ol')&&S.wt===82),'Reveal shows protocol steps while preserving clinical weight');
+  await p.click('[data-res-pre="k20"]');
+  ok(await X(()=>{const t=document.getElementById('res-fc').textContent;return /Child · 6 y, 20 kg/.test(t)&&/1\/3|⅓|15:2/.test(t)&&S.wt===82&&S.pf.age==='55'}),'Switching to Child 6 y / 20 kg preset updates revealed doses to pediatric without mutating S.wt/S.pf');
+  const firstCid=await X(()=>resState().fcQueue[0]);
+  await p.click('[data-res="fc-again"]');
+  ok(await X(id=>resState().fcQueue.length===20&&resState().fcQueue[resState().fcQueue.length-1]===id&&!resState().fcRev,firstCid),'Review again moves card to back of queue and hides next card');
+  await p.click('[data-res="fc-rev"]');await p.click('[data-res="fc-ok"]');
+  ok(await X(()=>resState().fcDone.length===1&&resState().fcQueue.length===19&&/1 of 20 mastered/.test(document.getElementById('res-fc-prog').textContent)),'Got it marks card mastered and shrinks remaining queue');
+  await p.click('[data-res="fc-reset"]');ok(await X(()=>resState().fcDone.length===0&&resState().fcQueue.length===20),'Reset deck restores all 20 SOS flashcards');
+  await p.click('[data-res-fc="decide"]');
+  ok(await X(()=>resDecideItems().length>=12&&new RegExp('0 of '+resDecideItems().length+' mastered').test(document.getElementById('res-fc-prog').textContent)),'Decide urgent-triage deck loads vetted guideline/evidence items');
+  await p.click('[data-res="fc-rev"]');
+  ok(await X(()=>!!document.querySelector('#res-fc .res-reveal a[href^="http"]')&&!!document.querySelector('#res-fc [data-open]')),'Decide flashcard reveal shows source link and Open pathway button');
+  await X(()=>{newPatient()});
+  /* 7. Drill practice tab */
+  await X(()=>{view('resident')});await p.click('[data-res-tab="drill"]');
+  ok(await X(()=>/2 of 20 drilled/.test(document.getElementById('res').textContent)&&/Suggested room: Recovery/.test(document.getElementById('res-brief').textContent)),'Drill practice shows rotation coverage and suggests undrilled room');
+  const sc0=await X(()=>resState().drId);await p.click('[data-res="dr-rot"]');
+  ok(await X(prev=>resState().drId!==prev,sc0),'Next in rotation switches drill scenario');
+  const sc1=await X(()=>resState().drId);await p.click('[data-res="dr-rand"]');
+  ok(await X(prev=>resState().drId!==prev,sc1),'Random scenario picks a different scenario');
+  await p.click('[data-res="dr-blind"]');
+  ok(await X(()=>resState().blind===true&&document.querySelector('[data-res="dr-blind"]').getAttribute('aria-pressed')==='true'&&/Hidden \(blind drill/.test(document.getElementById('res-brief').textContent)),'Blind mode hides scenario title in the briefing');
+  await p.click('[data-res="dr-go"]');
+  ok(await X(()=>{const r=sosRun();return S.view==='emergency'&&!!r&&r.drill===true&&[...document.querySelectorAll('details.em')].every(d=>!d.open)&&!r.ev.some(x=>/^Opened card:/.test(x[1]))}),'Start blind drill launches timed drill with all SOS cards collapsed');
+  await X(()=>{sosSave(null);view('resident')});await p.click('[data-res-tab="drill"]');await p.click('[data-res="setup"]');
+  ok(await X(()=>S.view==='emergency'&&document.getElementById('ready').open&&!!document.getElementById('su')),'Open office setup opens SOS with Readiness open at checklist');
+  /* 8. Zero new storage and clean patient state */
+  ok(await X(()=>!hasPatient()&&Object.keys(localStorage).every(k=>['omsCompassAck','oms_compass_practice_mode','oms_compass_drill_log','oms_compass_recents'].includes(k))&&sessionStorage.length===0),'Resident mode and drill rotation store nothing new and leave no patient state');
+  await c.close()}
+ /* 9. Cold start at #resident + 320 px mobile layout */
+ {const c=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true,deviceScaleFactor:1});await c.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1')}catch(e){}});
+  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/^https?:\/\//,localOnly);
+  await p.goto(FILE+'#resident');await p.waitForSelector('#res');
+  let wide='',short=0;
+  for(const tab of ['quiz','flash','drill']){await p.click(`[data-res-tab="${tab}"]`);if(tab==='flash')await p.click('[data-res="fc-rev"]');await p.waitForTimeout(20);
+   const r=await p.evaluate(()=>({w:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1,s:[...document.querySelectorAll('#res button, #res select')].filter(e=>e.getBoundingClientRect().height>0&&e.getBoundingClientRect().height<44).length}));
+   if(!r.w)wide+=tab+' ';short+=r.s}
+  await p.evaluate(()=>{view('emergency');document.getElementById('ready').open=true});await p.waitForTimeout(20);
+  const sosOk=await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&[...document.querySelectorAll('#dr-rot button, #sos-res-card button')].every(e=>e.getBoundingClientRect().height>=44));
+  ok(!errs.length&&!wide&&short===0&&sosOk,'Cold start #resident + 320 px layout (Quiz, Flashcards, Drill practice, #dr-rot, #sos-res): zero errors, no sideways scroll, 44 px targets'+(errs.length?' err='+errs[0]:'')+(wide?' wide='+wide:'')+(short?' short='+short:''));
+  await c.close()}
+
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}
