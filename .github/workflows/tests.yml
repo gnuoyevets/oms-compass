@@ -27,3 +27,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser checks (iPhone 13 emulation)
         run: node tests/run.cjs
+      - name: Acceptance checks (trust release)
+        run: node tests/acceptance-trust.cjs

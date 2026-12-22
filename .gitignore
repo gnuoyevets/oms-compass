@@ -1,5 +1,8 @@
 node_modules/
 
+# Acceptance-check lock (per-task state)
+.claude/acceptance.lock
+
 # Gemini CLI (PR review workflow) generated files
 .gemini/settings.json
 .gemini/telemetry.log

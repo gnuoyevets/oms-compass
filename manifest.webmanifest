@@ -1,7 +1,7 @@
 {
   "name": "OMS Compass",
   "short_name": "Compass",
-  "description": "Chairside OMS decision checklists. Clinician-review drafts; no patient data.",
+  "description": "Chairside OMS decision checklists for clinicians. No patient data.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

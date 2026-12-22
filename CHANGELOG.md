@@ -2,6 +2,18 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.65.0 — Dec 22, 2026 (merge approval pending) — Trust release: About page, accurate review status, honest source links, SOS-only view
+
+No doses, thresholds, clinical steps or patient instructions change.
+
+- **About page.** An About button replaces "DRAFT" at the top of every screen. The page says who writes Compass, how content is reviewed, what has not been done (no independent clinician review is recorded), how AI is used, conflicts of interest, and a named contact. Counts of reviewed modules, SOS cards and checked sources are computed from the app itself. Problem reports now go to that contact instead of a relay address.
+- **Accurate review status.** Every module and SOS card shows either "Reviewed by S. Young, DDS" with the date of its recorded item-by-item review (21 modules, 4 SOS cards) or "No item-by-item review recorded". Outdated draft wording is removed.
+- **Private sources.** Colleague mode no longer links to private Drive or Readwise pages. The sources stay listed as "not publicly available" ("no public link" for textbooks). Author mode keeps the links. The AAOMS dysplasia paper now links to its DOI.
+- **Patient links name their practice.** App links always carry the practice. Colleague mode with no office phone offers no patient link or QR code. A damaged practice code shows no phone number rather than another practice's. Links with no code still open as Dr. Young's, so printed QR sheets keep working.
+- **SOS-only view.** Offered on the first-use screen and in Settings: the emergency cards, unchanged, and nothing else. One tap opens full Compass, which stays the default. It is stored in the existing staff-view setting.
+- **Links into an open app.** Following a tab link such as `#about` while Compass is already open now opens that screen; before, it was read as Back, which could remove the last answer in a decision.
+- **Tests.** `tests/acceptance-trust.cjs` covers the above and runs in CI.
+
 ## v3.64.0 — Dec 22, 2026 (merge approved by Steven Dec 22, 2026) — SOS accessibility, stress-proof layout, and clean-install offline resilience
 
 An accessibility, readability, emergency-ergonomics and offline-reliability pass across the SOS tab, Service Worker and patient handouts page. Zero clinical content, doses, SOS card wording or storage rules change (zero new `localStorage` keys).
