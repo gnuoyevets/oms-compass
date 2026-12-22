@@ -4229,7 +4229,8 @@ const go=()=>start==='emergency'||start==='calc'||start==='ref'||start==='new'||
 const SW_CORE=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./handouts/','./handouts/v2.js','./handouts/data.js'];
 let SW_REG=null,SW_WAIT=null;
 function offCardHTML(){return`<div class="off-card" id="off-card"><b>Offline readiness</b><p class="small" id="off-st" role="status">${S.offSt?esc(S.offSt):'Open Settings to check cached files on this device.'}</p><div class="off-acts"><button class="tg" data-off-chk>Check offline readiness</button><button class="tg" id="off-upd" data-off-upd hidden>Apply waiting update</button></div></div>`}
-function offUpdVis(){const u=document.getElementById('off-upd');if(!u)return;const wait=(SW_REG&&SW_REG.waiting)||SW_WAIT;u.hidden=!(wait&&!hasPatient()&&!sosRun())}
+function sosActive(){const r=typeof sosRun==='function'?sosRun():null;return!!(r&&!r.end)}
+function offUpdVis(){const u=document.getElementById('off-upd');if(!u)return;const wait=(SW_REG&&SW_REG.waiting)||SW_WAIT;u.hidden=!(wait&&!hasPatient()&&!sosActive())}
 async function offInspect(checkUpdate){
  const st=document.getElementById('off-st');if(!st)return;
  if(typeof navigator==='undefined'||!('serviceWorker' in navigator)||typeof caches==='undefined'){st.textContent='Offline caching is not available in this browser.';offUpdVis();return}
@@ -4243,11 +4244,11 @@ async function offInspect(checkUpdate){
   const conn=navigator.onLine===false?'Offline':'Online';
   const mode=navSA()?'Home Screen app':'Browser tab — on iPhone, tap Share › Add to Home Screen for reliable offline access';
   const wait=(SW_REG&&SW_REG.waiting)||SW_WAIT;
-  const wtxt=wait?(hasPatient()||sosRun()?' · Update waiting (finish or clear current patient/timer to apply)':' · Update waiting — ready to apply'):'';
+  const wtxt=wait?(hasPatient()||sosActive()?' · Update waiting (finish or clear current patient/timer to apply)':' · Update waiting — ready to apply'):'';
   S.offSt=`${conn} · ${hits} of ${SW_CORE.length} core files cached${ck?' ('+ck+')':''} · ${mode}${wtxt}.`;
   st.textContent=S.offSt;offUpdVis();offSync();
  }catch(e){st.textContent='Could not check offline cache.';offUpdVis()}}
-function offApplyUpdate(){const w=(SW_REG&&SW_REG.waiting)||SW_WAIT;if(!w||hasPatient()||sosRun())return offUpdVis();
+function offApplyUpdate(){const w=(SW_REG&&SW_REG.waiting)||SW_WAIT;if(!w||hasPatient()||sosActive())return offUpdVis();
  let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(done)return;done=true;location.reload()});
  try{w.postMessage({type:'SKIP_WAITING'})}catch(e){}}
 if(typeof addEventListener==='function'){addEventListener('online',()=>{offSync();if(S.setOpen)offInspect(false)});addEventListener('offline',()=>{offSync();if(S.setOpen)offInspect(false)});addEventListener('scroll',()=>srDockVis(),{passive:true})}

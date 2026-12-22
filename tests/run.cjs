@@ -2365,11 +2365,14 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
    await op.evaluate(()=>{S.wt=70;home()});await op.click('#settings summary');
    await op.waitForFunction(()=>/Update waiting/.test(document.getElementById('off-st')?.textContent||''),null,{timeout:5000});
    ok(await op.evaluate(()=>document.getElementById('off-upd').hidden),'Waiting update button stays hidden while patient data is entered');
-   await op.evaluate(()=>{newPatient()});await openSet(op);
+   await op.evaluate(()=>{newPatient();sosStart(true);home()});await openSet(op);
+   await op.waitForFunction(()=>/Update waiting/.test(document.getElementById('off-st')?.textContent||''),null,{timeout:5000});
+   ok(await op.evaluate(()=>document.getElementById('off-upd').hidden),'Waiting update button stays hidden while an SOS timer is actively running');
+   await op.evaluate(()=>{const r=sosRun();r.end=Date.now();sosSave(r);home();offInspect(false)});await openSet(op);
    await op.waitForFunction(()=>!document.getElementById('off-upd').hidden,null,{timeout:5000});
    await op.click('#off-upd');
    await op.waitForFunction(()=>VER==='9.9.8-updtest',null,{timeout:5000});
-   ok(await op.evaluate(()=>VER==='9.9.8-updtest'),'Apply waiting update reloads cleanly into the new version');
+   ok(await op.evaluate(()=>VER==='9.9.8-updtest'&&!!sosRun()&&!!sosRun().end),'Apply waiting update reloads cleanly into the new version after SOS timer ends and preserves the ended log');
    await oc.close();srv.close();fs.rmSync(root,{recursive:true,force:true})}}
 
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
