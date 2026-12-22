@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.65.0 — Dec 22, 2026 (merge approval pending) — Trust release: About page, accurate review status, honest source links, SOS-only view
+## v3.65.0 — Dec 22, 2026 (merge approved by Steven Dec 22, 2026) — Trust release: About page, accurate review status, honest source links, SOS-only view
 
 No doses, thresholds, clinical steps or patient instructions change.
 
