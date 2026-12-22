@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.64.0 — Dec 22, 2026 (pending Steven’s review) — SOS accessibility, stress-proof layout, and clean-install offline resilience
+## v3.64.0 — Dec 22, 2026 (merge approved by Steven Dec 22, 2026) — SOS accessibility, stress-proof layout, and clean-install offline resilience
 
 An accessibility, readability, emergency-ergonomics and offline-reliability pass across the SOS tab, Service Worker and patient handouts page. Zero clinical content, doses, SOS card wording or storage rules change (zero new `localStorage` keys).
 
