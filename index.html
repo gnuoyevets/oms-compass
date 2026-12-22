@@ -233,6 +233,7 @@ details.rd[open]>summary::after{content:'−'}
 .rd-st.x{background:var(--red-bg);color:var(--red-ink);border:1px solid var(--red-line)}.rd-st.w{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}.rd-st.ok{background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-line)}
 .rd-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9.5em);gap:8px;margin-top:8px}.rd-add input{min-width:0;width:100%;min-height:44px;box-sizing:border-box}
 .rd-del{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13px var(--sans);padding:0 10px}
+.em .rvline{margin:0;padding:0 14px 4px;color:var(--sos-sub)}.about p{margin:0 0 10px;line-height:1.5}.about .addr{overflow-wrap:anywhere}
 .rv-foot{margin:0;padding:0 14px 12px;font:500 12.5px var(--sans);color:var(--sos-sub);overflow-wrap:anywhere}.rv-foot.x{color:var(--red-ink);font-weight:700}.rv-foot.w{color:var(--warn-ink)}
 .rv-by{width:100%;min-height:44px;box-sizing:border-box;margin-top:4px}
 #rd-print{display:none}
@@ -283,6 +284,7 @@ details.rd[open]>summary::after{content:'−'}
 .gate h2{font-size:19px;margin-bottom:8px}
 .gate ul{margin:0 0 16px;padding-left:20px;font-size:14.5px;line-height:1.55}
 .gate li{margin:6px 0}
+.gobtn.gosos{margin-top:10px;background:var(--red-bg);color:var(--red-ink);border:1px solid var(--red-line)}
 .gobtn{width:100%;min-height:52px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px}
 @media (min-width:560px){.top h1{font-size:28px}}
 @media (max-width:360px){.top:has(.homebtn) h1{font-size:20px}.top:has(.homebtn) .small{white-space:normal;text-align:right;line-height:1.25;max-width:64px}}
@@ -735,10 +737,10 @@ epicat:{n:'UTHSCSA CAT · Research fails to support an epinephrine limit',v:'God
 asaps:{n:'ASA Physical Status Classification',v:'Approved 2014; examples updated',u:'https://asahq.org/resources/clinical-information/asa-physical-status-classification-system'},
 fast:{n:'ASA preoperative fasting guideline (2023 modular update of 2017)',v:'Anesthesiology 2023 · summary',u:'https://www.consultant360.com/exclusive/updated-guidelines-address-preoperative-fasting-elective-procedures'},
 asamon:{n:'ASA Standards for Basic Anesthetic Monitoring',v:'Capnography for moderate/deep sedation',u:'https://beckersasc.com/anesthesia/asas-standards-revision-focusing-on-ventilation-methods-set-to-take-effect.html'},
-mysed:{n:'Your Chairside Sedation Card — No-Pump (ASA I–III)',v:'Oct 7, 2026 · personal protocol; doses not label-verified',u:'https://docs.google.com/document/d/1_me16BdLXlR7RPbVQZq1Ar4XKjt43jNKUcixff7S948/edit'},
+mysed:{n:'Dr. Young’s Chairside Sedation Card — No-Pump (ASA I–III)',v:'Oct 7, 2026 · personal protocol; doses not label-verified',u:'https://drive.google.com/open?id=1_me16BdLXlR7RPbVQZq1Ar4XKjt43jNKUcixff7S948'},
 dm26:{n:'Perioperative diabetes care in 2026 (NYSORA, ADA-aligned)',v:'Secondary summary; A1C target <8% for elective surgery when feasible',u:'https://nysora.com/?p=66496'},
 ada16:{n:'ADA · 16. Diabetes care in the hospital, Standards of Care in Diabetes—2026',v:'Diabetes Care 2026;49(Suppl 1):S339 · perioperative and type 1 sections',chk:'2026-11-02',u:'https://diabetesjournals.org/care/article/49/Supplement_1/S339/163925/16-Diabetes-Care-in-the-Hospital-Standards-of-Care'},
-filippi:{n:'Filippi, Saccardin & Kühl · Advanced Oral Surgery (textbook)',v:'Your Readwise highlights',u:'https://read.readwise.io/'},
+filippi:{n:'Filippi, Saccardin & Kühl · Advanced Oral Surgery (textbook)',v:'Textbook · author’s highlights',u:'https://read.readwise.io/'},
 andersson:{n:'Andersson, Kahnberg & Pogrel · Oral and Maxillofacial Surgery (textbook)',v:'Dialysis timing · Readwise',u:'https://read.readwise.io/'},
 dialysis:{n:'Dentalcare CE628 · Dental management of dialysis patients',v:'P&G CE course',u:'https://www.dentalcare.com/en-us/ce-courses/ce628/dialysis'},
 liver:{n:'Mostoufi et al. · Pre-surgical INR testing in liver disease',v:'J Global Oral Health 2020;3:89',u:'https://jglobaloralhealth.org/the-role-of-pre-surgical-inr-testing-in-dental-patients-with-liver-diseases/'},
@@ -751,9 +753,9 @@ spsdent:{n:'NHS SPS · Steroid supplementation for primary adrenal insufficiency
 ada24:{n:'ADA · Acute dental pain guideline, adults & adolescents ≥12',v:'JADA Feb 2024',u:'https://cce.upmc.com/system/files/course/2026-06/Acute%20Dental%20Pain%20Guideline_Emergency%20Medicine_2025.pdf'},
 aoprev:{n:'Cochrane · Local interventions for dry socket (Daly et al.) — prevention',v:'2012 · via Dental Elf',u:'https://www.nationalelfservice.net/publication-types/systematic-review/moderate-evidence-that-chlorhexidine-rinse-or-gel-provides-a-benefit-in-preventing-dry-socket/'},
 aotx:{n:'Cochrane · Local interventions for dry socket — treatment',v:'Sep 26, 2022 update',u:'https://www.cochrane.org/CD006968/ORAL_local-interventions-management-alveolar-osteitis-dry-socket'},
-secrets:{n:'Abubaker, Lam & Benson · OMS Secrets (textbook)',v:'Your Readwise highlights',u:'https://read.readwise.io/'},
+secrets:{n:'Abubaker, Lam & Benson · OMS Secrets (textbook)',v:'Textbook · author’s highlights',u:'https://read.readwise.io/'},
 txa:{n:'Therapeutic Guidelines: Oral & Dental · Tranexamic acid 5% mouthwash',v:'ETG 46, 2015 (patient sheet)',u:'https://www.dhsv.org.au/__data/assets/pdf_file/0006/157632/Tranexamic-acid-mouthwash.pdf'},
-meyer:{n:'Goodson et al. · Classifications and Lists in OMFS — Meyer protocol, Seddon/Sunderland',v:'Your Readwise highlights',u:'https://read.readwise.io/'},
+meyer:{n:'Goodson et al. · Classifications and Lists in OMFS — Meyer protocol, Seddon/Sunderland',v:'Textbook · author’s highlights',u:'https://read.readwise.io/'},
 atls:{n:'ATLS 11th ed. update — hemorrhage-first primary survey (Mayo Clinic)',v:'Implemented Jan 2026',u:'https://www.mayoclinic.org/medical-professionals/trauma/news/atls-update-what-trauma-professionals-need-to-know/mac-20602992'},
 canth:{n:'emDocs · Retrobulbar hematoma and lateral canthotomy',v:'IOP >40; act within ~2 h',u:'https://www.emdocs.net/em3am-retrobulbar-hematoma/'},
 lacaafp:{n:'Forsch, Little & Williams · Laceration repair: a practical approach',v:'Am Fam Physician 2017;95(10):628–636',chk:'2026-10-25',u:'https://aafp.org/pubs/afp/issues/2017/0515/p628.pdf'},
@@ -765,32 +767,32 @@ bitewk:{n:'WikEM · Mammalian bites (antibiotics, facial closure, rabies)',v:'Se
 fn72:{n:'Facial nerve in craniofacial trauma: cadaver study (PubMed 11951222)',v:'Abstract only: repair within the first 72 hours',chk:'2026-12-16',u:'https://pubmed.ncbi.nlm.nih.gov/11951222/'},
 cfx25:{n:'Systematic review · Evidence-based indications for ORIF in mandibular condylar fractures',v:'Craniomaxillofac Trauma Reconstr 2025;18(2):25',chk:'2026-12-17',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12101279/'},
 fxabx:{n:'Harryman et al. · Prophylactic antibiotics in mandible fractures (TRIO Best Practice)',v:'Laryngoscope 2023',u:'https://www.enttoday.org/article/prophylactic-antibiotics-should-be-used-conservatively-in-setting-mandibular-fractures/'},
-apnotes:{n:'Your Surgical pearls notes (Apple Notes, exported to Drive)',v:'Oct 2026 · personal study notes',u:'https://drive.google.com/file/d/1eL3lAqwXZN1AgLigA4wfm-e63RfTnZVs/view'},
-pathimg:{n:'Your Oral pathology & diagnostic imaging notes (Drive)',v:'Jul 2026 · personal study notes',u:'https://drive.google.com/file/d/1TUuHVJcFk1G4kN9ujLLNSJVUS4x1Nmmf/view'},
-rwax:{n:'Your All-on-X and micromotion notes (Readwise)',v:'Personal protocol notes',u:'https://read.readwise.io/'},
+apnotes:{n:'Dr. Young’s Surgical pearls notes (Apple Notes, exported to Drive)',v:'Oct 2026 · personal study notes',u:'https://drive.google.com/file/d/1eL3lAqwXZN1AgLigA4wfm-e63RfTnZVs/view'},
+pathimg:{n:'Dr. Young’s Oral pathology & diagnostic imaging notes (Drive)',v:'Jul 2026 · personal study notes',u:'https://drive.google.com/file/d/1TUuHVJcFk1G4kN9ujLLNSJVUS4x1Nmmf/view'},
+rwax:{n:'Dr. Young’s All-on-X and micromotion notes (Readwise)',v:'Personal protocol notes',u:'https://read.readwise.io/'},
 cg:{n:'Cockcroft & Gault · Creatinine clearance from serum creatinine',v:'Nephron 1976 · standard formula',u:'https://pubmed.ncbi.nlm.nih.gov/1244564/'},
 dexobese:{n:'Dexmedetomidine dosed on adjusted body weight in obese ICU patients (Atyia 2023; Robertson 2025)',v:'Weight ≥120% of ideal; sedation goals and hypotension similar to actual-weight dosing · infusion data, not office bolus',chk:'2026-11-12',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12020650/'},
 devine:{n:'Devine ideal body weight; Janmahasatian lean body weight',v:'Drug Intell Clin Pharm 1974; Clin Pharmacokinet 2005 · standard formulas',u:'https://pubmed.ncbi.nlm.nih.gov/16176118/'},
 padss:{n:'Chung · Modified Post-Anesthetic Discharge Scoring System (PADSS)',v:'Can J Anaesth 1995;42(11):1056–1058 (original PADSS: Chung, Chan & Ong, J Clin Anesth 1995;7(6):500–506) · item wording not checked: table not in abstract',u:'https://pubmed.ncbi.nlm.nih.gov/8590498/'},
-lect:{n:'Your OMS Lecture Pearls (Drive)',v:'Jun 2026 · lecture notes',u:'https://drive.google.com/file/d/1KKI7X5dwrOVV1oFIWOo5q__TgCMON8UP/view'},
-board:{n:'Your OMS Clinical Protocols — Board Review (Readwise)',v:'Board-review notes; textbook-derived',u:'https://read.readwise.io/'},
-dysp:{n:'AAOMS · Position paper on oral mucosal dysplasia (Carlson et al.)',v:'J Oral Maxillofac Surg 2023;81:1042',u:'https://read.readwise.io/read/01h769fmrm3d2wt17f4vk2jjbb'},
-fa6:{n:'Your Full-Arch Preop Decision Checklist v6',v:'Oct 12, 2026 · cites Schwarz et al. 2026 Global Consensus',u:'https://drive.google.com/file/d/1QiMOj9LzOmz4No1OkiBV8VTQFgw4SsVJ/view'},
+lect:{n:'Dr. Young’s OMS Lecture Pearls (Drive)',v:'Jun 2026 · lecture notes',u:'https://drive.google.com/file/d/1KKI7X5dwrOVV1oFIWOo5q__TgCMON8UP/view'},
+board:{n:'Dr. Young’s OMS Clinical Protocols — Board Review (Readwise)',v:'Board-review notes; textbook-derived',u:'https://read.readwise.io/'},
+dysp:{n:'AAOMS · Position paper on oral mucosal dysplasia (Carlson et al.)',v:'J Oral Maxillofac Surg 2023;81:1042',u:'https://doi.org/10.1016/j.joms.2023.04.017'},
+fa6:{n:'Dr. Young’s Full-Arch Preop Decision Checklist v6',v:'Oct 12, 2026 · cites Schwarz et al. 2026 Global Consensus',u:'https://drive.google.com/file/d/1QiMOj9LzOmz4No1OkiBV8VTQFgw4SsVJ/view'},
 schwarz:{n:'Schwarz et al. · Global Consensus, full-arch maxilla',v:'Clin Oral Implants Res 2026;37 Suppl 30:S7–S27',u:'https://doi.org/10.1111/clr.70084'},
-goodson:{n:'Goodson et al. · Classifications and Lists in OMFS (impacted canines, cleft timing)',v:'Your Readwise highlights',u:'https://read.readwise.io/'},
-kademani:{n:'Kademani & Tiwana · Atlas of OMS (canine exposure techniques)',v:'Your Readwise highlights',u:'https://read.readwise.io/'},
+goodson:{n:'Goodson et al. · Classifications and Lists in OMFS (impacted canines, cleft timing)',v:'Textbook · author’s highlights',u:'https://read.readwise.io/'},
+kademani:{n:'Kademani & Tiwana · Atlas of OMS (canine exposure techniques)',v:'Textbook · author’s highlights',u:'https://read.readwise.io/'},
 rcscan:{n:'RCS England (FDS) · Management of the palatally ectopic maxillary canine',v:'2022, revised Jan 2023 · UK',chk:'2026-12-17',u:'https://www.rcseng.ac.uk/-/media/files/rcs/fds/guidelines/2management-of-the-palatally-ectopic-maxillary-canine--revised-with-edits-25-jan-2023.pdf'},
-pathdeck:{n:'Your Oral Pathology Pearls lecture (Drive)',v:'2026 · lecture deck',u:'https://drive.google.com/file/d/1zdtsxQlMum5LKlvEN9MRdEaMwON8oPd5/view'},
-quickp:{n:'Your Readwise Quick Passages (GBR protocol, Dr. Cho narrow-ridge lecture, extraction checklist)',v:'Personal notes',u:'https://read.readwise.io/'},
+pathdeck:{n:'Dr. Young’s Oral Pathology Pearls lecture (Drive)',v:'2026 · lecture deck',u:'https://drive.google.com/file/d/1zdtsxQlMum5LKlvEN9MRdEaMwON8oPd5/view'},
+quickp:{n:'Dr. Young’s Readwise Quick Passages (GBR protocol, Dr. Cho narrow-ridge lecture, extraction checklist)',v:'Personal notes',u:'https://read.readwise.io/'},
 who22:{n:'Soluk-Tekkesin & Wright · WHO 2022 (5th ed.) odontogenic lesions: summary of changes',v:'Turk Patoloji Derg 2022',u:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9999699/',chk:'2026-10-26'},
 prptmj:{n:'Haddad et al. · PRP injections for TMJ disorders (systematic review)',v:'J Oral Rehabil 2023 · 7 studies, small and heterogeneous',u:'https://doi.org/10.1111/joor.13545',chk:'2026-10-27'},
 fillervo:{n:'Vascular occlusion after hyaluronic acid filler injection (review)',v:'Review; case-based evidence',u:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8016809/',chk:'2026-10-26'},
 fillervis:{n:'Consensus opinion · Management of soft-tissue filler-induced vision loss',v:'J Clin Aesthet Dermatol 2021',u:'https://jcadonline.com/cmac-soft-tissue-filler-vision-loss/',chk:'2026-10-26'},
 cochimp:{n:'Esposito et al. · Antibiotics at dental implant placement (Cochrane CD004152)',v:'Cochrane review 2013',u:'https://www.cochrane.org/CD004152/ORAL_antibiotic-prophylaxis-at-dental-implant-placement',chk:'2026-10-26'},
 eaoelf:{n:'National Elf Service · Implant antibiotic protocol (summarizes EAO 2015 consensus)',v:'Secondary summary',u:'https://nationalelfservice.net/dentistry/restorative-dentistry/dental-implant-placement-antibiotic-protocol',chk:'2026-10-26'},
-mynotes:{n:'Your Readwise clinical notes (immediate placement, socket shield, PATZy, short implants)',v:'Personal protocol notes',u:'https://read.readwise.io/'},
-perio6:{n:'Periospot · A 6-mm implant is not a shortcut',v:'Via your Readwise checklist',u:'https://www.periospot.com/'},
-binder:{n:'Your Office Emergency Binder',v:'May 2026 · cites ACLS 2020 · needs re-verification',u:'https://drive.google.com/file/d/1cm2t4yNo2BUDjviZJHhqzFfdJD7dEgTi/view'},
+mynotes:{n:'Dr. Young’s Readwise clinical notes (immediate placement, socket shield, PATZy, short implants)',v:'Personal protocol notes',u:'https://read.readwise.io/'},
+perio6:{n:'Periospot · A 6-mm implant is not a shortcut',v:'Via author’s Readwise checklist',u:'https://www.periospot.com/'},
+binder:{n:'Dr. Young’s Office Emergency Binder',v:'May 2026 · cites ACLS 2020 · needs re-verification',u:'https://drive.google.com/file/d/1cm2t4yNo2BUDjviZJHhqzFfdJD7dEgTi/view'},
 lee:{n:'Revised Cardiac Risk Index (Lee et al.)',v:'Circulation 1999',u:'https://pubmed.ncbi.nlm.nih.gov/10477528/'},
 malamed:{n:'Maximum recommended LA doses (Malamed, Handbook of Local Anesthesia; FDA labels)',v:'Textbook values · verify vs label',u:'https://pubmed.ncbi.nlm.nih.gov/?term=Malamed+maximum+recommended+dose+local+anesthetic'},
 aha:{n:'AHA · Prevention of viridans group streptococcal IE (Wilson et al.)',v:'Circulation 2021;143:e963',u:'https://www.ahajournals.org/doi/10.1161/CIR.0000000000000969'},
@@ -800,7 +802,7 @@ parkin17:{n:'Parkin et al. · Open vs closed exposure of palatally displaced can
 pass06:{n:'Wang & Boyapati · “PASS” principles for predictable bone regeneration',v:'Implant Dent 2006;15:8–17 (checked via secondary citation)',u:'https://decisionsindentistry.com/article/achieving-predictable-bone-regeneration-without-autogenous-grafts/',chk:'2026-12-09'},
 aaomsLes:{n:'AAOMS · Oral lesion evaluation, biopsy techniques and referral criteria (position paper)',v:'AAOMS © 2023',u:'https://aaoms.org/wp-content/uploads/2024/03/oral_lesion_position_paper.pdf',chk:'2026-12-09'},
 msdId:{n:'Powers · How to drain a tooth abscess (MSD Manual Professional)',v:'Reviewed May 2025',u:'https://www.msdmanuals.com/professional/dental-disorders/how-to-do-dental-procedures/how-to-drain-a-tooth-abscess',chk:'2026-12-09'},
-yjnl:{n:'Your surgical journal pearls (Apr–Jul 2026, from your Drive notes)',v:'Personal technique notes',u:'https://drive.google.com/'},
+yjnl:{n:'Dr. Young’s surgical journal pearls (Apr–Jul 2026, from Drive notes)',v:'Personal technique notes',u:'https://drive.google.com/'},
 adaImpDraft:{n:'ADA News · 5 resources to help dentists prescribe antibiotics responsibly (implant prophylaxis draft, not final)',v:'Nov 18, 2026',u:'https://adanews.ada.org/ada-news/2026/november/5-resources-to-help-dentists-prescribe-antibiotics-responsibly/',chk:'2026-12-06'},
 adaPro:{n:'ADA · Antibiotic prophylaxis prior to dental procedures',v:'Updated Jul 15, 2026',u:'https://www.ada.org/resources/ada-library/oral-health-topics/antibiotic-prophylaxis/'},
 sdcep:{n:'SDCEP · Anticoagulants & antiplatelets, quick reference',v:'2nd ed., Mar 2022 · UK',chk:'2026-10-23',u:'https://www.SDCEP.org.uk/media/imrflqss/sdcep-anticoagulants-quick-reference-guide-2nd-edition.pdf'},
@@ -909,7 +911,7 @@ const MODS=[
  a:{q:'ASA IV or higher?',h:['Constant threat to life: MI, stroke, TIA or stents <3 months; ongoing ischemia; severe valve disease; severely reduced EF; sepsis; ESRD not on dialysis','ASA III examples: poorly controlled DM/HTN, COPD, BMI ≥40, ESRD on dialysis, pacemaker, MI/stroke >3 months'],yes:'oHosp',no:'b'},
  oHosp:{out:'Not an office sedation case. Local only for urgent care, or hospital setting with anesthesia.',tone:'urgent',src:'asaps',go:'preop'},
  b:{q:'ASA III?',yes:'n3',no:'c'},
- n3:{note:1,t:'ASA III',x:'Optimize with the physician first. Your card: Precedex 0.3–0.5 mcg/kg over 10–15 min; re-bolus 0.1–0.2 mcg/kg q45–60 min; small ketamine/propofol touches; BP q3 min; stay moderate–deep, never general (personal protocol; doses not label-verified).',src:'mysed',next:'c'},
+ n3:{note:1,t:'ASA III',x:'Optimize with the physician first. Author’s card: Precedex 0.3–0.5 mcg/kg over 10–15 min; re-bolus 0.1–0.2 mcg/kg q45–60 min; small ketamine/propofol touches; BP q3 min; stay moderate–deep, never general (personal protocol; doses not label-verified).',src:'mysed',next:'c'},
  c:{q:'STOP-Bang ≥3 or difficult-airway signs?',auto:r=>r.sb==null?undefined:(r.sb>=3?true:undefined),ah:r=>r.sb!=null?`STOP-Bang ${r.sb}/8 · ${r.sbCat} risk`:'',h:['Mallampati III–IV, limited opening or neck extension, short thyromental distance','Prior difficult airway'],yes:'oAir',no:'d'},
  oAir:{out:'Airway plan first: lighter sedation or local only, cut propofol first, or hospital setting.',tone:'action',src:'stopbang',ex:'Confirm rescue airway equipment, suction and capnography before booking.'},
  d:{q:'Fasting requirements met?',h:['Clear liquids, including carbohydrate drinks (water, black coffee, pulp-free juice): up to 2 h before (ASA 2023)','Solids: light meal 6 h, fatty meal 8 h (ASA 2017, unchanged in 2023)','No gum in the mouth before sedation'],yes:'e',no:'oNPO'},
@@ -1965,8 +1967,8 @@ function emHTMLCore(){const kid=sosKid(),q=S.sosQ||'',hc=hcOn();
  <div class="sos-tools"><div class="sos-fwrap"><input id="sos-q" data-sosq type="search" enterkeyhint="search" autocomplete="off" placeholder="Filter cards: dantrolene, stridor…" aria-label="Filter SOS cards by sign, syndrome, or drug" value="${esc(q)}"><button class="sos-fclr" id="sos-q-clr" data-sosq-clr${q?'':' hidden'}>Clear</button></div><button class="tg${hc?' on':''}" id="sos-hc" data-hc data-hc-short aria-pressed="${hc}">High contrast · ${hc?'on':'off'}</button></div>
  <div class="sos-bar-act"><span class="small" id="sos-q-st" role="status" aria-live="polite"></span><button class="sos-fclr" id="sos-coll" data-em-coll hidden>Collapse open cards</button></div>
  <div class="jump" role="group" aria-label="Jump to card">${EMS.map(e=>`<button class="tg${S.emOpen===e.id?' on':''}" data-em="${e.id}" aria-pressed="${S.emOpen===e.id}">${esc(EM_CHIP[e.id]||e.t.split(/ [\/(]/)[0])}</button>`).join('')}</div>
- ${EMS.map(e=>`<details class="em" id="em-${e.id}"${S.emOpen===e.id?' open':''}><summary><div>${esc(e.t)}${kid&&PEDS[e.id]?' <small class="pedtag">'+(typeof PEDS[e.id]==='string'?'adult only':'pediatric')+'</small>':''}<span>${esc(kid&&typeof PEDS[e.id]==='string'?'Adult card · pediatric referral guidance inside':e.s)}</span></div></summary>${kid?pedCard(e):emSteps(e)}<div class="em-acts"><button data-em-close="${e.id}">Close card</button><button data-em-top>All cards ↑</button></div>${emFoot(e)}</details>`).join('')}
- <p class="caveat">Rebuilt from 2025 AHA guidelines and cited sources. Every dose is checked against a guideline or FDA label (Oct 23, 2026); items tagged verify are not. Confirm against your crash-cart concentrations.</p>`;
+ ${EMS.map(e=>`<details class="em" id="em-${e.id}"${S.emOpen===e.id?' open':''}><summary><div>${esc(e.t)}${kid&&PEDS[e.id]?' <small class="pedtag">'+(typeof PEDS[e.id]==='string'?'adult only':'pediatric')+'</small>':''}<span>${esc(kid&&typeof PEDS[e.id]==='string'?'Adult card · pediatric referral guidance inside':e.s)}</span></div></summary>${kid?pedCard(e):emSteps(e)}<div class="em-acts"><button data-em-close="${e.id}">Close card</button><button data-em-top>All cards ↑</button></div>${signLine(e.id,SIGNED_EM)}${emFoot(e)}</details>`).join('')}
+ <p class="caveat">Rebuilt from 2025 AHA guidelines and cited sources. Every dose is checked against a guideline or FDA label (Oct 23, 2026). Confirm against your crash-cart concentrations.</p>`;
 }
 const REF=[
 {t:'Asthma & COPD around surgery',k:'asthma copd bronchospasm wheeze inhaler smoking pulmonary lung',src:['lect','apnotes'],i:[
@@ -1977,7 +1979,7 @@ const REF=[
  'Bronchospasm kit: IV access, albuterol MDI with spacer or nebulizer ready; fentanyl preferred (no histamine release); avoid β-blockers',
  'Intraoperative wheeze: deepen anesthesia first (light anesthesia and airway stimulation are common triggers). Propofol for stable asthmatics; ketamine if hemodynamically unstable',
  'Silent chest during an attack = life-threatening → SOS',
- 'Your notes; doses and thresholds not label-verified']},
+ 'Author’s notes; doses and thresholds not label-verified']},
 {t:'Pediatric & geriatric anesthesia',k:'pediatric child infant geriatric elderly airway ketamine laryngospasm ett fluids delirium',src:['lect','apnotes'],i:[
  'Children: small FRC → desaturate fast; larynx higher; cricoid is the narrowest point; obligate nasal breathers (infants)',
  'Pediatric bradycardia = hypoxia until proven otherwise; cardiac output is rate-dependent',
@@ -1988,7 +1990,7 @@ const REF=[
  'Fluids 4-2-1 rule (Calc → Maintenance fluids); 500 mL bag + micro-drip set',
  'Older adults: start low, go slow (3–5 min between doses); midazolam duration ~2×, fentanyl up to ~3×; propofol hypotension → phenylephrine/ephedrine ready',
  'Plan for postoperative delirium and orthostatic hypotension; warm fluids and forced air',
- 'Office sedation in this app is adult-only. Your notes; doses not label-verified']},
+ 'Office sedation in this app is adult-only. Author’s notes; doses not label-verified']},
 {t:'Sedation pharmacology pearls',k:'propofol midazolam fentanyl ketamine remifentanil antiemetic ondansetron reversal flumazenil naloxone wpw',src:['lect','apnotes'],i:[
  'Propofol: fast, clean recovery, antiemetic; potent respiratory depressant; drops BP in older patients',
  'Midazolam: amnesia; paradoxical agitation in children and older adults',
@@ -1999,15 +2001,15 @@ const REF=[
  'Antiemetics: ondansetron 4 mg IV at end of case; dexamethasone raises glucose; metoclopramide → extrapyramidal effects; propofol TIVA reduces PONV',
  'Nasal cannula ≤3–4 L/min keeps the capnography waveform readable; loss of waveform = apnea, obstruction or misplacement',
  'WPW (delta wave): avoid adenosine, β-blockers, calcium-channel blockers and digoxin',
- 'Your notes; doses not label-verified']},
+ 'Author’s notes; doses not label-verified']},
 {t:'Neuromodulators & Kybella',k:'botox dysport xeomin botulinum toxin neuromodulator glabella frontalis crows feet ptosis kybella deoxycholic masseter',src:['lect'],i:[
  'Conversion: 1 U Botox ≈ 1 U Xeomin ≈ 2.5–3 U Dysport. Onset 1–2 days, peak 1–2 weeks, lasts 3–4 months',
  'After reconstitution: Botox/Xeomin within 24 h; Dysport within 4 h. Xeomin is stable unrefrigerated',
- 'Glabella ~20 U Botox/Xeomin; aspirate. Frontalis: lowest row ≥2 cm above the brow (label), never closer than 1 cm above the central brow, and above the lowest active fold; your notes: never cross the mid-pupillary line. Crow’s feet: ≥1 cm outside the orbital rim',
+ 'Glabella ~20 U Botox/Xeomin; aspirate. Frontalis: lowest row ≥2 cm above the brow (label), never closer than 1 cm above the central brow, and above the lowest active fold; author’s notes: never cross the mid-pupillary line. Crow’s feet: ≥1 cm outside the orbital rim',
  'Ptosis prevention: stay above the orbital septum; treat with apraclonidine or phenylephrine 2.5% eye drops',
  'Brow asymmetry: ~5 U to the higher brow’s frontalis',
  'Kybella: mark the inferior mandibular border to protect the marginal mandibular nerve; sessions 1 month apart',
- 'Filler vascular events: see Filler complications & vision loss. Your notes; doses not label-verified']},
+ 'Filler vascular events: see Filler complications & vision loss. Author’s notes; doses not label-verified']},
 {t:'Radiograph interpretation pearls',k:'radiograph panoramic cbct radiolucency sinus halo stafne pdl osteosarcoma vincent numb chin rule of 7 print biopsy',src:['pathimg','apnotes'],i:[
  'Rule of 7s: ~7 days = inflammatory; 7 weeks–7 months = suspect neoplasia; ≥7 years = developmental',
  'Unexplained mucosal lesion >10–14 days without signs of resolution → biopsy',
@@ -2019,7 +2021,7 @@ const REF=[
  'Scalloping between roots without resorption = simple bone cyst; root resorption → think ameloblastoma',
  'Stafne defect: lingual, below the IAN canal at the angle — no treatment',
  'Vincent’s sign (numb lip/chin, no dental cause) with a lytic lesion: urgent — metastasis or myeloma',
- 'Your notes']},
+ 'Author’s notes']},
 {t:'Non-odontogenic jaw lesions',k:'traumatic bone cyst aneurysmal stafne nasopalatine nasolabial fibrous dysplasia ossifying fibroma cemento-osseous cgcg giant cell langerhans gardner mccune albright',src:['lect'],i:[
  'Simple (traumatic) bone cyst: vital teeth, scalloped; surgical exploration is diagnostic and curative (curettage, induce bleeding)',
  'Aneurysmal bone cyst: fluid–fluid levels on T2 MRI; curettage recurs more, en bloc less',
@@ -2030,7 +2032,7 @@ const REF=[
  'CGCG: check serum calcium and PTH before surgery (brown tumor); aggressive features → medical therapy options (intralesional steroid, calcitonin, denosumab)',
  'Multiple osteomas → screen for Gardner syndrome (GI referral). Sunray pattern → biopsy for osteosarcoma',
  'Langerhans cell histiocytosis: "floating teeth", punched-out lesions',
- 'See also Jaw radiolucency differential and Jaw lesion modules. Your notes']},
+ 'See also Jaw radiolucency differential and Jaw lesion modules. Author’s notes']},
 {t:'Oral cancer workup & neck',k:'oral cancer scc squamous cell carcinoma neck mass lymph node neck dissection depth of invasion surveillance',src:['lect','pathimg'],i:[
  'Painless adult neck mass = cancer until proven otherwise. Also: unknown primary, lymphoma, carotid body tumor, branchial cleft cyst',
  'Biopsy any suspicious lesion present >2–3 weeks, regardless of risk factors',
@@ -2040,7 +2042,7 @@ const REF=[
  'Margins: ≥1 cm gross (tongue ~1.5 cm) with frozen sections',
  'Post-op radiation: >1 positive node, extranodal extension, close/positive margin, perineural invasion. Chemoradiation: extranodal extension or positive margin',
  'Second primary 4–7% per year → close surveillance ≥3 years; dental clearance before radiation',
- 'Notes cite AJCC 7th edition; current staging (AJCC 8th) adds depth of invasion. Your notes']},
+ 'Notes cite AJCC 7th edition; current staging (AJCC 8th) adds depth of invasion. Author’s notes']},
 {t:'Full-arch & digital workflow',k:'all-on-x all on 4 full arch hybrid zirconia ap spread cantilever conversion shell temporary dual scan photogrammetry micromotion soft diet',src:['lect','rwax','apnotes'],i:[
  'Measure interarch space in the plan before surgery: ≥13–15 mm acrylic hybrid with titanium bar; ~8–10 mm monolithic zirconia; <7 mm crown and bridge',
  'Hybrid–ridge junction must hide under the lip at rest and in function; evaluate the smile line with the patient’s eyes closed',
@@ -2051,7 +2053,7 @@ const REF=[
  'Low sinus exposed by reduction: ceramic bur near the sinus, or outline and elevate with a hand instrument',
  'Micromotion is the silent killer: soft diet ~3 months, no clenching; high-risk patients (infection, poor bone, uncontrolled diabetes, heavy smoking) → consider staging instead of immediate load',
  'CPAP during early healing has been linked to full-arch failure — flag CPAP users',
- 'Intraop: Assessment → Intraop checklist → "If All-on-X". Your notes']},
+ 'Intraop: Assessment → Intraop checklist → "If All-on-X". Author’s notes']},
 {t:'Immediate implant placement',k:'implant esthetic socket buccal',src:['mynotes','board'],i:[
  'Buccal wall <1 mm on CBCT: do not place immediately — stage with GBR',
  'Thin biotype: add a connective tissue graft',
@@ -2185,7 +2187,7 @@ function refHTMLCore(){
  const list=REF.filter(r=>!q||(r.t+' '+r.k+' '+r.i.join(' ')).toLowerCase().includes(q));
  return `<p class="small" id="refchk-sum" style="margin:0 0 8px">${REF.filter(r=>r.chk).length} of ${REF.length} cards have a last-checked date.</p><div class="wtbar" style="grid-template-columns:1fr"><label class="fld" for="in-refq">Search reference<input id="in-refq" data-refq placeholder="e.g. cleft, socket shield, parotid" value="${esc(S.refq||'')}"></label></div>
  ${list.map(r=>{const b=basisOf(r.src,r.i.join(' '));const body=`<ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="small" style="margin-top:8px">${r.src.map(srcLink).join(' · ')}</div><div class="small refchk">${r.chk?'Last checked against sources: '+esc(r.chk):'Not yet checked against sources'}</div>`;return`<details class="box"><summary><span>${esc(r.t)} ${basisChip(b)}</span></summary><div class="inner look">${b==='au'?auWrap(body):body}${askBtn('ref:'+REF.indexOf(r))}</div></details>`}).join('')||'<p class="caveat">No match.</p>'}
- <p class="caveat">Reference cards summarize your notes and cited sources; your personal protocols are labeled as such.</p>`;
+ <p class="caveat">Reference cards summarize the author’s notes and cited sources; the author’s personal protocols are labeled as such.</p>`;
 }
 const LA=[
  ['Lidocaine 2% + epi',20,7,500],
@@ -2252,8 +2254,8 @@ function tabsHTMLCore(v){return`<div class="tabs" role="navigation" aria-label="
 function viewCore(v){
  if(v==='decide')return home();
  S.mod=null;S.view=v;
- app.innerHTML=`${topHTML(1)}${tabsHTML(v)}${S.retMod&&M(S.retMod)?`<button class="go fx-ret" data-open="${S.retMod}">‹ Back to ${esc(M(S.retMod).title)}</button>`:''}<div id="vbody">${v==='emergency'?emHTML():v==='ref'?refHTML():v==='new'?newHTML():v==='handouts'?hoHTML():calcHTML()}</div>${fbHTML(v==='emergency'?'SOS':v==='handouts'?'Handouts':v)}`;
- window.scrollTo(0,0);try{history.replaceState(null,'','#'+v)}catch(e){}updBar();if(v==='emergency'){sosSyncOpen();sosFilterSync();sosStickSync()}
+ app.innerHTML=`${topHTML(1)}${tabsHTML(v)}${S.retMod&&M(S.retMod)?`<button class="go fx-ret" data-open="${S.retMod}">‹ Back to ${esc(M(S.retMod).title)}</button>`:''}<div id="vbody">${v==='emergency'?emHTML():v==='ref'?refHTML():v==='new'?newHTML():v==='about'?aboutHTML():v==='handouts'?hoHTML():calcHTML()}</div>${v==='about'?'':fbHTML(v==='emergency'?'SOS':v==='handouts'?'Handouts':v)}`;
+ window.scrollTo(0,0);try{history.replaceState({cs:0},'','#'+v)}catch(e){}updBar();if(v==='emergency'){sosSyncOpen();sosFilterSync();sosStickSync()}
 }
 /* ===== Calculators (memory only; New patient clears). Age and weight come from the shared patient bar. ===== */
 const cxN=k=>{const v=String((S.cx||{})[k]??'').trim().replace(',','.');return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)?+v:null};
@@ -2295,7 +2297,7 @@ function rebody(){const b=document.getElementById('vbody');if(!b)return;
  const open=[...b.querySelectorAll('details[open]')].map(d=>d.id||d.querySelector('summary').textContent);
  const shown=[...b.querySelectorAll('.audisc[aria-expanded="true"]')].length;
  const a=document.activeElement,fid=a&&a.id&&b.contains(a)&&a.matches('input')?a.id:null,pos=fid?a.selectionStart:null;
- const html=S.view==='emergency'?emHTML():S.view==='ref'?refHTML():S.view==='new'?newHTML():S.view==='handouts'?hoHTML():S.view==='resident'?resHTML():calcHTML();
+ const html=S.view==='emergency'?emHTML():S.view==='ref'?refHTML():S.view==='new'?newHTML():S.view==='about'?aboutHTML():S.view==='handouts'?hoHTML():S.view==='resident'?resHTML():calcHTML();
  /* Never replace the block holding the field being typed in: on phones that closes the keyboard after one character.
     Swap every other top-level block; fall back to a full redraw only if the layout changed. */
  const live=fid?[...b.children].find(c=>c.contains(a)):null;let morphed=false;
@@ -2406,31 +2408,31 @@ function swOK(){try{return!!(navigator.serviceWorker&&navigator.serviceWorker.co
 function offLabel(){return typeof navigator!=='undefined'&&navigator.onLine===false?'Offline · cached':'Offline Ready'}
 function offHTML(){return`<span class="offl" id="offl"${swOK()?'':' hidden'} title="Cached on this device; works without a connection"><i aria-hidden="true">●</i> ${offLabel()}</span>`}
 function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK();o.innerHTML=`<i aria-hidden="true">●</i> ${offLabel()}`}}
-function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}<b style="color:var(--warn-ink)">DRAFT</b> · ${btn?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
+function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.64.0';
+const VER='3.65.0';
 const CHANGES=[
+{v:'3.65.0',d:'Dec 22, 2026',i:['New About page (top of Home and every tab, in place of DRAFT; bottom of modules and finding cards): who writes Compass, how content is reviewed, what has not been done, how AI is used, conflicts of interest and a named contact.','Review status is now shown on every module and SOS card: 21 modules and 4 SOS cards show the date Dr. Young reviewed them item by item; the rest say no item-by-item review is recorded. Outdated draft wording is removed.','Colleague mode no longer links to private Drive or Readwise pages. Those sources stay listed, marked “not publicly available” or, for textbooks, “no public link”. The AAOMS dysplasia paper now links to the journal.','Patient links always name the practice they belong to. With no office phone set, Compass offers no patient link; a damaged practice code shows no phone number. Printed QR codes keep working.','SOS-only view: choose it on the first screen or in Settings to see only the emergency cards. One tap opens full Compass, which stays the default. No doses or clinical steps change.']},
 {v:'3.64.0',d:'Dec 22, 2026',i:['SOS accessibility and stress-proof polish: AAA-ready contrast tokens (including dark-mode accent and dedicated SOS subtitle color), 44 px minimum touch targets across every SOS control (header version link, log summary, source links, filter and card actions), numbered step badges, high-contrast warning/expired vial callouts, compact weight bar, and quick-filter search by sign, syndrome or drug.','Emergency ergonomics: in-place jump chips keep typed log notes, move focus to the card summary, never reopen a closed card on weight edit, and scroll cleanly below sticky headers. A fixed live emergency dock appears when scrolling down during a running timer or drill (no dial link in drill mode). Quick-log chips show checkmarks and repeat counts, with polite live-region announcements.','Clean-install iPhone offline resilience: service worker precaches with cache-busting reloads, uses bounded network-first timeouts for slow/stalled cellular, keeps cached HTML and JS in version lockstep, wraps cache writes in waitUntil, handles missing trailing slashes on /handouts, registers from handouts/ on first visit, and adds a live Offline readiness card in Settings with safe clinician-triggered update apply.','No clinical content, doses, SOS card wording or storage rules change (zero new localStorage keys).']},
 {v:'3.63.0',d:'Dec 21, 2026',i:['Drill rotation in SOS › Readiness › Drill logbook: suggests the never-drilled or longest-ago SOS scenario, reports undrilled office rooms (from debriefs) and unlogged team roles, cycles suggestions in place, and starts a timed drill on the chosen card (never interrupting a running emergency). Inspection packet Section 4 adds the drill-rotation summary line.','Resident mode (#resident; open from Settings or the card below Readiness on SOS): Quiz (20 SOS recognition + 12 pediatric SOS safety questions), Flashcards (20 SOS cards with isolated practice-patient presets + 16 guideline/evidence urgent-triage cards from Decide), and Drill practice (rotation, random, blind mode, room/role checklist, and graduating-resident office setup shortcut).','All teaching content comes live from Compass’s reviewed SOS cards and guideline pathways; no clinical content, doses or storage rules change (all rotation and study state stays in memory only).']},
 {v:'3.62.0',d:'Dec 20, 2026',i:['One-click inspection packet: Print inspection packet (PDF) builds a cover summary with an open-items pre-inspection check, a sign-off block and five AAOMS-mapped sections (personnel and certifications, equipment checklist, crash cart and drug categories, full mock-drill logbook, and SOS protocol review).','Include SOS wall posters toggle adds all 20 adult wall posters after Section 5; leaving SOS resets the toggle.','The print dialog uses a clean dated PDF filename, waits until the print sheet closes before resetting, and runs the patient-detail screen across every typed field in the packet before printing.','Copy as text adds Office & 911 details, Open items before inspection, Equipment checks and MHAUS cart lines. No clinical content or storage rules change.']},
-{v:'3.61.0',d:'Dec 20, 2026',i:['Review batch 16 (Dr. Young, Dec 20, 2026): an empty crash-cart list offers Start from a list. It adds one drug for each AAOMS inspection category, chosen from the drugs the SOS cards use, with the category tagged. Not an official AAOMS list.','No strengths, expiry months or quantities are filled in: the office picks each strength and enters each month.','A second button adds the other drugs the SOS cards use (EpiPens, glucagon, dextrose, oral glucose, aspirin, midazolam, lipid emulsion, adenosine, phenylephrine, dexamethasone).','Succinylcholine on the list means dantrolene on the cart (MHAUS 2018): marking dantrolene N/A now shows a warning, and a dantrolene item shows the MHAUS minimum stock.']},
-{v:'3.60.0',d:'Dec 20, 2026',i:['Set up your office: a 7-step checklist at the top of SOS › Readiness (practice name, 911 details, team roles, crash cart, certifications, equipment, first drill). Each step shows Done or To do from records already on this device, and Go jumps to it.','Home shows one line until setup is done. Not now hides it until the app is reopened; Don’t show again hides it on this device, and the checklist can bring it back.','Add reminders to calendar: one file for your phone or office calendar with cart expiry, certification, office anesthesia evaluation, SOS review and 90-day drill reminders, plus a suggested monthly cart and equipment check on the 1st. Made on this device; nothing is sent.','The only new saved item is that on/off switch. No clinical content changes.']},
-{v:'3.59.0',d:'Dec 20, 2026',i:['Review batch 15 (Dr. Young, Dec 20, 2026): link each crash-cart item to its vial strength, picked from a list built from FDA labels (DailyMed). Nobody types a concentration.','SOS cards then show the volume to draw up, for example “1 mg (= 10 mL of your 0.1 mg/mL)”. The strength is printed every time. With nothing linked, the cards are unchanged; no dose changes.','Epinephrine by route: IM from 1 mg/mL, IV/IO from 0.1 mg/mL; if the matching strength is missing, the step says so. Midazolam IM or intranasal from 5 mg/mL only; atropine 0.05 mg/mL never on adult steps and 1 mg/mL never on pediatric steps. Two strengths for one step: no volume, check the vial label.','Ephedrine 50 mg/mL and phenylephrine 10 mg/mL keep the dilution recipe; ready-to-use vials say do not dilute. Amiodarone 150 mg goes in 100 mL D5W over 10 min; lorazepam is diluted 1:1; diazepam is not diluted. Large IM volumes say split between two sites.','Malignant hyperthermia: Ryanodex (250 mg + 5 mL water) mixing lines when it is on your cart, and a vial check line on every version.','Wall posters show fixed-dose volumes with a reprint reminder. Four small pediatric doses now show one decimal under 10 mg (diazepam, propofol, succinylcholine, dantrolene).']},
-{v:'3.58.0',d:'Dec 19, 2026',i:['Review batch 14 (Dr. Young, Dec 19, 2026): SOS › Readiness mapped to the AAOMS Office Anesthesia Evaluation (OAE Manual 10th ed. sample inspection form; 2022 AAOMS office-based anesthesia white paper). Office data only; no clinical content changed.','Drill count: N of 4 in the last 12 months (AAOMS minimum), with a reminder after 90 days. Optional drill debrief: scenario and room, what each role did, critique, what to improve.','Crash cart: tag items with the 13 OAE drug categories (dantrolene can be N/A). New equipment checklist and team certifications (ACLS, BLS, PALS, DAANCE) with expiry months, last OAE date and AAOMS simulation training; Home flags expired or soon-expiring certifications.','EMS entry note (which door or elevator) in the 911 script and on the wall posters, which also name who meets EMS. Printouts are labeled an office readiness tool informed by AAOMS guidance, not an official AAOMS form.']},
-{v:'3.57.0',d:'Dec 19, 2026',i:['Practice setup in SOS › Readiness: practice name, logo, office phone and 911 address, saved on this device only. An optional link lets a practice tell Dr. Young it uses Compass; nothing is sent automatically.','Team roles for drills (airway, drugs and IV, 911 and door, recorder): shown while a drill runs, saved with each drill, and in the logbook, copy and binder printout.','Print SOS wall posters: one page per SOS card with the practice name and logo, 911 address and call-back number, team and office review status. Card text is unchanged; adult doses show per kg.','Office backup now includes the practice name, logo and team roles. No clinical content changed.']}];
+{v:'3.61.0',d:'Dec 20, 2026',i:['Review batch 16 (Dr. Young, Dec 20, 2026): an empty crash-cart list offers Start from a list. It adds one drug for each AAOMS inspection category, chosen from the drugs the SOS cards use, with the category tagged. Not an official AAOMS list.','No strengths, expiry months or quantities are filled in: the office picks each strength and enters each month.','A second button adds the other drugs the SOS cards use (EpiPens, glucagon, dextrose, oral glucose, aspirin, midazolam, lipid emulsion, adenosine, phenylephrine, dexamethasone).','Succinylcholine on the list means dantrolene on the cart (MHAUS 2018): marking dantrolene N/A now shows a warning, and a dantrolene item shows the MHAUS minimum stock.']}];
 function newHTML(){return CHANGES.map(c=>`<details class="box"${c.v===VER?' open':''}><summary>v${esc(c.v)} <em>${esc(c.d)}</em></summary><div class="inner look"><ul>${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></details>`).join('')+`<p class="caveat">Full history: <a href="https://github.com/gnuoyevets/oms-compass/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md ↗</a></p>`}
 const ACK='omsCompassAck';
-function acked(){try{return localStorage.getItem(ACK)==='1'}catch(e){return false}}
+function acked(){if(S.acked)return true;try{return localStorage.getItem(ACK)==='1'}catch(e){return false}}
 function gate(go){
  app.innerHTML=`${topHTML(0)}
  <div class="gate"><h2>Before you use Compass</h2><ul>
- <li>A clinician-review draft for decision support by dental and OMS clinicians.</li>
+ <li>Decision support for dental and OMS clinicians, written by Steven H. Young, DDS. No independent clinician review is recorded.</li>
  <li>Not an institutional protocol or the standard of care. It does not replace your judgment, your institution’s policies or current guidelines.</li>
  <li>Check every dose against the drug label and your crash-cart concentrations.</li>
  <li>Enter no patient identifiers. Nothing clinical you type is saved, except the SOS event log, which stays on this device until you clear it.</li></ul>
- <button class="gobtn" data-ack>I understand</button></div>`;
- app.querySelector('[data-ack]').addEventListener('click',e=>{e.stopPropagation();try{localStorage.setItem(ACK,'1')}catch(x){}go()},{once:true});
+ <button class="gobtn" data-ack>I understand</button>
+ <button class="gobtn gosos" data-ack-sos>I understand · show only SOS emergency cards</button>
+ <p class="small">You can switch between SOS-only and full Compass at any time.</p></div>`;
+ const ok=(sel,sos)=>app.querySelector(sel).addEventListener('click',e=>{e.stopPropagation();try{localStorage.setItem(ACK,'1')}catch(x){}S.acked=true;if(sos)setStaff('sos');go()},{once:true});
+ ok('[data-ack]',false);ok('[data-ack-sos]',true);
 }
 
 /* ===== Patient tab: post-op handouts (EN/ES/Kriolu/中文) and FAQs. Drafts until HANDOUTS_LIVE is true. ===== */
@@ -2469,7 +2471,7 @@ function patientExport(){const e=S.hoExport;if(!e)return null;const l=S.lang||'e
  const hold=!!h&&patientMedicationRisk().withhold;
  return{l,L,t,ph,warn,hold,url:patientURL(e.id,l)}}
 function patientShortText(){const x=patientExport();if(!x)return'';const P=PT[x.l]||PT.en;
- return[colleague()?HO_NEUTRAL:'',x.t,x.ph?`📞 ${P.call}: ${x.ph}`:'',x.warn.map(w=>(w.ic?w.ic+' ':'')+w.t).join('\n'),`${P.full}: ${x.url}`,x.l==='en'?'':(PATIENT_UI[x.l]||PATIENT_UI.en).translation].filter(Boolean).join('\n\n')}
+ return[colleague()?HO_NEUTRAL:'',x.t,x.ph?`📞 ${P.call}: ${x.ph}`:'',x.warn.map(w=>(w.ic?w.ic+' ':'')+w.t).join('\n'),x.ph?`${P.full}: ${x.url}`:'',x.l==='en'?'':(PATIENT_UI[x.l]||PATIENT_UI.en).translation].filter(Boolean).join('\n\n')}
 /* Text that leaves the app: the short message, or the full text (no link) when doses are withheld. */
 function patientPreviewText(){const x=patientExport();if(!x)return'';return x.hold?patientFullText():patientShortText()}
 function ophFieldHTML(id){const d=ownPh();return`<label class="oph" for="${id}">Your office phone <input id="${id}" type="tel" inputmode="tel" autocomplete="off" placeholder="(401) 555-0100" value="${d?phFmt(d):''}"></label> <button class="go" data-oph-save="${id}">Save</button>`}
@@ -2477,7 +2479,7 @@ function patientPreviewHTML(){const x=patientExport();if(!x)return'';const u=PAT
  const need=x.ph?'':`<div class="red" id="oph-need"><b>Add your office phone first.</b> Every patient message carries a number to call. Saved on this device only.<div style="margin-top:8px">${ophFieldHTML('oph-in')}</div></div>`;
  const card=`<div class="pcard" lang="${HL(x.L)}"><b class="pct">${esc(x.t)}</b>${x.ph?`<a class="pcall" href="${telOf(x.ph)}">📞 ${esc(P.call)} · ${esc(x.ph)}</a>`:''}${x.warn.length?`<ul class="hol">${x.warn.map(w=>`<li class="warn"><span class="ic" aria-hidden="true">${w.ic}</span>${esc(w.t)}</li>`).join('')}</ul>`:''}${x.hold?`<p class="pmeds">${esc(u.meds+(patientMedicationRisk().nsaid?' '+u.nsaid:''))}</p>`:`<p class="plink">${esc(P.full)} ›</p>`}</div>`;
  const qr=!x.ph?'':x.hold?`<p class="small" id="qr-held"><b>No QR or link for this patient.</b> The patient page lists the general pain doses, and a medication precaution or age/weight limit is recorded. Send the full text (it withholds them) and give the written medication plan.</p>`:`<div class="qrwrap">${qrSVG(x.url,'QR code: opens these instructions on the patient’s phone')}<p class="small">Patient scans with the phone camera. Opens in ${esc(ln)}, with every handout and FAQ one tap away. Nothing is sent from your phone; the link carries no patient details.</p>${x.v2?`<p class="small" id="v2-len"><b>${x.url.length} characters</b> ${x.url.length<150?'✓ under 150':'✗ over 150'} · QR error correction M</p>`:''}</div>`;
- const v2n=x.v2?`${x.v2.live?'':`<p class="small" id="v2-gate"><b>v2 draft, pending your review.</b> Until you approve it, this QR and text open the approved handout: ${esc(x.v2.legacy)}.</p>`}<a class="go" id="v2-preview" href="${esc(x.v2.preview)}" target="_blank" rel="noopener">Preview patient view${x.v2.live?'':' (draft)'} ↗</a>`:'';
+ const v2n=x.v2&&x.ph?`${x.v2.live?'':`<p class="small" id="v2-gate"><b>v2 draft, pending your review.</b> Until you approve it, this QR and text open the approved handout: ${esc(x.v2.legacy)}.</p>`}<a class="go" id="v2-preview" href="${esc(x.v2.preview)}" target="_blank" rel="noopener">Preview patient view${x.v2.live?'':' (draft)'} ↗</a>`:'';
  const btns=x.ph?`<button class="gobtn" data-patient-confirm>Copy ${x.hold?'full text':'text'} for front desk</button><button class="go" data-patient-share>Share from my phone ↗</button>`:'';
  return`<section class="box inner" id="patient-export-preview" role="region" aria-label="Patient export preview"><h3>Send to patient</h3>${need}${card}${qr}${v2n}${btns}<button class="go" data-patient-cancel>${esc(u.cancel)}</button><p class="small">Check language, practice phone, medication precautions and doses. Translations need fluent-speaker review. “Share from my phone” sends from your own number.</p><details class="more"><summary>Show full text</summary><textarea class="copybox" rows="12" readonly aria-label="Patient export text">${esc(x.hold?patientFullText():patientShortText()+'\n\n— Full text —\n\n'+patientFullText())}</textarea></details></section>`}
 
@@ -2507,7 +2509,8 @@ function setOwnPh(v){const d=phNorm(v);S.oph=d;try{d?localStorage.setItem(OPH_KE
 function officePh(){if(colleague()){const d=ownPh();return d?phFmt(d):''}return HO_SITES[S.site||'young'].ph}
 function telOf(p){return'tel:+1'+String(p).replace(/\D/g,'').slice(-10)}
 /* The link carries only the practice (site or office number), the handout id and the language. Never patient data. */
-function patientURL(id,l){const q=colleague()?(ownPh()?'?ph='+ownPh():''):(S.site==='bayside'?'?site=bayside':'');return`${HO_URL}${q}#${id}-${l}`}
+function linkQ(){return colleague()?(ownPh()?'?ph='+ownPh():''):'?site='+(S.site==='bayside'?'bayside':'young')}
+function patientURL(id,l){const q=linkQ();return`${HO_URL}${q}#${id}-${l}`}
 /* Minimal QR encoder: byte mode, error correction M, versions 1–10, automatic mask. Returns a boolean matrix. */
 function qrMatrix(text,force){
  const data=[...unescape(encodeURIComponent(text))].map(c=>c.charCodeAt(0));
@@ -2576,7 +2579,7 @@ function v2ok(){return typeof V2!=='undefined'&&(V2.V2_LIVE||!colleague())}
 function v2State(){return S.v2||(S.v2={proc:'ext3',stage:'r',mods:[]})}
 /* A recorded medication precaution or age/weight limit adds nd: the patient page then hides the general pain doses. */
 function v2Mods(){const m=[...v2State().mods];if(patientMedicationRisk().withhold)m.push('nd');return V2.MODS.filter(x=>m.includes(x))}
-function v2URL(draft){const v=v2State(),q=colleague()?(ownPh()?'?ph='+ownPh():''):(S.site==='bayside'?'?site=bayside':'');return HO_URL+q+'#'+V2.hashV2({proc:v.proc,stage:v.stage,mods:v2Mods(),lang:S.lang||'en',draft:!!draft})}
+function v2URL(draft){const v=v2State(),q=linkQ();return HO_URL+q+'#'+V2.hashV2({proc:v.proc,stage:v.stage,mods:v2Mods(),lang:S.lang||'en',draft:!!draft})}
 function v2HTML(){if(!v2ok())return'';const v=v2State(),seg=(xs,k,cur)=>`<div class="toggles v2c">${xs.map(([c,n])=>`<button class="tg${cur(c)?' on':''}" data-${k}="${c}" aria-pressed="${cur(c)}">${esc(n)}</button>`).join('')}</div>`;
  return`<section class="box inner" id="v2-composer" aria-label="Send to patient composer"><h3>Patient link${V2.V2_LIVE?'':' <em class="small">v2 draft · author only</em>'}</h3>
  <div class="lab">1 · Procedure</div>${seg(V2L.proc,'v2p',c=>v.proc===c)}<div class="lab">2 · Stage</div>${seg(V2L.stage,'v2s',c=>v.stage===c)}
@@ -2593,9 +2596,28 @@ function shareHO(id){S.hoExport={kind:'handout',id};rebody();document.getElement
 
 
 /* ===== Feedback (hidden until an address is set) ===== */
-const FEEDBACK='zeniths-raised-7a@icloud.com';
+const FEEDBACK='dr.s.young@gmail.com';
 function fbHTML(where){if(!FEEDBACK)return'';const sub=encodeURIComponent(`OMS Compass v${VER} · ${where}`),body=encodeURIComponent(`Module/section: ${where}\nVersion: v${VER}\n\nWhat looks wrong or is missing:\n\n(No patient identifiers, please.)`);
  return`<p class="caveat"><a href="mailto:${FEEDBACK}?subject=${sub}&body=${body}">Report a problem or suggest a change ↗</a></p>`}
+/* Decision and finding headers have no room beside SOS, so those screens link to About at the bottom. */
+const ABOUT_LINK='<p class="caveat"><button class="vbtn" data-view="about" style="min-height:44px">About Compass and how content is reviewed</button></p>';
+
+/* ===== About and review status (v3.65.0) =====
+   SIGNED: modules Steven reviewed item by item against quoted sources, by review date (CHANGELOG, review batches 1, 3–5 and 8–11).
+   SIGNED_EM: the four SOS cards from batch 2. Add an entry only after a review is recorded in CHANGELOG.md. */
+const SIGNED={'Dec 16, 2026':['lac','osaref'],'Dec 17, 2026':['oac','displaced','ods','canine','onc','tmd','dysplasia'],
+ 'Dec 18, 2026':['salivary','jawom','mandfx','tmjdx','orthoref','tmjsurg','tori','frenum','denture','supnum','mucran','pedinf']};
+const SIGNED_EM={'Dec 16, 2026':['aspir','tachy','hypobp','fire']};
+function signLine(id,map){const d=Object.keys(map||SIGNED).find(k=>(map||SIGNED)[k].includes(id));return`<p class="small rvline">${d?`Reviewed by S. Young, DDS · ${d}`:'No item-by-item review recorded'}</p>`}
+function aboutHTML(){const mods=MODS,ids=Object.values(SIGNED).flat(),n=mods.filter(m=>ids.includes(m.id)).length,em=Object.values(SIGNED_EM).flat().length,ks=Object.keys(SRC),chk=ks.filter(k=>SRC[k].chk).length;
+ return`<section class="box inner look about" id="about-view"><h3>About Compass</h3>
+ <h4>Who writes it</h4><p>Steven H. Young, DDS, an oral and maxillofacial surgeon, writes and maintains OMS Compass. It is not a standard of care or an institutional protocol, and it does not replace your judgment.</p>
+ <h4>How content is reviewed</h4><p>Dr. Young approves each release. Some content was also reviewed item by item against quoted sources: ${n} of ${mods.length} modules and ${em} of ${EMS.length} SOS cards. Each of those shows the review date. The rest say “No item-by-item review recorded.”</p>
+ <p>${chk} of ${ks.length} listed sources have a recorded check date. Some sources are Dr. Young’s own notes, which are not publicly available; they are labeled where they are cited.</p>
+ <h4>What has not been done</h4><p>No independent clinician review is recorded. Automated tests check the software, not the medicine.</p>
+ <h4>How AI is used</h4><p>AI tools (Claude and Gemini) help draft text, find sources and write code. Dr. Young decides what is published. The app’s answers come from fixed rules, and the app itself makes no AI calls. Optional buttons, such as Ask Claude, open an outside AI service only when you tap them.</p>
+ <h4>Conflicts of interest</h4><p>None to declare. Dr. Young reports no financial relationships with companies whose products appear in Compass, and Compass is free.</p>
+ <h4>Contact</h4><div id="about-contact"><p>Steven H. Young, DDS<br><span class="addr">${esc(FEEDBACK)}</span></p>${fbHTML('About')}</div></section>`}
 
 /* ===== Search across modules, SOS and Ref ===== */
 let IDX=null,LIDX=null;
@@ -2652,8 +2674,13 @@ function reviewLine(keys){const ks=(keys||[]).filter((k,i,a)=>k&&SRC[k]&&a.index
 /* v3.32 Plan-step resources: each plan step expands (collapsed by default) to show How (the module's existing look-for checklist, outcome step only), its Sources in full (with check date and basis), and Related modules (other modules citing the same source; the plan's own module links stay on the card). Reuses existing Compass content only; adds no clinical text. Not part of the copied note. */
 let SRC_MODS=null;
 function srcMods(k){if(!SRC_MODS){SRC_MODS={};MODS.filter(m=>!m.hidden).forEach(m=>{const ks=new Set(m.refs||[]);Object.values(m.nodes||{}).forEach(n=>{['src','src2'].forEach(f=>{if(typeof n[f]==='string')ks.add(n[f])})});ks.forEach(x=>{(SRC_MODS[x]=SRC_MODS[x]||[]).push(m.id)})})}return SRC_MODS[k]||[]}
+/* Private Drive and Readwise pages open only for their owner, so Colleague mode names those sources without a link. */
+const SRC_PRIV=/^https:\/\/((?:drive|docs)\.google\.com|read\.readwise\.io)/,SRC_BOOK=['filippi','andersson','secrets','meyer','goodson','kademani'];
+function srcHref(k){const u=SRC[k].u;return colleague()&&SRC_PRIV.test(u)?'':u}
+function srcNote(k){return SRC_BOOK.includes(k)?'no public link':'not publicly available'}
+function srcRow(k,meta){const s=SRC[k],u=srcHref(k);return`<div class="src">${u?`<a href="${u}" target="_blank" rel="noopener">${esc(s.n)}</a>`:`<b>${esc(s.n)}</b>`}<span>${meta}${u?'':` · ${srcNote(k)}`}</span></div>`}
 function srcFull(k){const s=SRC[k];if(!s)return'';const t=SRC_AU.includes(k)?'author’s protocol / personal notes':SRC_UN.includes(k)?'not source-verified':'';
- return`<li>${esc(s.n)}${s.v?` · ${esc(s.v)}`:''}${t?` · <i>${t}</i>`:''}${s.chk?` · checked ${esc(s.chk)}`:''} <a href="${s.u}" target="_blank" rel="noopener">Open ↗</a></li>`}
+ return`<li>${esc(s.n)}${s.v?` · ${esc(s.v)}`:''}${t?` · <i>${t}</i>`:''}${s.chk?` · checked ${esc(s.chk)}`:''}${srcHref(k)?` <a href="${srcHref(k)}" target="_blank" rel="noopener">Open ↗</a>`:` · ${srcNote(k)}`}</li>`}
 /* v3.32 DRAFT How · technique: short, sourced technique points per procedure (Steven, Dec 9, 2026: reputable web sources plus his Drive notes). No doses. Lists named in HOW_OK (below) are approved; any other list is draft-gated like the consent list. */
 const HOW={
  canine:[['Palatally displaced canines, open vs closed exposure: neither technique shown superior for success, aesthetics, periodontal health or duration; low- to very low-certainty evidence (3 trials, 146 patients). Choose with the orthodontist.','parkin17']],
@@ -3588,7 +3615,7 @@ function recordPlanEdit(before,k,cleared){if(!before)return;prune();const ids=[.
 function changeNoticeHTML(){const c=S.changes?.at(-1);return c?`<div class="delta" role="status"><b>Changed because: ${esc(c.label)}</b><br>${esc(c.from)} → ${esc(c.to)}.${c.changed.length?' Updated: '+c.changed.map(esc).join(', ')+'.':' Disposition and essential finding steps are unchanged.'}${c.unresolved?' Unresolved items remain.':''}${c.cleared&&c.cleared.length?` New result: cleared ${c.cleared.map(esc).join('; ')} — answer again for this result.`:''}</div>`:''}
 function consultText(m){const facts=ctxSummary().join('; '),issues=[...new Set([...m.miss,...m.conf.filter(c=>c.raise).map(c=>c.t)])];
  const question=issues.length?'Please advise on these specific unresolved decisions before the proposed procedure: '+issues.join(' | '):'Please advise whether the medication or perioperative plan below needs modification for the proposed procedure.';
- return asciiT(['CONSULTATION DRAFT — no identifiers','Proposed procedure / context: '+facts,'Relevant findings: '+m.P.map(({f,p})=>f.t+': '+p.act).join(' | '),'Decision requested: '+question,'Current disposition: '+disposition(m)+(m.prov?' (provisional)':''),...modeLines(m.P),'Basis / sources: '+[...new Set(m.P.flatMap(({p})=>p.src))].filter(k=>SRC[k]).map(k=>SRC[k].n+' '+SRC[k].u).join(' | '),'Draft only. Verify facts, choose the appropriate recipient, and edit before using; Compass does not send it.'].join('\n\n'));
+ return asciiT(['CONSULTATION DRAFT — no identifiers','Proposed procedure / context: '+facts,'Relevant findings: '+m.P.map(({f,p})=>f.t+': '+p.act).join(' | '),'Decision requested: '+question,'Current disposition: '+disposition(m)+(m.prov?' (provisional)':''),...modeLines(m.P),'Basis / sources: '+[...new Set(m.P.flatMap(({p})=>p.src))].filter(k=>SRC[k]).map(k=>SRC[k].n+' '+(srcHref(k)||'('+srcNote(k)+')')).join(' | '),'Draft only. Verify facts, choose the appropriate recipient, and edit before using; Compass does not send it.'].join('\n\n'));
 }
 function decisionToolsHTMLCore(m,ranked){return changeConditionsHTML(m.A,ranked)+comparisonHTML(m)+`<details class="box decision-tools"><summary>Consultation draft · decision requested</summary><div class="inner"><p class="small">De-identified facts from the actual assessment only. No patient name, recipient, date or identifier fields. Nothing is sent.</p><textarea readonly aria-label="De-identified consultation draft">${esc(consultText(m))}</textarea><button class="go" data-consult-copy>Copy consultation draft</button></div></details>`}
 
@@ -3613,15 +3640,15 @@ function fNextHTML(f,p){return(p.steps.length||p.esc.length?`<div class="fsec"><
   (p.suppressed?.length?`<details class="box"><summary>Suppressed advice · why</summary><div class="inner">${p.suppressed.map(x=>`<p>${esc(x.reason)} ${x.src.map(srcLink).join(' ')}</p>`).join('')}</div></details>`:'')+
   `<details class="box" id="fwhy"><summary>Why · sources · review <em>${f.link.length} linked</em></summary><div class="inner look">
   ${f.link.map(([mid,nid])=>{const m=M(mid);if(!m)return'';const n=nid&&m.nodes[nid];return`<h4>${esc(m.title)}${n&&n.t?' · '+esc(n.t):''}</h4>${n&&n.x?`<p class="quote">${escV(n.x)}</p>`:''}<button class="go" data-open="${mid}">Open ${esc(m.title)} ›</button>`}).join('')}
-  <h4>Sources for this action</h4>${p.src.filter(k=>SRC[k]).map(k=>{const s=SRC[k];return`<div class="src"><a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a><span>Published: ${esc(s.v)} · Checked: ${esc(s.chk||'not recorded')}</span></div>`}).join('')}
-  <p class="small">Basis labels describe where a recommendation comes from — they are not evidence grades. Finding cards drafted Oct 23, 2026 by Claude from the sources above; independent clinician review not recorded. UK guidance (SDCEP) is used where US guidance lacks dental detail.</p></div></details>`}
+  <h4>Sources for this action</h4>${p.src.filter(k=>SRC[k]).map(k=>srcRow(k,`Published: ${esc(SRC[k].v)} · Checked: ${esc(SRC[k].chk||'not recorded')}`)).join('')}
+  <p class="small">Basis labels describe where a recommendation comes from — they are not evidence grades. No item-by-item review recorded for this finding card; independent clinician review not recorded. UK guidance (SDCEP) is used where US guidance lacks dental detail.</p></div></details>`}
 function miniHTML(p){return`<span class="dtag sm d-${DISP[p.d][1]}">${esc(DISP[p.d][0])}${p.prov?' · provisional':''}</span>`}
 function findHTML(f){
  return`<div class="bar"><button class="icon-btn back" data-home aria-label="Home">⌂</button><h2><span class="ft">${esc(f.t)}</span><span id="fmini">${miniHTML(fPlan(f))}</span></h2><button class="icon-btn sos" data-view="emergency" aria-label="Emergency">SOS</button></div>
  <div class="fcls">${esc(f.kind)} · ${esc(f.cls)}${S.fhit?` · matched “${esc(S.fhit)}”`:''}</div>
- <div id="fdyn">${fDynHTML(f)}</div><div class="askrow">${askBtn()}</div>${fbHTML(f.t)}`}
+ <div id="fdyn">${fDynHTML(f)}</div><div class="askrow">${askBtn()}</div>${fbHTML(f.t)}${ABOUT_LINK}`}
 function openFindCore(id,hit){const f=FX[id];if(!f)return home();S.mod=null;S.view='find';S.fid=id;S.fhit=hit||'';applyPreset(id,hit);
- prune();app.innerHTML=findHTML(f);window.scrollTo(0,0);try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}updBar()}
+ prune();app.innerHTML=findHTML(f);window.scrollTo(0,0);try{if(location.hash)history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}updBar()}
 function redraw(){const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;prune();
  if(S.view==='find'){const f=FX[S.fid],w=document.getElementById('fwhy'),wo=w&&w.open,qs=document.getElementById('fqs');
   const typing=a&&a.matches&&a.matches('input')&&qs&&qs.contains(a)&&qs.dataset.sig===fSig(f);
@@ -3917,11 +3944,11 @@ function pinsHTMLCore(){return`<div class="lab group">Pinned</div><div class="pi
 const OC_QUICK=[['trauma','Facial trauma'],['mandfx','Mandible fracture'],['infection','Infection · deep space'],['bleed','Bleeding']];
 function ocQuickHTML(){return`<div class="lab group">On-call quick access</div><div class="pins ocq" id="ocq">${OC_QUICK.filter(([id])=>M(id)).map(([id,t])=>`<button class="pin" data-open="${id}">${esc(t)}</button>`).join('')}<button class="pin" data-view="emergency">SOS protocols</button><button class="pin" data-soap>Copy SOAP note</button></div>`}
 function homeCore(){
- S.mod=null;S.retMod=null;S.view='decide';try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}const ORDER=['Start here','Anesthesia & medical','Dentoalveolar & acute','Post-op & complications','Trauma','Implants','Pathology & pain','TMJ & orthognathic','Preprosthetic & soft tissue','Pediatric'];const on=onCall(),GO=['Hospital on-call',...ORDER],gm=MODS.map(m=>[m,homeGroup(m,on)]).filter(x=>x[1]&&x[1]!=='Start here');const groups=[...new Set(gm.map(x=>x[1]))].sort((x,y)=>GO.indexOf(x)-GO.indexOf(y));
+ S.mod=null;S.retMod=null;S.view='decide';try{if(location.hash)history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}const ORDER=['Start here','Anesthesia & medical','Dentoalveolar & acute','Post-op & complications','Trauma','Implants','Pathology & pain','TMJ & orthognathic','Preprosthetic & soft tissue','Pediatric'];const on=onCall(),GO=['Hospital on-call',...ORDER],gm=MODS.map(m=>[m,homeGroup(m,on)]).filter(x=>x[1]&&x[1]!=='Start here');const groups=[...new Set(gm.map(x=>x[1]))].sort((x,y)=>GO.indexOf(x)-GO.indexOf(y));
  app.innerHTML=topHTML(1)+tabsHTML('decide')+
  `<div class="srch"><input id="in-q" data-q type="search" enterkeyhint="search" autocomplete="off" placeholder="Drug, lab or topic: Eliquis, INR, dry socket" aria-label="Search everything" value="${esc(S.q||'')}"></div><div id="hits">${S.q?hitsHTML(S.q):''}</div><div id="pins"${S.q?' hidden':''}>${on?ocQuickHTML():''}${pinsHTML()}</div><div id="groups"${S.q?' hidden':''}>`+
  groups.map(g=>`<div class="lab group${g==='Hospital on-call'?' oc':''}">${esc(g)}</div><div class="mods">${gm.filter(x=>x[1]===g).map(x=>x[0]).map(m=>`<button class="mod" data-open="${m.id}"><div><b>${esc(m.title)}</b><span>${esc(m.d)}</span></div><i aria-hidden="true">›</i></button>`).join('')}</div>`).join('')+`<details class="box sets" id="settings"${S.setOpen?' open':''}><summary><span>Settings <em class="setsum">On-call ${on?'on':'off'} · ${colleague()?'Colleague':'Author'} mode</em></span></summary><div class="inner">${oncallHTML(on)}${pmodeHTML()}<div class="toggles" style="margin-top:10px">${hcHTML()}</div>${offCardHTML()}</div></details>`+`</div>`+
- `<p class="foot">Clinician-review draft for colleague discussion; not a standard of care or institutional protocol. Nothing clinical you enter is saved, except the anonymous SOS event log on this device. No patient identifiers.</p>`+fbHTML('Home');
+ `<p class="foot">Decision support for dental and OMS clinicians; not a standard of care or institutional protocol. Nothing clinical you enter is saved, except the anonymous SOS event log on this device. No patient identifiers.</p>`+fbHTML('Home');
  window.scrollTo(0,0);S.fid=null;updBar();if(typeof offUpdVis==='function'&&S.setOpen)offUpdVis();
 }
 function inputsHTML(m){
@@ -3948,7 +3975,7 @@ function inputsHTML(m){
   <div class="calc" id="calc-tmd"></div></div></details>`)}
  return out.join('');
 }
-function srcLink(k){const s=SRC[k];return s?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.n.split(' · ')[0])} ↗</a>`:''}
+function srcLink(k){const s=SRC[k];if(!s)return'';const n=esc(s.n.split(' · ')[0]),u=srcHref(k);return u?`<a href="${u}" target="_blank" rel="noopener">${n} ↗</a>`:`<span class="srcp">${n} (${srcNote(k)})</span>`}
 function pathHTML(m,w){const st=w.steps.filter(s=>s.note||s.val!==undefined);if(!st.length)return'<p class="small">No answers yet.</p>';
  return'<div class="path">'+st.map(s=>{
   if(s.note)return`<div class="notechip">＋ ${esc(s.n.t)}</div>`;
@@ -4026,10 +4053,10 @@ function drawerHTML(m){const id=m.id;
  ${TRI_MODS.includes(id)?`<div class="fx-sec" id="sec-tri"><div class="lab">Photo triage</div>${id==='preop'?handoffHTML():''}<div id="fxtri"></div></div>`:''}
  ${(m.inputs||[]).length?`<div class="fx-sec" id="sec-inputs"><div class="lab">Data inputs · answer steps automatically</div>${inputsHTML(m)}</div>`:''}
  ${m.look?`<div class="fx-sec"><details class="box"><summary>What to look for</summary><div class="inner look">${m.look.map(([h,l])=>`<h4>${esc(h)}</h4><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div></details></div>`:''}
- ${m.refs.length?`<div class="fx-sec"><details class="box"><summary>Sources <em>${m.refs.length}</em></summary><div class="inner">${m.refs.map(k=>{const s=SRC[k];return`<div class="src"><a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a><span>${esc(s.v)}</span></div>`}).join('')}</div></details></div>`:''}
- <div class="fx-sec"><p class="caveat" style="margin:0">${esc(m.caveat)}</p></div>
+ ${m.refs.length?`<div class="fx-sec"><details class="box"><summary>Sources <em>${m.refs.length}</em></summary><div class="inner">${m.refs.map(k=>srcRow(k,esc(SRC[k].v))).join('')}</div></details></div>`:''}
+ <div class="fx-sec"><p class="caveat" style="margin:0">${esc(m.caveat)}</p>${signLine(id)}</div>
  <div class="fx-sec fx-tools">${typeof askBtn==='function'?askBtn():''}<button data-reset>Reset this decision</button><button data-goasmt>Assessment${(S.asmt||[]).length?` · ${S.asmt.length}`:''}</button><button data-atab="io">Intraop</button><button data-newpt>New patient</button></div>
- ${fbHTML(m.title)}</div></section>`}
+ ${fbHTML(m.title)}${ABOUT_LINK}</div></section>`}
 function fxSync(m){const w=walk(m),c=document.getElementById('fxc');if(c)c.textContent=fxCount(m,w);
  const ch=document.getElementById('fxchips');if(ch)ch.innerHTML=fxChips(m);
  const pa=document.getElementById('fxpath');if(pa)pa.innerHTML=pathHTML(m,w);
@@ -4051,7 +4078,9 @@ function backStep(){const id=S.mod;if(!id||S.view!=='mod')return false;const m=M
  const before=planBeforeEdit();delete (S.ans[id]||{})[last.id];recordPlanEdit(before,'screen:'+id+':'+last.id);refresh();return true}
 /* v3.32 screen back: a memory-only stack of screen ids (module or tab names, never patient data). Home is the root and clears it. ‹ in the header, a right swipe, Android back or the browser's back return to the previous screen; inside a decision they first step back one answer. */
 var NAV={st:[],cur:null,back:false,armed:false};
-function navKey(){const v=S.view;return v==='mod'&&S.mod?'m:'+S.mod:v==='find'&&S.fid?'f:'+S.fid:v==='asmt'?'a':!v||v==='decide'?'h':'v:'+v}
+/* Compass marks its own history entries (cs:0 = screen, cs:1 = back guard). An entry without a mark is a link followed while the app was open. */
+try{if(history.state===null)history.replaceState({cs:0},'',location.href)}catch(e){}
+function navKey(){const v=S.view;return v==='emergency'&&sosOnly()?'h':v==='mod'&&S.mod?'m:'+S.mod:v==='find'&&S.fid?'f:'+S.fid:v==='asmt'?'a':!v||v==='decide'?'h':'v:'+v}
 /* The URL pushed is the visible screen's own (a module or tab hash), never whatever entry popstate just restored. */
 function navUrl(){const k=navKey();return k[0]==='m'||k[0]==='v'?location.pathname+location.search+'#'+k.slice(2):location.pathname+location.search}
 function navArm(){if(NAV.armed||(navKey()==='h'&&!NAV.st.length))return;try{history.pushState({cs:1},'',navUrl());NAV.armed=true}catch(e){}}
@@ -4077,7 +4106,7 @@ function openCore(id){
  S.view='mod';refresh();window.scrollTo(0,0);S.fid=null;
  /* A triage message (error or old-link notice) opens the drawer at the paste box so it is not hidden. */
  if(id==='preop'&&S.triErr)setDrawer(true,'tri');
- try{history.replaceState(null,'','#'+id)}catch(e){}updBar();
+ try{history.replaceState({cs:0},'','#'+id)}catch(e){}updBar();
 }
 
 /* v3.11 Today's plan: pre-op screen ends on one actionable panel (ASA, LA maximum for weight, analgesic plan, handouts). Reuses existing Calc and Post-op analgesia content; adds no new dose or threshold. Held in memory only. */
@@ -4176,7 +4205,7 @@ app.addEventListener('click',e=>{
  if(b.hasAttribute('data-patient-confirm')){const text=patientPreviewText();if(!text)return;const done=()=>{b.textContent='Copied — paste into the office phone or texting system'};try{navigator.clipboard.writeText(text).then(done,()=>showCopy(text))}catch(e){showCopy(text)}return}
  if(b.hasAttribute('data-d7')){const l=S.lang||'en';return shareTxt('Check-in',d7Text(D7[l]?l:'en'),b)}
  if(b.hasAttribute('data-navback'))return navBack();
- if(b.hasAttribute('data-home')){try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}return home()}
+ if(b.hasAttribute('data-home')){try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(x){}return home()}
  if(b.hasAttribute('data-triload')){const x=document.getElementById('in-tri');loadTri(x&&x.value);return open('preop')}
  if(b.hasAttribute('data-triclear')){S.tri=null;S.triErr='';TRI_MODS.forEach(k=>{S.ans[k]={}});return open(S.mod||'preop')}
  const id=S.mod;if(!id)return;
@@ -4210,7 +4239,11 @@ document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0)return;
  if(s0.sheet||s0.field||S.drOpen)return;
  /* x<16: leave the screen edge to the browser's own back swipe, which arrives as popstate below. An installed (home-screen) app has no browser swipe, so the edge counts there. */
  if((s0.x>=16||navSA())&&dx>70&&Math.abs(dy)<dx*.6&&dt<800)backStep()},{passive:true});
+/* Tab links that open directly. A link followed while Compass is already open also arrives as popstate, with no state. */
+const TAB_LINKS=['emergency','calc','ref','new','about','handouts','review','resident'];
 addEventListener('popstate',()=>{NAV.armed=false;
+ const lk=(location.hash||'').slice(1);
+ if(history.state===null){if(acked()&&TAB_LINKS.includes(lk)){view(lk);navArm()}return}
  if(S.view==='mod'&&S.mod){if(S.drOpen)setDrawer(false);else backStep()}
  else if(navKey()!=='h'||NAV.st.length)navBack();
  else{try{history.back()}catch(x){}return}
@@ -4221,11 +4254,11 @@ migratePmode();
 let start=(location.hash||'').slice(1);
 /* Privacy: triage data no longer travels in URLs. An old link is wiped from the address bar unread. */
 const TRI_URL_MSG='Triage links no longer carry data (privacy). Copy the CT1 code from the report and paste it here.';
-if(/^triage=/i.test(start)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}S.triErr=TRI_URL_MSG;start='preop'}
-addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(/^triage=/i.test(h)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}S.triErr=TRI_URL_MSG;if(acked())open('preop')}});
+if(/^triage=/i.test(start)){try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}S.triErr=TRI_URL_MSG;start='preop'}
+addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(/^triage=/i.test(h)){try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}S.triErr=TRI_URL_MSG;if(acked())open('preop')}});
 /* Start on Decide. A module left open last time (its #id in the address) is not reopened; deliberate tab links (#handouts, #emergency…) and an old triage link still work. */
-if(M(start)&&!S.triErr){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}start=''}
-const go=()=>start==='emergency'||start==='calc'||start==='ref'||start==='new'||start==='handouts'||start==='review'||start==='resident'?view(start):M(start)?open(start):home();
+if(M(start)&&!S.triErr){try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}start=''}
+const go=()=>TAB_LINKS.includes(start)?view(start):M(start)?open(start):home();
 const SW_CORE=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./handouts/','./handouts/v2.js','./handouts/data.js'];
 let SW_REG=null,SW_WAIT=null;
 function offCardHTML(){return`<div class="off-card" id="off-card"><b>Offline readiness</b><p class="small" id="off-st" role="status">${S.offSt?esc(S.offSt):'Open Settings to check cached files on this device.'}</p><div class="off-acts"><button class="tg" data-off-chk>Check offline readiness</button><button class="tg" id="off-upd" data-off-upd hidden>Apply waiting update</button></div></div>`}
@@ -4282,7 +4315,7 @@ function refHTML(){const h=refHTMLCore();if(!S.draftMode&&!colleague())return h;
 /* baseFindingPlan, composed (v3.38.1 fold): core plan, then the draft gate. */
 function baseFindingPlan(f){const p=baseFindingPlanCore(f);if(cwDraftOpen()||!cwNeedsSourceReview(p.src||[],[p.act,...p.steps].join(' ')))return p;return {...p,d:DRANK[p.d]<DRANK.investigate?'investigate':p.d,prov:true,basis:'un',act:'Source verification incomplete. Independently verify the applicable recommendation or select clinician draft mode to review it.',steps:['The original recommendation remains available in explicit draft mode. Missing facts and risk restrictions remain unresolved.'],miss:[...p.miss,'Source verification / clinician review']}}
 /* Draft-gate layer of flowHTML (composed in flowHTML below). */
-function flowDraftHTML(m){const w=walk(m);if(m.id==='sed'&&!adultSedationEligible())return flowHTMLCore(m);if(cwDraftRequired(m,w)&&!S.draftMode&&!colleague()){const un=basisOf([w.out.src,w.out.src2].filter(Boolean),[w.out.out,w.out.ex].join(' '))==='un';return (m.id==='sed'?teenSedationNote():'')+(un?'':'<p class="caveat" id="cw-au-draft">Draft content: source not independently verified.</p>')+flowHTMLCore(m)}if(cwDraftRequired(m,w)){const warning=`<div class="cw-card cw-warn" role="note"><b>Source verification incomplete · clinician-review draft</b><p>Detailed recommendations in this pathway require independent verification for the patient, technique and setting. Draft selection does not bypass missing information, contraindications or age restrictions.</p>${S.draftMode?'':'<button class="go" data-cw-enable-draft>Enable draft material for this encounter</button>'}</div>`;if(w.out.tone==='urgent')return warning+flowHTMLCore(m);return warning+(S.draftMode?flowHTMLCore(m):'<p class="small">The decision path and original features are retained. Select draft mode to display the source-unverified recommendation.</p>')};return (m.id==='sed'?teenSedationNote():'')+flowHTMLCore(m)}
+function flowDraftHTML(m){const w=walk(m);if(m.id==='sed'&&!adultSedationEligible())return flowHTMLCore(m);if(cwDraftRequired(m,w)&&!S.draftMode&&!colleague()){const un=basisOf([w.out.src,w.out.src2].filter(Boolean),[w.out.out,w.out.ex].join(' '))==='un';return (m.id==='sed'?teenSedationNote():'')+(un?'':'<p class="caveat" id="cw-au-draft">Draft content: source not independently verified.</p>')+flowHTMLCore(m)}if(cwDraftRequired(m,w)){const warning=`<div class="cw-card cw-warn" role="note"><b>Source verification incomplete · draft content</b><p>Detailed recommendations in this pathway require independent verification for the patient, technique and setting. Draft selection does not bypass missing information, contraindications or age restrictions.</p>${S.draftMode?'':'<button class="go" data-cw-enable-draft>Enable draft material for this encounter</button>'}</div>`;if(w.out.tone==='urgent')return warning+flowHTMLCore(m);return warning+(S.draftMode?flowHTMLCore(m):'<p class="small">The decision path and original features are retained. Select draft mode to display the source-unverified recommendation.</p>')};return (m.id==='sed'?teenSedationNote():'')+flowHTMLCore(m)}
 function planDraftText(m,w){if(m.id==='sed'&&!adultSedationEligible())return 'Office sedation pathway withheld: confirm age 13 or older (and weight 40 kg or more, if entered). Use an age-appropriate anesthesia evaluation for younger patients.';if(cwDraftRequired(m,w)&&!cwDraftOpen()&&w.out?.tone!=='urgent')return 'SOURCE VERIFICATION INCOMPLETE — detailed recommendation withheld. Select clinician draft mode and review before exporting.';return planTextCore(m,w)+w.steps.filter(s=>S.autoOverrides?.[m.id+':'+s.id]).map(s=>'\nClinical override: '+s.n.q+' — '+S.autoOverrides[m.id+':'+s.id].reason).join('')+(cwDraftRequired(m,w)?(S.draftMode?'\nDRAFT MODE SELECTED — source-unverified content requires independent clinical verification.':'\nDraft content: source not independently verified.'):'')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cw-enable-draft]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();S.draftMode=true;if(S.mod)refresh();else view(S.view)},true);
 
@@ -4405,14 +4438,17 @@ function noteRecent(id){if(!M(id))return;LS.set(RC_KEY,JSON.stringify([id,...rec
 function recentsHTML(){const pin=new Set(PINS.map(p=>p[0])),r=recents().filter(id=>!pin.has(id)).slice(0,4);if(!r.length)return'';
  return`<div class="recs" id="recents" role="group" aria-label="Recently opened"><span class="lab">Recent</span>${r.map(id=>`<button class="pin" data-open="${id}">${esc(M(id).title)}</button>`).join('')}</div>`}
 
-const staff=()=>LS.get(ST_KEY)==='1';
-const STAFF_VIEWS=['emergency','handouts'];
-function staffHome(){S.mod=null;S.retMod=null;S.view='decide';S.fid=null;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+/* '1' = Staff view; 'sos' = SOS-only view (v3.65.0): the emergency cards and the About page, nothing else. */
+const sosOnly=()=>LS.get(ST_KEY)==='sos',staff=()=>LS.get(ST_KEY)==='1'||sosOnly();
+const STAFF_VIEWS=['emergency','handouts','about'];
+function setStaff(v){LS.set(ST_KEY,v==='1'||v==='sos'?v:null);document.body.classList.toggle('staff',staff())}
+function homeCoreSos(){S.mod=null;S.retMod=null;S.fid=null;return view('emergency')}
+function staffHome(){S.mod=null;S.retMod=null;S.view='decide';S.fid=null;try{if(location.hash)history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}
  app.innerHTML=topHTML(0)+tabsHTML('decide')+`<div class="lab group">Staff view</div>${dueHTML()}<div class="mods staffhome"><button class="mod" data-open="calltri"><div><b>Post-op phone call triage</b><span>Phone script · 911, come in now, same day, or reassure</span></div><i aria-hidden="true">›</i></button><button class="mod" data-view="handouts"><div><b>Patient handouts and QR</b><span>Post-op instructions and FAQs · English, Español, Kriolu, 中文</span></div><i aria-hidden="true">›</i></button><button class="mod" data-view="emergency"><div><b>SOS</b><span>Emergency cards · timer and event log · Call 911</span></div><i aria-hidden="true">›</i></button></div><p class="foot">Staff view shows call triage, handouts and SOS only. Clinical decisions stay with the surgeon. No patient identifiers.</p><p><button class="go" data-staff="0">Clinician view</button></p>`+fbHTML('Staff home');
  window.scrollTo(0,0);updBar()}
-function tabsHTML(v){if(!staff())return tabsHTMLCore(v);return`<div class="tabs" role="navigation" aria-label="Sections"><button class="${v==='decide'?'on':''}" aria-current="${v==='decide'?'page':'false'}" data-view="decide">Home</button><button class="em${v==='emergency'?' on':''}" aria-current="${v==='emergency'?'page':'false'}" data-view="emergency">SOS</button><button class="${v==='handouts'?'on':''}" aria-current="${v==='handouts'?'page':'false'}" data-view="handouts">Patient</button></div>`}
-function home(){return staff()?staffHome():homeCore()}
-function open(id){if(staff()&&id!=='calltri')return home();noteRecent(id);return openCore(id)}
+function tabsHTML(v){if(!staff())return tabsHTMLCore(v);if(sosOnly())return`<div class="tabs" role="navigation" aria-label="Sections"><button class="em${v==='emergency'?' on':''}" aria-current="${v==='emergency'?'page':'false'}" data-view="emergency">SOS</button><button data-staff="0">Open full Compass</button></div>`;return`<div class="tabs" role="navigation" aria-label="Sections"><button class="${v==='decide'?'on':''}" aria-current="${v==='decide'?'page':'false'}" data-view="decide">Home</button><button class="em${v==='emergency'?' on':''}" aria-current="${v==='emergency'?'page':'false'}" data-view="emergency">SOS</button><button class="${v==='handouts'?'on':''}" aria-current="${v==='handouts'?'page':'false'}" data-view="handouts">Patient</button></div>`}
+function home(){return sosOnly()?homeCoreSos():staff()?staffHome():homeCore()}
+function open(id){if(sosOnly()||staff()&&id!=='calltri')return home();noteRecent(id);return openCore(id)}
 function openFind(id,hit){if(staff())return home();return openFindCore(id,hit)}
 
 function sosRun(){try{const r=JSON.parse(LS.get(SR_KEY)||'null');return r&&typeof r.t0==='number'&&Array.isArray(r.ev)?r:null}catch(e){return null}}
@@ -4452,7 +4488,7 @@ function srRenderCore(){const el=document.getElementById('sosrun');if(!el)return
 function srTick(){const r=sosRun();if(!r||r.end)return;const t=mmss(Date.now()-r.t0),a=document.getElementById('sr-el'),b=document.getElementById('sr-last'),dk=document.getElementById('sr-dock-el');if(dk)dk.textContent=t;if(!a)return;const now=Date.now(),last=r.ev[r.ev.length-1];a.textContent=t;if(b)b.textContent='Last: '+last[1]+' · '+mmss(now-last[0])+' ago'}
 try{if(typeof setInterval==='function')setInterval(srTick,1000)}catch(e){}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
- const sb=t.closest('[data-staff]');if(sb){e.preventDefault();e.stopImmediatePropagation();LS.set(ST_KEY,sb.getAttribute('data-staff')==='1'?'1':null);document.body.classList.toggle('staff',staff());home();return}
+ const sb=t.closest('[data-staff]');if(sb){e.preventDefault();e.stopImmediatePropagation();setStaff(sb.getAttribute('data-staff'));home();return}
  const dk=t.closest('[data-sr-dock]');if(dk){e.preventDefault();e.stopImmediatePropagation();const w=dk.getAttribute('data-sr-dock');const el=document.getElementById(w==='wt'?'in-wt':'sosrun');if(el){try{el.scrollIntoView({block:'start'})}catch(x){}if(w==='wt')try{el.focus({preventScroll:true})}catch(x){}}return}
  const site=t.closest('[data-sr-site]');if(site){e.preventDefault();e.stopImmediatePropagation();S.site=site.getAttribute('data-sr-site');LS.set(SITE_KEY,S.site);srRender();return}
  const pl=t.closest('[data-sr-log]');if(pl){e.preventDefault();e.stopImmediatePropagation();const msg=pl.getAttribute('data-sr-log');sosLog(msg);S.srLive='Logged: '+msg;srRender();return}
@@ -4595,7 +4631,7 @@ function rqLits(src){src=String(src||'');const out=[],Q='\'"`';let i=0;
 const rqNorm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 /* A tag inside text that only describes the tag, or labels a section that is listed on its own (How, Consent), is not a claim to review. */
 const RQ_LABEL=/tagged \[verify\]|DRAFT \[verify\]|\[verify against the current OMSNIC edition\]/;
-const rqSrcNames=ks=>[...new Set((ks||[]).filter(k=>k&&SRC[k]))].map(k=>({k,n:SRC[k].n.split(' · ')[0],u:SRC[k].u}));
+const rqSrcNames=ks=>[...new Set((ks||[]).filter(k=>k&&SRC[k]))].map(k=>({k,n:SRC[k].n.split(' · ')[0]}));
 const rqShort=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t};
 /* Sentences that hold a [verify] tag, so the reviewer sees the claim first; the full text stays one tap away. */
 function rqClaims(t){const s=String(t||'').replace(/([.!?])\s+(?=[A-Z(•])/g,'$1\u0000').split('\u0000');const hit=s.filter(x=>/\[verify/.test(x));return hit.length?hit.join(' … '):''}
@@ -4653,7 +4689,7 @@ function rqItemHTML(it,v){const rec=v.r[it.id],s=rqSt(it,rec),[c,l]=RQ_ST[s],ed=
  const op=it.open?it.open.mod&&M(it.open.mod)?`data-open="${it.open.mod}"`:it.open.find?`data-find="${esc(it.open.find)}"`:it.open.ref?`data-reff="${esc(it.open.ref)}"`:it.open.em?`data-em="${esc(it.open.em)}"`:it.open.view?`data-view="${esc(it.open.view)}"`:'':'';
  return`<li class="rq-item" id="rq-${esc(it.id.replace(/[^A-Za-z0-9_-]/g,'_'))}"><div class="rq-where"><b>${esc(it.where)}</b> <span class="rd-st ${c}">${esc(l)}</span></div>
  <p class="rq-text">${esc(it.text)}</p>${it.full&&it.full!==it.text?`<details class="rq-full"><summary class="small">Full text</summary><p class="small">${esc(it.full)}</p></details>`:''}
- <p class="small rq-meta">Why listed: ${esc(it.why)} · Source: ${it.src.length?it.src.map(x=>x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.n)} ↗</a>`:esc(x.n)).join(' · '):'none recorded'}${rec?` · ${s==='chg'?'Earlier decision':'Decision'} ${ymd(rec.d)} by ${esc(rec.by)}`:''}</p>
+ <p class="small rq-meta">Why listed: ${esc(it.why)} · Source: ${it.src.length?it.src.map(x=>srcLink(x.k)||esc(x.n)).join(' · '):'none recorded'}${rec?` · ${s==='chg'?'Earlier decision':'Decision'} ${ymd(rec.d)} by ${esc(rec.by)}`:''}</p>
  ${rec&&rec.s==='edit'&&rec.n?`<p class="small rq-note">Request: ${esc(rec.n)}</p>`:''}
  ${ed?`<div class="rq-ed"><label class="small" for="rq-note">What should change? No patient details.</label><textarea id="rq-note" maxlength="240" rows="3">${esc(rec&&rec.s==='edit'?rec.n:'')}</textarea><div class="sr-row"><button class="sr-btn pri" data-rq="save" data-id="${esc(it.id)}">Save request</button><button class="sr-btn" data-rq="cancel">Cancel</button></div></div>`
  :`<div class="rq-acts"><button class="sr-btn" data-rq="ok" data-id="${esc(it.id)}">Approve as written</button><button class="sr-btn" data-rq="edit" data-id="${esc(it.id)}">Request edit</button>${op?`<button class="sr-btn" ${op}>Open ›</button>`:''}</div>`}</li>`}
@@ -4680,12 +4716,12 @@ function rqText(){const v=rqData(),all=rqAll(),g=s=>all.filter(it=>rqSt(it,v.r[i
 function rqRender(){const el=document.getElementById('rq');if(!el)return;const y=window.scrollY;el.outerHTML=rqHTML();try{window.scrollTo(0,y)}catch(e){}}
 function rqView(){S.mod=null;S.view='review';
  app.innerHTML=`${topHTML(1)}${tabsHTML('review')}<div id="vbody">${rqHTML()}</div>${fbHTML('Review queue')}`;
- window.scrollTo(0,0);try{history.replaceState(null,'','#review')}catch(e){}updBar()}
+ window.scrollTo(0,0);try{history.replaceState({cs:0},'','#review')}catch(e){}updBar()}
 /* The counts need a scan of the app's content (a few ms), so Home never pays for it: they fill in when Settings is opened. */
 function rqBtnLabel(){if(!RQ_CACHE)return'Clinical review queue';const c=rqCounts();return`Clinical review queue · ${c.none+c.chg} to review${c.edit?` · ${c.edit} edit requested`:''}`}
 function rqBtnHTML(){return`<div class="toggles" style="margin-top:10px"><button class="tg" data-view="review" id="rq-open">${esc(rqBtnLabel())}</button></div>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='settings'&&d.open){rqAll();const b=document.getElementById('rq-open');if(b)b.textContent=rqBtnLabel()}},true);
-function pmodeHTML(){return pmodeHTMLCore()+'<div class="toggles" style="margin-top:10px"><button class="tg" data-staff="1">Switch to Staff view · call triage, handouts and SOS only</button></div><div class="toggles" style="margin-top:10px"><button class="tg" data-view="resident" id="res-open">Resident mode · SOS flashcards, drill practice &amp; quiz</button></div>'+rqBtnHTML()}
+function pmodeHTML(){return pmodeHTMLCore()+'<div class="toggles" style="margin-top:10px"><button class="tg" data-staff="1">Switch to Staff view · call triage, handouts and SOS only</button></div><div class="toggles" style="margin-top:10px"><button class="tg" data-staff="sos">Switch to SOS-only view · emergency cards, nothing else</button></div><div class="toggles" style="margin-top:10px"><button class="tg" data-view="resident" id="res-open">Resident mode · SOS flashcards, drill practice &amp; quiz</button></div>'+rqBtnHTML()}
 function rqBy(){const i=document.getElementById('rq-by');const by=(i&&i.value||'').trim().slice(0,40);if(!by){S.rqMsg='Type the reviewer name or role first.';i&&i.focus();return''}return by}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  const fb=t.closest('[data-rq-f]');if(fb){e.preventDefault();e.stopImmediatePropagation();S.rqF=fb.getAttribute('data-rq-f');S.rqEdit=null;S.rqMsg='';rqRender();return}
@@ -4789,7 +4825,7 @@ function bkSave(){const f=bkFile(),phi=bkScreen(f.data);if(phi){S.bkMsg=`Not sav
 try{if(!document.getElementById('bk-file')){const i=document.createElement('input');i.type='file';i.id='bk-file';i.accept='.json,application/json';i.hidden=true;i.setAttribute('aria-label','Backup file');document.body.appendChild(i)}}catch(e){}
 function rdHTML(){return rdHTMLCore().replace('<h3>Drill logbook</h3>',suHTML()+prHTML()+'<h3>Drill logbook</h3>').replace('<h3>For the binder</h3>',eqHTML()+ctHTML()+rvHTML()+icsHTML()+bkHTML()+'<h3>Inspection packet · for the binder</h3>')}
 /* view, composed (v3.38.1 fold): clear transient backup, review-queue and SOS-review state; Staff view limits. */
-function view(v){S.prMsg='';S.icsMsg='';S.pktMsg='';S.drMsg='';S.sosQ='';S.pktPosters=false;S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(v==='review'){if(staff())return home();return rqView()}if(v==='resident'){if(staff())return home();return resView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
+function view(v){S.prMsg='';S.icsMsg='';S.pktMsg='';S.drMsg='';S.sosQ='';S.pktPosters=false;S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(sosOnly()&&v!=='emergency'&&v!=='about')return homeCoreSos();if(v==='review'){if(staff())return home();return rqView()}if(v==='resident'){if(staff())return home();return resView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-bk]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-bk');S.bkMsg='';
  if(k==='save')bkSave();
  else if(k==='apply'&&S.bkPend){const x=bkPlan(S.bkPend.d);bkApply(S.bkPend.d);S.bkPend=null;S.bkMsg='Restored. '+bkPlanText(x).replace('New from the file: ','Added: ')}
@@ -4875,7 +4911,7 @@ function pstHTML(){const n=prName(),p=prData(),t=tmData(),rv=rvData().r,a=sosAdd
  <ol>${st.map(x=>`<li>${x}</li>`).join('')}</ol>
  <p class="pst-box"><b>911:</b> “Medical emergency at an oral surgery office.” Address: <b>${a?esc(a):'____________________'}</b> · Call-back: <b>${ph?esc(ph):'____________'}</b>${emsEntry()?` · EMS entry: <b>${esc(emsEntry())}</b>`:''}${t.c?` · Meets EMS: <b>${esc(t.c)}</b>`:''}</p>
  ${tmAny(t)?`<p class="pst-box"><b>Team:</b> ${esc(tmLine(t))}</p>`:''}
- <footer>${esc(rvSt(rv[e.id],0,e)[1])}. Adult doses shown per kg; for a child use the pediatric card in the app. Confirm against your crash-cart concentrations.${hit?' Volumes use the strengths on your cart list on the print date; reprint if your cart stock changes.':''} Every dose is checked against a guideline or FDA label; items tagged verify are not. Sources: ${esc(e.src.map(k=>(SRC[k]||{}).n||k).join('; '))}. OMS Compass v${esc(VER)} · printed ${ymd(Date.now())}</footer></section>`).join('')}
+ <footer>${esc(rvSt(rv[e.id],0,e)[1])}. Adult doses shown per kg; for a child use the pediatric card in the app. Confirm against your crash-cart concentrations.${hit?' Volumes use the strengths on your cart list on the print date; reprint if your cart stock changes.':''} Every dose is checked against a guideline or FDA label. Sources: ${esc(e.src.map(k=>(SRC[k]||{}).n||k).join('; '))}. OMS Compass v${esc(VER)} · printed ${ymd(Date.now())}</footer></section>`).join('')}
 /* ===== v3.58.0 (review batch 14, approved by Steven Dec 19, 2026; merge pending his review): readiness mapped to the AAOMS Office Anesthesia Evaluation =====
    Sources: AAOMS Office Anesthesia Evaluation Manual, 10th ed., sample inspection form (pp. 8–10); AAOMS white paper "Office-based Anesthesia
    Provided by the Oral and Maxillofacial Surgeon" (2022). Wording is paraphrased and cited, never copied as a form.
@@ -5366,7 +5402,7 @@ function resHTML(){const st=resState(),tabs=[['quiz','Quiz'],['flash','Flashcard
 function resRender(){const el=document.getElementById('res');if(!el)return;const y=window.scrollY;el.outerHTML=resHTML();try{window.scrollTo(0,y)}catch(e){}}
 function resView(){S.mod=null;S.view='resident';
  app.innerHTML=`${topHTML(1)}${tabsHTML('resident')}<div id="vbody">${resHTML()}</div>${fbHTML('Resident mode')}`;
- window.scrollTo(0,0);try{history.replaceState(null,'','#resident')}catch(e){}updBar()}
+ window.scrollTo(0,0);try{history.replaceState({cs:0},'','#resident')}catch(e){}updBar()}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  const tb=t.closest('[data-res-tab]');if(tb){e.preventDefault();e.stopImmediatePropagation();resState().tab=tb.getAttribute('data-res-tab');S.drMsg='';resRender();return}
  const dk=t.closest('[data-res-deck]');if(dk){e.preventDefault();e.stopImmediatePropagation();resResetQuiz(dk.getAttribute('data-res-deck'),false);resRender();return}

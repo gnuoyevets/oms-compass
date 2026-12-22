@@ -332,7 +332,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  await E(page,()=>home());const small2=await E(page,()=>[...document.querySelectorAll('.pmode .tg')].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().height).filter(h=>h<44).length);
  ok(small===0&&small2===0,'New controls ≥44 px tall');
  for(const v of ['calc','emergency','handouts','ref']){await E(page,v=>view(v),v);ok(await E(page,()=>document.documentElement.scrollWidth<=window.innerWidth+1),`${v}: no horizontal scroll`)}
- ok(await E(page,()=>new RegExp('DRAFT · v'+VER.replace(/\./g,'\\.')).test(document.querySelector('.top').textContent)),'Header shows DRAFT · current version');
+ ok(await E(page,()=>new RegExp('About · v'+VER.replace(/\./g,'\\.')).test(document.querySelector('.top').textContent)),'Header shows About · current version');
  ok(await E(page,()=>{const o=document.getElementById('offl');return!!o&&o.hidden===!swOK()}),'Offline badge reflects service-worker control');
 
  console.log('13. v3.3.1 audit — reported defects, Unknown, units, boundaries, conflicts, modes, search, phone');
@@ -1441,7 +1441,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   const p=await c.newPage();await p.route(/^https?:\/\//,localOnly);await p.goto(FILE);await p.waitForSelector('#in-q');
   for(const v of ['home','calc','ref','emergency','handouts','new']){await p.evaluate(v=>v==='home'?home():view(v),v);const o=await p.evaluate(()=>{const h=document.querySelector('.top h1'),s=document.querySelector('.top .small');if(!h||!s)return 0;const r=document.createRange();r.selectNodeContents(h);const cs=getComputedStyle(h),clip=cs.overflow==='hidden'||cs.overflowX==='hidden';const right=clip?Math.min(r.getBoundingClientRect().right,h.getBoundingClientRect().right):r.getBoundingClientRect().right;return right-s.getBoundingClientRect().left});if(o>0)hit.push(w+' '+v)}
   await c.close()}
-  ok(hit.length===0,'Header: OMS Compass title never runs into DRAFT · version (320–430 px)'+(hit.length?': '+hit.join(', '):''))}
+  ok(hit.length===0,'Header: OMS Compass title never runs into About · version (320–430 px)'+(hit.length?': '+hit.join(', '):''))}
 
  console.log('39. v3.31.0: readiness · drill logbook and crash-cart check');
  {const c39=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c39.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','author')}catch(e){};window.__clip='';try{navigator.clipboard.writeText=async t=>{window.__clip=t}}catch(e){}});
@@ -2374,6 +2374,25 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
    await op.waitForFunction(()=>VER==='9.9.8-updtest',null,{timeout:5000});
    ok(await op.evaluate(()=>VER==='9.9.8-updtest'&&!!sosRun()&&!!sosRun().end),'Apply waiting update reloads cleanly into the new version after SOS timer ends and preserves the ended log');
    await oc.close();srv.close();fs.rmSync(root,{recursive:true,force:true})}}
+
+ console.log('58. v3.65.0: SOS-only view shows every card; review status on SOS cards');
+ {const x58=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1}),p58=await x58.newPage();
+  await p58.route(/^https?:\/\//,localOnly);await p58.goto(FILE);await p58.click('[data-ack-sos]');
+  ok(await p58.evaluate(()=>{const c=[...document.querySelectorAll('#vbody details.em')];return c.length===EMS.length&&c.every(e=>e.getBoundingClientRect().height>=44&&getComputedStyle(e).visibility==='visible')}),'SOS-only view: every emergency card is on screen and visible');
+  ok(await p58.evaluate(()=>EMS.every(e=>{const l=document.querySelectorAll('#em-'+e.id+' .rvline'),d=Object.keys(SIGNED_EM).find(k=>SIGNED_EM[k].includes(e.id));return l.length===1&&l[0].textContent===(d?'Reviewed by S. Young, DDS · '+d:'No item-by-item review recorded')})&&Object.values(SIGNED_EM).flat().sort().join()==='aspir,fire,hypobp,tachy'),'SOS cards: only the four with a recorded review show a date');
+  ok(await p58.evaluate(()=>{S.sosQ='zzz';view('about');home();return S.view==='emergency'&&!S.sosQ&&[...document.querySelectorAll('#vbody details.em')].every(e=>e.getBoundingClientRect().height>=44)}),'SOS-only view: returning from About clears an old filter, so no card stays hidden');
+  await p58.evaluate(()=>{setStaff(null);home();view('calc')});await p58.goto(FILE+'#about');
+  ok(await p58.evaluate(()=>S.view==='about'),'A tab link followed while Compass is open opens that screen');
+  await p58.evaluate(()=>history.back());await p58.waitForFunction(()=>S.view==='calc');ok(true,'System back after that link still returns to the screen before it');
+  await p58.evaluate(()=>home());await p58.evaluate(()=>view('calc'));await p58.evaluate(()=>history.back());await p58.waitForFunction(()=>S.view==='decide');await p58.goto(FILE+'#ref');
+  ok(await p58.evaluate(()=>S.view==='ref'),'A tab link followed after going back opens too');
+  await p58.evaluate(()=>{setStaff('sos');home()});ok(await p58.evaluate(()=>navKey()==='h'&&!NAV.st.length&&!document.querySelector('[data-navback]')),'SOS-only view: the emergency list is the root screen, so Back is never trapped');
+  await p58.evaluate(()=>{setStaff(null);home();open('preop')});await p58.click('.cur [data-a="a"][data-v="0"]');await p58.goto(FILE+'#lac');
+  ok(await p58.evaluate(()=>S.mod==='preop'&&S.ans.preop.a===false),'Following another link inside a decision never deletes an answer');
+  ok(await p58.evaluate(()=>MODS.every(m=>{open(m.id);return S.view!=='mod'||document.querySelectorAll('[data-view="about"]').length===1})&&FIND.every(f=>{openFind(f.id);return document.querySelectorAll('[data-view="about"]').length===1})),'Every module and finding card links to About');
+  const g58=await (await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1})).newPage();await g58.route(/^https?:\/\//,localOnly);await g58.goto(FILE);await g58.goto(FILE+'#calc');
+  ok(await g58.locator('[data-ack]').count()===1&&await g58.locator('#vbody').count()===0,'A tab link never skips the first-use screen');await g58.context().close();
+  await x58.close()}
 
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
