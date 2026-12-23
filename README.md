@@ -13,6 +13,7 @@ See [docs/reviews/IMPLEMENTATION-REVIEW.md](docs/reviews/IMPLEMENTATION-REVIEW.m
 - `CHANGELOG.md` — dated change log
 - `handouts/v2.js` — v2 patient-journey codes, link rules, composition and English content (shared by app and patient page)
 - `handouts/data.js` — the one copy of patient handout text (post-op instructions, FAQs, option grids) in four languages, used by the app's Patient tab and the patient page. Edit patient text here only.
+- `diagrams.js` — the “Show me” pictures opened from SOS cards and modules
 - `handouts/index.html` — standalone patient page: post-op instructions and FAQs, from `handouts/data.js`
 - `handouts/qr/` — front-desk QR sheets (PDF, Dr. Young and Bayside; English, Spanish, Kriolu and 中文, two pages each). Regenerate after adding or renaming topics: `python3 handouts/qr/make_qr_sheets.py`
 - `*.png` — app icons

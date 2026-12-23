@@ -2,6 +2,17 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.67.0 — Dec 23, 2026 (PENDING final review and merge by Steven) — “Show me” pictures
+
+Steven chose all five pictures and both wording changes on the diagram review page, and the acceptance checklist, on Dec 23, 2026. No dose, other SOS step, pathway or patient handout changes.
+
+- **Five original drawings**, opened full screen by a “Show me” button and kept in the new `diagrams.js`. Larson maneuver (Laryngospasm); jaw thrust and mask seal (Laryngospasm, Oversedation / apnea); seven nerve-risk signs (Third molars); where jaw lesions tend to sit, and normal finding or lesion (Jaw radiolucency differential, Jaw lesion). The two airway pictures also open in drills.
+- **Laryngospasm wording, adult and child.** Says where to press: “behind both earlobes, as high as you can go, in toward the skull base”. Replaces “behind the ramus at the styloid notch” on the adult card; the child card gave no location.
+- **Nerve-risk note.** Drops “any one raises the risk about five-fold”. A 2026 meta-analysis gives diversion about 5% to 25% and darkening about 6% to 15%; interruption is less certain.
+- **Sources.** 19 new entries. Larson 1998 is labeled as read in a reproduction, not in the journal; two case papers are labeled “Abstract only”.
+- **Using it.** A running emergency or drill timer stays in view over the picture. Close, Escape and the phone’s back close only the picture. Nothing is saved. If `diagrams.js` does not load, the buttons are absent and every card keeps its full text.
+- **Tests.** `tests/acceptance-diagrams.cjs` covers the above and pins every drawing; it runs in CI.
+
 ## v3.66.0 — Dec 22, 2026 (merge approved by Steven Dec 22, 2026) — Review batch 17: published sources replace private notes
 
 Steven approved all 12 sheets on the batch 17 review page on Dec 22, 2026, with no notes. Nine recommendations cited only his private lecture or board notes. Gemini read the sources separately before he saw them and changed several drafts. Papers read only as abstracts are labeled that way in the source list. No pathway step moves, and no SOS card, dose or patient handout changes.

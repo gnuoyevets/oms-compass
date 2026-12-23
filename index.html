@@ -16,6 +16,7 @@
  --warn-bg:#fff4e2;--warn-line:#ecd2a6;--warn-ink:#6f4f1c;--vol-warn-ink:#5a3d00;
  --red-bg:#fbece8;--red-line:#ebc1b5;--red-ink:#8b3322;
  --ok-bg:#e8f3ea;--ok-line:#c4dcc8;--ok-ink:#25563a;
+ --d-bg:#fff;--d-skin:#f3e9e1;--d-bone:#fffdf6;--d-hand:#d3e4e6;--d-mask:#d9e9f5;--d-act:#b3401c;--d-no:#8a1f3d;--d-mute:#56696e;--d-r1:#0f6b72;--d-r2:#a85a00;--d-r3:#5a4a9c;
  --display:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--sans:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -23,13 +24,15 @@
  --accent:#56c4b0;--accent-ink:#06211d;--chip:#21403a;--chip-ink:#bfe3d7;
  --warn-bg:#2e2412;--warn-line:#5a4520;--warn-ink:#f0cf92;--vol-warn-ink:#f0cf92;
  --red-bg:#341a15;--red-line:#6a3226;--red-ink:#f2b2a2;
- --ok-bg:#16301f;--ok-line:#2c5539;--ok-ink:#a9dcb7;color-scheme:dark}}
+ --ok-bg:#16301f;--ok-line:#2c5539;--ok-ink:#a9dcb7;
+ --d-bg:#162125;--d-skin:#2b3437;--d-bone:#46535a;--d-hand:#2f5a60;--d-mask:#33506a;--d-act:#ff9a73;--d-no:#ff8fa8;--d-mute:#97aaae;--d-r1:#5cc3c9;--d-r2:#f0b65a;--d-r3:#b9acf5;color-scheme:dark}}
 :root[data-theme="dark"]{
  --bg:#0f1a19;--surface:#162423;--ink:#e6efeb;--muted:#9db0aa;--sos-sub:#c2d4ce;--line:#28403c;--soft:#1d2f2d;
  --accent:#56c4b0;--accent-ink:#06211d;--chip:#21403a;--chip-ink:#bfe3d7;
  --warn-bg:#2e2412;--warn-line:#5a4520;--warn-ink:#f0cf92;--vol-warn-ink:#f0cf92;
  --red-bg:#341a15;--red-line:#6a3226;--red-ink:#f2b2a2;
- --ok-bg:#16301f;--ok-line:#2c5539;--ok-ink:#a9dcb7;color-scheme:dark}
+ --ok-bg:#16301f;--ok-line:#2c5539;--ok-ink:#a9dcb7;
+ --d-bg:#162125;--d-skin:#2b3437;--d-bone:#46535a;--d-hand:#2f5a60;--d-mask:#33506a;--d-act:#ff9a73;--d-no:#ff8fa8;--d-mute:#97aaae;--d-r1:#5cc3c9;--d-r2:#f0b65a;--d-r3:#b9acf5;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-text-size-adjust:100%}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -552,13 +555,15 @@ html:root[data-contrast="high"]{
  --accent:#00443b;--accent-ink:#ffffff;--chip:#e6f2ef;--chip-ink:#00332c;
  --warn-bg:#fff6dc;--warn-line:#5a3d00;--warn-ink:#4a3200;--vol-warn-ink:#4a3200;
  --red-bg:#fff0ee;--red-line:#7a0000;--red-ink:#7a0000;
- --ok-bg:#ecf8ef;--ok-line:#0a3d1d;--ok-ink:#0a3d1d;color-scheme:light}
+ --ok-bg:#ecf8ef;--ok-line:#0a3d1d;--ok-ink:#0a3d1d;
+ --d-bg:#fff;--d-skin:#f3e9e1;--d-bone:#fffdf6;--d-hand:#d3e4e6;--d-mask:#d9e9f5;--d-act:#b3401c;--d-no:#8a1f3d;--d-mute:#56696e;--d-r1:#0f6b72;--d-r2:#a85a00;--d-r3:#5a4a9c;color-scheme:light}
 @media (prefers-contrast:more){html:root:not([data-contrast="normal"]){
  --bg:#ffffff;--surface:#ffffff;--ink:#000000;--muted:#262626;--sos-sub:#000000;--line:#000000;--soft:#ececec;
  --accent:#00443b;--accent-ink:#ffffff;--chip:#e6f2ef;--chip-ink:#00332c;
  --warn-bg:#fff6dc;--warn-line:#5a3d00;--warn-ink:#4a3200;--vol-warn-ink:#4a3200;
  --red-bg:#fff0ee;--red-line:#7a0000;--red-ink:#7a0000;
- --ok-bg:#ecf8ef;--ok-line:#0a3d1d;--ok-ink:#0a3d1d;color-scheme:light}}
+ --ok-bg:#ecf8ef;--ok-line:#0a3d1d;--ok-ink:#0a3d1d;
+ --d-bg:#fff;--d-skin:#f3e9e1;--d-bone:#fffdf6;--d-hand:#d3e4e6;--d-mask:#d9e9f5;--d-act:#b3401c;--d-no:#8a1f3d;--d-mute:#56696e;--d-r1:#0f6b72;--d-r2:#a85a00;--d-r3:#5a4a9c;color-scheme:light}}
 html[data-contrast="high"] :focus-visible{outline:3px solid #000;outline-offset:2px}
 html[data-contrast="high"] .fx-chip,html[data-contrast="high"] .fx-ib,html[data-contrast="high"] .fx-u{border-width:2px}
 html[data-contrast="high"] .fx-sheet{box-shadow:none;border:2px solid #000;border-bottom:0}
@@ -595,6 +600,24 @@ html[data-contrast="high"] .sr-dock{box-shadow:none;border-bottom-width:3px}
 .res-reveal ol{margin:6px 0;padding-left:20px;line-height:1.5}.res-reveal li{margin:4px 0}
 .res-reveal .meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
 .res-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+/* "Show me" pictures. Drawings use the --d-* colors above; side gutters stay at 16px so labels keep at least 10.5px on an iPhone. */
+.dg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fx>.dg-row{flex:none;margin:0}.fx>.dg-row .dg-b{flex:1 1 140px;font-size:13px}
+.dg-b{min-height:44px;padding:6px 12px;border:1.5px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--accent);font:700 14px/1.25 var(--sans);text-align:left}
+html:has(#dgv){overflow:hidden}
+#dgv{position:fixed;inset:0;z-index:95;overflow:auto;overscroll-behavior:contain;background:var(--d-bg);color:var(--ink)}
+.dg-hd{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;background:var(--d-bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.dg-hd h2{flex:1;min-width:0;margin:0;font:800 18px/1.25 var(--display)}
+.dg-clk{flex:none;display:grid;justify-items:end;font-variant-numeric:tabular-nums;line-height:1.1}.dg-clk b{font:800 18px var(--display)}.dg-clk small{font-size:12px;font-weight:700;color:var(--red-ink)}
+.dg-x{flex:none;min-width:64px;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--d-bg);color:var(--ink);font:800 15px var(--display);padding:0 12px}
+.dg-body{padding:14px max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dg-figs{display:grid;gap:20px;max-width:27rem;margin:0 auto}
+.dg-figs.grid,.dg-figs.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;max-width:34rem}
+.dg-figs figure{margin:0}.dg-figs svg{display:block;width:100%;height:auto;color:var(--ink)}
+.dg-figs h3,.dg-words h3{margin:0 0 6px;font:800 15px/1.3 var(--display)}
+.dg-figs figcaption{margin-top:6px;white-space:pre-line;font-size:14px;line-height:1.4;overflow-wrap:break-word}
+.dg-words{max-width:34rem;margin:18px auto 0;font-size:15.5px;line-height:1.5}.dg-words p{margin:0 0 10px}.dg-words h3{margin-top:18px}
+@media (min-width:640px){.dg-figs.grid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:46rem}}
 </style>
 </head><body>
 
@@ -602,6 +625,7 @@ html[data-contrast="high"] .sr-dock{box-shadow:none;border-bottom-width:3px}
 
 <script src="handouts/v2.js"></script>
 <script src="handouts/data.js"></script>
+<script src="diagrams.js"></script>
 <script>
 /* Update safety: handouts/data.js arrives as its own file. If an update was interrupted (signal lost after the new page but before data.js),
    keep SOS, Decide and Calc working with empty patient handouts and say so, instead of breaking search and the Patient tab. */
@@ -778,6 +802,25 @@ npd24:{n:'Janovic et al. · Nasopalatine duct cyst vs normal canal on CBCT',v:'H
 stafne25:{n:'Boffano & Ruslin · Stafne bone cavity (systematic review)',v:'J Clin Exp Dent 2025;17(6):e725–e731',chk:'2026-12-22',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12225759/'},
 stafne16:{n:'Lee et al. · Stafne bone cavity of the mandible (case report)',v:'Arch Craniofac Surg 2016;17(3):162–164',chk:'2026-12-22',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC5556806/'},
 ceot25:{n:'Barros et al. · Calcifying epithelial odontogenic tumor (systematic review)',v:'J Clin Exp Dent 2025;17(9):e1139–e1148',chk:'2026-12-22',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12502769/'},
+larson98:{n:'Larson · Laryngospasm: the best treatment',v:'Anesthesiology 1998 · read as reproduced on Anaestheasier, not in the journal',chk:'2026-12-23',u:'https://anaestheasier.com/laryngospasm/'},
+merckJaw:{n:'Merck Manual Professional · Head tilt–chin lift and jaw-thrust maneuvers',v:'Updated 2026',chk:'2026-12-23',u:'https://www.merckmanuals.com/professional/critical-care-medicine/how-to-do-basic-airway-procedures/how-to-do-head-tilt-chin-lift-and-jaw-thrust-maneuvers'},
+merckBvm:{n:'Merck Manual Professional · Bag-valve-mask ventilation',v:'Mask grips for one and two people',chk:'2026-12-23',u:'https://www.merckmanuals.com/professional/critical-care-medicine/how-to-do-basic-airway-procedures/how-to-do-bag-valve-mask-bvm-ventilation'},
+maskVE22:{n:'Bharadwaj et al. · Two-handed mask ventilation, C-E vs V-E grip, in obese patients',v:'Anesth Essays Res 2022;16(1):167–171 · 80 anesthetized adults, BMI 25–35',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9558676/'},
+ian26:{n:'Othman & Alolayan · Accuracy of panoramic signs for inferior alveolar nerve injury (systematic review and meta-analysis)',v:'J Clin Med 2026;15(21)',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC13764449/'},
+panCbct21:{n:'Nunes et al. · Panoramic radiography vs CBCT for third molar and canal proximity',v:'Imaging Sci Dent 2021;51(1):9–16',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC8007391/'},
+jawcyst26:{n:'Kokubun et al. · 19,352 jaw cysts',v:'BMC Oral Health 2026;26(1)',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12954980/'},
+amelo22:{n:'Thuckanaickenpalayam Ragunathan et al. · Ameloblastoma in India (systematic review)',v:'Asian Pac J Cancer Prev 2022;23(11):3601–3610',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9930951/'},
+myx26:{n:'Moura et al. · Odontogenic myxoma (two cases and review)',v:'Oral Radiol 2026;42(4):1255–1259',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC13619749/'},
+abc21:{n:'Liu et al. · Aneurysmal bone cyst of the jaws (44 cases)',v:'Front Surg 2021;8:678696',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC8260671/'},
+amfib25:{n:'Daoudi et al. · Ameloblastic fibroma of the anterior maxilla (case report)',v:'Cureus 2025;17(4):e82918 · Abstract only',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12103704/'},
+cherub25:{n:'Angmorterh et al. · Nonhereditary cherubism (case report)',v:'Case Rep Radiol 2025;2025:5333205',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12527603/'},
+uniam26:{n:'Antonelli et al. · Piezoelectric surgery for unicystic ameloblastoma (small series)',v:'BMC Oral Health 2026;26(1):338 · Abstract only',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12918527/'},
+cgcg25:{n:'Tiwari & Dangore-Khasbage · Central giant cell granuloma (case report)',v:'J Med Case Rep 2025;19(1):580',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12606825/'},
+npdc25:{n:'Ramos Peña et al. · Nasopalatine duct cyst (63 cases)',v:'J Appl Oral Sci 2025;33:e20240539',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12061452/'},
+aot24:{n:'Ray et al. · Extrafollicular adenomatoid odontogenic tumor (five cases)',v:'Contemp Clin Dent 2024;15(4):265–268',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC11749052/'},
+jawmets24:{n:'Pakfetrat et al. · Metastasis to the oral soft tissues and jaws (review)',v:'Clin Exp Dent Res 2024;10(6):e70011',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC11486913/'},
+radcyst26:{n:'Uranbey et al. · Radicular and related cysts of the maxilla (case series)',v:'J Clin Med 2026;15(6)',chk:'2026-12-23',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC13028077/'},
+oradMental:{n:'ORAD · Mental foramen',v:'Radiology reference, 2026',chk:'2026-12-23',u:'https://www.orad.org/lesions/mental-foramen'},
 entman:{n:'AAO-HNS · Resident Manual of Trauma to the Face, Head, and Neck, chapter 5 (mandible)',v:'First edition, 2012 · advises 2–3 weeks of MMF for children’s condyles; Compass follows the 2024 review',chk:'2026-12-22',u:'https://www.entnet.org/wp-content/uploads/files/Trauma-Chapter-5.pdf'},
 pedcond24:{n:'Bottini et al. · Pediatric mandibular condyle fractures (literature review)',v:'J Clin Med 2024;13(22):6921',chk:'2026-12-22',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC11594661/'},
 aoPlate:{n:'AO Surgery Reference · Mandible, load-bearing reconstruction plate',v:'Screw number and distance from the fracture',chk:'2026-12-22',u:'https://surgeryreference.aofoundation.org/cmf/trauma/mandible/symphysis-and-parasymphysis-complex/orif-load-bearing-plate-with-or-without-simplification'},
@@ -1811,7 +1854,7 @@ const EMS=[
  `Stop the whole ACE-inhibitor class. Tell the prescriber.`]},
 {id:'lspasm',t:'Laryngospasm',s:'Stridor or silent obstruction, paradoxical chest movement under sedation',src:['lspasm','lsprop','litfl','sux'],steps:()=>[
  `Stop stimulation. Pack the site; suction the pharynx.`,
- `100% O₂ with tight-mask CPAP. Vigorous jaw thrust plus Larson maneuver (pressure behind the ramus at the styloid notch).`,
+ `100% O₂ with tight-mask CPAP. Vigorous jaw thrust plus Larson maneuver (press very firmly behind both earlobes, as high as you can go, in toward the skull base).`,
  `Still obstructed: deepen with propofol ${D(0.5,null,'mg',-1)}${VK('prop',0.5,null,-1)} IV (range 0.25–0.8 mg/kg; limited evidence).`,
  `Still obstructed or SpO₂ falling: succinylcholine ${DR(0.1,0.5,null,'mg',-1)}${VRK('sux',0.1,0.5,null,-1)} IV, then mask ventilate. Severe or intubating: ${DR(1,2,null,'mg',-1)}${VRK('sux',1,2,null,-1)} IV. No IV: ${DR(3,4,150,'mg',-1)}${VRK('sux',3,4,150,-1,{im:1})} IM (label: total IM dose ≤150 mg).`,
  `Atropine ready for bradycardia after succinylcholine. Intubation or LMA if ventilation fails.`,
@@ -1964,7 +2007,7 @@ const PEDS={
   `Use the child’s own emergency injection kit if carried.`]},
  lspasm:{src:['lspasm','msdres'],steps:()=>[
   `Stop stimulation. Suction the pharynx.`,
-  `100% O₂ with tight-mask CPAP; jaw thrust plus Larson maneuver.`,
+  `100% O₂ with tight-mask CPAP; jaw thrust plus Larson maneuver (press firmly behind both earlobes, as high as you can go, in toward the skull base).`,
   `Still obstructed: propofol ${D(0.5,null,'mg',-1)}${VK('prop',0.5,null,-1)} IV (0.5 mg/kg).`,
   `Still obstructed or SpO₂ falling: succinylcholine ${DR(1,2,150,'mg',-1)}${VRK('sux',1,2,150,-1)} IV (1–2 mg/kg); no IV: ${D(4,150,'mg',-1)}${VK('sux',4,150,-1,{im:1})} IM (4 mg/kg)${UNV}. Children brady with succinylcholine: atropine ${S.wt?F(atroKid()+' mg')+V('atro',atroKid()):F('0.02 mg/kg')+VK('atro',0.02,0.5,2)} ready.`,
   `Mask ventilate; intubation or LMA if ventilation fails. Call 911.`]},
@@ -1980,11 +2023,28 @@ const PEDS={
  hypobp:'Adult systolic cutoffs and vasopressor doses do not apply to children. Stop sedatives, lay flat with legs up, 100% O₂, rule out anaphylaxis, oversedation and bleeding, and call 911. No office vasopressors without a weight-based pediatric protocol.'};
 /* Short jump-chip labels where the card title is long. */
 const EM_CHIP={last:'LAST',aspir:'Aspiration',tachy:'Fast rhythm',hypobp:'Low BP',fire:'Fire'};
-function pedCard(e){const p=PEDS[e.id];
+function pedCard(e,dg){const p=PEDS[e.id];
  if(typeof p==='string')return`<div class="pref"><b>Pediatric: adult card suppressed.</b> ${esc(p)}</div>`;
- return emSteps(p&&typeof p!=='string'?p:e)}
-/* A card's steps, plus the vial-strength note when any step used the cart list. */
-function emSteps(c){const r=stepsVol(()=>c.steps());return`<ol>${r.st.map(x=>`<li>${x}</li>`).join('')}</ol>${r.hit?`<p class="small vol-note">${VOL_NOTE} ${srcLink('vials')}</p>`:''}<div class="meta">${c.src.map(srcLink).join('')}</div>`}
+ return emSteps(p&&typeof p!=='string'?p:e,dg)}
+/* ===== v3.67.0: "Show me" pictures (diagrams.js) =====
+   A button opens one drawing full screen, over the same card or module; nothing is saved. If diagrams.js did not load there are no buttons and every card keeps its full text. */
+const DG_AT={lspasm:['larson','jawthrust'],resp:['jawthrust'],extraction:['signs'],rl:['sites','pairs'],jaw:['sites','pairs']};
+function dgBtns(id){return typeof DIAGRAMS==='undefined'||!DG_AT[id]?'':`<div class="dg-row">${DG_AT[id].map(k=>`<button type="button" class="dg-b" data-dg="${k}">Show me: ${esc(DIAGRAMS[k].t)}</button>`).join('')}</div>`}
+const dgEl=()=>document.getElementById('dgv');
+function dgOpen(k,from){const d=typeof DIAGRAMS!=='undefined'&&DIAGRAMS[k];if(!d||dgEl())return;const r=sosRun(),live=r&&!r.end,el=document.createElement('div');
+ el.id='dgv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','dg-t');
+ el.innerHTML=`<header class="dg-hd"><h2 id="dg-t">${esc(d.t)}</h2>${live?`<span class="dg-clk"><small>${r.drill?'Drill':'Live'}</small><b id="dg-el" role="timer" aria-live="off" aria-label="Elapsed time">${mmss(Date.now()-r.t0)}</b></span>`:''}<button type="button" class="dg-x" data-dg-close>Close</button></header>
+  <div class="dg-body"><div class="dg-figs ${d.lay}">${d.figs.map(f=>`<figure>${f.h?`<h3>${esc(f.h)}</h3>`:''}${f.v}${f.c?`<figcaption>${esc(f.c)}</figcaption>`:''}</figure>`).join('')}</div>
+  <div class="dg-words">${d.words.map(x=>`<p>${esc(x)}</p>`).join('')}<h3>Sources</h3>${d.src.map(s=>srcRow(s,esc(SRC[s].v))).join('')}</div></div>`;
+ document.body.appendChild(el);el._k=k;el._from=from;navArm();el.querySelector('.dg-x').focus({preventScroll:true})}
+/* Focus goes back to the button that opened the picture, or to the same button if the screen was redrawn meanwhile. */
+function dgClose(){const el=dgEl();if(!el)return false;const q=`[data-dg="${el._k}"]`,b=el._from&&el._from.isConnected?el._from:document.querySelector('details.em[open] '+q)||document.querySelector(q);el.remove();if(b)b.focus({preventScroll:true});return true}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-dg]');if(b){e.preventDefault();e.stopImmediatePropagation();return dgOpen(b.dataset.dg,b)}
+ if(t.closest('[data-dg-close]')){e.preventDefault();e.stopImmediatePropagation();dgClose()}},true);
+document.addEventListener('keydown',e=>{const el=dgEl();if(!el)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dgClose();return}
+ if(e.key!=='Tab')return;const f=[...el.querySelectorAll('button,a[href]')],i=f.indexOf(document.activeElement);if(i<0||(e.shiftKey?i===0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}},true);
+/* A card's steps, plus the vial-strength note when any step used the cart list. dg = card id: puts its picture buttons on the jaw-thrust step (SOS tab and drills only). */
+function emSteps(c,dg){const r=stepsVol(()=>c.steps()),pics=dg?dgBtns(dg):'',at=pics?Math.max(0,r.st.findIndex(x=>/jaw thrust/i.test(x))):-1;return`<ol>${r.st.map((x,i)=>`<li>${x}${i===at?pics:''}</li>`).join('')}</ol>${r.hit?`<p class="small vol-note">${VOL_NOTE} ${srcLink('vials')}</p>`:''}<div class="meta">${c.src.map(srcLink).join('')}</div>`}
 function emHTMLCore(){const kid=sosKid(),q=S.sosQ||'',hc=hcOn();
  return `<h2 class="sr-only">Emergency protocols (SOS)</h2>${ptBar(kid?'Child: pediatric algorithms below, scaled to this weight.':'Adults. Doses update from this weight. Tap a card.','sos-wt')}
  ${kid?`<div class="pamber" id="peds-sos" role="alert"><b>Pediatric SOS (${esc(lockWhy())}).</b> Cardiac arrest, bradycardia, oversedation, hypoglycemia, adrenal crisis, laryngospasm and bronchospasm show pediatric algorithms; chest pain, stroke, hypertensive crisis, fast heart rhythm and low blood pressure show referral guidance only. Other cards are already weight-based or apply to all ages. ${S.wt?'Doses scale to '+esc(wtLine())+'.':'<b>Enter weight</b> — doses show per kg until then.'} Confirm with PALS or a length-based tape.</div>`:''}
@@ -1992,7 +2052,7 @@ function emHTMLCore(){const kid=sosKid(),q=S.sosQ||'',hc=hcOn();
  <div class="sos-tools"><div class="sos-fwrap"><input id="sos-q" data-sosq type="search" enterkeyhint="search" autocomplete="off" placeholder="Filter cards: dantrolene, stridor…" aria-label="Filter SOS cards by sign, syndrome, or drug" value="${esc(q)}"><button class="sos-fclr" id="sos-q-clr" data-sosq-clr${q?'':' hidden'}>Clear</button></div><button class="tg${hc?' on':''}" id="sos-hc" data-hc data-hc-short aria-pressed="${hc}">High contrast · ${hc?'on':'off'}</button></div>
  <div class="sos-bar-act"><span class="small" id="sos-q-st" role="status" aria-live="polite"></span><button class="sos-fclr" id="sos-coll" data-em-coll hidden>Collapse open cards</button></div>
  <div class="jump" role="group" aria-label="Jump to card">${EMS.map(e=>`<button class="tg${S.emOpen===e.id?' on':''}" data-em="${e.id}" aria-pressed="${S.emOpen===e.id}">${esc(EM_CHIP[e.id]||e.t.split(/ [\/(]/)[0])}</button>`).join('')}</div>
- ${EMS.map(e=>`<details class="em" id="em-${e.id}"${S.emOpen===e.id?' open':''}><summary><div>${esc(e.t)}${kid&&PEDS[e.id]?' <small class="pedtag">'+(typeof PEDS[e.id]==='string'?'adult only':'pediatric')+'</small>':''}<span>${esc(kid&&typeof PEDS[e.id]==='string'?'Adult card · pediatric referral guidance inside':e.s)}</span></div></summary>${kid?pedCard(e):emSteps(e)}<div class="em-acts"><button data-em-close="${e.id}">Close card</button><button data-em-top>All cards ↑</button></div>${signLine(e.id,SIGNED_EM)}${emFoot(e)}</details>`).join('')}
+ ${EMS.map(e=>`<details class="em" id="em-${e.id}"${S.emOpen===e.id?' open':''}><summary><div>${esc(e.t)}${kid&&PEDS[e.id]?' <small class="pedtag">'+(typeof PEDS[e.id]==='string'?'adult only':'pediatric')+'</small>':''}<span>${esc(kid&&typeof PEDS[e.id]==='string'?'Adult card · pediatric referral guidance inside':e.s)}</span></div></summary>${kid?pedCard(e,e.id):emSteps(e,e.id)}<div class="em-acts"><button data-em-close="${e.id}">Close card</button><button data-em-top>All cards ↑</button></div>${signLine(e.id,SIGNED_EM)}${emFoot(e)}</details>`).join('')}
  <p class="caveat">Rebuilt from 2025 AHA guidelines and cited sources. Every dose is checked against a guideline or FDA label (Oct 23, 2026). Confirm against your crash-cart concentrations.</p>`;
 }
 const REF=[
@@ -2436,8 +2496,9 @@ function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK(
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.66.0';
+const VER='3.67.0';
 const CHANGES=[
+{v:'3.67.0',d:'Dec 23, 2026',i:['New “Show me” buttons open a drawing full screen, offline: the Larson maneuver and jaw thrust with mask seal (Laryngospasm card), jaw thrust with mask seal (Oversedation / apnea card), the seven nerve-risk signs (Third molars), and where jaw lesions tend to sit plus normal finding or lesion (both jaw-lesion modules).','Each picture lists its sources. A running emergency or drill timer stays in view over it. Close, Escape or the phone’s back returns to the same card.','Laryngospasm: the Larson step now says where to press: behind both earlobes, as high as you can go, in toward the skull base.','Third molars: the nerve-risk note no longer says any one sign raises the risk five-fold. In pooled studies, diversion of the canal raised it from about 5% to 25% and darkening of the root from about 6% to 15%; interruption of the white line is less certain.','No doses, other SOS steps, pathways or patient handouts change.']},
 {v:'3.66.0',d:'Dec 22, 2026',i:['Review batch 17 (Dr. Young, Dec 22, 2026): nine recommendations that rested only on private notes now cite published sources, with corrected wording.','Possible vascular lesion: no biopsy, aspiration or extraction until it is imaged; contrast CT or CTA for lesions in bone. The jaw lesion and radiolucency warnings now say the same.','Brown tumor: check calcium, PTH and kidney function. A high PTH raises suspicion even if calcium is not high.','Mandible fractures: marginal mandibular nerve can run more than 2 cm below the border; displaced comminuted fractures go to ORIF; children’s condyles get early function without MMF; pregnancy is weighed with obstetrics, not an automatic reason for ORIF. Two unsupported numbers are removed.','Implant removal, periapical lesions, Stafne defects and nasopalatine cysts: clearer criteria and follow-up. No SOS cards, doses or patient handouts change.']},
 {v:'3.65.0',d:'Dec 22, 2026',i:['New About page (top of Home and every tab, in place of DRAFT; bottom of modules and finding cards): who writes Compass, how content is reviewed, what has not been done, how AI is used, conflicts of interest and a named contact.','Review status is now shown on every module and SOS card: 21 modules and 4 SOS cards show the date Dr. Young reviewed them item by item; the rest say no item-by-item review is recorded. Outdated draft wording is removed.','Colleague mode no longer links to private Drive or Readwise pages. Those sources stay listed, marked “not publicly available” or, for textbooks, “no public link”. The AAOMS dysplasia paper now links to the journal.','Patient links always name the practice they belong to. With no office phone set, Compass offers no patient link; a damaged practice code shows no phone number. Printed QR codes keep working.','SOS-only view: choose it on the first screen or in Settings to see only the emergency cards. One tap opens full Compass, which stays the default. No doses or clinical steps change.']},
 {v:'3.64.0',d:'Dec 22, 2026',i:['SOS accessibility and stress-proof polish: AAA-ready contrast tokens (including dark-mode accent and dedicated SOS subtitle color), 44 px minimum touch targets across every SOS control (header version link, log summary, source links, filter and card actions), numbered step badges, high-contrast warning/expired vial callouts, compact weight bar, and quick-filter search by sign, syndrome or drug.','Emergency ergonomics: in-place jump chips keep typed log notes, move focus to the card summary, never reopen a closed card on weight edit, and scroll cleanly below sticky headers. A fixed live emergency dock appears when scrolling down during a running timer or drill (no dial link in drill mode). Quick-log chips show checkmarks and repeat counts, with polite live-region announcements.','Clean-install iPhone offline resilience: service worker precaches with cache-busting reloads, uses bounded network-first timeouts for slow/stalled cellular, keeps cached HTML and JS in version lockstep, wraps cache writes in waitUntil, handles missing trailing slashes on /handouts, registers from handouts/ on first visit, and adds a live Offline readiness card in Settings with safe clinician-triggered update apply.','No clinical content, doses, SOS card wording or storage rules change (zero new localStorage keys).']},
@@ -3979,7 +4040,7 @@ function homeCore(){
 function inputsHTML(m){
  const i=S.inp[m.id]||{};
  const out=[];
- if((m.inputs||[]).includes('rood'))out.push(`<details class="box" open><summary>Nerve-risk X-ray signs <em>panoramic · Rood &amp; Shehab</em></summary><div class="inner"><div class="toggles">${RS.map(([k,t,st])=>`<button class="tg${i[k]?' on':''}" data-flag="${k}" aria-pressed="${!!i[k]}">${st?'● ':''}${esc(t)}</button>`).join('')}</div><div class="calc" id="calc-rood" hidden></div><p class="caveat" style="margin:8px 0 0">● = strongest predictors of nerve injury (diversion, interruption, darkening; Su 2017 meta-analysis). Any one raises the risk about five-fold. No sign does not rule out contact when the root overlaps the canal. ${srcLink('su17')} ${srcLink('joms08')}</p></div></details>`);
+ if((m.inputs||[]).includes('rood'))out.push(`<details class="box" open><summary>Nerve-risk X-ray signs <em>panoramic · Rood &amp; Shehab</em></summary><div class="inner"><div class="toggles">${RS.map(([k,t,st])=>`<button class="tg${i[k]?' on':''}" data-flag="${k}" aria-pressed="${!!i[k]}">${st?'● ':''}${esc(t)}</button>`).join('')}</div><div class="calc" id="calc-rood" hidden></div>${dgBtns(m.id)}<p class="caveat" style="margin:8px 0 0">● = strongest predictors of nerve injury. Diversion of the canal is the strongest: in pooled studies, injury risk rose from about 5% to 25%. Darkening of the root: about 6% to 15%. Interruption of the white line is less certain. No sign does not rule out contact when the root overlaps the canal. (2026 meta-analysis; Su 2017) ${srcLink('ian26')} ${srcLink('su17')} ${srcLink('joms08')}</p></div></details>`);
  if((m.inputs||[]).includes('stopbang'))out.push(`<details class="box"><summary>STOP-Bang <em>if sedating</em></summary><div class="inner"><div class="toggles">${SB.map(([k,t])=>`<button class="tg${i['sb_'+k]?' on':''}" data-sb="${k}" aria-pressed="${!!i['sb_'+k]}">${esc(t)}</button>`).join('')}</div><div class="calc" id="calc-sb"></div></div></details>`);
  if((m.inputs||[]).includes('cbct'))out.push(`<details class="box" open><summary>CBCT at the site <em>answers bone-height steps</em></summary><div class="inner"><div class="grid3">
   <label class="fld" for="in-rbh">Residual bone height, mm<input id="in-rbh" data-in="rbh" inputmode="decimal" value="${esc(i.rbh??'')}"></label>
@@ -4127,7 +4188,7 @@ function refresh(){const m=M(S.mod);document.getElementById('flow').innerHTML=fl
 function openCore(id){
  const m=M(id);if(!m)return home();S.mod=id;S.drOpen=false;S.retMod=null;
  app.innerHTML=`<header class="bar fx-hd"><button class="fx-ib" data-back aria-label="Back one step">‹</button><button class="fx-ib" data-home aria-label="Home">⌂</button><div class="fx-t"><h2>${esc(m.title)}</h2><div class="fx-c" id="fxc" aria-live="polite"></div></div><button class="fx-sos" data-view="emergency" aria-label="Emergency protocols (SOS)">SOS</button></header>
- <div class="fx" id="fx"><div class="fx-chips" id="fxchips"></div><div id="fxtopq"></div><div id="flow" class="fx-flow"></div></div>${drawerHTML(m)}`;
+ <div class="fx" id="fx"><div class="fx-chips" id="fxchips"></div><div id="fxtopq"></div><div id="flow" class="fx-flow"></div>${(m.inputs||[]).includes('rood')?'':dgBtns(m.id)}</div>${drawerHTML(m)}`;
  S.view='mod';refresh();window.scrollTo(0,0);S.fid=null;
  /* A triage message (error or old-link notice) opens the drawer at the paste box so it is not hidden. */
  if(id==='preop'&&S.triErr)setDrawer(true,'tri');
@@ -4256,7 +4317,7 @@ let fxT=null;
 const navSA=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
 /* A touch that starts in something that scrolls sideways (tables, chip rows) belongs to that element, not to back. */
 const hScroll=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return true}return false};
-document.addEventListener('touchstart',e=>{if((S.view!=='mod'&&!NAV.st.length)||e.touches.length!==1)return;const t=e.touches[0];
+document.addEventListener('touchstart',e=>{if(dgEl()||(S.view!=='mod'&&!NAV.st.length)||e.touches.length!==1)return;const t=e.touches[0];
  fxT={x:t.clientX,y:t.clientY,t:Date.now(),h:!!e.target.closest('.fx-handle'),sheet:!!e.target.closest('.fx-sheet'),field:!!e.target.closest('input,select,textarea,.fx-chips')||(S.view!=='mod'&&hScroll(e.target))}},{passive:true});
 document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0)return;
  if(S.view!=='mod'){const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y;if(!s0.field&&NAV.st.length&&(s0.x>=16||navSA())&&dx>70&&Math.abs(dy)<dx*.6&&Date.now()-s0.t<800)navBack();return}const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y,dt=Date.now()-s0.t;
@@ -4268,6 +4329,8 @@ document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0)return;
 const TAB_LINKS=['emergency','calc','ref','new','about','handouts','review','resident'];
 addEventListener('popstate',()=>{NAV.armed=false;
  const lk=(location.hash||'').slice(1);
+ /* Back closes an open picture first. A followed tab link closes it too, then goes on to that tab. */
+ if(dgClose()&&!(history.state===null&&TAB_LINKS.includes(lk)&&navKey()!=='v:'+lk)){navArm();return}
  if(history.state===null){if(acked()&&TAB_LINKS.includes(lk)){view(lk);navArm()}return}
  if(S.view==='mod'&&S.mod){if(S.drOpen)setDrawer(false);else backStep()}
  else if(navKey()!=='h'||NAV.st.length)navBack();
@@ -4284,7 +4347,7 @@ addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(/^tri
 /* Start on Decide. A module left open last time (its #id in the address) is not reopened; deliberate tab links (#handouts, #emergency…) and an old triage link still work. */
 if(M(start)&&!S.triErr){try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}start=''}
 const go=()=>TAB_LINKS.includes(start)?view(start):M(start)?open(start):home();
-const SW_CORE=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./handouts/','./handouts/v2.js','./handouts/data.js'];
+const SW_CORE=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./handouts/','./handouts/v2.js','./handouts/data.js','./diagrams.js'];
 let SW_REG=null,SW_WAIT=null;
 function offCardHTML(){return`<div class="off-card" id="off-card"><b>Offline readiness</b><p class="small" id="off-st" role="status">${S.offSt?esc(S.offSt):'Open Settings to check cached files on this device.'}</p><div class="off-acts"><button class="tg" data-off-chk>Check offline readiness</button><button class="tg" id="off-upd" data-off-upd hidden>Apply waiting update</button></div></div>`}
 function sosActive(){const r=typeof sosRun==='function'?sosRun():null;return!!(r&&!r.end)}
@@ -4510,7 +4573,7 @@ function srDockSync(){const d=srDockEl();if(!d)return;const r=sosRun();if(S.view
  d.innerHTML=`<div class="sr-dock-t"><small>${r.drill?'Drill':'Live'}</small><span id="sr-dock-el">${mmss(Date.now()-r.t0)}</span></div><button class="sr-dock-btn${kid?' ped':''}" data-sr-dock="wt" aria-label="Jump to weight and age (${esc(lbl)})">${esc(lbl)}</button><button class="sr-dock-btn" data-sr-dock="top" aria-label="Jump to emergency timer and log">Log ↑</button>${r.drill?'<button class="sr-btn sr-911" data-sr="911">911 · drill</button>':'<a class="sr-btn sr-911" data-sr="911" href="tel:911">Call 911</a>'}`;
  srDockVis();sosStickSync()}
 function srRenderCore(){const el=document.getElementById('sosrun');if(!el)return;const keep=(document.getElementById('sr-note')||{}).value,ld=el.querySelector&&el.querySelector('.sr-log');if(ld)S.srLogOpen=!!ld.open;el.outerHTML=sosRunHTML();const i=document.getElementById('sr-note');if(i&&keep)i.value=keep}
-function srTick(){const r=sosRun();if(!r||r.end)return;const t=mmss(Date.now()-r.t0),a=document.getElementById('sr-el'),b=document.getElementById('sr-last'),dk=document.getElementById('sr-dock-el');if(dk)dk.textContent=t;if(!a)return;const now=Date.now(),last=r.ev[r.ev.length-1];a.textContent=t;if(b)b.textContent='Last: '+last[1]+' · '+mmss(now-last[0])+' ago'}
+function srTick(){const r=sosRun();if(!r||r.end)return;const t=mmss(Date.now()-r.t0),a=document.getElementById('sr-el'),b=document.getElementById('sr-last'),dk=document.getElementById('sr-dock-el'),dg=document.getElementById('dg-el');if(dk)dk.textContent=t;if(dg)dg.textContent=t;if(!a)return;const now=Date.now(),last=r.ev[r.ev.length-1];a.textContent=t;if(b)b.textContent='Last: '+last[1]+' · '+mmss(now-last[0])+' ago'}
 try{if(typeof setInterval==='function')setInterval(srTick,1000)}catch(e){}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  const sb=t.closest('[data-staff]');if(sb){e.preventDefault();e.stopImmediatePropagation();setStaff(sb.getAttribute('data-staff'));home();return}

@@ -68,12 +68,13 @@ for (const entry of coreEntries) {
 }
 check('every sw.js CORE precache path exists on disk', missingCore.length === 0, `missing: ${missingCore.join(', ')}`);
 check('sw.js precaches the shared handout file', coreEntries.includes('./handouts/data.js'), 'add ./handouts/data.js to CORE');
+check('sw.js precaches the pictures file', coreEntries.includes('./diagrams.js'), 'add ./diagrams.js to CORE');
 check('sw.js fetches same-origin JS/CSS network-first (no version skew)',
   /\\\.\(js\|css\)\$/.test(swJs) && /fetch\(req,\s*\{cache:\s*'no-cache'\}\)/.test(swJs),
   'expected network-first handler for local .js/.css assets');
 
 // 3. No stray git conflict markers in core source files
-const scanFiles = ['index.html', 'sw.js', 'handouts/index.html', 'handouts/v2.js', 'handouts/data.js', 'CHANGELOG.md', 'README.md', 'AGENTS.md'];
+const scanFiles = ['index.html', 'sw.js', 'handouts/index.html', 'handouts/v2.js', 'handouts/data.js', 'diagrams.js', 'CHANGELOG.md', 'README.md', 'AGENTS.md'];
 const conflicted = scanFiles.filter(f => {
   const p = path.join(ROOT, f);
   if (!fs.existsSync(p)) return false;
