@@ -2,6 +2,19 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.66.0 — Dec 22, 2026 (merge approval pending) — Review batch 17: published sources replace private notes
+
+Steven approved all 12 sheets on the batch 17 review page on Dec 22, 2026, with no notes. Nine recommendations cited only his private lecture or board notes. Gemini read the sources separately before he saw them and changed several drafts. Papers read only as abstracts are labeled that way in the source list. No pathway step moves, and no SOS card, dose or patient handout changes.
+
+- **Possible vascular lesion (Biopsy).** Stop applies to biopsy, aspiration and extraction. Soft tissue: Doppler, then MRI/MRA. In bone: contrast CT or CTA. Suspected high flow: refer for catheter angiography.
+- **Jaw radiolucency.** The banner adds a vascular warning. Brown tumor: check calcium, PTH and kidney function; a high PTH raises suspicion even if calcium is not high (the app said to look for high values of both). Periapical lesions: test the pulp, re-image after treatment, biopsy if persistent, enlarging or atypical. Nasopalatine cyst: 6 mm raises suspicion but a normal canal can be wider. Stafne: lingual opening on CBCT, periodic radiographs. OKC is "formerly KCOT"; CEOT and ameloblastic fibroma are marked less common.
+- **Mandible fracture.** ORIF: at least 3 (preferably 4) screws per side, at least 7 mm from the fracture; marginal mandibular nerve sometimes more than 2 cm below the border (was "1 cm"); incision 2–3 cm below. Removed for lack of a usable source: "~3.8% complications" and "≥7° divergence". Closed treatment: minimally displaced comminution only; significantly displaced comminution goes to ORIF. Condyle: adults short elastic MMF, children early function without MMF, with a follow-up schedule. Pregnancy is no longer an automatic reason to choose ORIF.
+- **Peri-implantitis.** Implant fracture is a removal trigger. A note separates "remove" (mobile or fractured) from "decide with the patient", with replacement survival (about 86% in one review).
+- **Matching lines, approved with the acceptance checklist.** The Jaw lesion banner and the "Next" line under each radiolucency result add extraction; the Ref lines on nasopalatine cyst and giant cell granuloma match; "from board-review notes" is removed under the radiolucency list.
+- **Side effect.** These outcomes now show in full in Colleague mode instead of behind the author section, and the vascular stop joins the Resident flashcards, because both follow the source type.
+- **Review dates.** No module's review date changes: this batch reviewed single recommendations, not whole modules.
+- **Tests.** `tests/acceptance-batch17.cjs` covers the above and runs in CI.
+
 ## v3.65.0 — Dec 22, 2026 (merge approved by Steven Dec 22, 2026) — Trust release: About page, accurate review status, honest source links, SOS-only view
 
 No doses, thresholds, clinical steps or patient instructions change.

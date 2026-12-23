@@ -29,3 +29,5 @@ jobs:
         run: node tests/run.cjs
       - name: Acceptance checks (trust release)
         run: node tests/acceptance-trust.cjs
+      - name: Acceptance checks (review batch 17)
+        run: node tests/acceptance-batch17.cjs
