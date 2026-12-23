@@ -2401,10 +2401,10 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await p59.locator('#dgv').count()===1,'SOS-only view: the picture opens');
   await p59.evaluate(()=>history.back());await p59.waitForTimeout(400);
   ok(p59.url().startsWith('file:')&&await p59.evaluate(()=>!document.getElementById('dgv')&&S.view==='emergency'&&document.getElementById('em-lspasm').open),'SOS-only view: Back closes only the picture and stays on the open card');
-  await p59.evaluate(()=>history.back());await p59.waitForURL('about:blank',{timeout:5000}).catch(()=>{});
+  await p59.evaluate(()=>{setTimeout(()=>history.back(),50)});await p59.waitForURL('about:blank',{timeout:5000}).catch(()=>{});
   ok(p59.url()==='about:blank','SOS-only view: the next Back leaves the app as before');
   await p59.goto(FILE);await p59.click('#em-lspasm summary');await p59.click('#em-lspasm [data-dg="larson"]');await p59.click('[data-dg-close]');
-  await p59.evaluate(()=>history.back());await p59.waitForURL('about:blank',{timeout:5000}).catch(()=>{});
+  await p59.evaluate(()=>{setTimeout(()=>history.back(),50)});await p59.waitForURL('about:blank',{timeout:5000}).catch(()=>{});
   ok(p59.url()==='about:blank','SOS-only view: after the Close button, one Back leaves the app');
   await x59.close()}
 
