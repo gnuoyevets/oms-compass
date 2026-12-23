@@ -2394,6 +2394,20 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await g58.locator('[data-ack]').count()===1&&await g58.locator('#vbody').count()===0,'A tab link never skips the first-use screen');await g58.context().close();
   await x58.close()}
 
+ console.log('59. v3.67.0: Back closes a picture opened from the root SOS screen');
+ {const x59=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1}),p59=await x59.newPage();
+  await p59.route(/^https?:\/\//,localOnly);await p59.goto(FILE);await p59.click('[data-ack-sos]');
+  await p59.click('#em-lspasm summary');await p59.click('#em-lspasm [data-dg="larson"]');
+  ok(await p59.locator('#dgv').count()===1,'SOS-only view: the picture opens');
+  await p59.evaluate(()=>history.back());await p59.waitForTimeout(400);
+  ok(p59.url().startsWith('file:')&&await p59.evaluate(()=>!document.getElementById('dgv')&&S.view==='emergency'&&document.getElementById('em-lspasm').open),'SOS-only view: Back closes only the picture and stays on the open card');
+  await p59.evaluate(()=>history.back());await p59.waitForURL('about:blank',{timeout:5000}).catch(()=>{});
+  ok(p59.url()==='about:blank','SOS-only view: the next Back leaves the app as before');
+  await p59.goto(FILE);await p59.click('#em-lspasm summary');await p59.click('#em-lspasm [data-dg="larson"]');await p59.click('[data-dg-close]');
+  await p59.evaluate(()=>history.back());await p59.waitForURL('about:blank',{timeout:5000}).catch(()=>{});
+  ok(p59.url()==='about:blank','SOS-only view: after the Close button, one Back leaves the app');
+  await x59.close()}
+
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}

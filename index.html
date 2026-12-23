@@ -4169,7 +4169,7 @@ try{if(history.state===null)history.replaceState({cs:0},'',location.href)}catch(
 function navKey(){const v=S.view;return v==='emergency'&&sosOnly()?'h':v==='mod'&&S.mod?'m:'+S.mod:v==='find'&&S.fid?'f:'+S.fid:v==='asmt'?'a':!v||v==='decide'?'h':'v:'+v}
 /* The URL pushed is the visible screen's own (a module or tab hash), never whatever entry popstate just restored. */
 function navUrl(){const k=navKey();return k[0]==='m'||k[0]==='v'?location.pathname+location.search+'#'+k.slice(2):location.pathname+location.search}
-function navArm(){if(NAV.armed||(navKey()==='h'&&!NAV.st.length))return;try{history.pushState({cs:1},'',navUrl());NAV.armed=true}catch(e){}}
+function navArm(){if(NAV.armed||(navKey()==='h'&&!NAV.st.length&&!dgEl()))return;try{history.pushState({cs:1},'',navUrl());NAV.armed=true}catch(e){}}
 function navTrack(){if(!NAV)return;const k=navKey();
  if(k!==NAV.cur){if(k==='h')NAV.st=[];else{NAV.st=NAV.st.filter(x=>x!==k);if(NAV.cur&&!NAV.back){NAV.st.push(NAV.cur);if(NAV.st.length>20)NAV.st.shift()}}NAV.cur=k}
  navArm();
