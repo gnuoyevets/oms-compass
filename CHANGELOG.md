@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.66.0 — Dec 22, 2026 (merge approval pending) — Review batch 17: published sources replace private notes
+## v3.66.0 — Dec 22, 2026 (merge approved by Steven Dec 22, 2026) — Review batch 17: published sources replace private notes
 
 Steven approved all 12 sheets on the batch 17 review page on Dec 22, 2026, with no notes. Nine recommendations cited only his private lecture or board notes. Gemini read the sources separately before he saw them and changed several drafts. Papers read only as abstracts are labeled that way in the source list. No pathway step moves, and no SOS card, dose or patient handout changes.
 
