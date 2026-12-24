@@ -1,4 +1,4 @@
-/* OMS Compass — on-device Pre-op med-list & history scanner (v3.68.0).
+/* OMS Compass — on-device Pre-op med-list & history scanner (v3.69.0).
    Pure deterministic rules run 100% locally in memory: zero AI calls, zero network,
    zero storage writes, zero PHI persistence. Every parsed item is a proposal that
    the clinician reviews and confirms; nothing mutates patient state until Apply.
@@ -7,7 +7,7 @@
 var PREOP_SCAN=(function(){
 'use strict';
 
-const RISK_STEPS=new Set(['a','b','c','d','d2','f','g']);
+const RISK_STEPS=new Set(['a','b','c','d','d2','org','sedFit','f','g']);
 const PAST_OK=new Set(typeof CASE_PASTOK!=='undefined'?CASE_PASTOK:['antires','rad']);
 const LAB_FID=typeof CASE_LABFID!=='undefined'?CASE_LABFID:{inr:['inr','warfarin'],plt:['plt'],a1c:['a1c'],egfr:['renal']};
 const NEG_RE=/\b(no|not|denies|denied|negative for|without|never|nil)\b/i;
@@ -121,7 +121,14 @@ const STEP_A_RE=[
  [/\bdecompensated\s+(?:heart\s+failure|hf|chf)\b/i,'decompensated heart failure'],
  [/\buncontrolled\s+(?:arrhythmia|afib|a-fib|atrial\s+fibrillation|rvr)\b/i,'uncontrolled arrhythmia'],
  [/\b(?:uncontrolled\s+diabetes|dka|ketoacidosis)\b/i,'uncontrolled diabetes/DKA'],
- [/\bactive\s+bleeding(?:\s+disorder)?\b/i,'active bleeding']
+ [/\bactive\s+bleeding(?:\s+disorder)?\b/i,'active bleeding'],
+ [/\b(?:decompensated|ascites|jaundice|encephalopathy|varices|liver\s+failure|hepatic\s+failure)\b/i,'decompensated liver disease'],
+ [/\bintoxicat(?:ed|ion)\b/i,'acute intoxication'],
+ [/\b(?:aortic\s+stenosis|mitral\s+stenosis|pulmonary\s+hypertension|phtn|pah|hcm|hypertrophic\s+cardiomyopathy|acute\s+vte|\bdvt\b|pulmonary\s+embolism|av\s+block|heart\s+block|hypertensive\s+(?:crisis|urgency))\b/i,'high-risk/unstable cardiac condition'],
+ [/\b(?:hyperthyroid|hyperthyroidism|thyrotoxicosis|graves|thyroid\s+storm|methimazole|tapazole|propylthiouracil|myxedema|pheochromocytoma|pheo)\b/i,'unoptimized thyroid / pheochromocytoma'],
+ [/\b(?:pneumonia|wheez(?:e|ing)|upper\s+respiratory|\buri\b|asthma\s+flare|copd\s+flare)\b/i,'active respiratory illness / flare'],
+ [/\b(?:severe\s+anemia|neutropen(?:ia|ic)|pancytopenia|aplastic\s+anemia|myelodysplastic|\bmds\b|leukemia|bone\s+marrow\s+failure)\b/i,'severe anemia / neutropenia / marrow failure'],
+ [/\b(?:vaso[- ]?occlusive|sickle\s+cell\s+crisis|acute\s+chest\s+syndrome)\b/i,'sickle cell crisis']
 ];
 const STEP_B_RE=[
  [/\b(?:tavr|tavi)\b/i,'TAVR'],
@@ -157,7 +164,8 @@ const BOILERPLATE_WORDS=new Set([
  'tab','tabs','tablet','tablets','cap','caps','capsule','capsules','er','xr','sr','cr','dr','ec','xl','ir','odt','hcl','sodium','potassium','succinate','tartrate','maleate','besylate','calcium','acetate','hydrochloride','sulfate','mesylate','fumarate','citrate','gluconate','solution','suspension','cream','ointment','gel','spray','inhaler','pen','vial','auto',
  'pt','pts','patient','yo','old','male','female','age','aged','wt','weight','ht','height','bp','hr','spo2','o2','bmi','neck','cm','in','inch','inches','mmhg','mm',
  'with','without','for','and','the','from','into','that','this','also','now','currently','on','of','to','at','by','as','or','is','are','was','has','had','have','needs','need','takes','take','taking','under','only','alone','simple','surgical','extraction','extractions','ext','exts','exo','implant','implants','graft','grafts','grafting','biopsy','biopsies','flap','flaps','sinus','lift','ridge','augmentation','alveoloplasty','full','arch','mouth','all','orthognathic','le','fort','bsso','resection','orif','open','reduction','third','3rd','molars','molar','wisdom','teeth','tooth','urgent','urgently','emergency','emergent','elective','sedation','moderate','deep','general','local','ivs','ivsed',
- 'no','not','denies','denied','negative','never','nil','quit','previous','previously','history','head','neck','snoring','snores','snore','tired','fatigue','sleepiness','daytime','observed','apnea','choking','osa','cpap','bipap','htn','hypertension','high','blood','pressure','diabetes','diabetic','dm','t1dm','t2dm','obesity','obese','morbid','asthma','copd','gerd','cad','chf','afib','ckd','esrd','dialysis','pregnant','pregnancy','cirrhosis','hepatitis','liver','mallampati','difficult','airway','intubation','limited','opening','trismus','extension','thyromental','short','stop','bang','stopbang','recent','last','today','clinic','home','inr','plt','platelets','platelet','count','a1c','hba1c','hgb','egfr','gfr','crcl','tavr','tavi','valve','replacement','repair','prosthetic','mechanical','bioprosthetic','endocarditis','transplant','lvad','radiation','radiotherapy','xrt','imrt','irradiated','cancer','osteoradionecrosis','orn','abscess','cellulitis','swelling','infection','infected','pain','stable','unstable','decompensated','uncontrolled','bleeding','disorder','angina','arrhythmia','stroke','cva','stent','pci','des','mi','ok','okay','none','yes','class'
+ 'no','not','denies','denied','negative','never','nil','quit','previous','previously','history','head','neck','snoring','snores','snore','tired','fatigue','sleepiness','daytime','observed','apnea','choking','osa','cpap','bipap','htn','hypertension','high','blood','pressure','diabetes','diabetic','dm','t1dm','t2dm','obesity','obese','morbid','asthma','copd','gerd','cad','chf','afib','ckd','esrd','dialysis','pregnant','pregnancy','cirrhosis','hepatitis','liver','mallampati','difficult','airway','intubation','limited','opening','trismus','extension','thyromental','short','stop','bang','stopbang','recent','last','today','clinic','home','inr','plt','platelets','platelet','count','a1c','hba1c','hgb','egfr','gfr','crcl','tavr','tavi','valve','replacement','repair','prosthetic','mechanical','bioprosthetic','endocarditis','transplant','lvad','radiation','radiotherapy','xrt','imrt','irradiated','cancer','osteoradionecrosis','orn','abscess','cellulitis','swelling','infection','infected','pain','stable','unstable','decompensated','uncontrolled','bleeding','disorder','angina','arrhythmia','stroke','cva','stent','pci','des','mi','ok','okay','none','yes','class',
+ 'spo2','pulse','temp','temperature','bpm','anc','potassium','glucose','bg','fsbg','fingerstick','meq','dl','ul','weeks','wk','wks','family','severe','compensated','aortic','stenosis','mitral','oxygen','disease','cell','sickle','malignant','hyperthermia','intoxication','intoxicated','cannabis','hereditary','angioedema','myasthenia','gravis','epilepsy','seizure','seizures','thyroid','pheochromocytoma','anemia','neutropenia'
 ]);
 
 function normalizeText(raw){
@@ -217,7 +225,7 @@ function parse(raw){
   if((m=line.match(/^(?:pmh|past\s+medical\s+history|medical\s+history|problem\s*list|problems|diagnoses)\s*$/i))){
    sec='pmh';continue;
   }
-  if((m=line.match(/^(?:vitals?|vital\s+signs?)\s*[:\-]?\s*(.*)$/i))){
+  if((m=line.match(/^(?:vitals?(?:\s*[\/&]\s*labs?)?|vital\s+signs?)\s*[:\-]?\s*(.*)$/i))){
    sec='vitals';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
   }
   if((m=line.match(/^(?:labs?|laboratory|results?)\s*[:\-]?\s*(.*)$/i))){
@@ -370,8 +378,19 @@ function parse(raw){
  }
 
  const matchedWords=new Set();
+ const isRealHit=(clLow,h)=>{
+  const nCl=' '+norm(clLow)+' ',nClSp=nCl.replace(/\//g,' '),ns=norm(h);
+  if(!ns)return false;
+  if(nCl.includes(' '+ns+' ')||nClSp.includes(' '+ns.replace(/\//g,' ')+' '))return true;
+  /* Allow close typo match only for non-boilerplate words >=6 chars (never prefix-match 'cell' to 'cellcept'). */
+  if(!ns.includes(' ')&&ns.length>=6){
+   const max=ns.length>=7?2:1;
+   return norm(clLow).replace(/\//g,' ').split(' ').some(w=>w.length>=5&&!BOILERPLATE_WORDS.has(w)&&lev(w,ns,max)<=max);
+  }
+  return false;
+ };
  for(const cl of clauses){
-  const cHits=findHits(cl.low).filter(({f,hit})=>!(Object.entries(LAB_FID).some(([k,ids])=>labK.has(k)&&ids.includes(f.id)&&/inr|platelet|plt|a1c|gfr/i.test(hit))));
+  const cHits=findHits(cl.low).filter(({f,hit})=>isRealHit(cl.low,hit)&&!(Object.entries(LAB_FID).some(([k,ids])=>labK.has(k)&&ids.includes(f.id)&&/inr|platelet|plt|a1c|gfr/i.test(hit))));
   const extraHits=[];
   for(const [fid,re] of EXTRA_SYN){
    re.lastIndex=0;let em;
@@ -393,10 +412,10 @@ function parse(raw){
    /* Also handle parenterals / radiation / IE directly from clause context. */
   });
 
-  /* Step a: explicit unstable history (non-negated) */
+  /* Step a: explicit unstable history (non-negated; skip discontinued med section/past drugs) */
   for(const [re,lbl] of STEP_A_RE){
    const m=cl.low.match(re);
-   if(m&&!clauseNegated(cl.low,m.index))addStep('a',true,lbl);
+   if(m&&!clauseNegated(cl.low,m.index)&&cl.sec!=='past'&&!(lbl==='unoptimized thyroid / pheochromocytoma'&&clausePast(cl.low,m.index)))addStep('a',true,lbl);
   }
   /* Step b: strictly high-risk IE cardiac conditions (non-negated) */
   for(const [re,lbl] of STEP_B_RE){
@@ -454,6 +473,93 @@ function parse(raw){
   b.extraNote=note;
  }
 
+ /* Escalate severe/operative allergies (latex, CHX, local anesthetic, anaphylaxis) to f:allergy + step org
+    WITHOUT turning penicillin/aspirin allergies into active medications. */
+ if(allergies.length&&FX.allergy){
+  const algHi=allergies.filter(a=>/\b(latex|chlorhexidine|local\s+anesthetic|anaphylax)/i.test(a));
+  if(algHi.length){
+   const b=ensureBucket('allergy');
+   b.active.push(...algHi.map(x=>x.toLowerCase()));
+   b.extraPreset=b.extraPreset||{};
+   const joined=algHi.join(' ').toLowerCase();
+   if(/local\s+anesthetic/.test(joined))b.extraPreset.alType='la';
+   else if(/chlorhexidine/.test(joined))b.extraPreset.alType='chx';
+   else if(/latex/.test(joined))b.extraPreset.alType='latex';
+   if(/anaphylax/.test(joined))b.extraPreset.alSev='ig';
+   addStep('org',true,'severe allergy / latex / CHX / LA');
+  }
+ }
+
+ /* Critical vitals & labs (strict explicit units; never guess missing units or flag normal values). */
+ const spo2Re=/\b(?:spo2|o2\s*sat(?:uration)?|oxygen\s*sat(?:uration)?)\s*[:=]?\s*(\d{2,3})\s*%/gi;
+ let sm;while((sm=spo2Re.exec(clinAll))){
+  const v=+sm[1];
+  if(v>=50&&v<=100&&v<92&&!clauseNegated(tAll,sm.index)){
+   ensureBucket('pulm').active.push(`spo2 ${v}%`);
+   addStep('a',true,`SpO₂ ${v}% (<92%)`);
+  }
+ }
+ const hrRe=/\b(?:hr|heart\s*rate|pulse)\s*[:=]?\s*(\d{2,3})(?:\s*bpm)?\b/gi;
+ let hm;while((hm=hrRe.exec(clinAll))){
+  const v=+hm[1];
+  if(v>=20&&v<=260&&(v<45||v>120)&&!clauseNegated(tAll,hm.index)){
+   ensureBucket('cardiac').active.push(`hr ${v}`);
+   addStep('a',true,`HR ${v} (<45 or >120)`);
+  }
+ }
+ const tmpRe=/\b(?:temp(?:erature)?)\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)\s*°?\s*(f|c)\b|\bt\s*[:=]\s*(\d{2,3}(?:\.\d+)?)\s*°?\s*(f|c)\b/gi;
+ let tm;while((tm=tmpRe.exec(clinAll))){
+  const v=+(tm[1]||tm[3]),u=(tm[2]||tm[4]).toLowerCase();
+  if(((u==='f'&&v>=100.4&&v<=110)||(u==='c'&&v>=38&&v<=43.5))&&!clauseNegated(tAll,tm.index)){
+   addStep('a',true,`Temp ${v}°${u.toUpperCase()}`);
+  }
+ }
+ const hgbUnitRe=/\b(?:hgb|hemoglobin)(?!\s*a1c)\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)\s*g\s*\/\s*dl\b/gi;
+ let hgm;const hgbUnitIdx=new Set();
+ while((hgm=hgbUnitRe.exec(clinAll))){
+  hgbUnitIdx.add(hgm.index);
+  const v=+hgm[1];
+  if(v>=2&&v<=25&&v<8&&!clauseNegated(tAll,hgm.index)){
+   ensureBucket('anemia').active.push(`hgb ${v} g/dl`);
+   addStep('a',true,`Hgb ${v} g/dL (<8)`);
+  }
+ }
+ const hgbBareRe=/\b(?:hgb|hemoglobin)(?!\s*a1c)\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)\b(?!\s*(?:g\s*\/\s*dl|%))/gi;
+ let hbm;while((hbm=hgbBareRe.exec(clinAll))){
+  if(hgbUnitIdx.has(hbm.index))continue;
+  info.push(`Hgb ${hbm[1]} not recorded: unit not stated (expected g/dL) — confirm on the CBC.`);
+ }
+ const ancRe=/\b(?:anc|absolute\s+neutrophil(?:\s+count)?)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(k\s*\/\s*[uµ]l|\/\s*[uµ]l|cells\s*\/\s*[uµ]l)\b/gi;
+ let am2;while((am2=ancRe.exec(clinAll))){
+  const rawV=+am2[1],cnt=/^k/i.test(am2[2].trim())?rawV*1000:rawV;
+  if(cnt>=0&&cnt<1000&&!clauseNegated(tAll,am2.index)){
+   ensureBucket('anemia').active.push(`anc ${Math.round(cnt)} /ul`);
+   addStep('a',true,`ANC ${Math.round(cnt)}/µL (<1,000)`);
+  }
+ }
+ const kRe=/\b(?:potassium|k\+?)(?=\s|[:=])\s*[:=]?\s*(\d(?:\.\d+)?)\s*(meq\s*\/\s*l|mmol\s*\/\s*l)\b/gi;
+ let km;while((km=kRe.exec(clinAll))){
+  const v=+km[1];
+  if(v>=1.5&&v<=9.5&&(v<3||v>=5.5)&&!clauseNegated(tAll,km.index)){
+   addStep('a',true,`K⁺ ${v} mEq/L (<3.0 or ≥5.5)`);
+  }
+ }
+ const gluRe=/\b(?:glucose|bg|blood\s+glucose|fingerstick|fsbg)\s*[:=]?\s*(\d{2,3})\s*(mg\s*\/\s*dl)\b/gi;
+ let gm2;while((gm2=gluRe.exec(clinAll))){
+  const v=+gm2[1];
+  if(v>=20&&v<=999&&(v<70||v>=300)&&!clauseNegated(tAll,gm2.index)){
+   addStep('a',true,`glucose ${v} mg/dL (<70 or ≥300)`);
+   modSet.add('dm');
+  }
+ }
+ /* Single unit-confirmed lab thresholds for INR and platelets. */
+ for(const [k,grp] of labGroups.entries()){
+  if(grp.length!==1)continue;
+  const h=grp[0],nv=num(h.r.v);if(nv==null)continue;
+  if(k==='inr'&&nv>=4)addStep('a',true,`INR ${nv} (≥4.0)`);
+  if(k==='plt'){const pk=h.r.unit==='raw'?nv/1000:nv;if(pk<50)addStep('a',true,`platelets ${pk} ×10⁹/L (<50)`);}
+ }
+
  /* Build finding proposals with safe precedence & multi-drug preset aggregation. */
  for(const [fid,b] of fBuckets.entries()){
   const f=FX[fid];if(!f)continue;
@@ -502,6 +608,7 @@ function parse(raw){
    eff.forEach(h=>{const p=f.preset[h];if(!p)return;Object.entries(p).forEach(([k,v])=>{(seen[k]=seen[k]||new Set()).add(v)})});
    Object.entries(seen).forEach(([k,vs])=>{if(vs.size===1)preset[k]=[...vs][0]});
   }
+  if(b.extraPreset)Object.entries(b.extraPreset).forEach(([k,v])=>{if(preset[k]===undefined)preset[k]=v});
 
   const hitsShown=(isAct?active:isPast?past:neg).slice(0,3).join(', ');
   if(b.extraNote)notes.push(b.extraNote);
@@ -514,11 +621,42 @@ function parse(raw){
 
   /* Link active findings to Pre-op step triggers (never triggers step b for joint/murmur!). */
   if(isAct){
+   const joined=active.join(' ');
    if(fid==='bleeddx')addStep('a',true,'bleeding disorder');
    if(['doac','fxia','warfarin','antiplatelet'].includes(fid))addStep('c',true,hitsShown);
    if(fid==='antires')addStep('d',true,hitsShown);
    if(['sglt2','glp1'].includes(fid))addStep('d2',true,hitsShown);
-   if(fid==='ie'&&STEP_B_RE.some(([re])=>re.test(active.join(' '))))addStep('b',true,hitsShown);
+   if(fid==='ie'&&STEP_B_RE.some(([re])=>re.test(joined)))addStep('b',true,hitsShown);
+   if(fid==='cardiac'){
+    if(/\b(aortic stenosis|mitral stenosis|pulmonary hypertension|phtn|pah|hcm|hypertrophic cardiomyopathy|decompensated|unstable|recent mi|myocardial infarction|heart attack|recent stroke|cva|acute vte|dvt|pulmonary embolism|av block|heart block|hypertensive crisis|hypertensive urgency|hr \d+)\b/i.test(joined))addStep('a',true,hitsShown);
+    addStep('org',true,hitsShown);
+   }
+   if(fid==='thyroid'){
+    if(/\b(hyperthyroid|hyperthyroidism|thyrotoxicosis|graves|thyroid storm|methimazole|tapazole|propylthiouracil|myxedema|pheochromocytoma|pheo)\b/i.test(joined))addStep('a',true,hitsShown);
+    addStep('org',true,hitsShown);
+   }
+   if(fid==='liver'){
+    if(/\b(decompensated|ascites|jaundice|encephalopathy|varices|liver failure|hepatic failure)\b/i.test(joined))addStep('a',true,hitsShown);
+    addStep('org',true,hitsShown);
+   }
+   if(fid==='pulm'){
+    if(/\b(pneumonia|wheez|upper respiratory|\buri\b|flare|spo2)\b/i.test(joined)){addStep('a',true,hitsShown);addStep('sedFit',true,hitsShown);}
+    else if(/\b(home oxygen|home o2|supplemental oxygen|copd|emphysema|chronic bronchitis|asthma|interstitial lung|pulmonary fibrosis)\b/i.test(joined))addStep('org',true,hitsShown);
+   }
+   if(fid==='substance'){
+    if(/\b(intoxicat)\b/i.test(joined))addStep('a',true,hitsShown);
+    else addStep('org',true,hitsShown);
+   }
+   if(fid==='anemia'){
+    if(/\b(severe anemia|hgb |anc |neutropen|pancytopenia|aplastic|myelodysplastic|mds|leukemia|aml|cll|bone marrow failure)\b/i.test(joined))addStep('a',true,hitsShown);
+    else addStep('org',true,hitsShown);
+   }
+   if(fid==='scd'){
+    if(/\b(crisis|vaso-occlusive|acute chest)\b/i.test(joined))addStep('a',true,hitsShown);
+    addStep('org',true,hitsShown);
+   }
+   if(fid==='mh')addStep('sedFit',true,'MH susceptibility / myopathy');
+   if(['steroid','renal','preg','tx','hae','mg','seizure','allergy','cied','bupe','cnsdep','rxint','epix'].includes(fid))addStep('org',true,hitsShown);
   }else if(isPast&&PAST_OK.has(fid)){
    if(fid==='antires')addStep('d',true,`prior ${hitsShown}`);
   }
@@ -534,9 +672,16 @@ function parse(raw){
  }
 
  /* Step e: explicit anesthesia intent (ignore negated or historical mentions). */
+ const planSedGa=an.length===1&&!ctxUncertain(tAll,an[0][1])&&(an[0][0]==='sed'||an[0][0]==='ga');
  if(an.length===1&&!ctxUncertain(tAll,an[0][1])){
   if(an[0][0]==='sed'||an[0][0]==='ga')addStep('e',true,an[0][1]);
   else if(an[0][0]==='la')addStep('e',false,an[0][1]);
+ }
+ /* Step sedFit: pediatric sedation (<13 y or <40 kg) or BMI ≥40 when sedation/GA is planned. */
+ const bmiM=tAll.match(/\bbmi\s*[:=]?\s*(\d{2}(?:\.\d+)?)\b/);
+ if(planSedGa){
+  if(bmiM&&+bmiM[1]>=40)addStep('sedFit',true,`BMI ${bmiM[1]} (≥40)`);
+  if((ageVal!=null&&ageVal<13)||(wtMatches.length===1&&wtMatches[0].kg<40))addStep('sedFit',true,'age <13 y or weight <40 kg');
  }
 
  /* STOP-Bang factor extraction (positive clues only; never sets sbTouched on Apply). */
@@ -548,7 +693,6 @@ function parse(raw){
  if(oIdx>=0&&!clauseNegated(tAll,oIdx))addSB('o',true);
  const pIdx=tAll.search(/\b(?:htn|hypertension|high\s+blood\s+pressure)\b/);
  if(pIdx>=0&&!clauseNegated(tAll,pIdx))addSB('p',true);
- const bmiM=tAll.match(/\bbmi\s*[:=]?\s*(\d{2}(?:\.\d+)?)\b/);
  if((bmiM&&+bmiM[1]>35)||/\bmorbid(?:ly)?\s+obese|morbid\s+obesity\b/i.test(clinAll))addSB('b',true);
  if(ageVal!=null&&ageVal>50)addSB('a',true);
  const isMale=/\b(?:\d{1,3}\s*m|male|man)\b/i.test(clinAll)&&!/\b(?:\d{1,3}\s*f|female|woman)\b/i.test(clinAll);
@@ -571,7 +715,7 @@ function parse(raw){
  }
 
  /* Materialize step items in module order. */
- const stepOrder=['a','b','c','d','d2','e','f','g'];
+ const stepOrder=['a','b','c','d','d2','org','e','sedFit','f','g'];
  const preNodes=M('preop').nodes;
  for(const sid of stepOrder){
   if(!stepFlags.has(sid))continue;

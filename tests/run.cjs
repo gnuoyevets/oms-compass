@@ -197,12 +197,12 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  ok(await E(page,()=>/^拔除智齒/.test(faqText(FAQ.find(f=>f.id==='fwis'),'zh'))&&/電話: /.test(faqText(FAQ[0],'zh'))),'中文 FAQ share text in Chinese with phone label');
 
  console.log('9. Basis, assumptions and review status shown');
- await E(page,()=>{newPatient();S.draftMode=true;open('preop')});for(const [id,v] of [['a',0],['b',0],['c',0],['d',0],['d2',0],['e',0]])await page.click(`.cur [data-a="${id}"][data-v="${v}"]`);
+ await E(page,()=>{newPatient();S.draftMode=true;open('preop')});for(const [id,v] of [['a',0],['b',0],['c',0],['d',0],['d2',0],['org',0],['e',0]])await page.click(`.cur [data-a="${id}"][data-v="${v}"]`);
  const plan=await page.locator('.plan').innerText();
  ok(/Screen result · not a clearance/i.test(plan)&&/Not covered by this screen/.test(plan),'Short screen labelled “not a clearance” with what it did not cover');
  ok(await page.locator('.plan .bas').count()===0&&await page.locator('.plan .rev').count()===1,'Uncited screen result: no basis chip (v3.25.0); review line kept');
  await E(page,()=>{newPatient();S.draftMode=true;S.pf.age='40';S.ans.preop={a:false,b:true};open('preop')});ok(await page.locator('.plan .bas').count()===1||await page.locator('.cur').count()===1,'Cited module plan still shows its basis chip');
- await E(page,()=>{newPatient();S.draftMode=true;open('preop')});for(const [id,v] of [['a',0],['b',0],['c',0],['d',0],['d2',0],['e',0]])await page.click(`.cur [data-a="${id}"][data-v="${v}"]`);
+ await E(page,()=>{newPatient();S.draftMode=true;open('preop')});for(const [id,v] of [['a',0],['b',0],['c',0],['d',0],['d2',0],['org',0],['e',0]])await page.click(`.cur [data-a="${id}"][data-v="${v}"]`);
  await E(page,()=>{open('sed');S.pf.age='40';S.ans.sed={a:false,b:true,c:false,d:true,e:false};refresh()});ok(/Author’s practice|Unverified draft/i.test(await page.locator('#flow').innerText()),'Personal sedation note labelled author’s practice / unverified');
  await E(page,()=>{newPatient();S.draftMode=true;openFind('doac','Eliquis')});
  ok(await page.locator('#ftop .bas').count()===1,'Finding shows a basis chip');ok(/Provisional action/i.test(await page.locator('#ftop').innerText()),'Finding with missing context says “Provisional”');
@@ -224,10 +224,10 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  ok(await page.locator('.mgate [data-open="preop"]').count()===1,'Gate links to Pre-op clearance');
  ok(await E(page,()=>{open('preop');return true})&&await page.locator('.mgate').count()===0,'No gate on Pre-op clearance itself');
  const g=await E(page,()=>{const t=a=>{S.ans.preop=a;return gateModel().tone};
-  return{red:t({a:true}),amberHit:t({a:false,b:false,c:true,d:false,d2:false,e:false}),unk:t({a:false,b:'u'}),inc:t({a:false}),ok:t({a:false,b:false,c:false,d:false,d2:false,e:false})}});
+  return{red:t({a:true}),amberHit:t({a:false,b:false,c:true,d:false,d2:false,org:false,e:false}),unk:t({a:false,b:'u'}),inc:t({a:false}),ok:t({a:false,b:false,c:false,d:false,d2:false,org:false,e:false})}});
  ok(g.red==='def','Unstable condition → red gate');ok(g.amberHit==='mod','Antithrombotic → amber gate');
  ok(g.unk==='mod','Unknown on pre-op → amber (never green)');ok(g.inc==='mod','Incomplete pre-op → amber (never green)');ok(g.ok==='ok','Completed clean screen → green');
- await E(page,()=>{S.ans.preop={a:false,b:false,c:false,d:false,d2:false,e:false};open('implant')});
+ await E(page,()=>{S.ans.preop={a:false,b:false,c:false,d:false,d2:false,org:false,e:false};open('implant')});
  ok(/not a clearance/.test(await page.locator('.mgate').innerText()),'Green gate says "not a clearance"');
  await E(page,()=>{newPatient();S.draftMode=true;setOnCall(false);home()});
  ok(await page.locator('#groups [data-open="trauma"]').count()===0&&await page.locator('#groups [data-open="mandfx"]').count()===0,'On-call off hides trauma triage and mandible fracture');
@@ -767,7 +767,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p.click('.fx-b');
   ok(!/Photo triage|Data inputs/.test(await p.locator('#fxchips').innerText()),'Triage and inputs chips hidden after the first answer');
   ok(await p.locator('#sec-tri').count()===1&&await p.locator('#sec-inputs').count()===1,'Triage and inputs remain in the drawer');
-  for(let i=0;i<5;i++)await p.click('.fx-b');
+  for(let i=0;i<6;i++)await p.click('.fx-b');
   ok(await p.locator('#today').count()===1,'Healthy local path ends on Today’s plan');
   ok(await X(()=>!!document.querySelector('.plan details.more .rev')&&!document.querySelector('.plan details.more').open),'Review status folded under More');
   ok(/Ibuprofen 400 mg/.test(await p.locator('#today').innerText()),'No antithrombotic: NSAID-first analgesia');
@@ -785,10 +785,10 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p.click('[data-tasa="4"]');ok(/not an office sedation case/.test(await p.locator('#today').innerText()),'ASA IV shows the office-sedation exclusion');
   await p.click('[data-tasa="4"]');ok(await X(()=>S.today.asa===undefined),'Tapping the selected ASA clears it');
   await X(()=>{newPatient();S.draftMode=true});ok(await X(()=>S.today===undefined&&!S.wt),'New patient clears Today’s plan and weight');
-  await X(()=>{S.pf.age='40';open('preop')});await p.click('.fx-b');await p.click('.fx-b');await p.click('.fx-a');for(let i=0;i<3;i++)await p.click('.fx-b');
+  await X(()=>{S.pf.age='40';open('preop')});await p.click('.fx-b');await p.click('.fx-b');await p.click('.fx-a');for(let i=0;i<4;i++)await p.click('.fx-b');
   const t2=await p.locator('#today').innerText();
   ok(/^Acetaminophen 1000 mg/m.test(t2)&&!/Ibuprofen/.test(t2),'Anticoagulant/antiplatelet: acetaminophen, no NSAID');
-  await X(()=>{newPatient();S.draftMode=true});await X(()=>open('preop'));for(let i=0;i<5;i++)await p.click('.fx-b');await p.click('.fx-a');
+  await X(()=>{newPatient();S.draftMode=true});await X(()=>open('preop'));for(let i=0;i<6;i++)await p.click('.fx-b');await p.click('.fx-a');await p.click('.fx-b');
   ok(/Data inputs/.test(await p.locator('#fxchips').innerText()),'Inputs chip returns on the STOP-Bang step (reads entered data)');
   await p.click('.fx-b');await p.click('.fx-b');
   ok(/Before sedation/.test(await p.locator('#today .hob').innerText()),'Sedation path offers sedation handouts');
@@ -822,7 +822,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(await X(()=>{S.ans.extraction={};const m=M('extraction');let w=walk(m),n=0;while(w.cur&&n<20){S.ans.extraction[w.cur.id]=false;w=walk(m);n++}refresh();return !!w.out}),'Extraction module reaches a plan');
   ok(await p.locator('.plan [data-ho="ogcoro"]').count()===1&&await p.locator('.plan [data-ho="oggraft"]').count()===1,'Extraction plan links both option grids');
   await p.click('.plan [data-ho="ogcoro"]');ok(await X(()=>S.view==='handouts'&&document.getElementById('ho-ogcoro').open),'Option-grid button opens that grid');
-  await X(()=>{newPatient();S.draftMode=true;open('preop');S.ans.preop={a:false,b:false,c:true,d:false,d2:false,e:true,f:false,g:false};S.today={asa:2};S.pf.age='52';open('implant');const m=M('implant');let w=walk(m),n=0;S.ans.implant={};while(w.cur&&n<20){S.ans.implant[w.cur.id]=false;w=walk(m);n++}refresh()});
+  await X(()=>{newPatient();S.draftMode=true;open('preop');S.ans.preop={a:false,b:false,c:true,d:false,d2:false,org:false,e:true,sedFit:false,f:false,g:false};S.today={asa:2};S.pf.age='52';open('implant');const m=M('implant');let w=walk(m),n=0;S.ans.implant={};while(w.cur&&n<20){S.ans.implant[w.cur.id]=false;w=walk(m);n++}refresh()});
   ok(await p.locator('.plan [data-reg]').count()===0&&await X(()=>typeof regLine==='undefined'),'Author mode: outcomes registry button removed (v3.38.0)');
   await X(()=>home());
   ok(await p.locator('.qset').count()===0&&await p.locator('#settings [data-oncall]').count()===1&&await p.locator('#settings [data-hc]').count()===1,'On-call, mode and high contrast live in Settings only (v3.38.0)');
@@ -1014,7 +1014,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(r.od==='defer'&&/provisional/.test(r.chip)&&/If the need is urgent, set Urgency/.test(r.note),'Gate STOP with unknown urgency: defer, provisional, asks elective vs urgent');
   r=await same('incomplete',['a1c'],{a1c:'6.5',a1cU:'pct',a1cAge:'r3',urg:'el'},{a:false},'extraction');
   ok(r.od==='investigate'&&/Finish the pre-op screen/.test(r.note)&&/Verify first/.test(r.chip),'Incomplete pre-op screen keeps the overall result at Verify first in all views');
-  r=await same('mod-hit',['a1c'],{a1c:'6.5',a1cU:'pct',a1cAge:'r3',urg:'el'},{a:false,b:true,ieProcedure:true,c:false,d:false,d2:false,e:false},'extraction');
+  r=await same('mod-hit',['a1c'],{a1c:'6.5',a1cU:'pct',a1cAge:'r3',urg:'el'},{a:false,b:true,ieProcedure:true,c:false,d:false,d2:false,org:false,e:false},'extraction');
   ok(r.od==='modify'&&/Endocarditis prophylaxis indicated/.test(r.act),'Gate finding (IE prophylaxis) makes Proceed into Proceed with changes, with the reason');
   const sg=pf=>X(pf=>{newPatient();S.draftMode=true;S.asmt=['sglt2'];S.pf=pf;const m=asmtModel();return{od:m.od,act:m.P[0].p.act,note:asmtText()}},pf);
   let q=await sg({anes:'sed',proc:'low',sgAg:'std',sgDays:'3',sgVer:'y',urg:'el'});ok(q.od==='proceed'&&/Hold met/.test(q.act),'SGLT2: confirmed 3 dose-free days before sedation → proceed');
@@ -1232,7 +1232,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(/ASA class: ASA I|ASA class: I\b|ASA I/.test(n1)&&!/not recorded/.test(n1),'Shortcut note: ASA I recorded');
   ok(!/weight not entered/.test(n1)&&!/generic adult regimen is withheld/.test(n1),'Shortcut note: no empty LA line; age hold on analgesia lifted');
   ok(/Clinician confirmed in one tap: adult 18 or older/.test(n1)&&!/Draft content|DRAFT MODE SELECTED/.test(n1)&&await p.locator('.plan .b-un').count()===0,'Shortcut note: one-tap assertion; screen result carries no draft label or line');
-  ok(await X(()=>Object.values(S.ans.preop).length===6&&Object.values(S.ans.preop).every(v=>v===false)),'Shortcut: exactly the six questions answered No');
+  ok(await X(()=>Object.values(S.ans.preop).length===7&&Object.values(S.ans.preop).every(v=>v===false)),'Shortcut: exactly the seven questions answered No');
   await X(()=>{S.ans.preop.c=true;refresh()});
   ok(await X(()=>!S.fast&&!S.adultOK&&!(S.today&&S.today.asa)),'Changing an answer to Yes clears the shortcut ASA I and adult assertion');
   await X(()=>{newPatient();S.pf.age='15';open('preop')});await p.click('[data-allno]');
@@ -1247,7 +1247,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p.click('[data-allno]');
   ok(await X(()=>{const m=M('preop'),t=planText(m,walk(m));return !!document.querySelector('.plan')&&/Clinician confirmed in one tap: adult 18 or older/.test(t)&&/Practice mode: Colleague/.test(t)&&!document.querySelector('.plan .b-un')}),'Colleague shortcut: one-tap plan and note line, no draft label');
   await X(()=>{newPatient();open('preop')});
-  for(const [id,v] of [['a',0],['b',0],['c',0],['d',0],['d2',0],['e',0]])await p.click(`.cur [data-a="${id}"][data-v="${v}"]`);
+  for(const [id,v] of [['a',0],['b',0],['c',0],['d',0],['d2',0],['org',0],['e',0]])await p.click(`.cur [data-a="${id}"][data-v="${v}"]`);
   ok(await p.locator('[data-cw-enable-draft]').count()===0&&await p.locator('.plan').count()===1&&await p.locator('.plan .b-un').count()===0,'Colleague: healthy screen result shown, no draft label');
   await X(()=>{newPatient();S.pf.age='40';S.ans.oac={a:false,b:false,c:false};open('oac')});
   ok(await X(()=>{const m=M('oac'),w=walk(m);return !w.out||(flowHTML(m).includes('Enable draft material')&&/SOURCE VERIFICATION INCOMPLETE/.test(planText(m,w)))}),'Colleague: gate and withheld note unchanged on a listed specialty module');
