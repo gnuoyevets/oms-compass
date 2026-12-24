@@ -651,9 +651,9 @@ html:has(#scansheet){overflow:hidden}
 .scan-apply{min-height:48px;min-width:44px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:800 15px/1.2 var(--display);padding:8px 12px}
 .scan-apply:disabled{background:var(--soft);color:var(--ink);border:2px dashed var(--line);opacity:1}
 .scan-alt{min-height:44px;min-width:44px;border-radius:10px;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);font:700 14px/1.2 var(--sans);padding:8px 12px}
-.scan-home{display:block;width:100%;margin-top:8px;min-height:48px;padding:10px 12px;text-align:left;border:1.5px solid var(--accent);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;overflow-wrap:anywhere}
-.scan-home b{display:block;font:800 14.5px/1.25 var(--display);color:var(--ink)}
-.scan-home span{display:block;font-size:12.5px;line-height:1.35;margin-top:2px;color:var(--ink)}
+.scan-home{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:6px;min-height:44px;padding:6px 12px;text-align:left;border:1.5px solid var(--accent);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;overflow-wrap:anywhere}
+.scan-home b{flex:1;min-width:0;font:800 14px/1.2 var(--display);color:var(--ink)}
+.scan-home span{flex:none;font-size:12px;line-height:1.2;color:var(--ink)}
 .scan-prev{border-radius:12px;padding:10px 12px;display:grid;gap:4px;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
 .scan-prev b,.scan-prev p,.scan-prev span{margin:0;color:inherit}
 .scan-prev.pv-def{background:var(--red-bg);border:2px solid var(--red-ink);color:var(--red-ink)}
@@ -4376,7 +4376,7 @@ function asmtBody(){return atabsHTML()+(S.atab==='io'?`<div id="iobody">${ioHTML
 /* v3.38.0: Photo triage (now in Pre-op's drawer) and Post-op handouts (the Patient tab) left the pinned row. */
 const PINS=[['preop','Pre-op clearance','Start here'],['implant','Implants','Placement & augment'],['extraction','Extractions','Remove · coronectomy'],['calltri','Post-op call triage','Staff phone script']];
 function pinsHTMLCore(){return`<div class="lab group">Pinned</div><div class="pins">${PINS.map(([id,t,d],i)=>{const cl=`pin${i===PINS.length-1&&PINS.length%2?' wide':''}`;
- return`<button class="${cl}" data-open="${id}">${esc(t)}<span>${esc(d)}</span></button>`}).join('')}</div>${typeof PREOP_SCAN!=='undefined'&&!staff()?'<button type="button" class="scan-home" data-scan-open><b>📷 Scan EHR screen / med list</b><span>Hold camera (Scan Text) or paste history → Pre-op &amp; decision</span></button>':''}`}
+ return`<button class="${cl}" data-open="${id}">${esc(t)}<span>${esc(d)}</span></button>`}).join('')}</div>${typeof PREOP_SCAN!=='undefined'&&!staff()?'<button type="button" class="scan-home" data-scan-open><b>📷 Scan EHR / med list</b><span>Scan Text ›</span></button>':''}`}
 const OC_QUICK=[['trauma','Facial trauma'],['mandfx','Mandible fracture'],['infection','Infection · deep space'],['bleed','Bleeding']];
 function ocQuickHTML(){return`<div class="lab group">On-call quick access</div><div class="pins ocq" id="ocq">${OC_QUICK.filter(([id])=>M(id)).map(([id,t])=>`<button class="pin" data-open="${id}">${esc(t)}</button>`).join('')}<button class="pin" data-view="emergency">SOS protocols</button><button class="pin" data-soap>Copy SOAP note</button></div>`}
 function homeCore(){
