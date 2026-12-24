@@ -2312,8 +2312,8 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
    ok(await op.evaluate(()=>!document.getElementById('offl').hidden),'Clean install (no reload): #offl lights up via clients.claim()');
    await op.click('[data-ack]');await op.waitForSelector('#in-q');
    await op.click('#settings summary');
-   await op.waitForFunction(()=>/11 of 11 core files cached/.test(document.getElementById('off-st')?.textContent||''),null,{timeout:5000});
-   ok(await op.evaluate(()=>/11 of 11 core files cached/.test(document.getElementById('off-st').textContent)&&/Add to Home Screen/.test(document.getElementById('off-st').textContent)),'Settings Offline readiness reports 11 of 11 core files cached and iPhone install hint');
+   await op.waitForFunction(()=>/12 of 12 core files cached/.test(document.getElementById('off-st')?.textContent||''),null,{timeout:5000});
+   ok(await op.evaluate(()=>/12 of 12 core files cached/.test(document.getElementById('off-st').textContent)&&/Add to Home Screen/.test(document.getElementById('off-st').textContent)),'Settings Offline readiness reports 12 of 12 core files cached and iPhone install hint');
 
    /* Immediately go offline WITHOUT any second online reload */
    await oc.setOffline(true);
