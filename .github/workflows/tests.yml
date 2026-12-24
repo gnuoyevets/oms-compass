@@ -31,3 +31,5 @@ jobs:
         run: node tests/acceptance-trust.cjs
       - name: Acceptance checks (review batch 17)
         run: node tests/acceptance-batch17.cjs
+      - name: Acceptance checks (Show me pictures)
+        run: node tests/acceptance-diagrams.cjs

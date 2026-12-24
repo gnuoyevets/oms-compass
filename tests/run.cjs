@@ -2312,8 +2312,8 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
    ok(await op.evaluate(()=>!document.getElementById('offl').hidden),'Clean install (no reload): #offl lights up via clients.claim()');
    await op.click('[data-ack]');await op.waitForSelector('#in-q');
    await op.click('#settings summary');
-   await op.waitForFunction(()=>/10 of 10 core files cached/.test(document.getElementById('off-st')?.textContent||''),null,{timeout:5000});
-   ok(await op.evaluate(()=>/10 of 10 core files cached/.test(document.getElementById('off-st').textContent)&&/Add to Home Screen/.test(document.getElementById('off-st').textContent)),'Settings Offline readiness reports 10 of 10 core files cached and iPhone install hint');
+   await op.waitForFunction(()=>/11 of 11 core files cached/.test(document.getElementById('off-st')?.textContent||''),null,{timeout:5000});
+   ok(await op.evaluate(()=>/11 of 11 core files cached/.test(document.getElementById('off-st').textContent)&&/Add to Home Screen/.test(document.getElementById('off-st').textContent)),'Settings Offline readiness reports 11 of 11 core files cached and iPhone install hint');
 
    /* Immediately go offline WITHOUT any second online reload */
    await oc.setOffline(true);
@@ -2393,6 +2393,20 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   const g58=await (await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1})).newPage();await g58.route(/^https?:\/\//,localOnly);await g58.goto(FILE);await g58.goto(FILE+'#calc');
   ok(await g58.locator('[data-ack]').count()===1&&await g58.locator('#vbody').count()===0,'A tab link never skips the first-use screen');await g58.context().close();
   await x58.close()}
+
+ console.log('59. v3.67.0: Back closes a picture opened from the root SOS screen');
+ {const x59=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1}),p59=await x59.newPage();
+  await p59.route(/^https?:\/\//,localOnly);await p59.goto(FILE);await p59.click('[data-ack-sos]');
+  await p59.click('#em-lspasm summary');await p59.click('#em-lspasm [data-dg="larson"]');
+  ok(await p59.locator('#dgv').count()===1,'SOS-only view: the picture opens');
+  await p59.evaluate(()=>history.back());await p59.waitForTimeout(400);
+  ok(p59.url().startsWith('file:')&&await p59.evaluate(()=>!document.getElementById('dgv')&&S.view==='emergency'&&document.getElementById('em-lspasm').open),'SOS-only view: Back closes only the picture and stays on the open card');
+  await p59.evaluate(()=>{setTimeout(()=>history.back(),50)});await p59.waitForURL('about:blank',{timeout:5000}).catch(()=>{});
+  ok(p59.url()==='about:blank','SOS-only view: the next Back leaves the app as before');
+  await p59.goto(FILE);await p59.click('#em-lspasm summary');await p59.click('#em-lspasm [data-dg="larson"]');await p59.click('[data-dg-close]');
+  await p59.evaluate(()=>{setTimeout(()=>history.back(),50)});await p59.waitForURL('about:blank',{timeout:5000}).catch(()=>{});
+  ok(p59.url()==='about:blank','SOS-only view: after the Close button, one Back leaves the app');
+  await x59.close()}
 
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
