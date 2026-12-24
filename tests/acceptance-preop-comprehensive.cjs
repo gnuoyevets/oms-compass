@@ -268,7 +268,15 @@ test('5. Upgraded on-device PREOP_SCAN detects all new organ-system conditions/m
    ['BG 340 mg/dL',has('BG 340 mg/dL','step:preop:a',true)],
    ['glucose 140 mg/dL',!has('glucose 140 mg/dL','step:preop:a')],
    ['BMI 44 + IV sedation',has('BMI 44, Plan: IV sedation','step:preop:sedFit',true)],
-   ['Age 9, 30 kg, IV sedation',has('9yo, 30 kg, Plan: IV sedation','step:preop:sedFit',true)]
+   ['Age 9, 30 kg, IV sedation',has('9yo, 30 kg, Plan: IV sedation','step:preop:sedFit',true)],
+   ['mild aortic stenosis',has('mild aortic stenosis','f:cardiac')&&has('mild aortic stenosis','step:preop:org',true)&&!has('mild aortic stenosis','step:preop:a')],
+   ['moderate pulmonary hypertension',has('moderate pulmonary hypertension','f:cardiac')&&has('moderate pulmonary hypertension','step:preop:org',true)&&!has('moderate pulmonary hypertension','step:preop:a')],
+   ['severe pulmonary hypertension',has('severe pulmonary hypertension','f:cardiac')&&has('severe pulmonary hypertension','step:preop:a',true)],
+   ['methimazole 10 mg daily',has('methimazole 10 mg daily','f:thyroid')&&has('methimazole 10 mg daily','step:preop:org',true)&&!has('methimazole 10 mg daily','step:preop:a')],
+   ['Graves disease',has('Graves disease','f:thyroid')&&has('Graves disease','step:preop:org',true)&&!has('Graves disease','step:preop:a')],
+   ['uncontrolled hyperthyroidism',has('uncontrolled hyperthyroidism','f:thyroid')&&has('uncontrolled hyperthyroidism','step:preop:a',true)],
+   ['thyrotoxicosis',has('thyrotoxicosis','f:thyroid')&&has('thyrotoxicosis','step:preop:a',true)],
+   ['pheochromocytoma',has('pheochromocytoma','f:thyroid')&&has('pheochromocytoma','step:preop:a',true)]
   ];
   for(const [label,cond] of bChecks)if(!cond)errs.push(`boundary failed: ${label}`);
 
@@ -298,7 +306,8 @@ test('6. General case (80 seeded random multi-system synthetic EHR histories): d
    ['Ozempic 1 mg weekly','glp1','d2','med'],
    ['Jardiance 10 mg daily','sglt2','d2','med'],
    ['prednisone 10 mg daily','steroid','org','med'],
-   ['methimazole 10 mg daily','thyroid','a','med'],
+   ['methimazole 10 mg daily','thyroid','org','med'],
+   ['uncontrolled hyperthyroidism','thyroid','a','pmh'],
    ['pyridostigmine 60 mg TID','mg','org','med'],
    ['Keppra 500 mg BID','seizure','org','med'],
    ['Berinert IV','hae','org','med'],

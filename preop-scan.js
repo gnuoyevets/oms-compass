@@ -124,8 +124,8 @@ const STEP_A_RE=[
  [/\bactive\s+bleeding(?:\s+disorder)?\b/i,'active bleeding'],
  [/\b(?:decompensated|ascites|jaundice|encephalopathy|varices|liver\s+failure|hepatic\s+failure)\b/i,'decompensated liver disease'],
  [/\bintoxicat(?:ed|ion)\b/i,'acute intoxication'],
- [/\b(?:aortic\s+stenosis|mitral\s+stenosis|pulmonary\s+hypertension|phtn|pah|hcm|hypertrophic\s+cardiomyopathy|acute\s+vte|\bdvt\b|pulmonary\s+embolism|av\s+block|heart\s+block|hypertensive\s+(?:crisis|urgency))\b/i,'high-risk/unstable cardiac condition'],
- [/\b(?:hyperthyroid|hyperthyroidism|thyrotoxicosis|graves|thyroid\s+storm|methimazole|tapazole|propylthiouracil|myxedema|pheochromocytoma|pheo)\b/i,'unoptimized thyroid / pheochromocytoma'],
+ [/\b(?:(?:severe|critical|symptomatic)\s+(?:aortic\s+stenosis|mitral\s+stenosis|pulmonary\s+hypertension|phtn|pah)|hcm|hypertrophic\s+cardiomyopathy|acute\s+vte|\bdvt\b|pulmonary\s+embolism|av\s+block|heart\s+block|hypertensive\s+(?:crisis|urgency))\b/i,'high-risk/unstable cardiac condition'],
+ [/\b(?:(?:uncontrolled|overt|decompensated)\s+(?:hyperthyroid(?:ism)?|hypothyroid(?:ism)?|graves(?:\s+disease)?|thyroid(?:\s+disease)?)|thyrotoxic(?:osis)?|thyroid\s+storm|myxedema|pheochromocytoma|pheo)\b/i,'unoptimized thyroid / pheochromocytoma'],
  [/\b(?:pneumonia|wheez(?:e|ing)|upper\s+respiratory|\buri\b|asthma\s+flare|copd\s+flare)\b/i,'active respiratory illness / flare'],
  [/\b(?:severe\s+anemia|neutropen(?:ia|ic)|pancytopenia|aplastic\s+anemia|myelodysplastic|\bmds\b|leukemia|bone\s+marrow\s+failure)\b/i,'severe anemia / neutropenia / marrow failure'],
  [/\b(?:vaso[- ]?occlusive|sickle\s+cell\s+crisis|acute\s+chest\s+syndrome)\b/i,'sickle cell crisis']
@@ -378,19 +378,40 @@ function parse(raw){
  }
 
  const matchedWords=new Set();
- const isRealHit=(clLow,h)=>{
-  const nCl=' '+norm(clLow)+' ',nClSp=nCl.replace(/\//g,' '),ns=norm(h);
-  if(!ns)return false;
-  if(nCl.includes(' '+ns+' ')||nClSp.includes(' '+ns.replace(/\//g,' ')+' '))return true;
-  /* Allow close typo match only for non-boilerplate words >=6 chars (never prefix-match 'cell' to 'cellcept'). */
-  if(!ns.includes(' ')&&ns.length>=6){
-   const max=ns.length>=7?2:1;
-   return norm(clLow).replace(/\//g,' ').split(' ').some(w=>w.length>=5&&!BOILERPLATE_WORDS.has(w)&&lev(w,ns,max)<=max);
+ /* Match FIND synonyms directly against the clause (exact whole-word/phrase first; closest typo fallback only
+    when a finding has no exact hit) so earlier prefix hits (e.g., 'severe' -> 'severe valve') never shadow
+    real matches (e.g., 'pulmonary hypertension') and fuzzy matching never pairs 'hyperthyroidism' with 'hypothyroidism'. */
+ const scanFindHits=clLow=>{
+  const nCl=' '+norm(clLow)+' ',nClSp=nCl.replace(/\//g,' ');
+  const words=nClSp.trim()?nClSp.trim().split(' ').filter(w=>w.length>=5&&!BOILERPLATE_WORDS.has(w)):[];
+  const out=[];
+  for(const f of FIND){
+   const exact=[];
+   for(const s of f.syn){
+    const ns=norm(s);if(!ns)continue;
+    if(nCl.includes(' '+ns+' ')||nClSp.includes(' '+ns.replace(/\//g,' ')+' '))exact.push(s);
+   }
+   if(exact.length){
+    exact.filter(h=>!exact.some(o=>o.length>h.length&&(' '+norm(o)+' ').includes(' '+norm(h)+' '))).forEach(hit=>out.push({f,hit}));
+    continue;
+   }
+   if(!words.length)continue;
+   let best=null,bestD=99;
+   for(const s of f.syn){
+    const ns=norm(s);if(!ns||ns.includes(' ')||ns.length<6)continue;
+    const max=ns.length>=7?2:1;
+    for(const w of words){
+     if(Math.abs(w.length-ns.length)>max)continue;
+     const d=lev(w,ns,max);
+     if(d<=max&&d<bestD){bestD=d;best=s;}
+    }
+   }
+   if(best)out.push({f,hit:best});
   }
-  return false;
+  return out;
  };
  for(const cl of clauses){
-  const cHits=findHits(cl.low).filter(({f,hit})=>isRealHit(cl.low,hit)&&!(Object.entries(LAB_FID).some(([k,ids])=>labK.has(k)&&ids.includes(f.id)&&/inr|platelet|plt|a1c|gfr/i.test(hit))));
+  const cHits=scanFindHits(cl.low).filter(({f,hit})=>!(Object.entries(LAB_FID).some(([k,ids])=>labK.has(k)&&ids.includes(f.id)&&/inr|platelet|plt|a1c|gfr/i.test(hit))));
   const extraHits=[];
   for(const [fid,re] of EXTRA_SYN){
    re.lastIndex=0;let em;
@@ -628,11 +649,11 @@ function parse(raw){
    if(['sglt2','glp1'].includes(fid))addStep('d2',true,hitsShown);
    if(fid==='ie'&&STEP_B_RE.some(([re])=>re.test(joined)))addStep('b',true,hitsShown);
    if(fid==='cardiac'){
-    if(/\b(aortic stenosis|mitral stenosis|pulmonary hypertension|phtn|pah|hcm|hypertrophic cardiomyopathy|decompensated|unstable|recent mi|myocardial infarction|heart attack|recent stroke|cva|acute vte|dvt|pulmonary embolism|av block|heart block|hypertensive crisis|hypertensive urgency|hr \d+)\b/i.test(joined))addStep('a',true,hitsShown);
+    if(/\b(hcm|hypertrophic cardiomyopathy|decompensated|unstable|recent mi|myocardial infarction|heart attack|recent stroke|cva|acute vte|dvt|pulmonary embolism|av block|heart block|hypertensive crisis|hypertensive urgency|hr \d+)\b/i.test(joined))addStep('a',true,hitsShown);
     addStep('org',true,hitsShown);
    }
    if(fid==='thyroid'){
-    if(/\b(hyperthyroid|hyperthyroidism|thyrotoxicosis|graves|thyroid storm|methimazole|tapazole|propylthiouracil|myxedema|pheochromocytoma|pheo)\b/i.test(joined))addStep('a',true,hitsShown);
+    if(/\b(thyrotoxic|thyrotoxicosis|thyroid storm|myxedema|pheochromocytoma|pheo)\b/i.test(joined))addStep('a',true,hitsShown);
     addStep('org',true,hitsShown);
    }
    if(fid==='liver'){
