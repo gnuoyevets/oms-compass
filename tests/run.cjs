@@ -2408,6 +2408,31 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(p59.url()==='about:blank','SOS-only view: after the Close button, one Back leaves the app');
   await x59.close()}
 
+ console.log('60. v3.68.0: Pre-op scan precision (Codex review fixes)');
+ {const x60=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1}),p60=await x60.newPage();
+  await p60.route(/^https?:\/\//,localOnly);await p60.goto(FILE);await p60.click('[data-ack]');await p60.waitForSelector('#in-q');
+  const r=await p60.evaluate(()=>{
+   const has=(t,k,v)=>PREOP_SCAN.parse(t).items.some(i=>i.key===k&&(v===undefined||i.val===v));
+   return{
+    htNoB:!has('PMH: heart transplant','step:preop:b'),
+    htTx:has('PMH: heart transplant','f:tx'),
+    htValveB:has('PMH: heart transplant with valve regurgitation','step:preop:b',true),
+    brNoD:!has('PMH: prior breast radiation, prostate radiotherapy','step:preop:d'),
+    hnD:has('PMH: prior head and neck radiation 2021','step:preop:d',true),
+    ornD:has('PMH: osteoradionecrosis','step:preop:d',true),
+    noGa:!has('no general anesthesia planned','step:preop:e'),
+    gaNot:!has('general anesthesia not planned','step:preop:e'),
+    priorSed:!has('prior sedation','step:preop:e'),
+    hxSed:!has('history of IV sedation','step:preop:e'),
+    planSed:has('Plan: 4 surgical extractions under IV sedation','step:preop:e',true),
+    planLa:has('Plan: local only','step:preop:e',false)
+   };
+  });
+  ok(r.htNoB&&r.htTx&&r.htValveB,'Heart transplant flags IE step b only when valve disease is mentioned '+JSON.stringify(r));
+  ok(r.brNoD&&r.hnD&&r.ornD,'Radiation flags step d only for head-and-neck/jaw exposure or ORN '+JSON.stringify(r));
+  ok(r.noGa&&r.gaNot&&r.priorSed&&r.hxSed&&r.planSed&&r.planLa,'Anesthesia step e ignores negated/historical mentions and flags planned cases '+JSON.stringify(r));
+  await x60.close()}
+
  await browser.close();if(persistSrv)await new Promise(r=>persistSrv.close(r));
  
  console.log(`\n${pass} passed, ${fail} failed`);if(fail){console.log(fails.join('\n'));process.exit(1)}

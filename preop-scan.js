@@ -94,7 +94,7 @@ function extractAllergies(text,out){
 
 /* Additional EHR synonyms mapped strictly onto existing FIND entries. */
 const EXTRA_SYN=[
- ['ie',/\b(lvad|ventricular\s+assist\s+device|tavr|tavi|mitraclip|prosthetic\s+valve|mechanical\s+valve|bioprosthetic\s+valve|valve\s+replacement|valve\s+repair|heart\s+transplant|cyanotic\s+chd)\b/gi],
+ ['ie',/\b(lvad|ventricular\s+assist\s+device|tavr|tavi|mitraclip|prosthetic\s+valve|mechanical\s+valve|bioprosthetic\s+valve|valve\s+replacement|valve\s+repair|heart\s+transplant[^,;\n]{0,40}(?:valve|valvular|valvulopathy|regurgitation|insufficiency)|(?:valve|valvular|valvulopathy|regurgitation|insufficiency)[^,;\n]{0,40}heart\s+transplant|cyanotic\s+chd)\b/gi],
  ['dmrx',/\b(humulin\s*70\/30|novolin\s*70\/30|novolog\s*70\/30|humalog\s*75\/25|u-?500)\b/gi],
  ['renal',/\b(ckd\s*stage\s*[1-5]|av\s+fistula|dialysis\s+fistula)\b/gi]
 ];
@@ -129,12 +129,14 @@ const STEP_B_RE=[
  [/\bvalve\s+(?:replacement|repair)\b/i,'valve replacement/repair'],
  [/\bmitraclip\b/i,'MitraClip'],
  [/\b(?:prior\s+)?(?:infective\s+)?endocarditis\b/i,'prior endocarditis'],
- [/\bheart\s+transplant\b/i,'heart transplant'],
+ [/\bheart\s+transplant\b[^,;\n]{0,40}\b(?:valve|valvular|valvulopathy|regurgitation|insufficiency)\b|\b(?:valve|valvular|valvulopathy|regurgitation|insufficiency)\b[^,;\n]{0,40}\bheart\s+transplant\b/i,'heart transplant with valve disease'],
  [/\bcyanotic\s+(?:chd|congenital\s+heart)\b/i,'cyanotic CHD'],
  [/\b(?:lvad|ventricular\s+assist\s+device)\b/i,'ventricular assist device']
 ];
 const STEP_C_EXTRA=/\b(enoxaparin|lovenox|heparin|fondaparinux|dalteparin|argatroban|bivalirudin)\b/gi;
-const STEP_D_RAD=/\b(radiation|radiotherapy|xrt|imrt|irradiated|osteoradionecrosis|orn)\b/i;
+const HN_SITE=/\b(?:head\s*(?:and|&)?\s*neck|h\s*&\s*n|jaw|mandib(?:le|ular)|maxill(?:a|ary)|oral|oropharyn(?:x|geal)|nasopharyn(?:x|geal)|laryn(?:x|geal)|throat|tonsil|tongue|parotid|salivary|palate|sinus|facial|neck|cervical\s+node)\b/i;
+const STEP_D_ORN=/\b(?:osteoradionecrosis|orn)\b/i;
+const STEP_D_RAD=/\b(?:radiation|radiotherapy|xrt|imrt|irradiated)\b/i;
 const STEP_G_RE=[
  [/\b(?:mallampati|mp)\s*(?:class\s*)?(?:iii|iv|3|4)\b/i,'Mallampati III–IV'],
  [/\bdifficult\s+(?:airway|intubation)\b/i,'difficult airway'],
@@ -176,11 +178,12 @@ function clausePast(cl,idx){
  const pre=cl.slice(0,Math.max(0,idx)).split(/[,;\n]|\bbut\b/).pop()||'';
  return PAST_RE.test(pre)||/\b(?:prior|former|previously|stopped|discontinued|held|d\/c|dc'd)\b/i.test(cl);
 }
+const HIST_CTX=/\b(?:history\s+of|hx\s+of|s\/p|status\s+post|past|declined?|refused?|avoid)\b/i;
 function ctxUncertain(t,ev){
  const i=t.indexOf(ev);if(i<0)return true;
  const pre=t.slice(0,i).split(/[,;\n]|\bbut\b/).pop()||'';
  const post=t.slice(i+ev.length).split(/[,;\n]|\bbut\b/)[0]||'';
- return NEG_RE.test(pre)||PAST_RE.test(pre)||/^\s*(?:is|was|are)?\s*(?:not|denied|cancelled|canceled|previously)\b/i.test(post);
+ return NEG_RE.test(pre)||PAST_RE.test(pre)||HIST_CTX.test(pre)||/^\s*(?:is|was|are)?\s*(?:not|denied|cancelled|canceled|previously|declined|refused|avoided)\b/i.test(post);
 }
 
 function parse(raw){
@@ -408,9 +411,10 @@ function parse(raw){
     addStep('c',true,pm[0]);
    }
   }
-  /* Step d: head & neck radiation (past or active, non-negated) */
+  /* Step d: head & neck / jaw radiation only (past or active, non-negated) */
+  const om=cl.low.match(STEP_D_ORN);
   const rm=cl.low.match(STEP_D_RAD);
-  if(rm&&!clauseNegated(cl.low,rm.index))addStep('d',true,'jaw/H&N radiation');
+  if((om&&!clauseNegated(cl.low,om.index))||(rm&&HN_SITE.test(cl.low)&&!clauseNegated(cl.low,rm.index)))addStep('d',true,'jaw/H&N radiation');
   /* Step g: difficult airway signs (non-negated) */
   for(const [re,lbl] of STEP_G_RE){
    const gm=cl.low.match(re);
@@ -517,7 +521,6 @@ function parse(raw){
    if(fid==='ie'&&STEP_B_RE.some(([re])=>re.test(active.join(' '))))addStep('b',true,hitsShown);
   }else if(isPast&&PAST_OK.has(fid)){
    if(fid==='antires')addStep('d',true,`prior ${hitsShown}`);
-   if(fid==='rad')addStep('d',true,'prior radiation');
   }
  }
 
@@ -530,10 +533,10 @@ function parse(raw){
   }
  }
 
- /* Step e: explicit anesthesia intent. */
- if(an.length===1){
+ /* Step e: explicit anesthesia intent (ignore negated or historical mentions). */
+ if(an.length===1&&!ctxUncertain(tAll,an[0][1])){
   if(an[0][0]==='sed'||an[0][0]==='ga')addStep('e',true,an[0][1]);
-  else if(an[0][0]==='la'&&!ctxUncertain(tAll,an[0][1]))addStep('e',false,an[0][1]);
+  else if(an[0][0]==='la')addStep('e',false,an[0][1]);
  }
 
  /* STOP-Bang factor extraction (positive clues only; never sets sbTouched on Apply). */
