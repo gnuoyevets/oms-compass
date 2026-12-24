@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.68.0 — Dec 23, 2026 (PENDING final review and merge by Steven) — On-device Pre-op med-list & history scan
+## v3.68.0 — Dec 23, 2026 (merge approved by Steven Dec 23, 2026) — On-device Pre-op med-list & history scan
 
 Adds an optional **Scan med list** button in **Pre-op clearance** and **Assessment** (hidden in Staff and SOS-only views) that opens a full-screen dialog using iPhone/iPad **AutoFill › Scan Text** (Apple's on-device camera OCR) or pasted EHR text. Pure deterministic rules in the new `preop-scan.js` run in memory only: zero AI calls, zero network, zero storage writes, and zero raw text saved or copied into notes.
 
