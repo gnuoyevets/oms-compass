@@ -618,6 +618,39 @@ html:has(#dgv){overflow:hidden}
 .dg-figs figcaption{margin-top:6px;white-space:pre-line;font-size:14px;line-height:1.4;overflow-wrap:break-word}
 .dg-words{max-width:34rem;margin:18px auto 0;font-size:15.5px;line-height:1.5}.dg-words p{margin:0 0 10px}.dg-words h3{margin-top:18px}
 @media (min-width:640px){.dg-figs.grid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:46rem}}
+/* On-device Pre-op med-list & history scanner */
+html:has(#scansheet){overflow:hidden}
+#scansheet{position:fixed;inset:0;z-index:96;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--bg);color:var(--ink)}
+.scan-hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))}
+.scan-hd h2{flex:1;min-width:0;margin:0;font:800 18px/1.25 var(--display)}
+.scan-x{flex:none;min-width:64px;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--surface);color:var(--ink);font:800 15px var(--display);padding:0 12px}
+.scan-body{max-width:38rem;margin:0 auto;padding:12px max(14px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));display:grid;gap:10px;min-width:0}
+.scan-body>*{min-width:0;overflow-wrap:anywhere}
+.scan-help{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.scan-ta-row{display:grid;gap:8px}
+#scan-in{width:100%;max-width:100%;min-height:112px;font:16px/1.4 var(--sans);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.scan-tools{display:flex;flex-wrap:wrap;gap:8px}
+.scan-btn{min-height:44px;min-width:44px;border-radius:10px;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);font:700 14px/1.2 var(--sans);padding:6px 12px}
+.scan-phi{background:var(--red-bg);border:2px solid var(--red-ink);color:var(--red-ink);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;display:grid;gap:8px}
+.scan-phi p{margin:0;color:var(--red-ink)}
+.scan-phi .scan-btn{border:2px solid var(--red-ink);background:var(--surface);color:var(--red-ink);justify-self:start}
+.scan-alg{background:var(--warn-bg);border:1.5px solid var(--warn-line);color:var(--warn-ink);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.scan-alg b,.scan-alg p{margin:0;color:var(--warn-ink)}
+.scan-unrec{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.scan-unrec p{margin:0;color:var(--ink)}
+.scan-res{display:grid;gap:8px;min-width:0}
+.scan-res h3{margin:4px 0 0;font:800 14px/1.3 var(--display);color:var(--ink)}
+.scan-it{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:44px;min-width:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;overflow-wrap:anywhere}
+.scan-it.on{border:2px solid var(--accent);background:var(--chip);color:var(--chip-ink)}
+.scan-it .cbx{flex:none;font-size:19px;line-height:1.1;color:inherit}
+.scan-it .stxt{min-width:0;flex:1;color:inherit}
+.scan-it .stxt b{display:block;font-weight:700;color:inherit}
+.scan-it .stxt span{display:block;font-size:12.5px;line-height:1.35;margin-top:2px;color:inherit}
+.scan-note{margin:0;font-size:13px;line-height:1.4;color:var(--ink)}
+.scan-acts{display:grid;grid-template-columns:1fr;gap:8px;padding-top:4px}
+.scan-apply{min-height:48px;min-width:44px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:800 15px/1.2 var(--display);padding:8px 12px}
+.scan-apply:disabled{background:var(--soft);color:var(--ink);border:2px dashed var(--line);opacity:1}
+.scan-alt{min-height:44px;min-width:44px;border-radius:10px;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);font:700 14px/1.2 var(--sans);padding:8px 12px}
 </style>
 </head><body>
 
@@ -626,6 +659,7 @@ html:has(#dgv){overflow:hidden}
 <script src="handouts/v2.js"></script>
 <script src="handouts/data.js"></script>
 <script src="diagrams.js"></script>
+<script src="preop-scan.js"></script>
 <script>
 /* Update safety: handouts/data.js arrives as its own file. If an update was interrupted (signal lost after the new page but before data.js),
    keep SOS, Decide and Calc working with empty patient handouts and say so, instead of breaking search and the Patient tab. */
@@ -1799,11 +1833,11 @@ function walk(m){
  while(id&&guard++<40){const n=m.nodes[id];if(!n)break;
   if(n.note){steps.push({id,n,note:true});id=n.next;continue}
   if(n.out)return{steps,out:reconciledTreeOutcome(m,n),r};
-  const auto=n.auto?n.auto(r):undefined,man=a[id],val=man!==undefined?man:auto,sug=t[id];
+  const auto=n.auto?n.auto(r):undefined,man=a[id],val=man!==undefined?man:auto,sugT=t[id],sObj=scanFor(m.id)[id],sug=sugT!==undefined?sugT:(sObj?sObj.v:undefined),sugSrc=sugT!==undefined?'tri':(sObj?'scan':undefined),sugWhy=sugSrc==='scan'?sObj.why:'';
   if(man!==undefined&&man!=='u'&&auto!==undefined&&man!==auto){const ov=(S.autoOverrides||{})[m.id+':'+id];if(!ov||ov.reason.length<3||ov.fact!==JSON.stringify(r))return{steps,r,conflict:{id,n,man,auto}}}
-  /* Triage answers are suggestions only: the walk stops on them until the clinician taps. */
-  if(val===undefined&&sug!==undefined)return{steps,cur:{id,n,sug},r};
-  steps.push({id,n,val,auto:man===undefined&&auto!==undefined,tri:man!==undefined&&sug!==undefined,triFlip:man!==undefined&&sug!==undefined&&man!==sug});
+  /* Triage and scan answers are suggestions only: the walk stops on them until the clinician taps. */
+  if(val===undefined&&sug!==undefined)return{steps,cur:{id,n,sug,sugSrc,sugWhy},r};
+  steps.push({id,n,val,auto:man===undefined&&auto!==undefined,tri:man!==undefined&&sugT!==undefined,triFlip:man!==undefined&&sugT!==undefined&&man!==sugT,scan:man!==undefined&&sugSrc==='scan',scanFlip:man!==undefined&&sugSrc==='scan'&&man!==sug});
   if(val===undefined)return{steps,cur:{id,n},r};
   /* Unknown is never read as No: the path halts until the fact is verified. */
   if(val==='u')return{steps,unk:{id,n},r};
@@ -2043,6 +2077,71 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  if(t.closest('[data-dg-close]')){e.preventDefault();e.stopImmediatePropagation();dgClose()}},true);
 document.addEventListener('keydown',e=>{const el=dgEl();if(!el)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dgClose();return}
  if(e.key!=='Tab')return;const f=[...el.querySelectorAll('button,a[href]')],i=f.indexOf(document.activeElement);if(i<0||(e.shiftKey?i===0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}},true);
+/* ===== v3.68.0: On-device Pre-op med-list & history scanner (preop-scan.js) =====
+   Full-screen modal feeding iOS Scan Text / pasted EHR text into deterministic rules.
+   Raw text stays inside the textarea only and is wiped on Apply, Close or New patient. */
+function scanFor(id){return typeof PREOP_SCAN!=='undefined'&&S.scan&&S.scan.mods&&S.scan.mods[id]||{}}
+function scanStepCount(){return Object.keys(scanFor('preop')).length}
+function scanBannerHTML(id){const sc=scanFor(id),ks=Object.keys(sc);if(!ks.length)return'';
+ const w=walk(M(id)),pending=w.cur&&w.cur.sugSrc==='scan';
+ return`<div class="tribar"><div><b>📋 Med-list scan loaded</b><span>${ks.length} step${ks.length===1?'':'s'} suggested on-device. ${pending?'Confirm or change each step below.':'Suggestions on this path confirmed.'} Unseen items are left for you.</span></div><button class="vbtn" data-scanclear>Clear</button></div>`}
+const scanEl=()=>document.getElementById('scansheet');
+function scanResHTML(parsed,picks,origin){
+ const p=parsed||{items:[],allergies:[],unrec:[],phi:[],hints:[],info:[],modules:[]};
+ const isOn=it=>Object.prototype.hasOwnProperty.call(picks,it.key)?!!picks[it.key]:!!it.def;
+ const phiHTML=`<div class="scan-phi" id="scan-phi" role="alert"${p.phi.length?'':' hidden'}><p><b>Possible patient identifier${p.phi.length>1?'s':''}:</b> ${esc(p.phi.join(', '))}. Strip before reviewing — raw text is never saved or copied into notes.</p><button type="button" class="scan-btn" data-scan-strip>Strip identifiers</button></div>`;
+ const algHTML=p.allergies.length?`<div class="scan-alg" id="scan-allergies" role="note"><p><b>Allergies noted (not active meds):</b> ${esc(p.allergies.join(' · '))}</p></div>`:'';
+ const notes=[...p.hints,...p.info].map(h=>`<p class="scan-note">${esc(h)}</p>`).join('');
+ const groups=[
+  ['Findings & labs',p.items.filter(i=>i.kind==='f'||i.kind==='lab')],
+  ['Patient context & weight',p.items.filter(i=>i.kind==='ctx'||i.kind==='wt'||i.kind==='sb')],
+  ['Pre-op screen suggestions',p.items.filter(i=>i.kind==='step')]
+ ].filter(([,arr])=>arr.length);
+ const itemsHTML=groups.map(([title,arr])=>`<h3>${esc(title)}</h3>`+arr.map(it=>{const on=isOn(it);
+  return`<button type="button" class="scan-it${on?' on':''}" data-scank="${esc(it.key)}" aria-pressed="${on}"><span class="cbx" aria-hidden="true">${on?'☑':'☐'}</span><span class="stxt"><b>${esc(it.label)}</b>${it.note?`<span>${esc(it.note)}</span>`:''}</span></button>`}).join('')).join('');
+ const unrecHTML=p.unrec.length?`<div class="scan-unrec" id="scan-unrec"><p><b>No Compass entry for:</b> ${esc(p.unrec.join(', '))}. That is not the same as no surgical implications — check a drug reference.</p></div>`:'';
+ const modHTML=p.modules.length?`<p class="scan-note"><b>Related modules to consider:</b> ${esc(p.modules.map(id=>M(id)?M(id).title:id).join(', '))}.</p>`:'';
+ const count=p.items.filter(isOn).length;
+ const priDest=origin==='asmt'?'asmt':'preop';
+ const priLabel=count?`Apply ${count} item${count===1?'':'s'} to ${priDest==='asmt'?'Assessment':'Pre-op'}`:'Tick at least one item';
+ const altBtn=count?`<button type="button" class="scan-alt" data-scan-apply-alt="${priDest==='asmt'?'preop':'asmt'}">Apply &amp; open ${priDest==='asmt'?'Pre-op clearance':'Assessment'}</button>`:'';
+ return phiHTML+algHTML+notes+itemsHTML+unrecHTML+modHTML+`<div class="scan-acts"><button type="button" class="scan-apply" data-scan-apply="${priDest}"${count?'':' disabled'}>${esc(priLabel)}</button>${altBtn}</div>`;
+}
+function scanOpen(from){if(typeof PREOP_SCAN==='undefined'||staff()||scanEl())return;
+ const origin=S.view==='asmt'?'asmt':'preop',el=document.createElement('div');
+ el.id='scansheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','scan-t');
+ el._from=from;el._origin=origin;el._picks={};el._parsed=PREOP_SCAN.parse('');
+ el.innerHTML=`<header class="scan-hd"><h2 id="scan-t">Scan med list / history</h2><button type="button" class="scan-x" data-scan-close>Close</button></header>
+ <div class="scan-body">
+  <p class="scan-help">On iPhone/iPad: tap the box, then tap <b>AutoFill › Scan Text</b> (camera icon) to read a screen, or paste text. Runs 100% on this phone — no AI, nothing is sent or saved. Missing or scrolled-off items are never assumed absent.</p>
+  <div class="scan-ta-row"><label class="lab" for="scan-in">Scanned or pasted text</label><textarea id="scan-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Active Medications:&#10;- Eliquis 5 mg PO BID&#10;PMH: TAVR, HTN&#10;Vitals: 72M, 82 kg, BP 138/84"></textarea></div>
+  <div class="scan-tools"><button type="button" class="scan-btn" data-scan-clear>Clear text</button></div>
+  <div class="scan-res" id="scan-results">${scanResHTML(el._parsed,el._picks,origin)}</div>
+ </div>`;
+ document.body.appendChild(el);navArm();el.querySelector('#scan-in').focus({preventScroll:true})}
+function scanClose(){const el=scanEl();if(!el)return false;const ta=el.querySelector('#scan-in');if(ta)ta.value='';el._parsed=null;el._picks=null;
+ const b=el._from&&el._from.isConnected?el._from:document.querySelector('[data-scan-open]');el.remove();if(b)try{b.focus({preventScroll:true})}catch(x){}return true}
+function scanRefreshRes(el,keepKey){const ta=el.querySelector('#scan-in'),res=el.querySelector('#scan-results');if(!ta||!res)return;
+ el._parsed=PREOP_SCAN.parse(ta.value);res.innerHTML=scanResHTML(el._parsed,el._picks,el._origin);
+ if(keepKey){const nb=res.querySelector(`[data-scank="${keepKey}"]`);if(nb)try{nb.focus({preventScroll:true})}catch(x){}}}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='scan-in'){const el=scanEl();if(el)scanRefreshRes(el)}},true);
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+ const op=t.closest('[data-scan-open]');if(op){e.preventDefault();e.stopImmediatePropagation();return scanOpen(op)}
+ if(t.closest('[data-scanclear]')){e.preventDefault();e.stopImmediatePropagation();delete S.scan;return open(S.mod||'preop')}
+ const el=scanEl();if(!el)return;
+ if(t.closest('[data-scan-close]')){e.preventDefault();e.stopImmediatePropagation();return scanClose()}
+ if(t.closest('[data-scan-clear]')){e.preventDefault();e.stopImmediatePropagation();const ta=el.querySelector('#scan-in');if(ta)ta.value='';el._picks={};scanRefreshRes(el);ta&&ta.focus();return}
+ if(t.closest('[data-scan-strip]')){e.preventDefault();e.stopImmediatePropagation();const ta=el.querySelector('#scan-in');if(ta)ta.value=PREOP_SCAN.stripPhi(ta.value);scanRefreshRes(el);return}
+ const kb=t.closest('[data-scank]');if(kb){e.preventDefault();e.stopImmediatePropagation();const k=kb.getAttribute('data-scank'),p=el._parsed,it=p&&p.items.find(x=>x.key===k);if(!it)return;
+  const cur=Object.prototype.hasOwnProperty.call(el._picks,k)?!!el._picks[k]:!!it.def,next=!cur;
+  if(next&&it.kind==='lab')p.items.filter(x=>x.kind==='lab'&&x.k===it.k).forEach(x=>{el._picks[x.key]=false});
+  if(next&&it.kind==='wt')p.items.filter(x=>x.kind==='wt').forEach(x=>{el._picks[x.key]=false});
+  el._picks[k]=next;scanRefreshRes(el,k);return}
+ const ap=t.closest('[data-scan-apply],[data-scan-apply-alt]');if(ap){e.preventDefault();e.stopImmediatePropagation();const dest=ap.getAttribute('data-scan-apply')||ap.getAttribute('data-scan-apply-alt')||el._origin,ok=PREOP_SCAN.apply(el._parsed,el._picks);if(!ok)return;
+  const ta=el.querySelector('#scan-in');if(ta)ta.value='';el._parsed=null;el._picks=null;el.remove();
+  if(dest==='asmt'){S.atab='find';asmtView()}else{open('preop')}}},true);
+document.addEventListener('keydown',e=>{const el=scanEl();if(!el)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();scanClose();return}
+ if(e.key!=='Tab')return;const f=[...el.querySelectorAll('button:not(:disabled),textarea,a[href]')].filter(x=>x.offsetParent!==null||x.getClientRects().length),i=f.indexOf(document.activeElement);if(i<0||(e.shiftKey?i===0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}},true);
 /* A card's steps, plus the vial-strength note when any step used the cart list. dg = card id: puts its picture buttons on the jaw-thrust step (SOS tab and drills only). */
 function emSteps(c,dg){const r=stepsVol(()=>c.steps()),pics=dg?dgBtns(dg):'',at=pics?Math.max(0,r.st.findIndex(x=>/jaw thrust/i.test(x))):-1;return`<ol>${r.st.map((x,i)=>`<li>${x}${i===at?pics:''}</li>`).join('')}</ol>${r.hit?`<p class="small vol-note">${VOL_NOTE} ${srcLink('vials')}</p>`:''}<div class="meta">${c.src.map(srcLink).join('')}</div>`}
 function emHTMLCore(){const kid=sosKid(),q=S.sosQ||'',hc=hcOn();
@@ -2496,8 +2595,9 @@ function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK(
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.67.0';
+const VER='3.68.0';
 const CHANGES=[
+{v:'3.68.0',d:'Dec 23, 2026',i:['New on-device “Scan med list” button in Pre-op clearance and Assessment (full-screen dialog using iPhone/iPad AutoFill › Scan Text or pasted text, kept in memory only, zero AI calls, zero network, zero storage).','Extracts medications, multi-drug combinations (DAPT, multiple CNS depressants, SSRI/lithium/methotrexate), labs (strict units; competing values never auto-selected), BP ≥180/110, STOP-Bang clues, allergies and unrecognized drugs as clinician-confirmed proposals.','Never suggests No for unseen Pre-op risk steps, hides the “No to all 6” shortcut once scan flags are loaded, pauses on every suggested step with its evidence, and scrubs common identifiers in one tap.']},
 {v:'3.67.0',d:'Dec 23, 2026',i:['New “Show me” buttons open a drawing full screen, offline: the Larson maneuver and jaw thrust with mask seal (Laryngospasm card), jaw thrust with mask seal (Oversedation / apnea card), the seven nerve-risk signs (Third molars), and where jaw lesions tend to sit plus normal finding or lesion (both jaw-lesion modules).','Each picture lists its sources. A running emergency or drill timer stays in view over it. Close, Escape or the phone’s back returns to the same card.','Laryngospasm: the Larson step now says where to press: behind both earlobes, as high as you can go, in toward the skull base.','Third molars: the nerve-risk note no longer says any one sign raises the risk five-fold. In pooled studies, diversion of the canal raised it from about 5% to 25% and darkening of the root from about 6% to 15%; interruption of the white line is less certain.','No doses, other SOS steps, pathways or patient handouts change.']},
 {v:'3.66.0',d:'Dec 22, 2026',i:['Review batch 17 (Dr. Young, Dec 22, 2026): nine recommendations that rested only on private notes now cite published sources, with corrected wording.','Possible vascular lesion: no biopsy, aspiration or extraction until it is imaged; contrast CT or CTA for lesions in bone. The jaw lesion and radiolucency warnings now say the same.','Brown tumor: check calcium, PTH and kidney function. A high PTH raises suspicion even if calcium is not high.','Mandible fractures: marginal mandibular nerve can run more than 2 cm below the border; displaced comminuted fractures go to ORIF; children’s condyles get early function without MMF; pregnancy is weighed with obstetrics, not an automatic reason for ORIF. Two unsupported numbers are removed.','Implant removal, periapical lesions, Stafne defects and nasopalatine cysts: clearer criteria and follow-up. No SOS cards, doses or patient handouts change.']},
 {v:'3.65.0',d:'Dec 22, 2026',i:['New About page (top of Home and every tab, in place of DRAFT; bottom of modules and finding cards): who writes Compass, how content is reviewed, what has not been done, how AI is used, conflicts of interest and a named contact.','Review status is now shown on every module and SOS card: 21 modules and 4 SOS cards show the date Dr. Young reviewed them item by item; the rest say no item-by-item review is recorded. Outdated draft wording is removed.','Colleague mode no longer links to private Drive or Readwise pages. Those sources stay listed, marked “not publicly available” or, for textbooks, “no public link”. The AAOMS dysplasia paper now links to the journal.','Patient links always name the practice they belong to. With no office phone set, Compass offers no patient link; a damaged practice code shows no phone number. Printed QR codes keep working.','SOS-only view: choose it on the first screen or in Settings to see only the emergency cards. One tap opens full Compass, which stays the default. No doses or clinical steps change.']},
@@ -3691,7 +3791,7 @@ function comparisonHTML(m){const patch=comparisonPatch(),hyp=comparisonModel();
 }
 function applyComparison(){const patch=comparisonPatch();if(!patch)return false;const before=planBeforeEdit();Object.assign(S.pf,patch);delete S.compare;delete S.compareEligible;prune();recordPlanEdit(before,'comparison applied');return true}
 
-function fieldLabel(k){if(k.startsWith('finding:'))return'Finding: '+(FX[k.slice(8)]?.t||'updated');if(k.startsWith('screen:'))return'Pre-op / pathway answer';if(CTXQ[k])return CTXQ[k].q;for(const f of FIND){const q=f.qs.find(q=>q.k===k||q.unitSel===k);if(q)return q.q+(q.unitSel===k?' unit':'')}return k==='comparison applied'?'Approach comparison applied':k==='mode'?'Practice mode':k==='case text'?'Read as a case':'Clinical context'}
+function fieldLabel(k){if(k.startsWith('finding:'))return'Finding: '+(FX[k.slice(8)]?.t||'updated');if(k.startsWith('screen:'))return'Pre-op / pathway answer';if(CTXQ[k])return CTXQ[k].q;for(const f of FIND){const q=f.qs.find(q=>q.k===k||q.unitSel===k);if(q)return q.q+(q.unitSel===k?' unit':'')}return k==='comparison applied'?'Approach comparison applied':k==='mode'?'Practice mode':k==='case text'?'Read as a case':k==='preop scan'?'Scanned med list / history':'Clinical context'}
 function planBeforeEdit(){const ids=[...new Set([...(S.asmt||[]),...(S.fid?[S.fid]:[])])];return{ids,m:modelFor(ids)}}
 function recordPlanEdit(before,k,cleared){if(!before)return;prune();const ids=[...new Set([...(S.asmt||[]),...(S.fid?[S.fid]:[])])],m=modelFor(ids),old=before.m;
  const changed=m.P.filter(x=>{const o=old.P.find(y=>y.f.id===x.f.id);return!o||JSON.stringify([o.p.d,o.p.act,o.p.steps])!==JSON.stringify([x.p.d,x.p.act,x.p.steps])}).map(x=>x.f.t.split(' (')[0]);
@@ -3792,7 +3892,7 @@ function asmtRestHTML(){const m=asmtModel(),ranked=m.A.length?rankQuestions(m.A)
 `
  :`${m.gd?`${m.miss.length?uncHTML([],m.miss,'asmt',[]):''}<button class="go" data-open="preop">Pre-op clearance ›</button>`:''}<p class="caveat">No findings yet. Search a medication, lab or prior treatment and tap “Add to assessment”.</p>`}
  ${m.A.length||S.wt||ageNum()!=null||gateModel().tone!=='none'?`<button class="gobtn" data-acopy>Copy de-identified note</button><p class="small" style="margin:4px 0 0">Four blocks: History · Findings &amp; risk · Anesthesia &amp; limits · Plan &amp; alerts.</p><textarea id="copybox" class="copybox" hidden aria-label="Assessment text"></textarea>`:''}
- <button class="go" data-home>＋ Look up another finding</button>
+ <button class="go" data-home>＋ Look up another finding</button>${typeof PREOP_SCAN!=='undefined'&&!staff()?' <button class="go" data-scan-open>📷 Scan med list / history ›</button>':''}
  <p class="caveat">Held in memory only — nothing is saved to the device, the URL or any server. New patient clears it.</p>`}
 /* EMR note: four fixed blocks, plain ASCII so it pastes cleanly into Dentrix, Epic and PCHC notes. No dates, no identifiers. */
 const ASCII={'—':'-','–':'-','·':'-','’':"'",'‘':"'",'“':'"','”':'"','≥':'>=','≤':'<=','×':'x','→':'->','⁹':'^9','³':'^3','±':'+/-','≈':'~','°':' deg','µ':'mc','…':'...','₂':'2','⁺':'+','½':'1/2','✓':'ok','•':'-'};
@@ -3844,10 +3944,10 @@ function newPatient(){
  S.changes=[];delete S.compare;delete S.compareEligible;document.body.classList.remove('kb');
  ['consult','autoOverrides'].forEach(k=>{delete S[k]});S.draftMode=false;
  ['pf','ans','inp','rcri','io','bx','cx'].forEach(k=>{S[k]={}});S.asmt=[];S.atab='find';
- ['tri','triErr','wt','wtIn','lkc','asa','today','q','refq','sosQ','fid','fhit','adultOK','fast','emOpen','hoOpen','mod','ioSig','ioReset','labPick','casePick','v2'].forEach(k=>{delete S[k]});
+ ['tri','triErr','scan','wt','wtIn','lkc','asa','today','q','refq','sosQ','fid','fhit','adultOK','fast','emOpen','hoOpen','mod','ioSig','ioReset','labPick','casePick','v2'].forEach(k=>{delete S[k]});
  home()}
 const hpFilled=o=>Object.values(o||{}).some(v=>v&&typeof v==='object'?Object.values(v).some(Boolean):v!==''&&v!=null&&v!==false);
-function hasPatient(){return!!((S.asmt&&S.asmt.length)||Object.keys(S.lkc||{}).length||Object.keys(S.pf||{}).length||Object.values(S.ans||{}).some(o=>o&&Object.keys(o).length)||Object.values(S.inp||{}).some(o=>o&&Object.keys(o).length)||S.tri||S.wt||Object.values(S.rcri||{}).some(Boolean)||Object.values(S.io||{}).some(Boolean)||hpFilled(S.cx)||hpFilled(S.bx)||!!(S.v2&&((S.v2.mods||[]).length||S.v2.proc!=='ext3'||S.v2.stage!=='r')))}
+function hasPatient(){return!!((S.asmt&&S.asmt.length)||Object.keys(S.lkc||{}).length||Object.keys(S.pf||{}).length||Object.values(S.ans||{}).some(o=>o&&Object.keys(o).length)||Object.values(S.inp||{}).some(o=>o&&Object.keys(o).length)||S.tri||S.scan||S.wt||Object.values(S.rcri||{}).some(Boolean)||Object.values(S.io||{}).some(Boolean)||hpFilled(S.cx)||hpFilled(S.bx)||!!(S.v2&&((S.v2.mods||[]).length||S.v2.proc!=='ext3'||S.v2.stage!=='r')))}
 let npArm=0;
 /* v3.29 docked intraop bar: once any checklist item is set, a slim bar stays on every screen until reset. Memory only. */
 function ioActive(){return Object.keys(S.io||{}).length>0}
@@ -4065,7 +4165,7 @@ function srcLink(k){const s=SRC[k];if(!s)return'';const n=esc(s.n.split(' · ')[
 function pathHTML(m,w){const st=w.steps.filter(s=>s.note||s.val!==undefined);if(!st.length)return'<p class="small">No answers yet.</p>';
  return'<div class="path">'+st.map(s=>{
   if(s.note)return`<div class="notechip">＋ ${esc(s.n.t)}</div>`;
-  return`<div class="step"><div class="qt">${esc(s.n.q)}${s.auto?'<small>auto</small>':''}${s.tri?`<small class="trs">${s.triFlip?'changed from triage':'triage ✓'}</small>`:''}</div><div class="seg"><button class="${s.val===true?'on':''}" data-a="${s.id}" data-v="1">Yes</button><button class="${s.val===false?'on':''}" data-a="${s.id}" data-v="0">No</button><button class="${s.val==='u'?'on':''}" data-a="${s.id}" data-v="u" aria-label="Unknown">?</button></div></div>`}).join('')+'</div>'}
+  return`<div class="step"><div class="qt">${esc(s.n.q)}${s.auto?'<small>auto</small>':''}${s.tri?`<small class="trs">${s.triFlip?'changed from triage':'triage ✓'}</small>`:s.scan?`<small class="trs">${s.scanFlip?'changed from scan':'scan ✓'}</small>`:''}</div><div class="seg"><button class="${s.val===true?'on':''}" data-a="${s.id}" data-v="1">Yes</button><button class="${s.val===false?'on':''}" data-a="${s.id}" data-v="0">No</button><button class="${s.val==='u'?'on':''}" data-a="${s.id}" data-v="u" aria-label="Unknown">?</button></div></div>`}).join('')+'</div>'}
 function flowHTMLCore(m){
  if(m.id==='sed'&&!adultSedationEligible())return adultSedationGate();
  const w=walk(m),r=w.r;
@@ -4073,8 +4173,8 @@ function flowHTMLCore(m){
  if(w.conflict){const c=w.conflict;return `<div class="plan action" role="alert"><div class="pbody"><b>Entered data and manual answer disagree</b><p>${esc(c.n.q)}: data says ${c.auto?'Yes':'No'}; manual answer says ${c.man?'Yes':'No'}.</p><button class="go" data-auto-use="${c.id}">Use entered data</button><label>Reason for a clinical override<input id="auto-reason" maxlength="240" autocomplete="off"></label><button class="go" data-auto-override="${c.id}">Keep my answer with reason</button></div></div>`}
  const isAu=k=>SRC_AU.includes(k),col=colleague(),split=it=>{const v=col?it.filter(x=>!x[1]):it,h=col?it.filter(x=>x[1]):[];return(v.length?`<ol>${v.map(x=>x[0]).join('')}</ol>`:'')+(h.length?auWrap(`<ol>${h.map(x=>x[0]).join('')}</ol>`):'')};
  const notes=w.steps.filter(s=>s.note),answered=w.steps.some(s=>!s.note&&s.val!==undefined);
- if(w.cur){const n=w.cur.n,ah=n.ah?n.ah(r):'',sug=w.cur.sug,hasS=sug!==undefined,nh=n.h?n.h.length:0;
-  return`<div class="cur${hasS?' tricur':''}" role="group" aria-labelledby="fxq"><div class="fx-qwrap"><div class="lab">${answered?'Next question':'First question'}</div><h3 class="q${n.q.length>64?' long':''}" id="fxq">${esc(n.q)}</h3>${hasS?`<div class="trihint">📷 Photo triage suggests <b>${sug?'Yes':'No'}</b> <span class="unv">verify</span> — confirm or change.</div>`:''}${ah?`<div class="autohint">${esc(ah)}</div>`:''}${nh?`<div class="h fx-inline-criteria"><ul>${n.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>`+
+ if(w.cur){const n=w.cur.n,ah=n.ah?n.ah(r):'',sug=w.cur.sug,hasS=sug!==undefined,nh=n.h?n.h.length:0,sHint=w.cur.sugSrc==='scan'?`📋 Scan suggests <b>${sug?'Yes':'No'}</b>${w.cur.sugWhy?` (${esc(w.cur.sugWhy)})`:''} — confirm or change.`:`📷 Photo triage suggests <b>${sug?'Yes':'No'}</b> <span class="unv">verify</span> — confirm or change.`;
+  return`<div class="cur${hasS?' tricur':''}" role="group" aria-labelledby="fxq"><div class="fx-qwrap"><div class="lab">${answered?'Next question':'First question'}</div><h3 class="q${n.q.length>64?' long':''}" id="fxq">${esc(n.q)}</h3>${hasS?`<div class="trihint">${sHint}</div>`:''}${ah?`<div class="autohint">${esc(ah)}</div>`:''}${nh?`<div class="h fx-inline-criteria"><ul>${n.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>`+
   `<div class="fx-act"><button class="fx-a${hasS&&sug?' sug':''}" data-a="${w.cur.id}" data-v="1">Yes</button><button class="fx-b${hasS&&!sug?' sug':''}" data-a="${w.cur.id}" data-v="0">No</button><button class="fx-u unk" data-a="${w.cur.id}" data-v="u">Unknown — verify first</button></div></div>`}
  if(w.unk){const items=[[`<li>Unknown is not treated as No. Verify it, then step back and answer.</li>`,0],...notes.map(s=>[`<li><b>${esc(s.n.t)}:</b> ${escV(s.n.x)}</li>`,isAu(s.n.src)])];
   return`<div class="plan action" role="region" aria-label="Plan pending"><div class="pbody"><div class="lab">Plan pending · verify first</div><div class="pt">Can’t finalize: “${esc(w.unk.n.q)}” is unknown.</div>${split(items)}<textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-back>‹ Answer it</button><button class="p2" data-copy>Copy note</button></div></div>`}
@@ -4086,7 +4186,7 @@ function flowHTMLCore(m){
   const go=[o.go,o.go2].filter(Boolean).map(g=>`<button class="go" data-open="${g}">Open ${esc(M(g).title)} ›</button>`).join(' ');
   const ox=o.ex?'':stepX(m.id,[o.src,o.src2],{how:1,go:[o.go,o.go2]});
   const bas=basisOf([o.src,o.src2,...notes.map(s=>s.n.src)],[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '));
-  return`<div class="plan ${o.tone||''}" role="region" aria-label="Plan"><div class="pbody"><div class="lab">${o.tone==='urgent'?'Stop · act now':o.route?'Routing step':o.tone==='action'?'Plan · with conditions':o.scr?'Screen result · not a clearance':'Plan'} ${bas==='un'&&cwScreenOnly(o,[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '))?'':basisChip(bas)}</div>${col&&bas==='au'&&o.tone!=='urgent'?auWrap(`<div class="pt">${esc(o.out)}</div>${ox}${items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''}`):`<div class="pt">${esc(o.out)}</div>${ox}${o.tone==='urgent'?(items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''):split(items)}`}${go?`<div>${go}</div>`:''}${m.id==='biopsy'?bxHTML():''}${HANDOUTS_LIVE&&(HO_FOR[m.id]||FAQ_FOR[m.id])?`<div>${HO_FOR[m.id]?`<button class="go" data-ho="${HO_FOR[m.id]}">Patient handout ›</button> `:''}${FAQ_FOR[m.id]?`<button class="go" data-ho="${FAQ_FOR[m.id]}">Patient FAQ ›</button>`:''}${(OG_FOR[m.id]||[]).map(g=>` <button class="go" data-ho="${g}">Option grid: ${esc(OG.find(x=>x.id===g).o.en.join(' vs '))} ›</button>`).join('')}</div>`:''}${m.id==='preop'?todayHTML(w):''}<details class="more"><summary>More · sources and review status</summary>${srcs.length?`<div class="meta">${srcs.map(srcLink).join('')}</div>`:''}<div class="rev">${esc(reviewLine(srcs))}</div></details><textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-copy>Copy note</button></div></div>`}
+  return`<div class="plan ${o.tone||''}" role="region" aria-label="Plan"><div class="pbody"><div class="lab">${o.tone==='urgent'?'Stop · act now':o.route?'Routing step':o.tone==='action'?'Plan · with conditions':o.scr?'Screen result · not a clearance':'Plan'} ${bas==='un'&&cwScreenOnly(o,[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '))?'':basisChip(bas)}</div>${col&&bas==='au'&&o.tone!=='urgent'?auWrap(`<div class="pt">${esc(o.out)}</div>${ox}${items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''}`):`<div class="pt">${esc(o.out)}</div>${ox}${o.tone==='urgent'?(items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''):split(items)}`}${go?`<div>${go}</div>`:''}${m.id==='biopsy'?bxHTML():''}${HANDOUTS_LIVE&&(HO_FOR[m.id]||FAQ_FOR[m.id])?`<div>${HO_FOR[m.id]?`<button class="go" data-ho="${HO_FOR[m.id]}">Patient handout ›</button> `:''}${FAQ_FOR[m.id]?`<button class="go" data-ho="${FAQ_FOR[m.id]}">Patient FAQ ›</button>`:''}${(OG_FOR[m.id]||[]).map(g=>` <button class="go" data-ho="${g}">Option grid: ${esc(OG.find(x=>x.id===g).o.en.join(' vs '))} ›</button>`).join('')}</div>`:''}${m.id==='preop'&&(S.asmt||[]).length?`<div><button class="go" data-goasmt>Open Assessment (${S.asmt.length} finding${S.asmt.length===1?'':'s'}) ›</button></div>`:''}${m.id==='preop'?todayHTML(w):''}<details class="more"><summary>More · sources and review status</summary>${srcs.length?`<div class="meta">${srcs.map(srcLink).join('')}</div>`:''}<div class="rev">${esc(reviewLine(srcs))}</div></details><textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-copy>Copy note</button></div></div>`}
  return'<div class="plan action"><div class="pbody"><div class="pt">Path incomplete — step back.</div></div></div>';
 }
 /* Biopsy result tracking: a copy-ready EHR block. Owner is a role, never a name; the due date is an interval, never a calendar date. */
@@ -4117,6 +4217,7 @@ function fxChips(m){const id=m.id,c=[];
  if(GATED.includes(id)){const g=gateModel(),am=asmtModel(),tone=am.od?{ok:'ok',mod:'mod',inv:'mod',ref:'def',def:'def'}[DISP[am.od][1]]:g.tone;c.push(`<button class="fx-chip c-${tone}" data-drawer="gate">${am.od?`Overall: ${esc(DISP[am.od][0])}${am.prov?' · provisional':''}`:`Gate: ${esc(g.t)}`}</button>`)}
  if(m.red)c.push('<button class="fx-chip c-red" data-drawer="red">⚠ Red flags</button>');
  const w0=walk(m),first=!w0.steps.some(s=>!s.note&&s.val!==undefined&&!s.auto),autoStep=!!(w0.cur&&w0.cur.n.auto);
+ if(m.id==='preop'&&typeof PREOP_SCAN!=='undefined'&&!staff())c.push(`<button type="button" class="fx-chip${scanStepCount()?' c-mod':''}" data-scan-open>${scanStepCount()?`📷 Scan · ${scanStepCount()} flag${scanStepCount()===1?'':'s'}`:'📷 Scan med list'}</button>`);
  if(TRI_MODS.includes(id)&&S.tri)c.push(`<button class="fx-chip${S.tri?' c-mod':''}" data-drawer="tri">📷 ${S.tri?'Triage loaded':'Photo triage'}</button>`);
  if((m.inputs||[]).length){const i=S.inp[id]||{},set=Object.keys(i).some(k=>i[k]!==''&&i[k]!=null&&i[k]!==false);if(first||set||autoStep)c.push(`<button class="fx-chip${set?' c-ok':''}" data-drawer="inputs">${set?'✓ ':''}Data inputs</button>`)}
  return c.join('')}
@@ -4136,7 +4237,7 @@ function drawerHTML(m){const id=m.id;
  <div class="fx-sec" id="sec-path"><div class="lab">Your answers · tap to change</div><div id="fxpath"></div></div>
  ${GATED.includes(id)?'<div class="fx-sec" id="sec-gate"><div id="fxgate"></div></div>':''}
  ${m.red?`<div class="fx-sec" id="sec-red"><div class="lab">Red flags</div><div class="red">${m.red}</div></div>`:''}
- ${TRI_MODS.includes(id)?`<div class="fx-sec" id="sec-tri"><div class="lab">Photo triage</div>${id==='preop'?handoffHTML():''}<div id="fxtri"></div></div>`:''}
+ ${TRI_MODS.includes(id)?`<div class="fx-sec" id="sec-tri"><div class="lab">Photo triage</div>${id==='preop'?(typeof PREOP_SCAN!=='undefined'&&!staff()?'<button type="button" class="go" data-scan-open style="margin:0 0 10px">📷 Scan med list / history on-device ›</button>':'')+handoffHTML():''}<div id="fxtri"></div></div>`:''}
  ${(m.inputs||[]).length?`<div class="fx-sec" id="sec-inputs"><div class="lab">Data inputs · answer steps automatically</div>${inputsHTML(m)}</div>`:''}
  ${m.look?`<div class="fx-sec"><details class="box"><summary>What to look for</summary><div class="inner look">${m.look.map(([h,l])=>`<h4>${esc(h)}</h4><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div></details></div>`:''}
  ${m.refs.length?`<div class="fx-sec"><details class="box"><summary>Sources <em>${m.refs.length}</em></summary><div class="inner">${m.refs.map(k=>srcRow(k,esc(SRC[k].v))).join('')}</div></details></div>`:''}
@@ -4150,7 +4251,7 @@ function fxSync(m){const w=walk(m),c=document.getElementById('fxc');if(c)c.textC
  /* Keep a number field mounted while it is being typed in; the top question advances only when the entry is finished (blur). */
  const tq=document.getElementById('fxtopq'),ae=document.activeElement,typing=tq&&ae&&ae.tagName==='INPUT'&&tq.contains(ae);
  if(tq&&!typing)tq.innerHTML=GATED.includes(m.id)?topQHTML(asmtModel()):'';
- const t=document.getElementById('fxtri');if(t)t.innerHTML=triBannerHTML(m.id)}
+ const t=document.getElementById('fxtri');if(t)t.innerHTML=triBannerHTML(m.id)+scanBannerHTML(m.id)}
 function setDrawer(on,sec){S.drOpen=!!on;const sh=document.getElementById('fxsheet');if(!sh)return;
  sh.classList.toggle('open',S.drOpen);const b=document.getElementById('fxbody'),h=sh.querySelector('.fx-handle'),sc=document.querySelector('.fx-scrim');
  if(b){if(S.drOpen)b.removeAttribute('inert');else b.setAttribute('inert','')}
@@ -4169,7 +4270,7 @@ try{if(history.state===null)history.replaceState({cs:0},'',location.href)}catch(
 function navKey(){const v=S.view;return v==='emergency'&&sosOnly()?'h':v==='mod'&&S.mod?'m:'+S.mod:v==='find'&&S.fid?'f:'+S.fid:v==='asmt'?'a':!v||v==='decide'?'h':'v:'+v}
 /* The URL pushed is the visible screen's own (a module or tab hash), never whatever entry popstate just restored. */
 function navUrl(){const k=navKey();return k[0]==='m'||k[0]==='v'?location.pathname+location.search+'#'+k.slice(2):location.pathname+location.search}
-function navArm(){if(NAV.armed||(navKey()==='h'&&!NAV.st.length&&!dgEl()))return;try{history.pushState({cs:1},'',navUrl());NAV.armed=true}catch(e){}}
+function navArm(){if(NAV.armed||(navKey()==='h'&&!NAV.st.length&&!dgEl()&&!scanEl()))return;try{history.pushState({cs:1},'',navUrl());NAV.armed=true}catch(e){}}
 function navTrack(){if(!NAV)return;const k=navKey();
  if(k!==NAV.cur){if(k==='h')NAV.st=[];else{NAV.st=NAV.st.filter(x=>x!==k);if(NAV.cur&&!NAV.back){NAV.st.push(NAV.cur);if(NAV.st.length>20)NAV.st.shift()}}NAV.cur=k}
  navArm();
@@ -4216,7 +4317,7 @@ function todayText(w){if(!tdShow(w))return[];const t=S.today||{},L=['Today’s p
  L.push('- Analgesia: '+tdAnalg(w).replace(/<[^>]+>/g,''));if(S.fast&&S.adultOK)L.push('- Clinician confirmed in one tap: adult 18 or older; all six screen questions No.');return L}
 function todaySync(){const el=document.getElementById('today-la');if(el)el.innerHTML=tdLA()}
 function planTextCore(m,w){const L=[`OMS Compass v${VER} · ${m.title} (decision support)`,`Practice mode: ${colleague()?'Colleague':'Author'}`];
- w.steps.forEach(s=>{if(s.note)return;L.push(`- ${s.n.q} ${s.val==='u'?'Unknown — verify':s.val===true?'Yes':s.val===false?'No':'Not answered'}${s.auto?' (from entered data)':''}${s.tri?(s.triFlip?' (changed from photo triage)':' (photo triage, confirmed)'):''}`)});
+ w.steps.forEach(s=>{if(s.note)return;L.push(`- ${s.n.q} ${s.val==='u'?'Unknown — verify':s.val===true?'Yes':s.val===false?'No':'Not answered'}${s.auto?' (from entered data)':''}${s.tri?(s.triFlip?' (changed from photo triage)':' (photo triage, confirmed)'):s.scan?(s.scanFlip?' (changed from scan)':' (scan, confirmed)'):''}`)});
  if(w.unk)L.push(`Plan pending: verify “${w.unk.n.q}” before finalizing.`);
  if(w.out){const ns=w.steps.filter(s=>s.note).map(s=>s.n.src),bas=basisOf([w.out.src,w.out.src2,...ns],[w.out.out,w.out.ex].join(' '));
   if(bas==='au'||[w.out.src,w.out.src2,...ns].some(k=>SRC_AU.includes(k)))L.push(`Departure from guidelines: includes author's practice content${colleague()?' (shown in Colleague mode behind "Show Author\'s Clinical Protocol")':''}.`);
@@ -4317,7 +4418,7 @@ let fxT=null;
 const navSA=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
 /* A touch that starts in something that scrolls sideways (tables, chip rows) belongs to that element, not to back. */
 const hScroll=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return true}return false};
-document.addEventListener('touchstart',e=>{if(dgEl()||(S.view!=='mod'&&!NAV.st.length)||e.touches.length!==1)return;const t=e.touches[0];
+document.addEventListener('touchstart',e=>{if(dgEl()||scanEl()||(S.view!=='mod'&&!NAV.st.length)||e.touches.length!==1)return;const t=e.touches[0];
  fxT={x:t.clientX,y:t.clientY,t:Date.now(),h:!!e.target.closest('.fx-handle'),sheet:!!e.target.closest('.fx-sheet'),field:!!e.target.closest('input,select,textarea,.fx-chips')||(S.view!=='mod'&&hScroll(e.target))}},{passive:true});
 document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0)return;
  if(S.view!=='mod'){const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y;if(!s0.field&&NAV.st.length&&(s0.x>=16||navSA())&&dx>70&&Math.abs(dy)<dx*.6&&Date.now()-s0.t<800)navBack();return}const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y,dt=Date.now()-s0.t;
@@ -4329,7 +4430,8 @@ document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0)return;
 const TAB_LINKS=['emergency','calc','ref','new','about','handouts','review','resident'];
 addEventListener('popstate',()=>{NAV.armed=false;
  const lk=(location.hash||'').slice(1);
- /* Back closes an open picture first. A followed tab link closes it too, then goes on to that tab. */
+ /* Back closes an open scan sheet or picture first. A followed tab link closes it too, then goes on to that tab. */
+ if(scanClose()&&!(history.state===null&&TAB_LINKS.includes(lk)&&navKey()!=='v:'+lk)){navArm();return}
  if(dgClose()&&!(history.state===null&&TAB_LINKS.includes(lk)&&navKey()!=='v:'+lk)){navArm();return}
  if(history.state===null){if(acked()&&TAB_LINKS.includes(lk)){view(lk);navArm()}return}
  if(S.view==='mod'&&S.mod){if(S.drOpen)setDrawer(false);else backStep()}
@@ -4347,7 +4449,7 @@ addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(/^tri
 /* Start on Decide. A module left open last time (its #id in the address) is not reopened; deliberate tab links (#handouts, #emergency…) and an old triage link still work. */
 if(M(start)&&!S.triErr){try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}start=''}
 const go=()=>TAB_LINKS.includes(start)?view(start):M(start)?open(start):home();
-const SW_CORE=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./handouts/','./handouts/v2.js','./handouts/data.js','./diagrams.js'];
+const SW_CORE=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./handouts/','./handouts/v2.js','./handouts/data.js','./diagrams.js','./preop-scan.js'];
 let SW_REG=null,SW_WAIT=null;
 function offCardHTML(){return`<div class="off-card" id="off-card"><b>Offline readiness</b><p class="small" id="off-st" role="status">${S.offSt?esc(S.offSt):'Open Settings to check cached files on this device.'}</p><div class="off-acts"><button class="tg" data-off-chk>Check offline readiness</button><button class="tg" id="off-upd" data-off-upd hidden>Apply waiting update</button></div></div>`}
 function sosActive(){const r=typeof sosRun==='function'?sosRun():null;return!!(r&&!r.end)}
@@ -4474,7 +4576,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-soap]');if
    It answers No only where the walk is waiting for a manual answer; entered data that auto-answers a step, or a
    triage suggestion, is never overridden. ASA I and the adult analgesic plan follow only when every step ended No.
    Handoff: the prompt is copied to the clipboard; the link carries no clinical data. */
-function cwAllNoEligible(m,w){return m.id==='preop'&&!!w.cur&&w.cur.id===m.start&&w.cur.sug===undefined&&!S.tri&&!Object.keys(S.ans.preop||{}).length}
+function cwAllNoEligible(m,w){return m.id==='preop'&&!!w.cur&&w.cur.id===m.start&&w.cur.sug===undefined&&!S.tri&&!(S.scan&&S.scan.mods&&Object.keys(S.scan.mods.preop||{}).length)&&!Object.keys(S.ans.preop||{}).length}
 function cwFastValid(){if(!S.fast)return false;const w=walk(M('preop'));return !!w.out&&w.out.tone!=='urgent'&&w.steps.filter(s=>!s.note).every(s=>s.val===false)}
 function cwAllNo(){const m=M('preop'),before=planBeforeEdit(),a=S.ans.preop=S.ans.preop||{};
  for(let g=0;g<12;g++){const w=walk(m);if(!w.cur||w.cur.sug!==undefined)break;a[w.cur.id]=false}

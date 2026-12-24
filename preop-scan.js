@@ -1,0 +1,657 @@
+/* OMS Compass — on-device Pre-op med-list & history scanner (v3.68.0).
+   Pure deterministic rules run 100% locally in memory: zero AI calls, zero network,
+   zero storage writes, zero PHI persistence. Every parsed item is a proposal that
+   the clinician reviews and confirms; nothing mutates patient state until Apply.
+   Unseen risk items are never assumed absent (never emits No for Pre-op risk steps).
+   Software behavior only; does not establish clinical validity. */
+var PREOP_SCAN=(function(){
+'use strict';
+
+const RISK_STEPS=new Set(['a','b','c','d','d2','f','g']);
+const PAST_OK=new Set(typeof CASE_PASTOK!=='undefined'?CASE_PASTOK:['antires','rad']);
+const LAB_FID=typeof CASE_LABFID!=='undefined'?CASE_LABFID:{inr:['inr','warfarin'],plt:['plt'],a1c:['a1c'],egfr:['renal']};
+const NEG_RE=/\b(no|not|denies|denied|negative for|without|never|nil)\b/i;
+const PAST_RE=/\b(stopped|discontinued|held|holding|quit|former|formerly|previously|was on|d\/c|dc'd|prior)\b/i;
+
+/* PHI detection & scrubbing (client-side only; raw text never leaves the textarea or enters S). */
+const PHI_PATTERNS=[
+ ['Name label',/(?:^|\n)\s*(?:patient(?:\s+name)?|pt\.?\s*name|name)\s*[:\-]\s*[^\n]+|\b(?:mr|mrs|ms|miss)\.?\s+[A-Z][a-z]{1,}/],
+ ['DOB / date',/\b(?:dob|d\.o\.b\.?|date\s+of\s+birth|birth\s*date)\b\s*[:\-]?\s*[^\n,;]*|\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b|\b(?:19|20)\d{2}-\d{2}-\d{2}\b/i],
+ ['MRN / ID',/\b(?:mrn|mr#|acct|account|chart(?:\s*#|\s*no\.?)?|patient\s*id|id#)\s*[:\-#]?\s*[a-z0-9-]{4,}|\b\d{7,}\b/i],
+ ['SSN',/\b\d{3}-\d{2}-\d{4}\b/],
+ ['Phone',/\b(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}\b/],
+ ['Email',/\b[^\s@]+@[^\s@]+\.[^\s@]+\b/]
+];
+
+function detectPhi(raw){
+ const s=String(raw||'');if(!s.trim())return[];
+ const out=[];
+ for(const [label,re] of PHI_PATTERNS)if(re.test(s))out.push(label);
+ return out;
+}
+
+function stripPhi(raw){
+ let s=String(raw||'').replace(/\r\n?/g,'\n');
+ /* Remove whole labeled identifier lines first (name/DOB/MRN/phone/email/SSN). */
+ s=s.split('\n').map(line=>{
+  const t=line.trim();
+  if(/^(?:patient(?:\s+name)?|pt\.?\s*name|name|dob|d\.o\.b\.?|date\s+of\s+birth|birth\s*date|mrn|mr#|acct|account|chart(?:\s*#|\s*no\.?)?|patient\s*id|id#|phone|tel|telephone|cell|mobile|email|e-mail|ssn|social\s+security)\s*[:\-]/i.test(t))return'';
+  return line
+   .replace(/\b(?:dob|d\.o\.b\.?|date\s+of\s+birth|birth\s*date)\s*[:\-]?\s*(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|(?:19|20)\d{2}-\d{2}-\d{2}|[A-Za-z]+\s+\d{1,2},?\s+\d{4})?/gi,' ')
+   .replace(/\b(?:mrn|mr#|acct|account|chart(?:\s*#|\s*no\.?)?|patient\s*id|id#)\s*[:\-#]?\s*[a-z0-9-]{4,}/gi,' ')
+   .replace(/\b(?:phone|tel|telephone|cell|mobile|email|e-mail|ssn)\s*[:\-]?\s*(?:[^\s,;]+)/gi,' ')
+   .replace(/\b\d{3}-\d{2}-\d{4}\b/g,' ')
+   .replace(/\b[^\s@]+@[^\s@]+\.[^\s@]+\b/g,' ')
+   .replace(/\b(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}\b/g,' ')
+   .replace(/\b(?:19|20)\d{2}-\d{2}-\d{2}\b/g,' ')
+   .replace(/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/g,' ')
+   .replace(/\b\d{7,}\b/g,' ')
+   .replace(/\b(?:mr|mrs|miss)\.?\s+[A-Z][a-z]{1,}/g,' ')
+   .replace(/\bms\.?\s+[A-Z][a-z]{1,}/g,' ')
+   .replace(/[ \t]{2,}/g,' ')
+   .replace(/\s+([,;])/g,'$1')
+   .trim();
+ }).filter(Boolean).join('\n');
+ return s;
+}
+
+/* Strip identifier lines before clinical matching so raw patient names never appear in unrecognized terms. */
+function scrubLinesForParse(raw){
+ return String(raw||'').replace(/\r\n?/g,'\n').split('\n').filter(line=>{
+  const t=line.trim();
+  return !/^(?:patient(?:\s+name)?|pt\.?\s*name|name|dob|d\.o\.b\.?|date\s+of\s+birth|birth\s*date|mrn|mr#|acct|account|chart(?:\s*#|\s*no\.?)?|patient\s*id|id#|phone|tel|telephone|cell|mobile|email|e-mail|ssn|social\s+security)\s*[:\-]/i.test(t);
+ });
+}
+
+const ALLERGY_MAP=[
+ [/\b(penicillin|pcn|amoxicillin|ampicillin|augmentin|beta[- ]?lactam)\b/i,'Penicillin / beta-lactam'],
+ [/\b(cephalosporin|cephalexin|keflex|cefazolin|ceftriaxone|cefuroxime)\b/i,'Cephalosporin'],
+ [/\b(aspirin|asa|nsaid|ibuprofen|naproxen|ketorolac|meloxicam|celecoxib|diclofenac)\b/i,'Aspirin / NSAID'],
+ [/\b(latex)\b/i,'Latex'],
+ [/\b(chlorhexidine|chx|peridex)\b/i,'Chlorhexidine'],
+ [/\b(lidocaine|articaine|mepivacaine|bupivacaine|prilocaine|local\s+anesthetic|novocain)\b/i,'Local anesthetic'],
+ [/\b(codeine|morphine|oxycodone|hydrocodone|hydromorphone|tramadol|fentanyl|opioid)\b/i,'Codeine / opioid'],
+ [/\b(sulfa|sulfonamide|bactrim|sulfamethoxazole)\b/i,'Sulfa'],
+ [/\b(macrolide|azithromycin|clarithromycin|erythromycin|z-?pack)\b/i,'Macrolide'],
+ [/\b(clindamycin)\b/i,'Clindamycin'],
+ [/\b(vancomycin)\b/i,'Vancomycin'],
+ [/\b(iodine|betadine|povidone|contrast)\b/i,'Iodine / contrast']
+];
+
+function extractAllergies(text,out){
+ const t=String(text||'').trim();
+ if(!t||/\b(?:nkda|nka|no\s+known\s+(?:drug\s+)?allergies|none)\b/i.test(t))return;
+ t.split(/[,;]+|\band\b/i).map(x=>x.trim()).filter(Boolean).forEach(part=>{
+  const clean=part.replace(/\([^)]*\)/g,' ').replace(/\b(?:allergy|allergies|allergic|to|intolerance|rash|hives|anaphylaxis|swelling|itching|gi\s+upset)\b/gi,' ').replace(/\s+/g,' ').trim();
+  const rx=part.match(/\(([^)]{1,40})\)/);
+  const hit=ALLERGY_MAP.find(([re])=>re.test(part));
+  const label=hit?hit[1]:clean;
+  if(!label||label.length<2)return;
+  const full=rx&&rx[1]?`${label} (${rx[1].trim()})`:label;
+  if(!out.some(x=>x.toLowerCase().startsWith(label.toLowerCase())))out.push(full);
+ });
+}
+
+/* Additional EHR synonyms mapped strictly onto existing FIND entries. */
+const EXTRA_SYN=[
+ ['ie',/\b(lvad|ventricular\s+assist\s+device|tavr|tavi|mitraclip|prosthetic\s+valve|mechanical\s+valve|bioprosthetic\s+valve|valve\s+replacement|valve\s+repair|heart\s+transplant[^,;\n]{0,40}(?:valve|valvular|valvulopathy|regurgitation|insufficiency)|(?:valve|valvular|valvulopathy|regurgitation|insufficiency)[^,;\n]{0,40}heart\s+transplant|cyanotic\s+chd)\b/gi],
+ ['dmrx',/\b(humulin\s*70\/30|novolin\s*70\/30|novolog\s*70\/30|humalog\s*75\/25|u-?500)\b/gi],
+ ['renal',/\b(ckd\s*stage\s*[1-5]|av\s+fistula|dialysis\s+fistula)\b/gi]
+];
+
+const ASPIRIN_HITS=new Set(['aspirin','baby aspirin','asa','asa 81','acetylsalicylic acid','ecotrin','bayer aspirin','bufferin','low dose aspirin','81 mg aspirin']);
+const OTHER_AP_HITS=new Set(['clopidogrel','plavix','prasugrel','effient','ticagrelor','brilinta','dipyridamole','aggrenox','persantine']);
+const DUAL_AP_HITS=new Set(['dapt','dual antiplatelet']);
+const BASAL_HITS=new Set(['lantus','basaglar','toujeo','semglee','glargine','levemir','detemir','tresiba','degludec','nph insulin','humulin','novolin']);
+const MEAL_HITS=new Set(['humalog','lispro','novolog','aspart','fiasp','apidra','admelog','lyumjev']);
+const MIX_HITS=new Set(['humulin 70/30','novolin 70/30','novolog 70/30','humalog 75/25','u-500','u500']);
+const PUMP_HITS=new Set(['insulin pump','omnipod']);
+const SU_HITS=new Set(['glipizide','glucotrol','glyburide','glynase','glimepiride','amaryl','sulfonylurea']);
+
+const CNS_OP=new Set(['oxycodone','oxycontin','percocet','hydrocodone','norco','vicodin','morphine','ms contin','hydromorphone','dilaudid','methadone','fentanyl patch','tapentadol','nucynta','tramadol','ultram','chronic opioid','chronic opioids']);
+const CNS_BZ=new Set(['alprazolam','xanax','lorazepam','ativan','clonazepam','klonopin','diazepam','valium','temazepam','restoril','benzodiazepine','benzo']);
+const CNS_GB=new Set(['gabapentin','neurontin','gralise','horizant','pregabalin','lyrica','gabapentinoid']);
+const CNS_CYP=new Set(['paxlovid','nirmatrelvir','clarithromycin','ketoconazole','itraconazole']);
+
+/* Pre-op step triggers (canonical evidence only; never emits val:false for risk steps). */
+const STEP_A_RE=[
+ [/\b(?:recent\s+mi|myocardial\s+infarction|heart\s+attack)\b/i,'recent MI'],
+ [/\b(?:recent\s+(?:stroke|cva|stent|pci|des)|coronary\s+stent\s+(?:placed|within))\b/i,'recent stroke/stent'],
+ [/\bunstable\s+angina\b/i,'unstable angina'],
+ [/\bdecompensated\s+(?:heart\s+failure|hf|chf)\b/i,'decompensated heart failure'],
+ [/\buncontrolled\s+(?:arrhythmia|afib|a-fib|atrial\s+fibrillation|rvr)\b/i,'uncontrolled arrhythmia'],
+ [/\b(?:uncontrolled\s+diabetes|dka|ketoacidosis)\b/i,'uncontrolled diabetes/DKA'],
+ [/\bactive\s+bleeding(?:\s+disorder)?\b/i,'active bleeding']
+];
+const STEP_B_RE=[
+ [/\b(?:tavr|tavi)\b/i,'TAVR'],
+ [/\b(?:prosthetic|mechanical|bioprosthetic)\s+(?:heart\s+)?valve\b/i,'prosthetic valve'],
+ [/\bvalve\s+(?:replacement|repair)\b/i,'valve replacement/repair'],
+ [/\bmitraclip\b/i,'MitraClip'],
+ [/\b(?:prior\s+)?(?:infective\s+)?endocarditis\b/i,'prior endocarditis'],
+ [/\bheart\s+transplant\b[^,;\n]{0,40}\b(?:valve|valvular|valvulopathy|regurgitation|insufficiency)\b|\b(?:valve|valvular|valvulopathy|regurgitation|insufficiency)\b[^,;\n]{0,40}\bheart\s+transplant\b/i,'heart transplant with valve disease'],
+ [/\bcyanotic\s+(?:chd|congenital\s+heart)\b/i,'cyanotic CHD'],
+ [/\b(?:lvad|ventricular\s+assist\s+device)\b/i,'ventricular assist device']
+];
+const STEP_C_EXTRA=/\b(enoxaparin|lovenox|heparin|fondaparinux|dalteparin|argatroban|bivalirudin)\b/gi;
+const HN_SITE=/\b(?:head\s*(?:and|&)?\s*neck|h\s*&\s*n|jaw|mandib(?:le|ular)|maxill(?:a|ary)|oral|oropharyn(?:x|geal)|nasopharyn(?:x|geal)|laryn(?:x|geal)|throat|tonsil|tongue|parotid|salivary|palate|sinus|facial|neck|cervical\s+node)\b/i;
+const STEP_D_ORN=/\b(?:osteoradionecrosis|orn)\b/i;
+const STEP_D_RAD=/\b(?:radiation|radiotherapy|xrt|imrt|irradiated)\b/i;
+const STEP_G_RE=[
+ [/\b(?:mallampati|mp)\s*(?:class\s*)?(?:iii|iv|3|4)\b/i,'Mallampati III–IV'],
+ [/\bdifficult\s+(?:airway|intubation)\b/i,'difficult airway'],
+ [/\blimited\s+(?:mouth\s+)?opening\b/i,'limited opening'],
+ [/\btrismus\b/i,'trismus'],
+ [/\blimited\s+neck\s+extension\b/i,'limited neck extension'],
+ [/\bshort\s+thyromental\b/i,'short thyromental distance']
+];
+
+const BOILERPLATE_WORDS=new Set([
+ 'active','current','home','outpatient','med','meds','medication','medications','medlist','list','rx','drug','drugs',
+ 'discontinued','inactive','stopped','prior','past','former','held','pmh','medical','history','hx','problem','problems',
+ 'diagnoses','diagnosis','vitals','vital','signs','labs','lab','laboratory','results','result','plan','procedure',
+ 'proposed','surgery','anesthesia','anaesthesia','allergy','allergies','allergic','nkda','nka',
+ 'po','iv','im','sc','sq','subq','sl','pr','inh','topical','patch','inj','injection','infusion','oral',
+ 'qd','qod','qhs','qam','qpm','bid','tid','qid','prn','daily','weekly','monthly','twice','once','every','times','week','weeks','month','months','day','days','year','years','yr','yrs','ago','q6mo','q3mo','q4w','q6h','q8h','q12h','q24h',
+ 'mg','mcg','gm','g','kg','lb','lbs','ml','l','unit','units','iu','meq','mmol','mol','pct','percent',
+ 'tab','tabs','tablet','tablets','cap','caps','capsule','capsules','er','xr','sr','cr','dr','ec','xl','ir','odt','hcl','sodium','potassium','succinate','tartrate','maleate','besylate','calcium','acetate','hydrochloride','sulfate','mesylate','fumarate','citrate','gluconate','solution','suspension','cream','ointment','gel','spray','inhaler','pen','vial','auto',
+ 'pt','pts','patient','yo','old','male','female','age','aged','wt','weight','ht','height','bp','hr','spo2','o2','bmi','neck','cm','in','inch','inches','mmhg','mm',
+ 'with','without','for','and','the','from','into','that','this','also','now','currently','on','of','to','at','by','as','or','is','are','was','has','had','have','needs','need','takes','take','taking','under','only','alone','simple','surgical','extraction','extractions','ext','exts','exo','implant','implants','graft','grafts','grafting','biopsy','biopsies','flap','flaps','sinus','lift','ridge','augmentation','alveoloplasty','full','arch','mouth','all','orthognathic','le','fort','bsso','resection','orif','open','reduction','third','3rd','molars','molar','wisdom','teeth','tooth','urgent','urgently','emergency','emergent','elective','sedation','moderate','deep','general','local','ivs','ivsed',
+ 'no','not','denies','denied','negative','never','nil','quit','previous','previously','history','head','neck','snoring','snores','snore','tired','fatigue','sleepiness','daytime','observed','apnea','choking','osa','cpap','bipap','htn','hypertension','high','blood','pressure','diabetes','diabetic','dm','t1dm','t2dm','obesity','obese','morbid','asthma','copd','gerd','cad','chf','afib','ckd','esrd','dialysis','pregnant','pregnancy','cirrhosis','hepatitis','liver','mallampati','difficult','airway','intubation','limited','opening','trismus','extension','thyromental','short','stop','bang','stopbang','recent','last','today','clinic','home','inr','plt','platelets','platelet','count','a1c','hba1c','hgb','egfr','gfr','crcl','tavr','tavi','valve','replacement','repair','prosthetic','mechanical','bioprosthetic','endocarditis','transplant','lvad','radiation','radiotherapy','xrt','imrt','irradiated','cancer','osteoradionecrosis','orn','abscess','cellulitis','swelling','infection','infected','pain','stable','unstable','decompensated','uncontrolled','bleeding','disorder','angina','arrhythmia','stroke','cva','stent','pci','des','mi','ok','okay','none','yes','class'
+]);
+
+function normalizeText(raw){
+ return String(raw||'')
+  .replace(/[\u2018\u2019]/g,"'")
+  .replace(/[\u201C\u201D]/g,'"')
+  .replace(/[\u2013\u2014]/g,'-')
+  .replace(/[\u2022\u25CF\u25AA\u00B7]/g,' ')
+  .replace(/\t+/g,' ');
+}
+
+function clauseNegated(cl,idx){
+ const pre=cl.slice(0,Math.max(0,idx)).split(/[,;\n]|\bbut\b/).pop()||'';
+ const post=cl.slice(Math.max(0,idx)).split(/[,;\n]|\bbut\b/)[0]||'';
+ return NEG_RE.test(pre)||/^\s*(?:is|was|are)\s+(?:not|denied|cancelled|canceled)\b/i.test(post);
+}
+function clausePast(cl,idx){
+ const pre=cl.slice(0,Math.max(0,idx)).split(/[,;\n]|\bbut\b/).pop()||'';
+ return PAST_RE.test(pre)||/\b(?:prior|former|previously|stopped|discontinued|held|d\/c|dc'd)\b/i.test(cl);
+}
+const HIST_CTX=/\b(?:history\s+of|hx\s+of|s\/p|status\s+post|past|declined?|refused?|avoid)\b/i;
+function ctxUncertain(t,ev){
+ const i=t.indexOf(ev);if(i<0)return true;
+ const pre=t.slice(0,i).split(/[,;\n]|\bbut\b/).pop()||'';
+ const post=t.slice(i+ev.length).split(/[,;\n]|\bbut\b/)[0]||'';
+ return NEG_RE.test(pre)||PAST_RE.test(pre)||HIST_CTX.test(pre)||/^\s*(?:is|was|are)?\s*(?:not|denied|cancelled|canceled|previously|declined|refused|avoided)\b/i.test(post);
+}
+
+function parse(raw){
+ const normRaw=normalizeText(raw);
+ const phi=detectPhi(raw);
+ const items=[],hints=[],info=[],allergies=[],unrecSet=new Set(),modSet=new Set();
+ if(!normRaw.trim())return{items,allergies,unrec:[],phi,hints,info,sbKeys:[],modules:[]};
+
+ const lines=scrubLinesForParse(normRaw);
+ let sec='general';
+ const secEntries=[];
+
+ for(const rawLine of lines){
+  let line=rawLine.trim();
+  if(!line)continue;
+  line=line.replace(/^[-*+]\s+/,'').replace(/^\d+[.)]\s+/,'').trim();
+  if(!line)continue;
+  let m;
+  if((m=line.match(/^(?:drug\s+|med(?:ication)?\s+)?allerg(?:y|ies)\s*[:\-]\s*(.*)$/i))){
+   sec='allergy';if(m[1].trim())extractAllergies(m[1],allergies);continue;
+  }
+  if((m=line.match(/^(?:discontinued|inactive|stopped|prior|past|former|held)\s+(?:med(?:ication)?s?|drugs?|rx)\s*[:\-]?\s*(.*)$/i))){
+   sec='past';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
+  }
+  if((m=line.match(/^(?:active\s+|current\s+|home\s+|outpatient\s+)?(?:med(?:ication)?s?|med\s*list|rx)\s*[:\-]?\s*(.*)$/i))){
+   sec='meds';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
+  }
+  if((m=line.match(/^(?:pmh|past\s+medical\s+history|medical\s+history|problem\s*list|problems|diagnoses|history|hx)\s*[:\-]\s*(.*)$/i))){
+   sec='pmh';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
+  }
+  if((m=line.match(/^(?:pmh|past\s+medical\s+history|medical\s+history|problem\s*list|problems|diagnoses)\s*$/i))){
+   sec='pmh';continue;
+  }
+  if((m=line.match(/^(?:vitals?|vital\s+signs?)\s*[:\-]?\s*(.*)$/i))){
+   sec='vitals';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
+  }
+  if((m=line.match(/^(?:labs?|laboratory|results?)\s*[:\-]?\s*(.*)$/i))){
+   sec='labs';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
+  }
+  if((m=line.match(/^(?:plan|procedure|proposed|surgery|anesthesia)\s*[:\-]\s*(.*)$/i))){
+   sec='plan';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
+  }
+  if(sec==='allergy'){extractAllergies(line,allergies);continue;}
+  secEntries.push({sec,text:line});
+ }
+
+ const clinLines=[];
+ /* Separate inline allergy clauses anywhere in non-allergy sections. */
+ for(const entry of secEntries){
+  const parts=entry.text.split(/(?<!\d),|,(?!\d)|[;\n]|\s+\+\s+|\. /).map(x=>x.trim()).filter(Boolean);
+  for(const part of parts){
+   if(/\b(?:allerg(?:y|ic)\s+to|penicillin\s+allergy|latex\s+allergy|aspirin\s+allergy|sulfa\s+allergy)\b/i.test(part)){
+    extractAllergies(part,allergies);
+    continue;
+   }
+   clinLines.push({sec:entry.sec,text:part});
+  }
+ }
+
+ const clinAll=clinLines.map(x=>x.text).join('\n');
+ const tAll=clinAll.toLowerCase();
+
+ /* 1. Context proposals (age, proc, anes, urg) — never overwrite existing S.pf unless user ticks. */
+ const addCtx=(k,v,ev,def,note)=>{
+  const cur=S.pf[k];if(cur===v)return;
+  const rep=cur!==undefined&&cur!==''&&cur!=='u',unc=ev&&ctxUncertain(tAll,ev.toLowerCase());
+  const L=k==='age'?null:CTXL[k];
+  items.push({
+   key:'ctx:'+k,kind:'ctx',k,v,ev:ev||'',def:rep||unc?false:def,
+   label:k==='age'?`Age ${v} y`:`${CTXQ[k].q}: ${L[v]}`,
+   note:[note,unc?'negated, past or uncertain context — not selected':'',ev?`text: “${ev}”`:'',rep?`replaces current: ${k==='age'?cur:(L[cur]||cur)}`:''].filter(Boolean).join('; ')
+  });
+ };
+ const maj=tAll.match(/\b(orthognathic|le ?fort|bsso|resection|mandibulectomy|maxillectomy|orif|open reduction)\b/);
+ const hi=tAll.match(/\b(implants?|bone grafts?|grafts?|grafting|biops(?:y|ies)|flaps?|sinus lift|ridge augmentation|surgical extractions?|alveoloplasty|full[- ]arch|full[- ]mouth extractions?|all[- ]on[- ]\d)\b/);
+ const ex=tAll.match(/\b(\d{1,2})\s*(simple\s+)?(?:extractions?|exts?|exo)\b/);
+ if(maj)addCtx('proc','major',maj[0],true);
+ else if(hi)addCtx('proc','high',hi[0],true);
+ else if(ex){const n=+ex[1];if(n>3)addCtx('proc','high',ex[0],true);else if(n>=1)addCtx('proc','low',ex[0],!!ex[2],ex[2]?'':'simple or surgical not stated — tick only if simple');}
+ const an=[];
+ for(const [v,re] of [['sed',/\b(iv sedation|ivs|iv sed|moderate sedation|deep sedation|sedation)\b/],['ga',/\b(general anesthesia|general anaesthesia|under ga|ga|intubated|intubation|nasotracheal)\b/],['la',/\b(local only|la only|local anesthesia|local anaesthesia|under local|local alone)\b/]]){
+  const am=tAll.match(re);if(am)an.push([v,am[0]]);
+ }
+ if(an.length===1)addCtx('anes',an[0][0],an[0][1],true);
+ else if(an.length>1)hints.push('More than one anesthesia type mentioned — choose it on Assessment.');
+ const urg=tAll.match(/\b(urgent|urgently|emergency|emergent|elective)\b/);
+ if(urg)addCtx('urg',urg[0]==='elective'?'el':'urg',urg[0],true);
+
+ let ageVal=null;
+ const ag=tAll.match(/\b(\d{1,3})\s*(?:yo|y\/o|y\.o\.?|yrs? old|years? old|-year-old|year-old)\b/)||tAll.match(/\bage[d]?\s*:?\s*(\d{1,3})\b/)||tAll.match(/(?:^|[\s,;])(\d{1,3})\s*(?:m|f)\b/);
+ if(ag&&+ag[1]>=1&&+ag[1]<=120){ageVal=+ag[1];addCtx('age',String(ageVal),ag[0].trim(),true);}
+
+ /* 2. Weight proposals (explicit kg/lb required; bare weight refused; multiple values conflict). */
+ const wtMatches=[];
+ const wtRe=/\b(\d{1,3}(?:\.\d{1,2})?)\s*(kg|kgs|kilograms?|lb|lbs|pounds?)\b/gi;
+ let wm;while((wm=wtRe.exec(clinAll))){
+  const rawV=num(wm[1]),u=/^k/i.test(wm[2])?'kg':'lb';
+  if(rawV==null)continue;
+  const kg=u==='kg'?rawV:Math.round((rawV/LB)*10)/10;
+  if(kg<1||kg>400)continue;
+  const tail=clinAll.slice(wm.index,wm.index+wm[0].length+24).split(/[,;\n]/)[0].trim();
+  wtMatches.push({rawVal:wm[1],unit:u,kg,ev:tail});
+ }
+ if(!wtMatches.length&&/\b(?:weight|wt)\s*[:=]?\s*\d{2,3}\b(?!\s*(?:kg|lb|cm|in|\/))/i.test(clinAll)){
+  info.push('Weight without kg or lb unit was not recorded — enter the unit to use it.');
+ }
+ if(wtMatches.length===1){
+  const w0=wtMatches[0];
+  if(S.wt!==w0.kg){
+   const rep=S.wt!=null&&S.wt>0;
+   items.push({key:'wt',kind:'wt',kg:w0.kg,unit:w0.unit,rawVal:w0.rawVal,def:!rep,
+    label:`Weight: ${w0.rawVal} ${w0.unit}${w0.unit==='lb'?` (${w0.kg} kg)`:''}`,
+    note:rep?`replaces current: ${S.wt} kg`:`text: “${w0.ev}”`});
+  }
+ }else if(wtMatches.length>1){
+  wtMatches.forEach((w0,idx)=>{
+   items.push({key:`wt:${idx}`,kind:'wt',kg:w0.kg,unit:w0.unit,rawVal:w0.rawVal,def:false,conflict:true,
+    label:`Weight: ${w0.rawVal} ${w0.unit}${w0.unit==='lb'?` (${w0.kg} kg)`:''}`,
+    note:`Multiple weights found — choose one. Text: “${w0.ev}”`});
+  });
+  info.push('Multiple weight values found; none is selected. Choose one.');
+ }
+
+ /* 3. Labs (reuse parseLab + labState rules verbatim; comma decimals & missing units never auto-selected). */
+ const labK=new Set(),missingUnitFindings=new Map();
+ const labRe=/\b(pt ?\/ ?inr|inr|platelet count|platelets?|plts?|hba1c|hb a1c|hgb ?a1c|a1c|e ?gfr|crcl|cr cl)\s*(?:[:=]|of|was|is)?\s*(\d[\d.,]*\d|\d|\.\d+)(\s*(?:k ?\/ ?[uµ]l|x ?10\^?3 ?\/ ?[uµ]l|x ?10\^?9 ?\/ ?l|k|\/ ?[uµ]l|%|mmol ?\/ ?mol|ml ?\/ ?min(?: ?\/ ?1\.73 ?m(?:2|²|\^2))?)(?![a-z]))?/gi;
+ const labHits=[];
+ let lm;while((lm=labRe.exec(clinAll))){
+  if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(lm[2])){
+   info.push(`${lm[1].toUpperCase()} “${lm[2]}” not recorded: unclear decimal (type without commas, e.g., 3.8).`);
+   continue;
+  }
+  const r=parseLab(`${lm[1]} ${lm[2]}${lm[3]||''}`);
+  if(!r)continue;
+  if(r.crcl){info.push(`CrCl ${r.crcl} not recorded: Compass has no CrCl field and never converts CrCl to or from eGFR.`);continue;}
+  if(r.bad){info.push(`${lm[0]} not recorded: invalid number.`);continue;}
+  if(!r.L)continue;
+  const L=r.L;
+  if(L.unitSel&&!r.unit){
+   missingUnitFindings.set(L.fid(),`${L.name} ${r.v} not recorded: unit not stated — enter it on the finding.`);
+   continue;
+  }
+  labK.add(L.k);
+  const st=labState(r);
+  const tail=clinAll.slice(lm.index,lm.index+lm[0].length+24).split(/[,;\n]/)[0].trim();
+  labHits.push({k:L.k,r,L,st,ev:tail});
+ }
+ const labGroups=new Map();
+ labHits.forEach(h=>{if(!labGroups.has(h.k))labGroups.set(h.k,[]);labGroups.get(h.k).push(h)});
+ for(const [k,grp] of labGroups.entries()){
+  if(grp.length===1){
+   const h=grp[0];
+   items.push({key:'lab:'+k,kind:'lab',k,r:h.r,def:!h.st.same,ev:h.ev,
+    label:`${h.L.name} ${h.r.v}${h.r.unit?' '+unitName(h.L,h.r.unit):''}`,
+    note:[h.st.same?'already recorded':'',h.st.prev?`replaces ${h.st.prev}`:'',h.st.stale.length?'clears: '+h.st.stale.join('; '):'','result date not recorded'].filter(Boolean).join('; ')});
+  }else{
+   grp.forEach((h,idx)=>{
+    items.push({key:`lab:${k}:${idx}`,kind:'lab',k,r:h.r,def:false,conflict:true,ev:h.ev,
+     label:`${h.L.name} ${h.r.v}${h.r.unit?' '+unitName(h.L,h.r.unit):''}`,
+     note:`Multiple ${k.toUpperCase()} results — choose one current result and verify its date. Text: “${h.ev}”.`});
+   });
+   info.push(`Multiple ${k.toUpperCase()} results found; none is selected. Choose one.`);
+  }
+ }
+
+ /* 4. Findings across clauses with active / past / negated buckets + multi-drug aggregation. */
+ const fBuckets=new Map();
+ const ensureBucket=id=>{if(!fBuckets.has(id))fBuckets.set(id,{active:[],past:[],neg:[]});return fBuckets.get(id)};
+ const stepFlags=new Map();
+ const addStep=(id,v,why)=>{
+  if(RISK_STEPS.has(id)&&v===false)return; /* Safety invariant: never suggest No for a risk step. */
+  if(!stepFlags.has(id))stepFlags.set(id,{v,whys:[]});
+  const s=stepFlags.get(id);
+  if(why&&!s.whys.includes(why))s.whys.push(why);
+ };
+
+ /* Split clauses more carefully while preserving 'head and neck radiation'. */
+ const clauses=[];
+ for(const entry of clinLines){
+  const protectedText=entry.text.replace(/\bhead\s+(?:and|&)\s+neck\b|\bh\s*&\s*n\b/gi,'head neck');
+  protectedText.split(/\s+\band\b\s+/i).map(x=>x.trim()).filter(Boolean).forEach(sub=>{
+   clauses.push({sec:entry.sec,text:sub,low:sub.toLowerCase()});
+  });
+ }
+
+ const matchedWords=new Set();
+ for(const cl of clauses){
+  const cHits=findHits(cl.low).filter(({f,hit})=>!(Object.entries(LAB_FID).some(([k,ids])=>labK.has(k)&&ids.includes(f.id)&&/inr|platelet|plt|a1c|gfr/i.test(hit))));
+  const extraHits=[];
+  for(const [fid,re] of EXTRA_SYN){
+   re.lastIndex=0;let em;
+   while((em=re.exec(cl.low))){
+    if(FX[fid])extraHits.push({f:FX[fid],hit:em[0]});
+   }
+  }
+  const allClauseHits=[...cHits,...extraHits];
+  allClauseHits.forEach(({f,hit})=>{
+   const hLow=String(hit).toLowerCase();
+   const idx=cl.low.indexOf(hLow);
+   const isNeg=clauseNegated(cl.low,idx);
+   const isPast=!isNeg&&(cl.sec==='past'||clausePast(cl.low,idx));
+   const b=ensureBucket(f.id);
+   if(isNeg)b.neg.push(hLow);
+   else if(isPast)b.past.push(hLow);
+   else b.active.push(hLow);
+   hLow.split(/[^a-z0-9]+/).filter(Boolean).forEach(w=>matchedWords.add(w));
+   /* Also handle parenterals / radiation / IE directly from clause context. */
+  });
+
+  /* Step a: explicit unstable history (non-negated) */
+  for(const [re,lbl] of STEP_A_RE){
+   const m=cl.low.match(re);
+   if(m&&!clauseNegated(cl.low,m.index))addStep('a',true,lbl);
+  }
+  /* Step b: strictly high-risk IE cardiac conditions (non-negated) */
+  for(const [re,lbl] of STEP_B_RE){
+   const m=cl.low.match(re);
+   if(m&&!clauseNegated(cl.low,m.index))addStep('b',true,lbl);
+  }
+  /* Step c: parenteral anticoagulants not in FIND */
+  STEP_C_EXTRA.lastIndex=0;let pm;
+  while((pm=STEP_C_EXTRA.exec(cl.low))){
+   matchedWords.add(pm[0].toLowerCase());
+   if(!clauseNegated(cl.low,pm.index)&&cl.sec!=='past'&&!clausePast(cl.low,pm.index)){
+    addStep('c',true,pm[0]);
+   }
+  }
+  /* Step d: head & neck / jaw radiation only (past or active, non-negated) */
+  const om=cl.low.match(STEP_D_ORN);
+  const rm=cl.low.match(STEP_D_RAD);
+  if((om&&!clauseNegated(cl.low,om.index))||(rm&&HN_SITE.test(cl.low)&&!clauseNegated(cl.low,rm.index)))addStep('d',true,'jaw/H&N radiation');
+  /* Step g: difficult airway signs (non-negated) */
+  for(const [re,lbl] of STEP_G_RE){
+   const gm=cl.low.match(re);
+   if(gm&&!clauseNegated(cl.low,gm.index))addStep('g',true,lbl);
+  }
+  /* Related Decide modules (never diagnoses; routing helpers only) */
+  if(/\b(diabetes|diabetic|dm|t1dm|t2dm|a1c|hba1c|insulin|metformin|glp-?1|sglt2)\b/.test(cl.low)&&!clauseNegated(cl.low,0))modSet.add('dm');
+  if(/\b(htn|hypertension|high\s+blood\s+pressure)\b/.test(cl.low)&&!clauseNegated(cl.low,0))modSet.add('htn');
+  if(/\b(cirrhosis|liver\s+disease|hepatitis)\b/.test(cl.low)&&!clauseNegated(cl.low,0))modSet.add('liver');
+  if(/\b(pregnant|pregnancy)\b/.test(cl.low)&&!clauseNegated(cl.low,0))modSet.add('preg');
+  if(/\b(ckd|kidney\s+disease|renal|dialysis|esrd)\b/.test(cl.low)&&!clauseNegated(cl.low,0))modSet.add('renal');
+  if(/\b(steroid|prednisone|adrenal\s+insufficiency)\b/.test(cl.low)&&!clauseNegated(cl.low,0))modSet.add('steroid');
+
+  /* Unrecognized medication / clinical term collection (skip vitals, labs, plan and pure headers). */
+  if(cl.sec!=='vitals'&&cl.sec!=='labs'&&cl.sec!=='plan'){
+   const toks=cl.low
+    .replace(/\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|gm|kg|lb|lbs|ml|units?|iu|meq|mmol|%)\b/g,' ')
+    .replace(/\b\d+\s*\/\s*\d+\b/g,' ')
+    .replace(/[()[\]:=\/.,;+]/g,' ')
+    .split(/\s+/)
+    .filter(w=>w.length>=3&&!/^\d+$/.test(w)&&!BOILERPLATE_WORDS.has(w)&&!matchedWords.has(w)&&!matchedWords.has(w.replace(/s$/,''))&&!findHits(w).length);
+   /* Avoid adding leftover tokens from lines that already matched a known FIND entry, unless the token is a plausible separate drug (like metoprolol beside eliquis). */
+   if(toks.length){
+    toks.forEach(w=>{
+     if(!allClauseHits.some(({hit})=>String(hit).toLowerCase().includes(w))){
+      unrecSet.add(w);
+     }
+    });
+   }
+  }
+ }
+
+ /* Add missing-unit lab findings (e.g., platelets 45, A1c 8.2) cleanly. */
+ for(const [fid,note] of missingUnitFindings.entries()){
+  const b=ensureBucket(fid);
+  if(!b.active.length)b.active.push(fid==='plt'?'platelets':'a1c');
+  b.extraNote=note;
+ }
+
+ /* Build finding proposals with safe precedence & multi-drug preset aggregation. */
+ for(const [fid,b] of fBuckets.entries()){
+  const f=FX[fid];if(!f)continue;
+  const active=[...new Set(b.active)],past=[...new Set(b.past)],neg=[...new Set(b.neg)];
+  const isAct=active.length>0,isPast=!isAct&&past.length>0,isNeg=!isAct&&!isPast&&neg.length>0;
+  const eff=isAct?active:(isPast&&PAST_OK.has(fid)?past:[]);
+  const inA=(S.asmt||[]).includes(fid);
+  const def=inA?false:isAct?true:isPast?PAST_OK.has(fid):false;
+  const preset={};
+  const notes=[];
+
+  if(fid==='antiplatelet'&&eff.length){
+   const hasAsp=eff.some(h=>ASPIRIN_HITS.has(h)||/aspirin|\basa\b/i.test(h));
+   const otherSet=new Set(eff.filter(h=>OTHER_AP_HITS.has(h)));
+   const hasDual=eff.some(h=>DUAL_AP_HITS.has(h));
+   if(hasDual||(hasAsp&&otherSet.size>0)||otherSet.size>=2){
+    preset.apReg='dual';notes.push('Dual antiplatelet (DAPT)');
+   }else if(otherSet.size===1){
+    preset.apReg='one';
+   }else if(hasAsp){
+    preset.apReg='asp';
+   }
+  }else if(fid==='cnsdep'&&eff.length){
+   const cls=new Set();let cyp=false;
+   eff.forEach(h=>{if(CNS_OP.has(h))cls.add('op');if(CNS_BZ.has(h))cls.add('bz');if(CNS_GB.has(h))cls.add('gb');if(CNS_CYP.has(h))cyp=true;});
+   if(cls.size>=2)preset.cdAg='multi';
+   else if(cls.size===1)preset.cdAg=[...cls][0];
+   if(cyp)preset.cdCyp='y';
+   if(preset.cdAg==='multi')notes.push('Multiple CNS depressants');
+  }else if(fid==='rxint'&&eff.length){
+   eff.forEach(h=>{const p=f.preset&&f.preset[h];if(p)Object.assign(preset,p);});
+  }else if(fid==='doac'&&eff.length){
+   const ags=[...new Set(eff.map(h=>f.preset&&f.preset[h]&&f.preset[h].doacAg).filter(Boolean))];
+   if(ags.length===1)preset.doacAg=ags[0];
+   else if(ags.length>1)notes.push('Multiple DOACs listed — confirm which');
+  }else if(fid==='dmrx'&&eff.length){
+   const hasBasal=eff.some(h=>BASAL_HITS.has(h)),hasMeal=eff.some(h=>MEAL_HITS.has(h));
+   const hasMix=eff.some(h=>MIX_HITS.has(h)),hasPump=eff.some(h=>PUMP_HITS.has(h)),hasSu=eff.some(h=>SU_HITS.has(h));
+   if(hasMix)preset.dmAg='mix';
+   else if(hasPump)preset.dmAg='pump';
+   else if(hasBasal&&hasMeal)preset.dmAg='bb';
+   else if(hasBasal)preset.dmAg='basal';
+   else if(hasSu)preset.dmAg='su';
+  }else if(eff.length&&f.preset){
+   const seen={};
+   eff.forEach(h=>{const p=f.preset[h];if(!p)return;Object.entries(p).forEach(([k,v])=>{(seen[k]=seen[k]||new Set()).add(v)})});
+   Object.entries(seen).forEach(([k,vs])=>{if(vs.size===1)preset[k]=[...vs][0]});
+  }
+
+  const hitsShown=(isAct?active:isPast?past:neg).slice(0,3).join(', ');
+  if(b.extraNote)notes.push(b.extraNote);
+  notes.push(`matched “${hitsShown}”`);
+  if(inA)notes.push('already in assessment');
+  if(isNeg)notes.push('reads as negated — not selected');
+  else if(isPast)notes.push(PAST_OK.has(fid)?'past exposure still counts':'discontinued / past — tick only if active');
+
+  items.push({key:'f:'+fid,kind:'f',id:fid,def,preset,hits:eff,label:f.t,note:notes.join('; ')});
+
+  /* Link active findings to Pre-op step triggers (never triggers step b for joint/murmur!). */
+  if(isAct){
+   if(fid==='bleeddx')addStep('a',true,'bleeding disorder');
+   if(['doac','fxia','warfarin','antiplatelet'].includes(fid))addStep('c',true,hitsShown);
+   if(fid==='antires')addStep('d',true,hitsShown);
+   if(['sglt2','glp1'].includes(fid))addStep('d2',true,hitsShown);
+   if(fid==='ie'&&STEP_B_RE.some(([re])=>re.test(active.join(' '))))addStep('b',true,hitsShown);
+  }else if(isPast&&PAST_OK.has(fid)){
+   if(fid==='antires')addStep('d',true,`prior ${hitsShown}`);
+  }
+ }
+
+ /* Step a: BP ≥180/110 (strictly BP-labeled or mmHg; never matches 70/30 or 875/125). */
+ const bpRe=/(?:\b(?:bp|b\/p|blood\s+pressure)\s*[:=]?\s*(\d{2,3})\s*\/\s*(\d{2,3})\b|\b(\d{2,3})\s*\/\s*(\d{2,3})\s*mm\s*hg\b)/gi;
+ let bm;while((bm=bpRe.exec(clinAll))){
+  const sys=+(bm[1]||bm[3]),dia=+(bm[2]||bm[4]);
+  if(sys>=60&&sys<=300&&dia>=30&&dia<=200&&sys>dia){
+   if(sys>=180||dia>=110)addStep('a',true,`BP ${sys}/${dia} (≥180/110)`);
+  }
+ }
+
+ /* Step e: explicit anesthesia intent (ignore negated or historical mentions). */
+ if(an.length===1&&!ctxUncertain(tAll,an[0][1])){
+  if(an[0][0]==='sed'||an[0][0]==='ga')addStep('e',true,an[0][1]);
+  else if(an[0][0]==='la')addStep('e',false,an[0][1]);
+ }
+
+ /* STOP-Bang factor extraction (positive clues only; never sets sbTouched on Apply). */
+ const sbKeys=[];
+ const addSB=(k,cond)=>{if(cond&&!sbKeys.includes(k))sbKeys.push(k)};
+ if(/\b(?:snor(?:e|es|ed|ing))\b/i.test(clinAll)&&!clauseNegated(tAll,Math.max(0,tAll.search(/\bsnor/))))addSB('s',true);
+ if(/\b(?:tired|daytime\s+sleepiness|excessive\s+sleepiness|somnolence)\b/i.test(clinAll)&&!clauseNegated(tAll,Math.max(0,tAll.search(/\b(?:tired|daytime|sleepiness|somnolence)/))))addSB('t',true);
+ const oIdx=tAll.search(/\b(?:observed\s+apnea|choking|osa|sleep\s+apnea|cpap|bipap)\b/);
+ if(oIdx>=0&&!clauseNegated(tAll,oIdx))addSB('o',true);
+ const pIdx=tAll.search(/\b(?:htn|hypertension|high\s+blood\s+pressure)\b/);
+ if(pIdx>=0&&!clauseNegated(tAll,pIdx))addSB('p',true);
+ const bmiM=tAll.match(/\bbmi\s*[:=]?\s*(\d{2}(?:\.\d+)?)\b/);
+ if((bmiM&&+bmiM[1]>35)||/\bmorbid(?:ly)?\s+obese|morbid\s+obesity\b/i.test(clinAll))addSB('b',true);
+ if(ageVal!=null&&ageVal>50)addSB('a',true);
+ const isMale=/\b(?:\d{1,3}\s*m|male|man)\b/i.test(clinAll)&&!/\b(?:\d{1,3}\s*f|female|woman)\b/i.test(clinAll);
+ const isFemale=/\b(?:\d{1,3}\s*f|female|woman)\b/i.test(clinAll);
+ const neckM=tAll.match(/\bneck(?:\s+circumference|\s+size)?\s*[:=]?\s*(\d{2}(?:\.\d+)?)\s*(cm|in|inch|inches|")?\b/);
+ if(neckM){
+  const nv=+neckM[1],u=neckM[2]||'cm',cm=/^i|^"/.test(u)?nv*2.54:nv;
+  if(cm>=(isFemale&&!isMale?41:43))addSB('n',true);
+ }
+ if(isMale)addSB('g',true);
+
+ const sbExp=tAll.match(/\bstop[- ]?bang\s*[:=]?\s*(\d)\b/);
+ if(sbKeys.length>0){
+  const lbls=SB.filter(([k])=>sbKeys.includes(k)).map(([,l])=>l);
+  items.push({key:'sb',kind:'sb',keys:sbKeys,def:true,label:`STOP-Bang clues (${sbKeys.length}/8 detected)`,note:`${lbls.join(', ')} — pre-fills boxes for you to review (does not auto-skip step)`});
+ }
+ if((sbExp&&+sbExp[1]>=3)||sbKeys.length>=3){
+  modSet.add('sed');
+  addStep('f',true,sbExp&&+sbExp[1]>=3?`STOP-Bang ${sbExp[1]}/8`:`≥3 STOP-Bang clues (${sbKeys.length}/8)`);
+ }
+
+ /* Materialize step items in module order. */
+ const stepOrder=['a','b','c','d','d2','e','f','g'];
+ const preNodes=M('preop').nodes;
+ for(const sid of stepOrder){
+  if(!stepFlags.has(sid))continue;
+  const infoS=stepFlags.get(sid),n=preNodes[sid];if(!n||!n.q)continue;
+  if(RISK_STEPS.has(sid)&&infoS.v===false)continue;
+  const why=infoS.whys.join(', ');
+  items.push({
+   key:'step:preop:'+sid,kind:'step',mod:'preop',id:sid,val:infoS.v,why,def:true,
+   label:`Pre-op: ${n.q.replace(/\?$/,'')} → ${infoS.v?'Yes':'No'}`,
+   note:why?`evidence: ${why} (you confirm each step)`:'you confirm each step'
+  });
+ }
+
+ const unrec=[...unrecSet].slice(0,12);
+ return{items,allergies,unrec,phi,hints,info,sbKeys,modules:[...modSet]};
+}
+
+function apply(parsed,picks){
+ if(!parsed||!Array.isArray(parsed.items))return false;
+ const picked=it=>{
+  if(picks&&Object.prototype.hasOwnProperty.call(picks,it.key))return!!picks[it.key];
+  return!!it.def;
+ };
+ const sel=parsed.items.filter(picked);
+ if(!sel.length)return false;
+ /* Reject conflicting multi-selections for the same lab or weight. */
+ const labs=sel.filter(i=>i.kind==='lab');
+ if(labs.some(i=>labs.filter(j=>j.k===i.k).length>1))return false;
+ if(sel.filter(i=>i.kind==='wt').length>1)return false;
+
+ const before=planBeforeEdit(),cleared=[];
+ S.asmt=S.asmt||[];
+ const addF=id=>{if(!S.asmt.includes(id))S.asmt.push(id)};
+
+ sel.filter(i=>i.kind==='ctx').forEach(i=>{S.pf[i.k]=i.v});
+ sel.filter(i=>i.kind==='wt').forEach(i=>{S.wt=i.kg;S.wtIn={src:i.unit,raw:String(i.rawVal)}});
+ sel.filter(i=>i.kind==='f').forEach(i=>{
+  addF(i.id);
+  const f=FX[i.id];
+  if(i.preset&&f){
+   Object.entries(i.preset).forEach(([k,v])=>{
+    if(S.pf[k]===undefined||S.pf[k]==='u')S.pf[k]=v;
+    else if(S.pf[k]!==v){
+     const q=f.qs.find(x=>x.k===k),L=x=>q?((q.opts.find(o=>o[0]===x)||[])[1]||x):x;
+     S.lkc=S.lkc||{};
+     S.lkc[k]={fid:i.id,k,prev:S.pf[k],next:v,hit:i.hits&&i.hits[0]?i.hits[0]:i.id,prevL:L(S.pf[k]),nextL:L(v)};
+    }
+   });
+  }
+ });
+ sel.filter(i=>i.kind==='lab').forEach(i=>{
+  const r=i.r,L=r.L,st=labState(r);
+  if(!st.same){
+   const cl=L.stale.filter(k=>S.pf[k]!==undefined);
+   cl.forEach(k=>{delete S.pf[k];cleared.push(k)});
+   S.pf[L.k]=r.v;
+   if(L.unitSel)S.pf[L.unitSel]=r.unit;
+   if(S.lkc)delete S.lkc[L.k];
+  }
+  addF(L.fid());
+ });
+ /* Pre-fill STOP-Bang boxes WITHOUT setting sbTouched so step f pauses for confirmation. */
+ sel.filter(i=>i.kind==='sb').forEach(i=>{
+  const inp=S.inp.preop=S.inp.preop||{};
+  i.keys.forEach(k=>{inp['sb_'+k]=true});
+ });
+ const steps=sel.filter(i=>i.kind==='step');
+ if(steps.length){
+  const curMods=(S.scan&&S.scan.mods)||{};
+  const pre={...(curMods.preop||{})};
+  steps.forEach(i=>{
+   if(RISK_STEPS.has(i.id)&&i.val===false)return;
+   pre[i.id]={v:!!i.val,why:i.why||''};
+  });
+  S.scan={mods:{...curMods,preop:pre},rel:parsed.modules||[],unrecN:(parsed.unrec||[]).length};
+  if(S.fast)delete S.fast;
+ }
+ recordPlanEdit(before,'preop scan',cleared);
+ return true;
+}
+
+return{parse,apply,detectPhi,stripPhi};
+})();

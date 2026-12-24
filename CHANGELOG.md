@@ -2,6 +2,14 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.68.0 — Dec 23, 2026 (merge approved by Steven Dec 23, 2026) — On-device Pre-op med-list & history scan
+
+Adds an optional **Scan med list** button in **Pre-op clearance** and **Assessment** (hidden in Staff and SOS-only views) that opens a full-screen dialog using iPhone/iPad **AutoFill › Scan Text** (Apple's on-device camera OCR) or pasted EHR text. Pure deterministic rules in the new `preop-scan.js` run in memory only: zero AI calls, zero network, zero storage writes, and zero raw text saved or copied into notes.
+
+- **Clinician-confirmed proposals only.** Extracts medications, multi-drug combinations (aspirin + another antiplatelet → DAPT; multiple CNS depressants → multi; multiple `rxint` drugs keep every flag), labs (strict units; comma decimals and missing units rejected or left unrecorded; competing results never auto-selected), weights (explicit `kg`/`lb`), BP `≥180/110`, high-risk IE conditions, STOP-Bang clues, allergies and unrecognized drugs.
+- **Safety invariants preserved.** Never emits `No` for unseen Pre-op risk steps; hides the “No to all 6” shortcut when scan flags are loaded; pauses on every suggested step with its evidence (never auto-skipping via `sbTouched`); flags common identifiers (name labels, DOB/dates, MRNs, SSNs, phones, emails) with one-tap **Strip identifiers**.
+- **Offline & graceful fallback.** Precached by `sw.js` (now 12 core files). If `preop-scan.js` fails to load, the scan buttons disappear and Pre-op clearance works in full. No doses, clinical rules or patient handouts change.
+
 ## v3.67.0 — Dec 23, 2026 (merge approved by Steven Dec 23, 2026) — “Show me” pictures
 
 Steven chose all five pictures and both wording changes on the diagram review page, and the acceptance checklist, on Dec 23, 2026. No dose, other SOS step, pathway or patient handout changes.
