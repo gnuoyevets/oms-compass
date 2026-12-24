@@ -112,8 +112,8 @@ test('2. Typing or pasting an EHR med list and history updates proposals live wi
   S.ans.preop.b=true;S.ans.preop.ieProcedure=true;S.ans.preop.c=true;
   const wd=walk(M('preop'));out.d={id:wd.cur&&wd.cur.id,sug:wd.cur&&wd.cur.sug};
   S.ans.preop.d=false;const wd2=walk(M('preop'));out.d2={id:wd2.cur&&wd2.cur.id,sug:wd2.cur&&wd2.cur.sug};
-  S.ans.preop.d2=true;const we=walk(M('preop'));out.e={id:we.cur&&we.cur.id,sug:we.cur&&we.cur.sug};
-  S.ans.preop.e=true;const wf=walk(M('preop'));out.f={id:wf.cur&&wf.cur.id,sug:wf.cur&&wf.cur.sug};
+  S.ans.preop.d2=true;S.ans.preop.org=false;const we=walk(M('preop'));out.e={id:we.cur&&we.cur.id,sug:we.cur&&we.cur.sug};
+  S.ans.preop.e=true;S.ans.preop.sedFit=false;const wf=walk(M('preop'));out.f={id:wf.cur&&wf.cur.id,sug:wf.cur&&wf.cur.sug};
   return out;
  });
  must(stepCheck.b.id==='b'&&stepCheck.b.sug===true&&/TAVR/i.test(stepCheck.b.hint),'step b did not pause with TAVR evidence: '+JSON.stringify(stepCheck.b));
@@ -301,7 +301,7 @@ test('7. Works completely offline after one visit; if preop-scan.js fails to loa
  const m=await app({block:/^\/preop-scan\.js$/});
  await m.evaluate(()=>{newPatient();open('preop')});
  same(await m.locator('[data-scan-open]').count(),0,'scan button shown when preop-scan.js failed');
- for(const [id,v] of [['a',0],['b',0],['c',0],['d',0],['d2',0],['e',0]])await m.click(`.cur [data-a="${id}"][data-v="${v}"]`);
+ for(const [id,v] of [['a',0],['b',0],['c',0],['d',0],['d2',0],['org',0],['e',0]])await m.click(`.cur [data-a="${id}"][data-v="${v}"]`);
  must(await m.locator('.plan').count()===1,'preop failed without preop-scan.js');
  await m.evaluate(()=>asmtView());
  same(await m.locator('[data-scan-open]').count(),0,'asmt scan button shown when preop-scan.js failed');
