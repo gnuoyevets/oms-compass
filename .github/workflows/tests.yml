@@ -37,3 +37,5 @@ jobs:
         run: node tests/acceptance-preop-scan.cjs
       - name: Acceptance checks (Comprehensive Pre-op clearance)
         run: node tests/acceptance-preop-comprehensive.cjs
+      - name: Acceptance checks (EHR screen-capture scan)
+        run: node tests/acceptance-scan-capture.cjs
