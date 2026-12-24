@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.67.0 — Dec 23, 2026 (PENDING final review and merge by Steven) — “Show me” pictures
+## v3.67.0 — Dec 23, 2026 (merge approved by Steven Dec 23, 2026) — “Show me” pictures
 
 Steven chose all five pictures and both wording changes on the diagram review page, and the acceptance checklist, on Dec 23, 2026. No dose, other SOS step, pathway or patient handout changes.
 
