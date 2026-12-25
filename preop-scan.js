@@ -313,9 +313,12 @@ const A_NEONATAL_RE=/\b(?:newborn|neonat\w*|as\s+an?\s+(?:infant|baby)|at\s+birt
 const A_RESOLVED_RE=/\b(?:resected|removed|excised|resolved|completed\s+(?:anticoagulation|treatment|therapy)|newborn|neonat\w*|as\s+an?\s+(?:infant|baby)|at\s+birth)\b/i;
 function aHistorical(cl,idx){
  const pre=cl.slice(0,Math.max(0,idx)).split(/[,;\n]|\bbut\b/).pop()||'';
- return HIST_CTX.test(pre)||PAST_RE.test(pre)||/\b(?:remote|distant|(?<!year[- ])old)\b/i.test(pre)||A_RESOLVED_RE.test(cl)||isOldEvent(cl);
+ const post=cl.slice(Math.max(0,idx)).split(/[,;\n]|\bbut\b/)[0]||'';
+ const seg=pre+post; /* judge each event by its own segment, so 'DVT in 2012 but new PE today' keeps the new PE */
+ return HIST_CTX.test(pre)||PAST_RE.test(pre)||/\b(?:remote|distant|(?<!year[- ])old)\b/i.test(pre)||A_RESOLVED_RE.test(seg)||isOldEvent(seg);
 }
-function aLive(cl,re){const m=cl.match(re);return !!m&&!clauseNegated(cl,m.index)&&!clauseFamily(cl,m.index)&&!aHistorical(cl,m.index);}
+const aMatches=(cl,re)=>[...cl.matchAll(new RegExp(re.source,re.flags.includes('g')?re.flags:re.flags+'g'))];
+function aLive(cl,re){return aMatches(cl,re).some(m=>!clauseNegated(cl,m.index)&&!clauseFamily(cl,m.index)&&!aHistorical(cl,m.index));}
 const A_VTE_HTN_RE=/\b(?:(?:acute|new|recent)\s+(?:vte|pe)|dvt|pulmonary\s+embolism|hypertensive\s+(?:crisis|urgency|emergency))\b/i;
 const A_HIGH_AVB_RE=/\b(?:(?:second|2nd)[- ]degree\s+(?:av\s+|heart\s+)?block,?\s+(?:type\s+(?:ii|2)|mobitz\s+(?:ii|2))|mobitz\s+(?:type\s+)?(?:ii|2)|(?:third|3rd)[- ]degree\s+(?:av\s+|heart\s+)?block|complete\s+(?:av\s+|heart\s+)?block|high[- ]grade\s+(?:av\s+|heart\s+)?block|chb)\b/i;
 function ctxUncertain(t,ev){
@@ -985,6 +988,11 @@ function parse(raw){
   /* Step a: explicit unstable history (non-negated; skip discontinued med section/past drugs/family history/old MI-stroke) */
   if(!isFmhClause){
    for(const [re,lbl] of STEP_A_RE){
+    if(A_ACUTE_ONLY.has(lbl)){
+     if(cl.sec==='past'||!aLive(cl.low,re))continue;
+     if(lbl==='unoptimized thyroid / pheochromocytoma'&&clausePast(cl.low,0))continue;
+     addStep('a',true,lbl);continue;
+    }
     const m=cl.low.match(re);
     if(!m||clauseNegated(cl.low,m.index)||clauseFamily(cl.low,m.index)||cl.sec==='past')continue;
     if(lbl==='unoptimized thyroid / pheochromocytoma'&&clausePast(cl.low,m.index))continue;
@@ -1193,7 +1201,7 @@ function parse(raw){
   /* A resected, past or dated pheochromocytoma does not preset the pheo branch (it defers); leave the type for the clinician (Investigate). */
   if(fid==='thyroid'&&preset.thType==='pheo'){
    const pc=(b.clauses&&b.clauses.length?b.clauses:active).filter(c=>/\bpheo(?:chromocytoma)?\b/i.test(c));
-   if(pc.length&&pc.every(c=>aHistorical(c,c.search(/\bpheo(?:chromocytoma)?\b/i))))delete preset.thType;
+   if(pc.length&&!pc.some(c=>aLive(c,/\bpheo(?:chromocytoma)?\b/i)))delete preset.thType;
   }
 
   /* Explicit-only contextual auto-presets (never guess unstated control/severity). */
