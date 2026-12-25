@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.73.0 — Dec 25, 2026 (clinical rules approved by Steven Dec 25, 2026; merge approval pending) — Pre-op scan: fewer wrong deferral suggestions
+## v3.73.0 — Dec 25, 2026 (merge approved by Steven Dec 25, 2026) — Pre-op scan: fewer wrong deferral suggestions
 
 Proposal-only parser changes in `preop-scan.js`. Nothing else changes: no doses, pathway steps, SOS cards or patient handouts.
 
