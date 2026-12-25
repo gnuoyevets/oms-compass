@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.72.0 — Dec 24, 2026 (PENDING review by Steven) — Focused iPhone On-Device Apple Intelligence & Siri Shortcut scan
+## v3.72.0 — Dec 24, 2026 (merge approved by Steven Dec 25, 2026) — Focused iPhone On-Device Apple Intelligence & Siri Shortcut scan
 
 Simplifies the screen scanner around **iPhone On-Device Apple Intelligence + Siri** (`"Hey Siri, Compass Scan"`), sending Apple's local model every OMS Compass decision parameter plus HIPAA Safe Harbor de-identification rules, removing Consumer Claude / Claude API / BAA clutter from `#scansheet`, and making the Shortcut setup guide as easy as possible. **Automated software checks do not establish clinical validity.**
 
