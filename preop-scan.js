@@ -1242,7 +1242,7 @@ function parse(raw){
    }else if(fid==='seizure'){
     if(/\b(?:uncontrolled\s+seizures?|status\s+epilepticus)\b/.test(jAll))setP('szCtrl','n');
    }else if(fid==='substance'){
-    if(/\b(?:intoxicat|withdrawal|delirium\s+tremens|\bdts\b|slurred\s+speech)\b/.test(jAll))setP('suNow','y');
+    if((b.clauses&&b.clauses.length?b.clauses:active).some(c=>aLive(c,/\b(?:intoxicat\w*|withdrawal|delirium\s+tremens|dts|slurred\s+speech)\b/i)))setP('suNow','y');
     if(/\b(?:cocaine|meth|stimulant|amphetamine)\b/.test(jAll))setP('suType','stim');
     else if(/\b(?:etoh|alcohol|\baud\b|heavy\s+drinking|daily\s+drinking)\b/.test(jAll))setP('suType','etoh');
     else if(/\b(?:weed|marijuana|cannabis|thc|edibles)\b/.test(jAll))setP('suType','can');
