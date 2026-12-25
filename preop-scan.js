@@ -754,6 +754,20 @@ function extractLabRecency(raw,opts){
  return out;
 }
 
+function extractLabValues(raw){
+ const s=String(raw||'').replace(/\r\n?/g,'\n');
+ const out={};
+ if(!s.trim())return out;
+ const re=/\b(pt ?\/ ?inr|inr|platelet count|platelets?|plts?|hba1c|hb a1c|hgb ?a1c|hga1c|hgba1c|a1c)\s*(?:[:=]|of|was|is)?\s*(\d[\d.,]*\d|\d|\.\d+)/gi;
+ let m;
+ while((m=re.exec(s))){
+  const nm=m[1].toLowerCase();
+  const k=/inr/.test(nm)?'inr':/plt|platelet/.test(nm)?'plt':'a1c';
+  if(!out[k])out[k]=m[2].replace(/,/g,'');
+ }
+ return out;
+}
+
 function parse(raw,opts){
  const rawStr=String(raw||'').replace(/\r\n?/g,'\n');
  const rawTabs=rawStr.split(TAB_SEP_RE).filter(x=>x.trim());
@@ -770,7 +784,12 @@ function parse(raw,opts){
   };
   return cr;
  }
- const labRecMap={...extractLabRecency(rawStr,opts),...(opts&&opts.labRecency||{})};
+ const curRec=extractLabRecency(rawStr,opts),curLabV=extractLabValues(rawStr);
+ const cachedRec={},inRec=opts&&opts.labRecency||{},inSnap=opts&&opts.labSnap||{};
+ for(const k of ['inr','plt','a1c']){
+  if(inRec[k]&&(!inSnap[k]||curLabV[k]===inSnap[k]))cachedRec[k]=inRec[k];
+ }
+ const labRecMap={...cachedRec,...curRec};
  const phi=detectPhi(rawStr);
  let fromAi=false;
  const bodies=[];
@@ -1593,10 +1612,15 @@ function parse(raw,opts){
   plan:items.some(i=>i.kind==='ctx'&&(i.k==='proc'||i.k==='anes'||i.k==='urg'))
  };
  const unrec=[...unrecSet].slice(0,12);
+ const planOnly=clinLines.filter(x=>x.sec==='plan'||(x.sec==='general'&&!HIST_CTX.test(x.text)&&!PAST_RE.test(x.text)&&!isOldEvent(x.text))).map(x=>x.text).join('\n').toLowerCase();
+ const aoxM=planOnly.match(/\b(?:all[- ]?on[- ]?\d|full[- ]?arch)\b/);
+ const impM=!aoxM&&planOnly.match(/\bimplant/);
+ const grfM=planOnly.match(/\bgraft/);
+ const sinM=planOnly.match(/\bsinus\s+lift\b/);
  const v2Hint={
-  proc:/\b(?:all[- ]?on[- ]?\d|full[- ]?arch)\b/i.test(tAll)?'aox':/\bimplant/i.test(tAll)?'imp':null,
-  grf:/\bgraft/i.test(tAll),
-  sin:/\bsinus\s+lift\b/i.test(tAll)
+  proc:aoxM&&!ctxUncertain(planOnly,aoxM[0])?'aox':impM&&!ctxUncertain(planOnly,impM[0])?'imp':null,
+  grf:!!(grfM&&!ctxUncertain(planOnly,grfM[0])),
+  sin:!!(sinM&&!ctxUncertain(planOnly,sinM[0]))
  };
  if(fromAi){
   items.forEach(it=>{
@@ -1755,5 +1779,5 @@ function preview(parsed,picks,ctxOv){
  return{d,tone:m.tone,label:m.label,act,reasons:[...new Set(reasons)].slice(0,4),miss:miss.slice(0,6),fCount:fids.length,sCount:steps.length};
 }
 
-return{parse,apply,preview,detectPhi,stripPhi,extractLabRecency,parseCt2,isCt2,isOnDeviceScan,isAiOutput,SIRI_PROMPT,CT2_PROMPT};
+return{parse,apply,preview,detectPhi,stripPhi,extractLabRecency,extractLabValues,parseCt2,isCt2,isOnDeviceScan,isAiOutput,SIRI_PROMPT,CT2_PROMPT};
 })();
