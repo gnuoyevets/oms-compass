@@ -1190,6 +1190,11 @@ function parse(raw){
    Object.entries(seen).forEach(([k,vs])=>{if(vs.size===1)preset[k]=[...vs][0]});
   }
   if(b.extraPreset)Object.entries(b.extraPreset).forEach(([k,v])=>{if(preset[k]===undefined)preset[k]=v});
+  /* A resected, past or dated pheochromocytoma does not preset the pheo branch (it defers); leave the type for the clinician (Investigate). */
+  if(fid==='thyroid'&&preset.thType==='pheo'){
+   const pc=(b.clauses&&b.clauses.length?b.clauses:active).filter(c=>/\bpheo(?:chromocytoma)?\b/i.test(c));
+   if(pc.length&&pc.every(c=>aHistorical(c,c.search(/\bpheo(?:chromocytoma)?\b/i))))delete preset.thType;
+  }
 
   /* Explicit-only contextual auto-presets (never guess unstated control/severity). */
   if(isAct){
@@ -1206,7 +1211,7 @@ function parse(raw){
      if(wmP){const wk=+wmP[1];if(wk>=1&&wk<=13)setP('pgTri','t1');else if(wk>=14&&wk<=27)setP('pgTri','t2');else if(wk>=28&&wk<=42)setP('pgTri','t3');}
     }
    }else if(fid==='liver'){
-    if(/\b(?:decompensated|ascites|jaundice|icterus|encephalopathy|varices|variceal|child[- ]?pugh\s*[bc]|esld|end[- ]stage\s+liver|liver\s+failure|hepatic\s+failure)\b/.test(jAll))setP('lvDec','y');
+    if((b.clauses&&b.clauses.length?b.clauses:active).some(c=>!A_NEONATAL_RE.test(c)&&/\b(?:decompensated|ascites|jaundice|icterus|encephalopathy|varices|variceal|child[- ]?pugh\s*[bc]|esld|end[- ]stage\s+liver|liver\s+failure|hepatic\s+failure)\b/i.test(c)))setP('lvDec','y');
     else if(/\bcompensated\b/.test(jAll)&&!/\bdecompensated\b/.test(jAll))setP('lvDec','n');
    }else if(fid==='cardiac'){
     if(/\b(?:heart\s+failure|chf|hfref|hfpef|reduced\s+ef|(?:lv)?ef\s*[<≤:=]?\s*[1-4]\d\s*%)\b/.test(jAll))setP('cvHf','y');
