@@ -659,6 +659,13 @@ html:has(#scansheet){overflow:hidden}
 .scan-prev.pv-def{background:var(--red-bg);border:2px solid var(--red-ink);color:var(--red-ink)}
 .scan-prev.pv-ref,.scan-prev.pv-inv{background:var(--warn-bg);border:2px solid var(--warn-line);color:var(--warn-ink)}
 .scan-prev.pv-mod{background:var(--chip);border:2px solid var(--accent);color:var(--chip-ink)}
+.scan-paste-hero{width:100%;min-height:48px;min-width:44px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:800 15px/1.2 var(--display);padding:8px 12px}
+.scan-sc{margin:0;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.scan-sc summary{min-height:44px;display:flex;align-items:center;padding:8px 12px;font:700 13.5px/1.3 var(--sans);color:var(--ink);cursor:pointer}
+.scan-sc .scan-sc-b{padding:0 12px 12px;display:grid;gap:8px;font-size:13px;line-height:1.45;color:var(--ink)}
+.scan-sc ol{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--ink)}
+.scan-sc p,.scan-sc li,.scan-sc b{margin:0;color:var(--ink)}
+.scan-sc code{display:block;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;word-break:break-word}
 </style>
 </head><body>
 
@@ -2134,19 +2141,39 @@ function scanResHTML(parsed,picks,origin){
  const altBtn=count?`<button type="button" class="scan-alt" data-scan-apply-alt="${altDest}">${altLabel}</button>`:'';
  return phiHTML+pvHTML+algHTML+notes+itemsHTML+unrecHTML+modHTML+`<div class="scan-acts"><button type="button" class="scan-apply" data-scan-apply="${priDest}"${count?'':' disabled'}>${esc(priLabel)}</button>${altBtn}</div>`;
 }
-function scanOpen(from){if(typeof PREOP_SCAN==='undefined'||staff()||scanEl())return;
- const origin=S.view==='asmt'?'asmt':S.view==='mod'&&S.mod==='preop'?'preop':'home',el=document.createElement('div');
+function scanLinkUrl(){return /^https?:$/i.test(location.protocol)?location.origin+location.pathname+'#scan':'https://gnuoyevets.github.io/oms-compass/#scan'}
+function scanWipeClip(el){if(!el||!el._fromClip)return;try{if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function')navigator.clipboard.writeText('').catch(()=>{})}catch(x){}}
+function scanOpen(from,opts){if(typeof PREOP_SCAN==='undefined'||staff()||scanEl())return;
+ const fromLink=!!(opts&&opts.fromLink),origin=S.view==='asmt'?'asmt':S.view==='mod'&&S.mod==='preop'?'preop':'home',el=document.createElement('div');
  el.id='scansheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','scan-t');
- el._from=from;el._origin=origin;el._picks={};el._parsed=PREOP_SCAN.parse('');
+ el._from=from;el._origin=origin;el._picks={};el._parsed=PREOP_SCAN.parse('');el._fromClip=false;
  el.innerHTML=`<header class="scan-hd"><h2 id="scan-t">Scan med list / history</h2><button type="button" class="scan-x" data-scan-close>Close</button></header>
  <div class="scan-body">
-  <p class="scan-help">On iPhone/iPad: tap the box, then tap <b>AutoFill › Scan Text</b> (camera icon) to read a screen, or paste text. Runs 100% on this phone — no AI, nothing is sent or saved. Missing or scrolled-off items are never assumed absent.</p>
+  <p class="scan-help">Paste a full-page capture from the iPhone Shortcut below (reads an entire 50-line monitor or page at once), or tap the box and use <b>AutoFill › Scan Text</b> for a few lines. Runs 100% on this phone — no AI, nothing is sent or saved; clipboard clears on Apply/Close when permitted.</p>
+  <button type="button" class="scan-paste-hero" data-scan-paste>📋 Paste full page / screen</button>
   <div class="scan-ta-row"><label class="lab" for="scan-in">Scanned or pasted text</label><textarea id="scan-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Active Medications:&#10;- Eliquis 5 mg PO BID&#10;PMH: TAVR, HTN&#10;Vitals: 72M, 82 kg, BP 138/84"></textarea></div>
-  <div class="scan-tools"><button type="button" class="scan-btn" data-scan-paste>📋 Paste</button><button type="button" class="scan-btn" data-scan-append>＋ Next screen</button><button type="button" class="scan-btn" data-scan-clear>Clear text</button><span class="scan-note" id="scan-msg" role="status" aria-live="polite"></span></div>
+  <div class="scan-tools"><button type="button" class="scan-btn" data-scan-append>＋ Next screen</button><button type="button" class="scan-btn" data-scan-clear>Clear text</button><span class="scan-note" id="scan-msg" role="status" aria-live="polite"></span></div>
+  <details class="box scan-sc" id="scan-shortcut">
+   <summary>📱 Scan a whole screen or page on iPhone (1-tap Shortcut)</summary>
+   <div class="scan-sc-b">
+    <p>iOS keyboard Scan Text only reads a few lines at a time. A 4-action Apple <b>Shortcut</b> uses Apple’s on-device Vision OCR to capture an entire EHR screen or printed page in &lt;1 second — <b>Take Photo stays in memory and does not save to Camera Roll or iCloud Photos</b>.</p>
+    <ol>
+     <li><b>Take Photo</b> (1 photo; stays in memory — never saved to Photos)</li>
+     <li><b>Extract Text from Image</b> (Input: Photo)</li>
+     <li><b>Copy to Clipboard</b> (Input: Text from Image)</li>
+     <li><b>Open URLs</b> → paste this zero-PHI link:</li>
+    </ol>
+    <code id="scan-link-code">${esc(scanLinkUrl())}</code>
+    <div><button type="button" class="scan-btn" data-scan-copylink>Copy #scan link</button></div>
+    <p><b>Tip:</b> Add the Shortcut to your Home Screen or iPhone Action Button. Snap the screen → Compass opens here → tap <b>Paste full page</b>. Without Shortcuts: snap in Camera/Notes → Live Text icon → Select All → Copy → Paste here (delete photo afterward).</p>
+   </div>
+  </details>
   <div class="scan-res" id="scan-results">${scanResHTML(el._parsed,el._picks,origin)}</div>
  </div>`;
- document.body.appendChild(el);navArm();el.querySelector('#scan-in').focus({preventScroll:true})}
-function scanClose(){const el=scanEl();if(!el)return false;const ta=el.querySelector('#scan-in');if(ta)ta.value='';el._parsed=null;el._picks=null;
+ document.body.appendChild(el);
+ const ta=el.querySelector('#scan-in');if(ta)ta.addEventListener('paste',()=>{el._fromClip=true});
+ navArm();const fTarget=fromLink?el.querySelector('[data-scan-paste]'):ta;if(fTarget)try{fTarget.focus({preventScroll:true})}catch(x){}}
+function scanClose(){const el=scanEl();if(!el)return false;scanWipeClip(el);const ta=el.querySelector('#scan-in');if(ta)ta.value='';el._parsed=null;el._picks=null;
  const b=el._from&&el._from.isConnected?el._from:document.querySelector('[data-scan-open]');el.remove();if(b)try{b.focus({preventScroll:true})}catch(x){}return true}
 function scanRefreshRes(el,keepKey){const ta=el.querySelector('#scan-in'),res=el.querySelector('#scan-results');if(!ta||!res)return;
  el._parsed=PREOP_SCAN.parse(ta.value);res.innerHTML=scanResHTML(el._parsed,el._picks,el._origin);
@@ -2159,8 +2186,11 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  if(t.closest('[data-scan-close]')){e.preventDefault();e.stopImmediatePropagation();return scanClose()}
  if(t.closest('[data-scan-clear]')){e.preventDefault();e.stopImmediatePropagation();const ta=el.querySelector('#scan-in'),msg=el.querySelector('#scan-msg');if(ta)ta.value='';if(msg)msg.textContent='';el._picks={};scanRefreshRes(el);ta&&ta.focus();return}
  if(t.closest('[data-scan-paste]')){e.preventDefault();e.stopImmediatePropagation();const ta=el.querySelector('#scan-in'),msg=el.querySelector('#scan-msg');if(!ta)return;
-  if(navigator.clipboard&&typeof navigator.clipboard.readText==='function'){navigator.clipboard.readText().then(txt=>{if(!txt||!txt.trim()){if(msg)msg.textContent='Clipboard is empty.';return}ta.value=ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n'+txt:txt;scanRefreshRes(el);if(msg)msg.textContent='Pasted on-device.'}).catch(()=>{if(msg)msg.textContent='Tap the box and use Paste or AutoFill › Scan Text.';ta.focus()})}
-  else{if(msg)msg.textContent='Tap the box and use Paste or AutoFill › Scan Text.';ta.focus()}return}
+  if(navigator.clipboard&&typeof navigator.clipboard.readText==='function'){navigator.clipboard.readText().then(txt=>{if(!txt||!txt.trim()){if(msg)msg.textContent='Long-press the box below and tap Paste, or use AutoFill › Scan Text.';ta.focus();return}el._fromClip=true;ta.value=ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n'+txt:txt;scanRefreshRes(el);if(msg)msg.textContent='Pasted on-device.'}).catch(()=>{if(msg)msg.textContent='Long-press the box below and tap Paste, or use AutoFill › Scan Text.';ta.focus()})}
+  else{if(msg)msg.textContent='Long-press the box below and tap Paste, or use AutoFill › Scan Text.';ta.focus()}return}
+ if(t.closest('[data-scan-copylink]')){e.preventDefault();e.stopImmediatePropagation();const msg=el.querySelector('#scan-msg'),u=scanLinkUrl();
+  if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){navigator.clipboard.writeText(u).then(()=>{if(msg)msg.textContent='Copied #scan link.'}).catch(()=>{if(msg)msg.textContent='Copy the link above manually: '+u})}
+  else if(msg)msg.textContent='Copy the link above manually: '+u;return}
  if(t.closest('[data-scan-append]')){e.preventDefault();e.stopImmediatePropagation();const ta=el.querySelector('#scan-in'),msg=el.querySelector('#scan-msg');if(!ta)return;
   if(ta.value.trim()&&!/\n\n$/.test(ta.value))ta.value=ta.value.replace(/\s+$/,'')+'\n\n';
   ta.focus();try{const n=ta.value.length;ta.setSelectionRange(n,n)}catch(x){}
@@ -2172,7 +2202,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
   if(next&&it.kind==='wt')p.items.filter(x=>x.kind==='wt').forEach(x=>{el._picks[x.key]=false});
   el._picks[k]=next;scanRefreshRes(el,k);return}
  const ap=t.closest('[data-scan-apply],[data-scan-apply-alt]');if(ap){e.preventDefault();e.stopImmediatePropagation();const dest=ap.getAttribute('data-scan-apply')||ap.getAttribute('data-scan-apply-alt')||el._origin,ok=PREOP_SCAN.apply(el._parsed,el._picks);if(!ok)return;
-  const ta=el.querySelector('#scan-in');if(ta)ta.value='';el._parsed=null;el._picks=null;el.remove();
+  scanWipeClip(el);const ta=el.querySelector('#scan-in');if(ta)ta.value='';el._parsed=null;el._picks=null;el.remove();
   if(dest==='asmt'){S.atab='find';asmtView()}else{open('preop')}}},true);
 document.addEventListener('keydown',e=>{const el=scanEl();if(!el)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();scanClose();return}
  if(e.key!=='Tab')return;const f=[...el.querySelectorAll('button:not(:disabled),textarea,a[href]')].filter(x=>x.offsetParent!==null||x.getClientRects().length),i=f.indexOf(document.activeElement);if(i<0||(e.shiftKey?i===0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}},true);
@@ -2629,8 +2659,9 @@ function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK(
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.69.0';
+const VER='3.70.0';
 const CHANGES=[
+{v:'3.70.0',d:'Dec 24, 2026',i:['Full-page EHR capture via #scan & iPhone Shortcut (merge approved by Dr. Young, Dec 24, 2026): adds a zero-PHI #scan deep link (cold boot, fresh ack, warm navigation, and already-open re-focus; wipes #scan and any accidental #scan= / #scan? payload unread; blocked in Staff and SOS-only views).','Adds a prominent top “Paste full page / screen” button above the text box, automatic best-effort clipboard wipe on Apply and Close when text came from the clipboard, and a collapsed-by-default 4-action Apple Vision Shortcut setup guide (Take Photo in memory → Extract Text from Image → Copy to Clipboard → Open URLs #scan; never saves to Camera Roll or iCloud Photos) with 1-tap “Copy #scan link”.','Zero new dependencies, zero backend, zero storage writes, and works offline after one visit. Software checks only; does not establish clinical validity.']},
 {v:'3.69.0',d:'Dec 24, 2026',i:['Comprehensive Pre-op clearance (merge approved by Dr. Young, Dec 24, 2026): expands Pre-op clearance with step org (organ disease, chronic steroids, pregnancy, severe allergy/HAE, sickle cell, MG, epilepsy, CIED and high-risk meds) and step sedFit (office-sedation exclusions including ASA IV, age <13/<40 kg, MH susceptibility, active URI/asthma flare, non-NPO and escort), sharpens Step 1 across all organ systems, and updates the healthy-adult shortcut to “No to all 7”.','Adds 13 primary-source-backed Assessment finding cards (23 → 36 total): Cardiovascular disease, Pulmonary & airway disease, Liver disease & cirrhosis, Pregnancy, Thyroid & pheochromocytoma, Sickle cell disease, Anemia & neutropenia, Hereditary angioedema, Malignant hyperthermia & high-risk myopathies, Myasthenia gravis, Epilepsy & seizure disorder, Severe drug/material allergy, and Substance use & intoxication — plus biologic/immunosuppressant matching on Organ transplant.','Expands cross-finding reconciliation (suppresses routine ibuprofen and generic pain handouts in liver disease, pregnancy and heart failure; warns on myasthenia + IE macrolides/fluoroquinolones and MH + sedation; detects Pre-op screen contradictions for a, org and sedFit) and upgrades on-device preop-scan.js with strict unit-checked critical vitals/labs (SpO₂, HR, Temp, Hgb, ANC, K⁺, glucose, BMI ≥40 incl. height+weight, pediatric sedation).','Streamlined EHR screen-capture scan: adds a 1-tap Home scan button, live read-only Decision Preview (never resolves to Proceed), Paste and Next screen multi-screen capture buttons, dental/EHR checkbox and questionnaire negation handling, Family History isolation (keeping MH/HAE/bleeding/sickle cell), remote vs recent MI/stroke filtering, explicit-only auto-presets, and broader abbreviations/lay terms.','Adds 10 verified primary sources (WAO/EAACI 2021, MHAUS, ASH 2020, MGFA 2020, AABB 2023, ASRA 2023, thyroid, asthma, URI and seizure reviews) and updates the 2024 AHA/ACC Circulation citation. Software checks only; does not establish clinical validity.']},
 {v:'3.68.0',d:'Dec 23, 2026',i:['New on-device “Scan med list” button in Pre-op clearance and Assessment (full-screen dialog using iPhone/iPad AutoFill › Scan Text or pasted text, kept in memory only, zero AI calls, zero network, zero storage).','Extracts medications, multi-drug combinations (DAPT, multiple CNS depressants, SSRI/lithium/methotrexate), labs (strict units; competing values never auto-selected), BP ≥180/110, STOP-Bang clues, allergies and unrecognized drugs as clinician-confirmed proposals.','Never suggests No for unseen Pre-op risk steps, hides the “No to all 6” shortcut once scan flags are loaded, pauses on every suggested step with its evidence, and scrubs common identifiers in one tap.']},
 {v:'3.67.0',d:'Dec 23, 2026',i:['New “Show me” buttons open a drawing full screen, offline: the Larson maneuver and jaw thrust with mask seal (Laryngospasm card), jaw thrust with mask seal (Oversedation / apnea card), the seven nerve-risk signs (Third molars), and where jaw lesions tend to sit plus normal finding or lesion (both jaw-lesion modules).','Each picture lists its sources. A running emergency or drill timer stays in view over it. Close, Escape or the phone’s back returns to the same card.','Laryngospasm: the Larson step now says where to press: behind both earlobes, as high as you can go, in toward the skull base.','Third molars: the nerve-risk note no longer says any one sign raises the risk five-fold. In pooled studies, diversion of the canal raised it from about 5% to 25% and darkening of the root from about 6% to 15%; interruption of the white line is less certain.','No doses, other SOS steps, pathways or patient handouts change.']},
@@ -4680,8 +4711,17 @@ document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0)return;
  if((s0.x>=16||navSA())&&dx>70&&Math.abs(dy)<dx*.6&&dt<800)backStep()},{passive:true});
 /* Tab links that open directly. A link followed while Compass is already open also arrives as popstate, with no state. */
 const TAB_LINKS=['emergency','calc','ref','new','about','handouts','review','resident'];
+const isScanHash=h=>/^scan(?:[=?].*)?$/i.test(String(h||''));
+function openScanLink(){
+ try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(x){}
+ if(staff()||typeof PREOP_SCAN==='undefined')return;
+ const el=scanEl();
+ if(el){const msg=el.querySelector('#scan-msg'),pb=el.querySelector('[data-scan-paste]');if(msg)msg.textContent='Ready — tap Paste full page to insert your scan.';if(pb)try{pb.focus({preventScroll:true})}catch(x){}return}
+ scanOpen(null,{fromLink:true});
+}
 addEventListener('popstate',()=>{NAV.armed=false;
- const lk=(location.hash||'').slice(1);
+ const lk=(location.hash||'').slice(1),isSc=isScanHash(lk);
+ if(history.state===null&&isSc){if(acked())openScanLink();else try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(x){}navArm();return}
  /* Back closes an open scan sheet or picture first. A followed tab link closes it too, then goes on to that tab. */
  if(scanClose()&&!(history.state===null&&TAB_LINKS.includes(lk)&&navKey()!=='v:'+lk)){navArm();return}
  if(dgClose()&&!(history.state===null&&TAB_LINKS.includes(lk)&&navKey()!=='v:'+lk)){navArm();return}
@@ -4694,13 +4734,16 @@ applyHC();
 function migratePmode(){try{if(localStorage.getItem(PM_KEY)==null)setPmode('colleague')}catch(e){S.pm='colleague'}}
 migratePmode();
 let start=(location.hash||'').slice(1);
-/* Privacy: triage data no longer travels in URLs. An old link is wiped from the address bar unread. */
+/* Privacy: triage data and #scan links never carry patient facts in URLs. Wipe unread. */
 const TRI_URL_MSG='Triage links no longer carry data (privacy). Copy the CT1 code from the report and paste it here.';
 if(/^triage=/i.test(start)){try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}S.triErr=TRI_URL_MSG;start='preop'}
-addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(/^triage=/i.test(h)){try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}S.triErr=TRI_URL_MSG;if(acked())open('preop')}});
-/* Start on Decide. A module left open last time (its #id in the address) is not reopened; deliberate tab links (#handouts, #emergency…) and an old triage link still work. */
+else if(isScanHash(start)){try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}start='scan'}
+addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);
+ if(/^triage=/i.test(h)){try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}S.triErr=TRI_URL_MSG;if(acked())open('preop');return}
+ if(isScanHash(h)){try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}if(acked())openScanLink();else start='scan'}});
+/* Start on Decide. A module left open last time (its #id in the address) is not reopened; deliberate tab links (#handouts, #emergency…), #scan and an old triage link still work. */
 if(M(start)&&!S.triErr){try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}start=''}
-const go=()=>TAB_LINKS.includes(start)?view(start):M(start)?open(start):home();
+const go=()=>start==='scan'?(home(),openScanLink()):TAB_LINKS.includes(start)?view(start):M(start)?open(start):home();
 const SW_CORE=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./handouts/','./handouts/v2.js','./handouts/data.js','./diagrams.js','./preop-scan.js'];
 let SW_REG=null,SW_WAIT=null;
 function offCardHTML(){return`<div class="off-card" id="off-card"><b>Offline readiness</b><p class="small" id="off-st" role="status">${S.offSt?esc(S.offSt):'Open Settings to check cached files on this device.'}</p><div class="off-acts"><button class="tg" data-off-chk>Check offline readiness</button><button class="tg" id="off-upd" data-off-upd hidden>Apply waiting update</button></div></div>`}

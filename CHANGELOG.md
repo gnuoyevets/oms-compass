@@ -2,6 +2,15 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.70.0 — Dec 24, 2026 (merge approved by Steven Dec 24, 2026) — Full-page EHR capture via `#scan` & iPhone Shortcut
+
+Works around iOS keyboard **AutoFill › Scan Text** limiting capture to a few lines by adding a zero-PHI `#scan` deep link and a 1-tap Apple Vision Shortcut workflow that reads an entire EHR monitor or printed page on-device in under a second without saving photos to Camera Roll or iCloud Photos. **Automated software checks do not establish clinical validity.**
+
+- **Zero-PHI `#scan` deep link.** Opens the full-screen scanner on cold boot, after fresh first-use acknowledgment, and on warm navigation (re-focusing **Paste full page** without closing if already open). Immediately wipes `#scan` and any accidental `#scan=...` / `#scan?...` payload unread; blocked in Staff and SOS-only views and safe if `preop-scan.js` fails to load. Closes cleanly on Back, Escape, or Close.
+- **Prominent Paste & automatic clipboard wipe.** Adds a top **Paste full page / screen** button above `#scan-in` with graceful fallback when clipboard access is denied, and best-effort clears the clipboard (`writeText('')`) on Apply and Close when text came from the clipboard.
+- **iPhone Full-Page Shortcut setup guide (`#scan-shortcut`).** Collapsed by default inside the scanner; documents the 4-action Apple Shortcut (`Take Photo` in memory → `Extract Text from Image` → `Copy to Clipboard` → `Open URLs` `#scan`, noting photos never save to Photos/Camera Roll) with a 1-tap **Copy `#scan` link** button.
+- **Offline & zero bloat.** Zero new dependencies, zero backend, zero storage writes, and works offline after one visit via the existing Service Worker precache.
+
 ## v3.69.0 — Dec 24, 2026 (merge approved by Steven Dec 24, 2026) — Comprehensive pre-op clearance, 13 systemic assessments & streamlined EHR screen-capture scan
 
 Expands **Pre-op clearance**, **Assessment**, cross-finding reconciliation and on-device **preop-scan.js** to catch high-lethality systemic, organ-disease, allergy/HAE, hematologic, endocrine, neuromuscular and anesthesia-risk conditions before surgery, and streamlines the EHR screen-capture-to-decision workflow. **Automated software checks do not establish clinical validity.**
