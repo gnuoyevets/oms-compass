@@ -990,7 +990,7 @@ function parse(raw){
     if(lbl==='unoptimized thyroid / pheochromocytoma'&&clausePast(cl.low,m.index))continue;
     if(A_ACUTE_ONLY.has(lbl)&&aHistorical(cl.low,m.index))continue;
     if(lbl==='decompensated liver disease'&&A_NEONATAL_RE.test(cl.low))continue;
-    if(lbl==='decompensated (liver, by context)'){if(!/\b(?:cirrhosis|liver|hepatic|esld)\b/i.test(tAll))continue;addStep('a',true,'decompensated liver disease');continue;}
+    if(lbl==='decompensated (liver, by context)'){if(!/^\s*(?:now\s+|is\s+)?decompensated\s*\.?\s*$/i.test(cl.low)||!/\b(?:cirrhosis|liver|hepatic|esld)\b/i.test(tAll))continue;addStep('a',true,'decompensated liver disease');continue;}
     if((lbl==='recent MI'||lbl==='recent stroke/stent')&&isOldEvent(cl.low))continue;
     addStep('a',true,lbl);
    }
