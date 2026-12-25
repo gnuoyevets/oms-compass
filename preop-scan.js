@@ -1,15 +1,13 @@
-/* OMS Compass — on-device Pre-op med-list & history scanner (v3.71.0).
+/* OMS Compass — on-device Pre-op med-list & history scanner (v3.72.0).
    Pure deterministic rules run 100% locally in memory: zero network calls,
-   zero storage writes, zero PHI persistence. Also parses compact CT2 AI-extraction
-   codes and performs HIPAA Safe Harbor (18-identifier) scrubbing before any
-   optional clinician-confirmed Claude handoff. Every parsed item is a proposal
-   that the clinician reviews and confirms; nothing mutates patient state until Apply.
-   Unseen risk items are never assumed absent (never emits No for Pre-op risk steps).
-   Software behavior only; does not establish clinical validity. */
+   zero storage writes, zero PHI persistence. Focused on iPhone On-Device Apple
+   Intelligence & Siri (OMS-SCAN output), with backwards-compatible CT2 parsing
+   and HIPAA Safe Harbor (18-identifier) scrubbing. Every parsed item is a
+   proposal that the clinician reviews and confirms; nothing mutates patient
+   state until Apply. Unseen risk items are never assumed absent (never emits
+   No for Pre-op risk steps). Software behavior only; does not establish clinical validity. */
 var PREOP_SCAN=(function(){
 'use strict';
-const _nativeOpen=typeof window!=='undefined'&&typeof window.open==='function'?window.open.bind(window):null;
-function openUrl(u,t,f){return _nativeOpen?_nativeOpen(u,t,f):null;}
 
 const RISK_STEPS=new Set(['a','b','c','d','d2','org','sedFit','f','g']);
 const PAST_OK=new Set(typeof CASE_PASTOK!=='undefined'?CASE_PASTOK:['antires','rad']);
@@ -264,7 +262,8 @@ const BOILERPLATE_WORDS=new Set([
  'with','without','for','and','the','from','into','that','this','also','now','currently','on','of','to','at','by','as','or','is','are','was','has','had','have','needs','need','takes','take','taking','under','only','alone','simple','surgical','extraction','extractions','ext','exts','exo','implant','implants','graft','grafts','grafting','biopsy','biopsies','flap','flaps','sinus','lift','ridge','augmentation','alveoloplasty','full','arch','mouth','all','orthognathic','le','fort','bsso','resection','orif','open','reduction','third','3rd','molars','molar','wisdom','teeth','tooth','urgent','urgently','emergency','emergent','elective','sedation','moderate','deep','general','local','ivs','ivsed',
  'no','not','denies','denied','negative','never','nil','quit','previous','previously','history','head','neck','snoring','snores','snore','tired','fatigue','sleepiness','daytime','observed','apnea','choking','osa','cpap','bipap','htn','hypertension','high','blood','pressure','diabetes','diabetic','dm','t1dm','t2dm','obesity','obese','morbid','asthma','copd','gerd','cad','chf','afib','ckd','esrd','dialysis','pregnant','pregnancy','cirrhosis','hepatitis','liver','mallampati','difficult','airway','intubation','limited','opening','trismus','extension','thyromental','short','stop','bang','stopbang','recent','last','today','clinic','home','inr','plt','platelets','platelet','count','a1c','hba1c','hgb','egfr','gfr','crcl','tavr','tavi','valve','replacement','repair','prosthetic','mechanical','bioprosthetic','endocarditis','transplant','lvad','radiation','radiotherapy','xrt','imrt','irradiated','cancer','osteoradionecrosis','orn','abscess','cellulitis','swelling','infection','infected','pain','stable','unstable','decompensated','uncontrolled','bleeding','disorder','angina','arrhythmia','stroke','cva','stent','pci','des','mi','ok','okay','none','yes','class',
  'spo2','pulse','temp','temperature','bpm','anc','potassium','glucose','bg','fsbg','fingerstick','meq','dl','ul','weeks','wk','wks','family','severe','compensated','aortic','stenosis','mitral','oxygen','disease','cell','sickle','malignant','hyperthermia','intoxication','intoxicated','cannabis','hereditary','angioedema','myasthenia','gravis','epilepsy','seizure','seizures','thyroid','pheochromocytoma','anemia','neutropenia',
- 'yes','no','none','neg','negative','denied','absent','mild','moderate','critical','controlled','uncontrolled','euthyroid','fhx','psh','shx','pmhx','sex','gender','height','ht','ft','lbs','ra','nc','o2','sat','sao2','tmax','poc','father','mother','mom','dad','sister','brother','sibling','parent','grandmother','grandfather','thinner','thinners','anticoagulant','anticoagulants'
+ 'yes','no','none','neg','negative','denied','absent','mild','moderate','critical','controlled','uncontrolled','euthyroid','fhx','psh','shx','pmhx','sex','gender','height','ht','ft','lbs','ra','nc','o2','sat','sao2','tmax','poc','father','mother','mom','dad','sister','brother','sibling','parent','grandmother','grandfather','thinner','thinners','anticoagulant','anticoagulants',
+ 'other','airway','conditions','procedure','urgency','stated','unknown','unseen','relevant','found'
 ]);
 
 function normalizeText(raw){
@@ -311,7 +310,23 @@ function ctxUncertain(t,ev){
  return NEG_RE.test(pre)||PAST_RE.test(pre)||HIST_CTX.test(pre)||/^\s*(?:is|was|are)?\s*(?:not|denied|cancelled|canceled|previously|declined|refused|avoided)\b/i.test(post);
 }
 
-/* ===== Unified CT2 compact AI extraction prompt & strict deterministic parser ===== */
+/* ===== iPhone On-Device Apple Intelligence / Siri prompt (OMS-SCAN) & backwards-compatible CT2 parser ===== */
+const SIRI_PROMPT=[
+ 'Extract ONLY OMS pre-op facts from the chart text below. Start with a line reading OMS-SCAN (or output OMS-SCAN: none if nothing relevant).',
+ 'De-identify: remove all names, DOBs, calendar dates, addresses, ZIP codes, phones, emails, MRNs, account/ID numbers, doctors, providers, and clinics. Cap any age >89 as 90+.',
+ 'Rules: copy ONLY explicitly stated facts; omit blank/unseen lines and never guess or assume unseen items are negative or normal. Keep explicit units on weight (kg/lb), platelets (k/uL or /uL), HbA1c (%), Hgb (g/dL), ANC (/uL), K (mEq/L), glucose (mg/dL). Ignore family history except malignant hyperthermia, HAE, bleeding disorders, or sickle cell. Ignore stopped/discontinued meds except bisphosphonates/denosumab or head & neck radiation.',
+ 'Age/Sex:',
+ 'Weight:',
+ 'Plan: procedure, extractions count, anesthesia (local/IV sedation/GA), urgency',
+ 'Meds: anticoagulants (warfarin, Eliquis, Xarelto, DOAC), antiplatelets (aspirin, Plavix), antiresorptives (bisphosphonate, Prolia/denosumab), GLP-1, SGLT2, insulin/sulfonylurea, steroids, opioids/benzos/gabapentinoids, biologics/immunosuppressants, antithyroid (methimazole, PTU), seizure meds',
+ 'Conditions: cardiac/MI/stent/HF/valve/TAVR, HTN, asthma/COPD/home O2/OSA, diabetes, CKD/dialysis, liver/cirrhosis, pregnancy, thyroid/pheo, bleeding disorder, sickle cell, anemia/neutropenia, HAE, MH, myasthenia gravis, seizures, jaw/H&N radiation, CIED/pacemaker/ICD, substance/alcohol/stimulant use',
+ 'Vitals: BP, HR, SpO2, Temp, BMI/height',
+ 'Labs: INR, platelets, HbA1c, eGFR, Hgb, ANC, K, glucose',
+ 'Allergies: drug/material + reaction',
+ 'Airway: Mallampati, opening/trismus, neck extension, difficult airway',
+ 'STOP-Bang: snoring, tired, observed apnea, HTN, BMI >35, age >50, large neck, male'
+].join('\n');
+
 const CT2_PROMPT=[
  'Extract ONLY OMS pre-op facts from the chart text below. Output ONE plain line starting with CT2; and NO other text.',
  'Never repeat names, DOBs, dates, MRNs, addresses, ZIPs, phones, emails, providers, or clinics. Cap ages >89 as 90+.',
@@ -322,9 +337,32 @@ const CT2_PROMPT=[
  'Include units on wt (kg/lb), plt (k or /ul), and a1c (% or mmol/mol). Only preop e may use e0 (local only); never emit 0 for risk steps.'
 ].join('\n');
 
-function buildClaudePrompt(scrubbed){
- return CT2_PROMPT+'\n\nDE-IDENTIFIED CHART TEXT:\n'+String(scrubbed||'').trim();
+function extractOnDeviceScan(raw){
+ const lines=String(raw||'').replace(/\r\n?/g,'\n').split('\n');
+ let start=-1,inlineNone=false;
+ for(let i=0;i<lines.length;i++){
+  const t=lines[i].trim().replace(/^```[a-z]*\s*/i,'').replace(/^(?:[-*+]|\d+[.)])\s+/,'').replace(/^[#>*_`]+\s*/,'').replace(/[*_`]+$/,'').trim();
+  const hm=t.match(/^OMS-(?:DEID-)?SCAN(?:\s*[:;—\-]\s*(.*))?$/i);
+  if(hm){start=i;if(hm[1]&&/^(?:none|n\/a|nothing)$/i.test(hm[1].replace(/[*_`]+/g,'').trim()))inlineNone=true;break;}
+ }
+ if(start<0)return null;
+ if(inlineNone)return{none:true,body:''};
+ const kept=[];
+ for(let i=start+1;i<lines.length;i++){
+  let l=lines[i];
+  if(/^\s*```/.test(l))continue;
+  l=l.replace(/<[^>]*>/g,' ').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/__([^_]+)__/g,'$1').replace(/^\s*[-*+]\s+/,'').replace(/^\s*\d+[.)]\s+/,'').trim();
+  if(!l)continue;
+  const pm=l.match(/^([a-z][a-z\s\/\-]*?)\s*:\s*(.*)$/i);
+  if(pm&&/^(?:none|n\/a|na|unknown|not\s+stated|none\s+stated|—|-+|nil)$/i.test(pm[2].trim())&&!/^allerg/i.test(pm[1].trim()))continue;
+  kept.push(l);
+ }
+ if(!kept.length)return{none:true,body:''};
+ return{none:false,body:kept.join('\n')};
 }
+
+function isOnDeviceScan(raw){return!!extractOnDeviceScan(raw)}
+function isAiOutput(raw){return isCt2(raw)||isOnDeviceScan(raw)}
 
 function extractCt2Line(raw){
  const lines=String(raw||'').replace(/\r\n?/g,'\n').split('\n');
@@ -625,10 +663,15 @@ function parseCt2(raw){
 
 function parse(raw){
  if(extractCt2Line(raw))return parseCt2(raw);
- const normRaw=normalizeText(raw);
+ const aiScan=extractOnDeviceScan(raw);
+ const fromAi=!!aiScan;
  const phi=detectPhi(raw);
+ if(aiScan&&aiScan.none){
+  return{items:[],allergies:[],unrec:[],phi,hints:['On-device AI reported no OMS-relevant clinical items (OMS-SCAN: none). Verify the chart directly.'],info:[],sbKeys:[],modules:[],source:'ai'};
+ }
+ const normRaw=normalizeText(aiScan?aiScan.body:raw);
  const items=[],hints=[],info=[],allergies=[],unrecSet=new Set(),modSet=new Set();
- if(!normRaw.trim())return{items,allergies,unrec:[],phi,hints,info,sbKeys:[],modules:[]};
+ if(!normRaw.trim())return{items,allergies,unrec:[],phi,hints,info,sbKeys:[],modules:[],...(fromAi?{source:'ai'}:{})};
 
  const lines=scrubLinesForParse(normRaw);
  let sec='general';
@@ -649,7 +692,7 @@ function parse(raw){
   if((m=line.match(/^(?:discontinued|inactive|stopped|prior|past|former|held|historical|completed)\s+(?:med(?:ication)?s?|drugs?|rx)\s*[:\-]?\s*(.*)$/i))){
    sec='past';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
   }
-  if((m=line.match(/^(?:active\s+|current\s+|home\s+|outpatient\s+|scheduled\s+|prescribed\s+|taking\s+)?(?:med(?:ication)?s?|med(?:ication)?\s*list|rx)\s*[:\-]?\s*(.*)$/i))){
+  if((m=line.match(/^(?:active\s+|current\s+|home\s+|outpatient\s+|scheduled\s+|prescribed\s+|taking\s+|high[- ]?risk\s+)?(?:med(?:ication)?s?|med(?:ication)?\s*list|rx)\s*[:\-]?\s*(.*)$/i))){
    sec='meds';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
   }
   if((m=line.match(/^(?:family\s+(?:medical\s+)?history|fhx|fh)\s*[:\-]\s*(.*)$/i))){
@@ -658,7 +701,7 @@ function parse(raw){
   if((m=line.match(/^(?:family\s+(?:medical\s+)?history|fhx|fh)\s*$/i))){
    sec='fhx';continue;
   }
-  if((m=line.match(/^(?:pmhx?|past\s+medical\s+history|medical\s+history|health\s+history|medical\s+conditions?|active\s+problems?|problem\s*list|problems|diagnoses|dx|comorbidities|conditions?|psh|past\s+surgical\s+history|surgical\s+history|social\s+history|shx?|history|hx)\s*[:\-]\s*(.*)$/i))){
+  if((m=line.match(/^(?:pmhx?|past\s+medical\s+history|medical\s+history|health\s+history|medical\s+conditions?|active\s+problems?|problem\s*list|problems|diagnoses|dx|comorbidities|conditions?|airway|stop[- ]?bang|psh|past\s+surgical\s+history|surgical\s+history|social\s+history|shx?|history|hx)\s*[:\-]\s*(.*)$/i))){
    sec='pmh';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
   }
   if((m=line.match(/^(?:pmhx?|past\s+medical\s+history|medical\s+history|health\s+history|problem\s*list|problems|diagnoses|active\s+problems|psh|past\s+surgical\s+history|social\s+history|shx)\s*$/i))){
@@ -670,7 +713,7 @@ function parse(raw){
   if((m=line.match(/^(?:labs?|laboratory|results?)\s*[:\-]?\s*(.*)$/i))){
    sec='labs';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
   }
-  if((m=line.match(/^(?:plan|procedure|proposed|surgery|anesthesia)\s*[:\-]\s*(.*)$/i))){
+  if((m=line.match(/^(?:plan|procedure|proposed|surgery|anesthesia|urgency|age\s*\/\s*sex|weight)\s*[:\-]\s*(.*)$/i))){
    sec='plan';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
   }
   if(sec==='allergy'){extractAllergies(line,allergies);continue;}
@@ -733,8 +776,14 @@ function parse(raw){
  if(urg)addCtx('urg',urg[0]==='elective'?'el':'urg',urg[0],true);
 
  let ageVal=null;
- const ag=tAll.match(/\b(\d{1,3})\s*(?:yo|y\/o|y\.o\.?|yrs? old|years? old|-year-old|year-old)(?:\s*(?:m|f|male|female))?\b/)||tAll.match(/\bage[d]?\s*:?\s*(\d{1,3})\b/)||tAll.match(/\b(?:m|f)\s*\/\s*(\d{1,3})\b/)||tAll.match(/(?:^|[\s,;])(\d{1,3})\s*(?:m|f)\b/);
- if(ag&&+ag[1]>=1&&+ag[1]<=120){ageVal=+ag[1];addCtx('age',String(ageVal),ag[0].trim(),true);}
+ const ag90p=tAll.match(/(?:^|[\s,;:/])(90\+)(?=\s|$|[,;]|[mf]\b|yo\b|y\/o\b|y\.o\b|yrs?\b|years?\b|-year-old|male\b|female\b)/);
+ const ag=!ag90p&&(tAll.match(/\b(\d{1,3})\s*(?:yo|y\/o|y\.o\.?|yrs? old|years? old|-year-old|year-old)(?:\s*(?:m|f|male|female))?\b/)||tAll.match(/\bage[d]?\s*:?\s*(\d{1,3})\b/)||tAll.match(/\b(?:m|f)\s*\/\s*(\d{1,3})\b/)||tAll.match(/(?:^|[\s,;])(\d{1,3})\s*(?:m|f)\b/));
+ if(ag90p){ageVal=90;addCtx('age','90',ag90p[1],true,'Safe Harbor age cap (90+)');}
+ else if(ag&&+ag[1]>=1&&+ag[1]<=120){
+  const rawAge=+ag[1];
+  if(fromAi&&rawAge>=90){ageVal=90;addCtx('age','90',ag[0].trim(),true,'Safe Harbor age cap (90+)');}
+  else{ageVal=rawAge;addCtx('age',String(ageVal),ag[0].trim(),true);}
+ }
 
  /* 2. Weight proposals (explicit kg/lb/# required; bare weight refused; multiple values conflict). */
  const wtMatches=[];
@@ -1277,13 +1326,14 @@ function parse(raw){
  if(pIdx>=0&&!clauseNegated(tAll,pIdx))addSB('p',true);
  if((effBmi!=null&&effBmi>35)||/\bmorbid(?:ly)?\s+obese|morbid\s+obesity\b/i.test(clinAll))addSB('b',true);
  if(ageVal!=null&&ageVal>50)addSB('a',true);
- const isMale=/\b(?:\d{1,3}\s*m|m\s*\/\s*\d{1,3}|male|man|(?:sex|gender)\s*[:=]?\s*(?:m|male))\b/i.test(clinAll)&&!/\b(?:\d{1,3}\s*f|f\s*\/\s*\d{1,3}|female|woman|(?:sex|gender)\s*[:=]?\s*(?:f|female))\b/i.test(clinAll);
- const isFemale=/\b(?:\d{1,3}\s*f|f\s*\/\s*\d{1,3}|female|woman|(?:sex|gender)\s*[:=]?\s*(?:f|female))\b/i.test(clinAll);
+ const isMale=/\b(?:\d{1,3}\+?\s*m|m\s*\/\s*\d{1,3}\+?|male|man|(?:sex|gender)\s*[:=]?\s*(?:m|male))\b/i.test(clinAll)&&!/\b(?:\d{1,3}\+?\s*f|f\s*\/\s*\d{1,3}\+?|female|woman|(?:sex|gender)\s*[:=]?\s*(?:f|female))\b/i.test(clinAll);
+ const isFemale=/\b(?:\d{1,3}\+?\s*f|f\s*\/\s*\d{1,3}\+?|female|woman|(?:sex|gender)\s*[:=]?\s*(?:f|female))\b/i.test(clinAll);
  const neckM=tAll.match(/\bneck(?:\s+circumference|\s+size)?\s*[:=]?\s*(\d{2}(?:\.\d+)?)\s*(cm|in|inch|inches|")?\b/);
  if(neckM){
   const nv=+neckM[1],u=neckM[2]||'cm',cm=/^i|^"/.test(u)?nv*2.54:nv;
   if(cm>=(isFemale&&!isMale?41:43))addSB('n',true);
  }
+ if(fromAi&&/\blarge\s+neck\b/i.test(clinAll))addSB('n',true);
  if(isMale)addSB('g',true);
 
  const sbExp=tAll.match(/\bstop[- ]?bang\s*[:=]?\s*(\d)\b/);
@@ -1312,6 +1362,13 @@ function parse(raw){
  }
 
  const unrec=[...unrecSet].slice(0,12);
+ if(fromAi){
+  items.forEach(it=>{
+   it.ai=true;
+   if(!/^On-device AI/i.test(it.note||''))it.note=['On-device AI — verify',it.note].filter(Boolean).join('; ');
+  });
+  return{items,allergies,unrec,phi,hints,info,sbKeys,modules:[...modSet],source:'ai'};
+ }
  return{items,allergies,unrec,phi,hints,info,sbKeys,modules:[...modSet]};
 }
 
@@ -1438,5 +1495,5 @@ function preview(parsed,picks){
  return{d,tone:m.tone,label:m.label,act,reasons:[...new Set(reasons)].slice(0,4),miss:miss.slice(0,6),fCount:fids.length,sCount:steps.length};
 }
 
-return{parse,apply,preview,detectPhi,stripPhi,parseCt2,isCt2,CT2_PROMPT,buildClaudePrompt,openUrl};
+return{parse,apply,preview,detectPhi,stripPhi,parseCt2,isCt2,isOnDeviceScan,isAiOutput,SIRI_PROMPT,CT2_PROMPT};
 })();

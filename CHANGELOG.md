@@ -2,6 +2,16 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.72.0 — Dec 24, 2026 (merge approved by Steven Dec 25, 2026) — Focused iPhone On-Device Apple Intelligence & Siri Shortcut scan
+
+Simplifies the screen scanner around **iPhone On-Device Apple Intelligence + Siri** (`"Hey Siri, Compass Scan"`), sending Apple's local model every OMS Compass decision parameter plus HIPAA Safe Harbor de-identification rules, removing Consumer Claude / Claude API / BAA clutter from `#scansheet`, and making the Shortcut setup guide as easy as possible. **Automated software checks do not establish clinical validity.**
+
+- **On-Device Apple Intelligence / Siri prompt (`PREOP_SCAN.SIRI_PROMPT`).** Sized cleanly for iOS 26's local model budget; explicitly instructs de-identification (names, DOBs, dates, addresses, ZIPs, phones, emails, MRNs, providers/clinics; ages `>89` capped to `90+`), explicit units, family-history and past-med rules, never assuming unseen items negative, and structured `OMS-SCAN` output across `Age/Sex`, `Weight`, `Plan`, `Meds`, `Conditions`, `Vitals`, `Labs`, `Allergies`, `Airway`, and `STOP-Bang` (plus `OMS-SCAN: none`).
+- **`OMS-SCAN` extraction & backwards-compatible `CT2;`.** Parses markdown-formatted `OMS-SCAN` blocks into `On-device AI — verify` proposals (leaving `S` untouched before Apply, never auto-finalizing Pre-op, never emitting `No` for risk steps), normalizes `90+` and leaked ages `≥90` to `90` with a Safe Harbor note, drops `N/A` placeholders from unrecognized terms, and keeps `CT2;` parsing compatible.
+- **Dead-simple 5-step Siri Shortcut guide (`#scan-shortcut`).** Removes `#scan-claude` and all Claude/BAA controls; places **1. Copy On-Device AI prompt** and **2. Copy `#scan` link** at the top above a clear 5-step iOS 26 recipe (`Shortcuts` → `Compass Scan` → `Take Photo` in memory → `Extract Text from Image` → `Use Model [On-Device]` → `Copy to Clipboard` → `Open URLs #scan`) plus the 4-action OCR fallback for older iPhones.
+- **Retained Safe Harbor scrubber & smart Paste.** Keeps all 18-identifier HIPAA Safe Harbor scrubbing, strict unit checks, prototype/XSS hardening, and automatic clipboard wipe; `OMS-SCAN` / `CT2;` Paste replaces `#scan-in` cleanly while plain Paste still appends.
+- **Tests & zero bloat.** Replaces `tests/acceptance-ct2-ai-scan.cjs` with `tests/acceptance-ondevice-siri-scan.cjs`. Zero new dependencies, zero backend, zero storage writes.
+
 ## v3.71.0 — Dec 24, 2026 (merge approved by Steven Dec 24, 2026) — Unified `CT2` AI extraction & HIPAA Safe Harbor de-identification
 
 Adds one shared, strictly validated **`CT2;`** AI-extraction format, an upgraded **HIPAA Safe Harbor (18-identifier)** scrubber, and a **Safe-Harbor-gated Claude handoff** inside `#scansheet`, supporting all three chairside capture paths (iOS 26 `Use Model` On-Device, Consumer Claude Pro/Max after visual Safe Harbor verification, and HIPAA-BAA Claude API). **Automated software checks do not establish clinical validity.**
