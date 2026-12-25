@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.74.1 — Dec 25, 2026 (PENDING review by Steven) — Direct signed .shortcut download fix
+## v3.74.1 — Dec 25, 2026 (merge approved by Steven Dec 25, 2026) — Direct signed .shortcut download fix
 
 Fixes the `"The shortcut URL provided was invalid."` alert when installing a signed `.shortcut` file on iPhone.
 
