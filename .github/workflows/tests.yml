@@ -43,3 +43,5 @@ jobs:
         run: node tests/acceptance-scan-fullpage.cjs
       - name: Acceptance checks (On-device Apple Intelligence & Siri Shortcut scan)
         run: node tests/acceptance-ondevice-siri-scan.cjs
+      - name: Acceptance checks (Multi-tab Hybrid scan, lab recency & deep presets)
+        run: node tests/acceptance-multitab-deep-scan.cjs
