@@ -2,6 +2,12 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.74.1 — Dec 25, 2026 (PENDING review by Steven) — Direct signed .shortcut download fix
+
+Fixes the `"The shortcut URL provided was invalid."` alert when installing a signed `.shortcut` file on iPhone.
+
+- **Direct `.shortcut` download (`index.html`).** Removes the `shortcuts://import-shortcut?url=` redirect (which iOS `WorkflowUI` restricts to `icloud.com/shortcuts/...` links), downloads the signed `.shortcut` file directly (`Files › Downloads` → long-press → `Share › Shortcuts` → `Add Shortcut`), and hands off to Safari when tapped inside a standalone Home-Screen PWA.
+
 ## v3.74.0 — Dec 25, 2026 (merge approved by Steven Dec 25, 2026) — Multi-tab EHR scan, Hybrid AI+OCR recall, zero-PHI lab recency & deep presets
 
 Takes Compass Scan further for multi-tab desktop EHR monitors (Meds, History, Vitals/Labs across 2–3 screens) with zero backend, zero telemetry, and zero PHI persistence. **Automated software checks do not establish clinical validity.**
