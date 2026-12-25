@@ -2,6 +2,17 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.73.0 — Dec 25, 2026 (PENDING review by Steven) — Multi-tab EHR scan, Hybrid AI+OCR recall, zero-PHI lab recency & deep presets
+
+Takes Compass Scan further for multi-tab desktop EHR monitors (Meds, History, Vitals/Labs across 2–3 screens) with zero backend, zero telemetry, and zero PHI persistence. **Automated software checks do not establish clinical validity.**
+
+- **Multi-tab stacking (`Paste next tab`) & Domain Coverage Strip (`#scan-coverage`).** Merges 2–3 desktop EHR tabs (`--- TAB ---`) without resetting earlier findings, displays tab count and captured domain pills (`Meds`, `History`, `Vitals/Labs`, `Allergies`, `Plan`), isolates competing weights as unselected conflicts, and resets section context between tabs so headers never leak.
+- **Hybrid AI + raw OCR recall (`---RAW---`).** Parses `OMS-SCAN` alongside raw Vision OCR so rare drugs missed by Apple's 3B On-Device model (*Evenity, Mestinon, Brenzavvy, Firazyr*, etc.) are still caught deterministically without duplication while keeping `source: 'ai'`.
+- **Zero-PHI in-memory relative lab recency.** Computes `inrAge`, `pltAge`, and `a1cAge` from relative phrases or calendar dates before Safe Harbor date scrubbing, preserves only the zero-PHI bucket across **Scrub 18 HIPAA identifiers** and Apply, and never leaks calendar dates.
+- **Deep explicit-only auto-presets (~20 sub-questions).** Pre-fills unambiguous follow-up fields (`doac` `ap`/`doacTime`, `antires` `arInd`/`exposed`/`arSteroid`, `steroid` `stRisk`, `antiplatelet` `stent`, `cardiac` `cvWin`, `rad` `rtWhen`/`rtDose`/`rtChemo`, `cied` `cdType`/`cdDep`, `bleeddx`, `renal` `dial`, `plt` trend/cause, `dmrx` `dmT1`/`dmHypo`, `epix`, `rxint`, `mh`, `hae`, `glp1`, `pulm` `osa`, `cnsdep` `cdResp`) while keeping bare `denosumab` and bare `asthma` unguessed.
+- **In-scanner context quick-chips (`#scan-quick-ctx`) & `v2` staging.** Offers 1-tap `proc` and `anes` chips when absent (live preview, zero mutation before Apply), sets `step:preop:e`, and pre-stages `S.v2` modifiers (`ant`, `sed`, `proc`, `grf`, `sin`) on Apply.
+- **1-tap signed iPhone Shortcuts (`shortcuts/`).** Ships native `AEA1`-signed `Compass-Scan.shortcut` (Multi-Tab Hybrid AI+OCR) and `Compass-Scan-Instant.shortcut` (Instant `<0.5s` OCR), both supporting Share Sheet PDFs/images, multi-tab camera capture in RAM (never saved to Photos), and `Local Only` clipboard privacy.
+
 ## v3.72.0 — Dec 24, 2026 (merge approved by Steven Dec 25, 2026) — Focused iPhone On-Device Apple Intelligence & Siri Shortcut scan
 
 Simplifies the screen scanner around **iPhone On-Device Apple Intelligence + Siri** (`"Hey Siri, Compass Scan"`), sending Apple's local model every OMS Compass decision parameter plus HIPAA Safe Harbor de-identification rules, removing Consumer Claude / Claude API / BAA clutter from `#scansheet`, and making the Shortcut setup guide as easy as possible. **Automated software checks do not establish clinical validity.**
