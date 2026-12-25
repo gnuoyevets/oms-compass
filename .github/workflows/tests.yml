@@ -41,5 +41,5 @@ jobs:
         run: node tests/acceptance-scan-capture.cjs
       - name: Acceptance checks (Full-page #scan & Shortcut flow)
         run: node tests/acceptance-scan-fullpage.cjs
-      - name: Acceptance checks (Unified CT2 AI scan & Safe Harbor)
-        run: node tests/acceptance-ct2-ai-scan.cjs
+      - name: Acceptance checks (On-device Apple Intelligence & Siri Shortcut scan)
+        run: node tests/acceptance-ondevice-siri-scan.cjs
