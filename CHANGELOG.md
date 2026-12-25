@@ -2,6 +2,16 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.71.0 — Dec 24, 2026 (merge approved by Steven Dec 24, 2026) — Unified `CT2` AI extraction & HIPAA Safe Harbor de-identification
+
+Adds one shared, strictly validated **`CT2;`** AI-extraction format, an upgraded **HIPAA Safe Harbor (18-identifier)** scrubber, and a **Safe-Harbor-gated Claude handoff** inside `#scansheet`, supporting all three chairside capture paths (iOS 26 `Use Model` On-Device, Consumer Claude Pro/Max after visual Safe Harbor verification, and HIPAA-BAA Claude API). **Automated software checks do not establish clinical validity.**
+
+- **Unified `CT2` AI extraction importer (`preop-scan.js`).** Auto-detected on Paste (standalone or prose-wrapped), clearly badged **`AI-extracted — verify`** on proposals and `#scan-ai-note`. Imports `ctx`, all 36 finding IDs + validated presets, unit-checked labs, STOP-Bang clues (without `sbTouched`), positive-only Pre-op steps, and allergies; caps `age=90+` safely. Never emits `No` for Pre-op risk steps, never auto-finalizes Pre-op, refuses unitless weight/platelets/A1c, comma decimals, and CrCl, and hardens against prototype pollution and DOM injection.
+- **Upgraded HIPAA Safe Harbor (18-identifier) scrubber.** Detects and strips unlabeled ALL-CAPS EHR banners, titled/provider/clinic names, street addresses & `City, ST ZIP+4`, spelled-out and numeric calendar dates (keeping clinical years like `MI 2018` and relative durations like `3 weeks ago`), caps ages `>89` to `90+`, and strips phone/fax, email, URLs/IPs, SSNs, and MRN/account/policy/Rx/device IDs while avoiding false positives on clean clinical acronyms (`SAVR, TKA, TAVR, HTN`).
+- **Safe-Harbor-gated Claude handoff (`#scan-claude`) & smart `CT2` Paste.** Starts collapsed; blocks Copy/Open until text is scrubbed and visually confirmed (`[data-scan-sh-ok]`), automatically resets confirmation on any edit, and reminds clinicians that consumer Claude has no HIPAA BAA. `CT2` Paste cleanly replaces `#scan-in` and Apply wipes the clipboard (plain non-`CT2` Paste still appends).
+- **Unified 3-path iPhone Shortcut guide (`#scan-shortcut`).** Preserves the 4-action Apple Vision OCR recipe (no Camera Roll/Photos save) and adds Path 1 (`Use Model → On-Device`, zero cloud/BAA), Path 2 (Consumer Claude Safe Harbor), and Path 3 (HIPAA-BAA Claude API) with 1-tap **Copy `#scan` link** and **Copy AI `CT2` prompt**.
+- **Offline & zero bloat.** Zero new dependencies, zero backend, zero storage writes, and works offline after one visit via the existing Service Worker precache.
+
 ## v3.70.0 — Dec 24, 2026 (merge approved by Steven Dec 24, 2026) — Full-page EHR capture via `#scan` & iPhone Shortcut
 
 Works around iOS keyboard **AutoFill › Scan Text** limiting capture to a few lines by adding a zero-PHI `#scan` deep link and a 1-tap Apple Vision Shortcut workflow that reads an entire EHR monitor or printed page on-device in under a second without saving photos to Camera Roll or iCloud Photos. **Automated software checks do not establish clinical validity.**

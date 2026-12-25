@@ -1,11 +1,15 @@
-/* OMS Compass — on-device Pre-op med-list & history scanner (v3.69.0).
-   Pure deterministic rules run 100% locally in memory: zero AI calls, zero network,
-   zero storage writes, zero PHI persistence. Every parsed item is a proposal that
-   the clinician reviews and confirms; nothing mutates patient state until Apply.
+/* OMS Compass — on-device Pre-op med-list & history scanner (v3.71.0).
+   Pure deterministic rules run 100% locally in memory: zero network calls,
+   zero storage writes, zero PHI persistence. Also parses compact CT2 AI-extraction
+   codes and performs HIPAA Safe Harbor (18-identifier) scrubbing before any
+   optional clinician-confirmed Claude handoff. Every parsed item is a proposal
+   that the clinician reviews and confirms; nothing mutates patient state until Apply.
    Unseen risk items are never assumed absent (never emits No for Pre-op risk steps).
    Software behavior only; does not establish clinical validity. */
 var PREOP_SCAN=(function(){
 'use strict';
+const _nativeOpen=typeof window!=='undefined'&&typeof window.open==='function'?window.open.bind(window):null;
+function openUrl(u,t,f){return _nativeOpen?_nativeOpen(u,t,f):null;}
 
 const RISK_STEPS=new Set(['a','b','c','d','d2','org','sedFit','f','g']);
 const PAST_OK=new Set(typeof CASE_PASTOK!=='undefined'?CASE_PASTOK:['antires','rad']);
@@ -15,41 +19,97 @@ const NEG_RE=/\b(no|not|denies|denied|negative for|without|never|nil)\b/i;
 const PAST_RE=/\b(stopped|discontinued|held|holding|quit|former|formerly|previously|was on|d\/c|dc'd|prior)\b/i;
 const FAM_RE=/\b(?:family\s+(?:hx|history)|fhx|mother|father|mom|dad|sister|brother|sibling|parent|grandmother|grandfather)\b/i;
 
-/* PHI detection & scrubbing (client-side only; raw text never leaves the textarea or enters S). */
+/* HIPAA Safe Harbor (18-identifier) detection & scrubbing (client-side only; raw text never leaves the textarea or enters S). */
+const BAD_KEYS=new Set(['__proto__','constructor','prototype']);
+const MONTH_SRC='(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+const MED_BANNER_SKIP=new Set([
+ 'savr','tavr','tavi','avr','mvr','tka','tha','tkr','thr','htn','dm','t1dm','t2dm','cad','chf','copd','ckd','esrd','esld','afib','osa','gerd','bph','dvt','pe','mi','cva','tia','pci','des','cabg','lvad','icd','ppm','crt','bsso','orif','orn','mronj','dapt','nsaid','asa','doac','noac','sglt2','glp1','inr','cbc','bmp','cmp','tsh','anc','hgb','plt','egfr','crcl','uri','covid','rsv','hiv','hbv','hcv','sle','ra','ms','as','ph','mg','mh','hae','scd','vwd','itp','mds','aml','cll','cml','bmt','hsct','nka','nkda','pmh','pmhx','psh','fhx','shx','ros','hpi','bid','tid','qid','prn','qhs','daily','po','iv','im','sc','sq','none','yes','no','male','female','active','vitals','labs','plan','allergies','medications','problems','history','notes','cpap','bipap','nstemi','stemi','hcm','vte','av','rvr','dka','ptu'
+]);
+const LABELED_PHI_LINE_RE=/^(?:patient(?:\s+name)?|pt\.?\s*name|full\s+name|last\s+name|first\s+name|preferred\s+name|name|dob|d\.o\.b\.?|date\s+of\s+birth|birth\s*date|dos|date\s+of\s+service|visit\s+date|admit(?:ted)?\s+date|discharge\s+date|encounter\s+date|service\s+date|collection\s+date|result\s+date|mrn|mr#|fin|csn|har|acct|account|chart(?:\s*#|\s*no\.?)?|patient\s*id|id#|member\s*id|policy(?:\s*#|\s*no\.?)?|subscriber(?:\s*id)?|group\s*#|insurance(?:\s+id)?|medicaid|medicare|mbi|rx\s*#|claim(?:\s*#)?|npi|dea|license(?:\s*#)?|vin|serial(?:\s*#)?|device\s*id|udi|phone|home\s+phone|work\s+phone|tel|telephone|cell|mobile|fax|email|e-mail|ssn|social\s+security|address|home\s+address|street|city|zip(?:\s*code)?|postal|pcp|provider|physician|attending|referring(?:\s+(?:md|dr|dds|dmd|provider|physician))?|ordered\s+by|signed\s+by|clinic|practice|facility|hospital|location|emergency\s+contact|next\s+of\s+kin|guarantor)\s*[:\-]/i;
+const TITLED_NAME_RE=/\b(?:Mr|Mrs|Ms|Miss|Dr)\.?\s+[A-Z][a-z]{1,20}(?:\s+[A-Z][a-z'-]{1,20})?/;
+const STREET_ADDR_RE=/\b\d{1,5}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,3}\s+(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Ct|Court|Way|Pl|Place|Cir|Circle|Pkwy|Parkway|Ter|Terrace|Hwy|Highway)\b\.?(?:\s*(?:Apt|Unit|Suite|Ste|#)\s*[A-Za-z0-9-]+)?/gi;
+const CITY_ST_ZIP_RE=/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?\b/g;
+const ZIP4_RE=/\b\d{5}-\d{4}\b/g;
+const LABELED_ZIP_RE=/\bzip(?:\s*code)?\s*[:#-]?\s*\d{5}(?:-\d{4})?\b/gi;
+const DATE_LABEL_RE=new RegExp(`\\b(?:dob|d\\.o\\.b\\.?|date\\s+of\\s+birth|birth\\s*date|dos|date\\s+of\\s+service|visit\\s+date|admit(?:ted)?\\s+date|discharge\\s+date|encounter\\s+date|service\\s+date|collection\\s+date|result\\s+date)\\s*[:\\-]?\\s*(?:\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4}|(?:19|20)\\d{2}-\\d{2}-\\d{2}|${MONTH_SRC}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+(?:19|20)\\d{2})?|\\d{1,2}\\s+${MONTH_SRC}\\.?\\s+(?:19|20)\\d{2})?`,'gi');
+const DATE_NUM_RE=/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b|\b(?:19|20)\d{2}-\d{2}-\d{2}\b|\b(?:0?[1-9]|1[0-2])[\/-](?:19|20)\d{2}\b/g;
+const DATE_MONTH_RE=new RegExp(`\\b${MONTH_SRC}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+(?:19|20)\\d{2})?\\b|\\b\\d{1,2}\\s+${MONTH_SRC}\\.?\\s+(?:19|20)\\d{2}\\b|\\b${MONTH_SRC}\\.?\\s+(?:19|20)\\d{2}\\b`,'gi');
+const AGE90_RE=/(?:\b(?:9[0-9]|1[01]\d)(?!\+)\s*(?:yo|y\/o|y\.o\.?|yrs?\s+old|years?\s+old|-year-old|year-old|m|f|male|female)\b|\bage[d]?\s*[:=]?\s*(?:9[0-9]|1[01]\d)(?!\+)\b|\b(?:m|f)\s*\/\s*(?:9[0-9]|1[01]\d)(?!\+)\b)/i;
+const ID_INLINE_RE=/(?<![a-z0-9])(?:mrn|mr#|fin|csn|har|acct|account|chart(?:\s*#|\s*no\.?)?|patient\s*id|id#|member\s*id|policy(?:\s*#|\s*no\.?)?|subscriber(?:\s*id)?|group\s*#|insurance(?:\s+id)?|medicaid|medicare|mbi|rx\s*#|claim(?:\s*#)?|npi|dea|license(?:\s*#)?|vin|serial(?:\s*#)?|device\s*id|udi)\s*[:\-#]?\s*[a-z0-9-]{4,}|\b\d{7,}\b/gi;
+const URL_IP_RE=/\bhttps?:\/\/\S+|\bwww\.\S+|(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/gi;
+const PHONE_FAX_RE=/\b(?:fax|phone|home\s+phone|work\s+phone|tel|telephone|cell|mobile)\s*[:\-]?\s*(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}\b|\b(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}\b/gi;
+const BANNER_RE=/^([A-Z][A-Za-z'-]{1,22}),\s+([A-Z][A-Za-z'-]{1,22})(?:\s+[A-Z]\.?)?(?=$|\s*(?:[|(]|\b(?:DOB|D\.O\.B|MRN|MR#|FIN|CSN|HAR|ACCT|SEX|AGE|\d{1,3}\s*(?:Y\/?O|YRS?|M|F))\b))/;
+
+function isMedTok(w){
+ const l=String(w||'').toLowerCase();
+ return MED_BANNER_SKIP.has(l)||BOILERPLATE_WORDS.has(l)||(typeof findHits==='function'&&findHits(l).length>0);
+}
+function matchBannerName(line){
+ const t=String(line||'').trim();
+ const m=t.match(BANNER_RE);
+ if(!m)return null;
+ const okCase=x=>/^[A-Z](?:[A-Z'-]+|[a-z'-]+)$/.test(x);
+ if(!okCase(m[1])||!okCase(m[2]))return null;
+ if(isMedTok(m[1])||isMedTok(m[2]))return null;
+ return m[0];
+}
+function hasBannerName(s){
+ return String(s||'').replace(/\r\n?/g,'\n').split('\n').some(line=>!!matchBannerName(line));
+}
+
 const PHI_PATTERNS=[
- ['Name label',/(?:^|\n)\s*(?:patient(?:\s+name)?|pt\.?\s*name|name)\s*[:\-]\s*[^\n]+|\b(?:mr|mrs|ms|miss)\.?\s+[A-Z][a-z]{1,}/],
- ['DOB / date',/\b(?:dob|d\.o\.b\.?|date\s+of\s+birth|birth\s*date)\b\s*[:\-]?\s*[^\n,;]*|\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b|\b(?:19|20)\d{2}-\d{2}-\d{2}\b/i],
- ['MRN / ID',/\b(?:mrn|mr#|acct|account|chart(?:\s*#|\s*no\.?)?|patient\s*id|id#)\s*[:\-#]?\s*[a-z0-9-]{4,}|\b\d{7,}\b/i],
+ ['Name / EHR banner',s=>s.split('\n').some(l=>/^(?:patient(?:\s+name)?|pt\.?\s*name|full\s+name|last\s+name|first\s+name|preferred\s+name|name|pcp|provider|physician|attending|referring(?:\s+(?:md|dr|dds|dmd|provider|physician))?|ordered\s+by|signed\s+by|clinic|practice|facility|hospital|location|emergency\s+contact|next\s+of\s+kin|guarantor)\s*[:\-]/i.test(l.trim()))||TITLED_NAME_RE.test(s)||hasBannerName(s)],
+ ['DOB / date',s=>new RegExp(DATE_LABEL_RE.source,'i').test(s)||new RegExp(DATE_NUM_RE.source,'i').test(s)||new RegExp(DATE_MONTH_RE.source,'i').test(s)],
+ ['Age >89',s=>AGE90_RE.test(s)],
+ ['Address / ZIP',s=>s.split('\n').some(l=>/^(?:address|home\s+address|street|city|zip(?:\s*code)?|postal)\s*[:\-]/i.test(l.trim()))||new RegExp(STREET_ADDR_RE.source,'i').test(s)||new RegExp(CITY_ST_ZIP_RE.source).test(s)||ZIP4_RE.test(s)||new RegExp(LABELED_ZIP_RE.source,'i').test(s)],
+ ['MRN / ID',s=>new RegExp(ID_INLINE_RE.source,'i').test(s)],
  ['SSN',/\b\d{3}-\d{2}-\d{4}\b/],
- ['Phone',/\b(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}\b/],
- ['Email',/\b[^\s@]+@[^\s@]+\.[^\s@]+\b/]
+ ['Phone / fax',s=>new RegExp(PHONE_FAX_RE.source,'i').test(s)],
+ ['Email',/\b[^\s@]+@[^\s@]+\.[^\s@]+\b/],
+ ['URL / IP',s=>new RegExp(URL_IP_RE.source,'i').test(s)]
 ];
 
 function detectPhi(raw){
- const s=String(raw||'');if(!s.trim())return[];
+ const s=String(raw||'').replace(/\r\n?/g,'\n');if(!s.trim())return[];
  const out=[];
- for(const [label,re] of PHI_PATTERNS)if(re.test(s))out.push(label);
+ for(const [label,test] of PHI_PATTERNS){
+  if(typeof test==='function'?test(s):test.test(s))out.push(label);
+ }
  return out;
 }
 
 function stripPhi(raw){
  let s=String(raw||'').replace(/\r\n?/g,'\n');
- /* Remove whole labeled identifier lines first (name/DOB/MRN/phone/email/SSN). */
+ /* Remove whole labeled identifier lines first, scrub EHR banners and 18 Safe Harbor identifier types. */
  s=s.split('\n').map(line=>{
   const t=line.trim();
-  if(/^(?:patient(?:\s+name)?|pt\.?\s*name|name|dob|d\.o\.b\.?|date\s+of\s+birth|birth\s*date|mrn|mr#|acct|account|chart(?:\s*#|\s*no\.?)?|patient\s*id|id#|phone|tel|telephone|cell|mobile|email|e-mail|ssn|social\s+security)\s*[:\-]/i.test(t))return'';
-  return line
-   .replace(/\b(?:dob|d\.o\.b\.?|date\s+of\s+birth|birth\s*date)\s*[:\-]?\s*(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|(?:19|20)\d{2}-\d{2}-\d{2}|[A-Za-z]+\s+\d{1,2},?\s+\d{4})?/gi,' ')
-   .replace(/\b(?:mrn|mr#|acct|account|chart(?:\s*#|\s*no\.?)?|patient\s*id|id#)\s*[:\-#]?\s*[a-z0-9-]{4,}/gi,' ')
-   .replace(/\b(?:phone|tel|telephone|cell|mobile|email|e-mail|ssn)\s*[:\-]?\s*(?:[^\s,;]+)/gi,' ')
+  if(!t||LABELED_PHI_LINE_RE.test(t))return'';
+  let cur=line;
+  const bn=matchBannerName(cur);
+  if(bn){
+   const bi=cur.indexOf(bn);
+   cur=cur.slice(0,bi)+cur.slice(bi+bn.length).replace(/^\s*\|\s*/,' ');
+  }
+  return cur
+   .replace(new RegExp(DATE_LABEL_RE.source,'gi'),' ')
+   .replace(new RegExp(ID_INLINE_RE.source,'gi'),' ')
+   .replace(/\b(?:phone|home\s+phone|work\s+phone|tel|telephone|cell|mobile|fax|email|e-mail|ssn)\s*[:\-]?\s*(?:[^\s,;]+)/gi,' ')
    .replace(/\b\d{3}-\d{2}-\d{4}\b/g,' ')
+   .replace(new RegExp(URL_IP_RE.source,'gi'),' ')
    .replace(/\b[^\s@]+@[^\s@]+\.[^\s@]+\b/g,' ')
-   .replace(/\b(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}\b/g,' ')
-   .replace(/\b(?:19|20)\d{2}-\d{2}-\d{2}\b/g,' ')
-   .replace(/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/g,' ')
-   .replace(/\b\d{7,}\b/g,' ')
-   .replace(/\b(?:mr|mrs|miss)\.?\s+[A-Z][a-z]{1,}/g,' ')
-   .replace(/\bms\.?\s+[A-Z][a-z]{1,}/g,' ')
+   .replace(new RegExp(PHONE_FAX_RE.source,'gi'),' ')
+   .replace(new RegExp(STREET_ADDR_RE.source,'gi'),' ')
+   .replace(new RegExp(CITY_ST_ZIP_RE.source,'g'),' ')
+   .replace(new RegExp(ZIP4_RE.source,'g'),' ')
+   .replace(new RegExp(LABELED_ZIP_RE.source,'gi'),' ')
+   .replace(new RegExp(DATE_NUM_RE.source,'g'),' ')
+   .replace(new RegExp(DATE_MONTH_RE.source,'gi'),' ')
+   .replace(/\b(?:9[0-9]|1[01]\d)(?!\+)(\s*(?:yo|y\/o|y\.o\.?|yrs?\s+old|years?\s+old|-year-old|year-old|m|f|male|female))\b/gi,'90+$1')
+   .replace(/\b(age[d]?\s*[:=]?\s*)(?:9[0-9]|1[01]\d)(?!\+)\b/gi,'$190+')
+   .replace(/\b(m|f)(\s*\/\s*)(?:9[0-9]|1[01]\d)(?!\+)\b/gi,'$1$290+')
+   .replace(new RegExp(TITLED_NAME_RE.source,'g'),' ')
+   .replace(/(?:\s*\|\s*){2,}/g,' | ')
+   .replace(/^\s*\|\s*|\s*\|\s*$/g,'')
    .replace(/[ \t]{2,}/g,' ')
    .replace(/\s+([,;])/g,'$1')
    .trim();
@@ -57,12 +117,21 @@ function stripPhi(raw){
  return s;
 }
 
-/* Strip identifier lines before clinical matching so raw patient names never appear in unrecognized terms. */
+/* Strip identifier lines & EHR banner names before clinical matching so raw patient names never appear in unrecognized terms. */
 function scrubLinesForParse(raw){
- return String(raw||'').replace(/\r\n?/g,'\n').split('\n').filter(line=>{
+ return String(raw||'').replace(/\r\n?/g,'\n').split('\n').reduce((acc,line)=>{
   const t=line.trim();
-  return !/^(?:patient(?:\s+name)?|pt\.?\s*name|name|dob|d\.o\.b\.?|date\s+of\s+birth|birth\s*date|mrn|mr#|acct|account|chart(?:\s*#|\s*no\.?)?|patient\s*id|id#|phone|tel|telephone|cell|mobile|email|e-mail|ssn|social\s+security)\s*[:\-]/i.test(t);
- });
+  if(!t||LABELED_PHI_LINE_RE.test(t))return acc;
+  const bn=matchBannerName(line);
+  if(bn){
+   const bi=line.indexOf(bn);
+   const rest=(line.slice(0,bi)+line.slice(bi+bn.length)).replace(/^\s*\|\s*/,'').trim();
+   if(rest)acc.push(rest);
+   return acc;
+  }
+  acc.push(line);
+  return acc;
+ },[]);
 }
 
 const ALLERGY_MAP=[
@@ -242,7 +311,320 @@ function ctxUncertain(t,ev){
  return NEG_RE.test(pre)||PAST_RE.test(pre)||HIST_CTX.test(pre)||/^\s*(?:is|was|are)?\s*(?:not|denied|cancelled|canceled|previously|declined|refused|avoided)\b/i.test(post);
 }
 
+/* ===== Unified CT2 compact AI extraction prompt & strict deterministic parser ===== */
+const CT2_PROMPT=[
+ 'Extract ONLY OMS pre-op facts from the chart text below. Output ONE plain line starting with CT2; and NO other text.',
+ 'Never repeat names, DOBs, dates, MRNs, addresses, ZIPs, phones, emails, providers, or clinics. Cap ages >89 as 90+.',
+ 'Leave out anything unknown or unseen — NEVER assume an unseen item is normal or negative.',
+ 'Format: CT2;ctx:age=<n|90+>,wt=<n><kg|lb>,proc=<none|low|high|major>,anes=<la|sed|ga>,urg=<el|urg>;f:<id>(<k>=<v>);lab:inr=<n>,plt=<n><k|/ul>,a1c=<n>%,egfr=<n>;sb:<s,t,o,p,b,a,n,g>;preop:<a,b,c,d,d2,org,e,e0,sedFit,f,g>;alg:<allergies>',
+ 'If nothing clinically relevant is present, output CT2;none.',
+ 'Valid f ids: doac(doacAg=api|dab|riv|edo), fxia, warfarin, antiplatelet(apReg=asp|one|dual), antires, glp1, sglt2(sgAg=std), steroid(stAI=y), rad, inr, plt, a1c, renal, bleeddx, ie(ieHi=y|n), cied, bupe, epix, cnsdep(cdAg=op|bz|gb|multi,cdCyp=y), rxint, dmrx(dmAg=basal|bb|mix|pump|su), tx, imgai, cardiac(cvType=unstable|recent,cvHf=y), pulm(puStatus=acute|sev), liver(lvDec=y|n), preg(pgTri=t1|t2|t3|hi), thyroid(thType=hyper|hypo,thCtrl=y|n), scd(scCrisis=y,scGeno=y), anemia(anSev=y,anAnc=y), hae(haeType=acei), mh, mg(mgBulbar=y), seizure(szCtrl=n), allergy(alType=la|chx|latex|abx,alSev=ig), substance(suNow=y,suType=stim|etoh|can).',
+ 'Include units on wt (kg/lb), plt (k or /ul), and a1c (% or mmol/mol). Only preop e may use e0 (local only); never emit 0 for risk steps.'
+].join('\n');
+
+function buildClaudePrompt(scrubbed){
+ return CT2_PROMPT+'\n\nDE-IDENTIFIED CHART TEXT:\n'+String(scrubbed||'').trim();
+}
+
+function extractCt2Line(raw){
+ const lines=String(raw||'').replace(/\r\n?/g,'\n').split('\n');
+ for(const line of lines){
+  const m=line.match(/\bCT2;[^\n]*/i);
+  if(!m)continue;
+  return m[0].trim().replace(/[`*"']+$/g,'').replace(/\.+$/,'').trim();
+ }
+ return null;
+}
+
+function isCt2(raw){return!!extractCt2Line(raw)}
+
+function splitTopComma(str){
+ const out=[];let cur='',depth=0;
+ for(let i=0;i<str.length;i++){
+  const ch=str[i];
+  if(ch==='('){depth++;cur+=ch;}
+  else if(ch===')'){if(depth>0)depth--;cur+=ch;}
+  else if(ch===','&&depth===0){if(cur.trim())out.push(cur.trim());cur='';}
+  else cur+=ch;
+ }
+ if(cur.trim())out.push(cur.trim());
+ return out;
+}
+
+function parseCt2(raw){
+ const phi=detectPhi(raw);
+ const items=[],hints=[],info=[],allergies=[],unrecSet=new Set(),modSet=new Set(),sbKeys=[];
+ const line=extractCt2Line(raw);
+ if(!line)return{items,allergies,unrec:[],phi,hints:['No CT2; extraction line found. Paste a CT2 line or raw chart text.'],info,sbKeys,modules:[],source:'ct2'};
+ if(/^CT2;none$/i.test(line)){
+  return{items,allergies,unrec:[],phi,hints:['AI reported no OMS-relevant clinical items (CT2;none). Verify the chart directly.'],info,sbKeys,modules:[],source:'ct2'};
+ }
+
+ const body=line.slice(4);
+ const stepFlags=new Map();
+ const addStep=(id,v,why)=>{
+  if(RISK_STEPS.has(id)&&v===false)return; /* Safety invariant: never emit No for a risk step. */
+  if(!stepFlags.has(id))stepFlags.set(id,{v,whys:[]});
+  const s=stepFlags.get(id);
+  if(why&&!s.whys.includes(why))s.whys.push(why);
+ };
+ const addCtx=(k,v,note)=>{
+  if(BAD_KEYS.has(k)||!CTXQ[k]&&k!=='age')return;
+  const cur=S.pf[k];if(cur===v)return;
+  const rep=cur!==undefined&&cur!==''&&cur!=='u';
+  const L=k==='age'?null:CTXL[k];
+  items.push({
+   key:'ctx:'+k,kind:'ctx',k,v,ev:'CT2',ai:true,def:!rep,
+   label:k==='age'?`Age ${v} y`:`${CTXQ[k].q}: ${L[v]}`,
+   note:['AI-extracted — verify',note,rep?`replaces current: ${k==='age'?cur:(L[cur]||cur)}`:''].filter(Boolean).join('; ')
+  });
+ };
+
+ const labK=new Set(),missingUnitFindings=new Map();
+ const labGroups=new Map();
+ const fSeen=new Map();
+ const wtMatches=[];
+ let hasAnes=null,ageVal=null;
+
+ for(const seg of body.split(';')){
+  const t=seg.trim();if(!t)continue;
+  const ci=t.indexOf(':');if(ci<1)continue;
+  const sec=t.slice(0,ci).trim().toLowerCase();
+  const val=t.slice(ci+1).trim();
+  if(!val||BAD_KEYS.has(sec))continue;
+
+  if(sec==='ctx'){
+   for(const part of val.split(',')){
+    const eq=part.indexOf('=');if(eq<1)continue;
+    const k=part.slice(0,eq).trim().toLowerCase();
+    const rv=part.slice(eq+1).trim();
+    if(!k||!rv||BAD_KEYS.has(k))continue;
+    if(k==='age'){
+     if(/^90\+$/.test(rv)||(/^\d{1,3}$/.test(rv)&&+rv>=90&&+rv<=120)){ageVal=90;addCtx('age','90','Safe Harbor age cap (90+)');}
+     else if(/^\d{1,3}$/.test(rv)&&+rv>=1&&+rv<=89){ageVal=+rv;addCtx('age',String(+rv));}
+    }else if(k==='wt'){
+     const wm=rv.match(/^(\d{1,3}(?:\.\d{1,2})?)\s*(kg|kgs|kilograms?|lb|lbs|pounds?)$/i);
+     if(!wm){
+      if(/^\d{1,3}(?:\.\d{1,2})?$/.test(rv))info.push(`Weight “${rv}” not recorded: missing kg or lb unit.`);
+      continue;
+     }
+     const rawV=num(wm[1]),u=/^k/i.test(wm[2])?'kg':'lb';
+     if(rawV==null)continue;
+     const kg=u==='kg'?rawV:Math.round((rawV/LB)*10)/10;
+     if(kg>=1&&kg<=400)wtMatches.push({rawVal:wm[1],unit:u,kg});
+    }else if(CTXQ[k]&&Array.isArray(CTXQ[k].opts)){
+     const vl=rv.toLowerCase();
+     if(CTXQ[k].opts.some(o=>o[0]===vl)){
+      addCtx(k,vl);
+      if(k==='anes')hasAnes=vl;
+     }
+    }
+   }
+  }else if(sec==='f'){
+   for(const part of splitTopComma(val)){
+    const fm=part.match(/^([a-z0-9]+)(?:\(([^)]*)\))?$/i);
+    if(!fm)continue;
+    const fid=fm[1].toLowerCase();
+    if(BAD_KEYS.has(fid))continue;
+    if(!Object.prototype.hasOwnProperty.call(FX,fid)){
+     if(/^[a-z0-9]{2,24}$/i.test(fid))unrecSet.add(fid);
+     continue;
+    }
+    const f=FX[fid];
+    if(!fSeen.has(fid))fSeen.set(fid,{});
+    const preset=fSeen.get(fid);
+    if(fm[2]){
+     for(const kv of fm[2].split(',')){
+      const eq=kv.indexOf('=');if(eq<1)continue;
+      const pk=kv.slice(0,eq).trim(),pv=kv.slice(eq+1).trim();
+      if(!pk||!pv||BAD_KEYS.has(pk)||BAD_KEYS.has(pv))continue;
+      const q=(f.qs||[]).find(x=>x.k===pk&&Array.isArray(x.opts));
+      if(q&&q.opts.some(o=>o[0]===pv))preset[pk]=pv;
+     }
+    }
+   }
+  }else if(sec==='lab'){
+   for(const part of val.split(/,(?=[a-zA-Z])/)){
+    const eq=part.indexOf('=');if(eq<1)continue;
+    const rk=part.slice(0,eq).trim().toLowerCase();
+    const rv=part.slice(eq+1).trim();
+    if(!rk||!rv||BAD_KEYS.has(rk))continue;
+    if(/^(?:crcl|cr\s*cl)$/.test(rk)){
+     info.push(`CrCl ${rv} not recorded: Compass has no CrCl field and never converts CrCl to or from eGFR.`);
+     continue;
+    }
+    const nm=rk==='hga1c'||rk==='hgba1c'?'hba1c':rk;
+    const numM=rv.match(/^(\d[\d.,]*\d|\d|\.\d+)(.*)$/);
+    if(!numM)continue;
+    if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(numM[1])){
+     info.push(`${rk.toUpperCase()} “${numM[1]}” not recorded: unclear decimal (type without commas, e.g., 3.8).`);
+     continue;
+    }
+    const r=parseLab(`${nm} ${numM[1]}${numM[2]||''}`);
+    if(!r)continue;
+    if(r.crcl){info.push(`CrCl ${r.crcl} not recorded: Compass has no CrCl field and never converts CrCl to or from eGFR.`);continue;}
+    if(r.bad){info.push(`${rk.toUpperCase()} ${numM[1]} not recorded: invalid number.`);continue;}
+    if(!r.L)continue;
+    const L=r.L;
+    if(L.unitSel&&!r.unit){
+     const msg=`${L.name} ${r.v} not recorded: unit not stated (${rk}) — enter it on the finding.`;
+     info.push(msg);
+     missingUnitFindings.set(L.fid(),msg);
+     continue;
+    }
+    labK.add(L.k);
+    const st=labState(r);
+    if(!labGroups.has(L.k))labGroups.set(L.k,[]);
+    labGroups.get(L.k).push({k:L.k,r,L,st,ev:`${rk}=${rv}`});
+   }
+  }else if(sec==='sb'){
+   const validSb=new Set(['s','t','o','p','b','a','n','g']);
+   for(const tok of val.split(',')){
+    const k=tok.trim().toLowerCase();
+    if(validSb.has(k)&&!sbKeys.includes(k))sbKeys.push(k);
+   }
+  }else if(sec==='preop'){
+   const preNodes=M('preop').nodes;
+   for(const tok of val.split(',')){
+    const mm=tok.trim().match(/^([a-z][a-z0-9]*?)([01])?$/i);
+    if(!mm)continue;
+    const sidRaw=mm[1],sid=Object.prototype.hasOwnProperty.call(preNodes,sidRaw)?sidRaw:sidRaw.toLowerCase();
+    if(!preNodes[sid]||!preNodes[sid].q)continue;
+    const bv=mm[2]==='0'?false:true;
+    if(RISK_STEPS.has(sid)&&bv===false)continue;
+    addStep(sid,bv,'AI CT2');
+   }
+  }else if(sec==='alg'){
+   const cleaned=val.replace(/<[^>]*>/g,' ').replace(/[<>]/g,' ').trim();
+   if(cleaned)extractAllergies(cleaned,allergies);
+  }
+ }
+
+ /* Weight proposals */
+ if(wtMatches.length===1){
+  const w0=wtMatches[0];
+  if(S.wt!==w0.kg){
+   const rep=S.wt!=null&&S.wt>0;
+   items.push({key:'wt',kind:'wt',kg:w0.kg,unit:w0.unit,rawVal:w0.rawVal,ai:true,def:!rep,
+    label:`Weight: ${w0.rawVal} ${w0.unit}${w0.unit==='lb'?` (${w0.kg} kg)`:''}`,
+    note:['AI-extracted — verify',rep?`replaces current: ${S.wt} kg`:''].filter(Boolean).join('; ')});
+  }
+ }else if(wtMatches.length>1){
+  wtMatches.forEach((w0,idx)=>{
+   items.push({key:`wt:${idx}`,kind:'wt',kg:w0.kg,unit:w0.unit,rawVal:w0.rawVal,ai:true,def:false,conflict:true,
+    label:`Weight: ${w0.rawVal} ${w0.unit}${w0.unit==='lb'?` (${w0.kg} kg)`:''}`,
+    note:'AI-extracted — verify; multiple weights found — choose one'});
+  });
+  info.push('Multiple weight values found; none is selected. Choose one.');
+ }
+
+ /* Lab proposals */
+ for(const [k,grp] of labGroups.entries()){
+  if(grp.length===1){
+   const h=grp[0];
+   items.push({key:'lab:'+k,kind:'lab',k,r:h.r,ai:true,def:!h.st.same,ev:h.ev,
+    label:`${h.L.name} ${h.r.v}${h.r.unit?' '+unitName(h.L,h.r.unit):''}`,
+    note:['AI-extracted — verify',h.st.same?'already recorded':'',h.st.prev?`replaces ${h.st.prev}`:'',h.st.stale.length?'clears: '+h.st.stale.join('; '):'','result date not recorded'].filter(Boolean).join('; ')});
+   const nv=num(h.r.v);
+   if(nv!=null){
+    if(k==='inr'&&nv>=4)addStep('a',true,`INR ${nv} (≥4.0)`);
+    if(k==='plt'){const pk=h.r.unit==='raw'?nv/1000:nv;if(pk<50)addStep('a',true,`platelets ${pk} ×10⁹/L (<50)`);}
+   }
+  }else{
+   grp.forEach((h,idx)=>{
+    items.push({key:`lab:${k}:${idx}`,kind:'lab',k,r:h.r,ai:true,def:false,conflict:true,ev:h.ev,
+     label:`${h.L.name} ${h.r.v}${h.r.unit?' '+unitName(h.L,h.r.unit):''}`,
+     note:`AI-extracted — verify; multiple ${k.toUpperCase()} results — choose one`});
+   });
+   info.push(`Multiple ${k.toUpperCase()} results found; none is selected. Choose one.`);
+  }
+ }
+
+ /* Severe/operative allergies escalate to f:allergy + step org */
+ if(allergies.length&&FX.allergy){
+  const algHi=allergies.filter(a=>/\b(latex|chlorhexidine|local\s+anesthetic|anaphylax)/i.test(a));
+  if(algHi.length){
+   if(!fSeen.has('allergy'))fSeen.set('allergy',{});
+   const ap=fSeen.get('allergy');
+   const joined=algHi.join(' ').toLowerCase();
+   if(ap.alType===undefined){
+    if(/local\s+anesthetic/.test(joined))ap.alType='la';
+    else if(/chlorhexidine/.test(joined))ap.alType='chx';
+    else if(/latex/.test(joined))ap.alType='latex';
+   }
+   if(ap.alSev===undefined&&/anaphylax/.test(joined))ap.alSev='ig';
+   addStep('org',true,'severe allergy / latex / CHX / LA');
+  }
+ }
+
+ /* Missing-unit lab findings (note only; no unverified numeric lab recorded) */
+ for(const [fid,note] of missingUnitFindings.entries()){
+  if(!fSeen.has(fid))fSeen.set(fid,{});
+ }
+
+ /* Finding proposals + derived positive-only Pre-op steps */
+ for(const [fid,preset] of fSeen.entries()){
+  const f=FX[fid];if(!f)continue;
+  const inA=(S.asmt||[]).includes(fid);
+  const notes=['AI-extracted — verify'];
+  if(missingUnitFindings.has(fid))notes.push(missingUnitFindings.get(fid));
+  if(inA)notes.push('already in assessment');
+  items.push({key:'f:'+fid,kind:'f',id:fid,ai:true,def:!inA,preset,hits:[fid],label:f.t,note:notes.join('; ')});
+
+  if(fid==='bleeddx')addStep('a',true,'bleeding disorder');
+  if(['doac','fxia','warfarin','antiplatelet'].includes(fid))addStep('c',true,fid);
+  if(fid==='antires')addStep('d',true,fid);
+  if(['sglt2','glp1'].includes(fid)){addStep('d2',true,fid);modSet.add('dm');}
+  if(fid==='ie'&&preset.ieHi==='y')addStep('b',true,'high-risk IE condition');
+  if(fid==='cardiac'){if(preset.cvType==='unstable'||preset.cvType==='recent')addStep('a',true,preset.cvType==='unstable'?'unstable cardiac condition':'recent cardiac event');addStep('org',true,'cardiac');}
+  if(fid==='liver'){if(preset.lvDec==='y')addStep('a',true,'decompensated liver disease');addStep('org',true,'liver');modSet.add('liver');}
+  if(fid==='pulm'){if(preset.puStatus==='acute'){addStep('a',true,'acute respiratory condition');addStep('sedFit',true,'acute respiratory condition');}else addStep('org',true,'pulmonary');}
+  if(fid==='thyroid'){if(preset.thCtrl==='n')addStep('a',true,'uncontrolled thyroid disease');addStep('org',true,'thyroid');}
+  if(fid==='scd'){if(preset.scCrisis==='y')addStep('a',true,'sickle cell crisis');addStep('org',true,'sickle cell');}
+  if(fid==='anemia'){if(preset.anSev==='y'||preset.anAnc==='y')addStep('a',true,'severe anemia / neutropenia');else addStep('org',true,'anemia');}
+  if(fid==='seizure'){if(preset.szCtrl==='n')addStep('a',true,'uncontrolled seizures');addStep('org',true,'seizure');}
+  if(fid==='substance'){if(preset.suNow==='y')addStep('a',true,'acute intoxication / withdrawal');else addStep('org',true,'substance use');}
+  if(fid==='mh')addStep('sedFit',true,'MH susceptibility / myopathy');
+  if(['steroid','renal','preg','tx','hae','mg','allergy','cied','bupe','cnsdep','rxint','epix'].includes(fid))addStep('org',true,fid);
+  if(fid==='dmrx'||fid==='a1c')modSet.add('dm');
+  if(fid==='renal')modSet.add('renal');
+  if(fid==='preg')modSet.add('preg');
+  if(fid==='steroid')modSet.add('steroid');
+ }
+
+ if(hasAnes==='sed'||hasAnes==='ga')addStep('e',true,hasAnes);
+ else if(hasAnes==='la')addStep('e',false,'la');
+
+ if(sbKeys.length>0){
+  const lbls=SB.filter(([k])=>sbKeys.includes(k)).map(([,l])=>l);
+  items.push({key:'sb',kind:'sb',keys:sbKeys,ai:true,def:true,
+   label:`STOP-Bang clues (${sbKeys.length}/8 detected)`,
+   note:`AI-extracted — verify; ${lbls.join(', ')} — pre-fills boxes for you to review (does not auto-skip step)`});
+ }
+ if(sbKeys.length>=3){modSet.add('sed');addStep('f',true,`≥3 STOP-Bang clues (${sbKeys.length}/8)`);}
+
+ const stepOrder=['a','b','c','d','d2','org','e','sedFit','f','g'];
+ const preNodes=M('preop').nodes;
+ for(const sid of stepOrder){
+  if(!stepFlags.has(sid))continue;
+  const infoS=stepFlags.get(sid),n=preNodes[sid];if(!n||!n.q)continue;
+  if(RISK_STEPS.has(sid)&&infoS.v===false)continue;
+  const why=infoS.whys.join(', ');
+  items.push({
+   key:'step:preop:'+sid,kind:'step',mod:'preop',id:sid,val:infoS.v,why,ai:true,def:true,
+   label:`Pre-op: ${n.q.replace(/\?$/,'')} → ${infoS.v?'Yes':'No'}`,
+   note:`AI-extracted — verify${why?`; evidence: ${why}`:''} (you confirm each step)`
+  });
+ }
+
+ if(!items.length&&!allergies.length&&!info.length){
+  hints.push('CT2 code had no recognized clinical items — check the format or paste raw chart text instead.');
+ }
+ return{items,allergies,unrec:[...unrecSet].slice(0,12),phi,hints,info,sbKeys,modules:[...modSet],source:'ct2'};
+}
+
 function parse(raw){
+ if(extractCt2Line(raw))return parseCt2(raw);
  const normRaw=normalizeText(raw);
  const phi=detectPhi(raw);
  const items=[],hints=[],info=[],allergies=[],unrecSet=new Set(),modSet=new Set();
@@ -1056,5 +1438,5 @@ function preview(parsed,picks){
  return{d,tone:m.tone,label:m.label,act,reasons:[...new Set(reasons)].slice(0,4),miss:miss.slice(0,6),fCount:fids.length,sCount:steps.length};
 }
 
-return{parse,apply,preview,detectPhi,stripPhi};
+return{parse,apply,preview,detectPhi,stripPhi,parseCt2,isCt2,CT2_PROMPT,buildClaudePrompt,openUrl};
 })();
