@@ -858,8 +858,14 @@ function parse(raw,opts){
   if((m=line.match(/^(?:labs?|laboratory|results?)\s*[:\-]?\s*(.*)$/i))){
    sec='labs';seenSecs.add('labs');if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
   }
-  if((m=line.match(/^(?:plan|procedure|proposed|surgery|anesthesia|urgency|age\s*\/\s*sex|weight)\s*[:\-]\s*(.*)$/i))){
+  if((m=line.match(/^(?:age(?:\s*\/\s*sex)?|weight)\s*[:\-]\s*(.*)$/i))){
+   sec='general';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
+  }
+  if((m=line.match(/^(?:plan|planned(?:\s+(?:procedure|surgery))?|procedure|proposed(?:\s+(?:procedure|surgery))?|surgery|today'?s\s+(?:plan|procedure)|anesthesia|urgency)\s*[:\-]\s*(.*)$/i))){
    sec='plan';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
+  }
+  if((m=line.match(/^(?:plan|planned\s+(?:procedure|surgery)|procedure|proposed(?:\s+(?:procedure|surgery))?)\s*$/i))){
+   sec='plan';continue;
   }
   if(sec==='allergy'){extractAllergies(line,allergies);continue;}
   secEntries.push({sec,text:line});
@@ -1612,15 +1618,15 @@ function parse(raw,opts){
   plan:items.some(i=>i.kind==='ctx'&&(i.k==='proc'||i.k==='anes'||i.k==='urg'))
  };
  const unrec=[...unrecSet].slice(0,12);
- const planOnly=clinLines.filter(x=>x.sec==='plan'||(x.sec==='general'&&!HIST_CTX.test(x.text)&&!PAST_RE.test(x.text)&&!isOldEvent(x.text))).map(x=>x.text).join('\n').toLowerCase();
- const aoxM=planOnly.match(/\b(?:all[- ]?on[- ]?\d|full[- ]?arch)\b/);
- const impM=!aoxM&&planOnly.match(/\bimplant/);
- const grfM=planOnly.match(/\bgraft/);
- const sinM=planOnly.match(/\bsinus\s+lift\b/);
+ const tPlan=clinLines.filter(x=>x.sec==='plan'&&!HIST_CTX.test(x.text)&&!PAST_RE.test(x.text)&&!isOldEvent(x.text)).map(x=>x.text).join('\n').toLowerCase();
+ const aoxM=tPlan?tPlan.match(/\b(?:all[- ]?on[- ]?\d|full[- ]?arch)\b/):null;
+ const impM=tPlan&&!aoxM?tPlan.match(/\bimplant/):null;
+ const grfM=tPlan?tPlan.match(/\bgraft/):null;
+ const sinM=tPlan?tPlan.match(/\bsinus\s+lift\b/):null;
  const v2Hint={
-  proc:aoxM&&!ctxUncertain(planOnly,aoxM[0])?'aox':impM&&!ctxUncertain(planOnly,impM[0])?'imp':null,
-  grf:!!(grfM&&!ctxUncertain(planOnly,grfM[0])),
-  sin:!!(sinM&&!ctxUncertain(planOnly,sinM[0]))
+  proc:aoxM&&!ctxUncertain(tPlan,aoxM[0])?'aox':impM&&!ctxUncertain(tPlan,impM[0])?'imp':null,
+  grf:!!(grfM&&!ctxUncertain(tPlan,grfM[0])),
+  sin:!!(sinM&&!ctxUncertain(tPlan,sinM[0]))
  };
  if(fromAi){
   items.forEach(it=>{
