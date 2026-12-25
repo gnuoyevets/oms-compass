@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.73.0 — Dec 25, 2026 (PENDING review by Steven) — Multi-tab EHR scan, Hybrid AI+OCR recall, zero-PHI lab recency & deep presets
+## v3.74.0 — Dec 25, 2026 (merge approved by Steven Dec 25, 2026) — Multi-tab EHR scan, Hybrid AI+OCR recall, zero-PHI lab recency & deep presets
 
 Takes Compass Scan further for multi-tab desktop EHR monitors (Meds, History, Vitals/Labs across 2–3 screens) with zero backend, zero telemetry, and zero PHI persistence. **Automated software checks do not establish clinical validity.**
 
@@ -12,6 +12,16 @@ Takes Compass Scan further for multi-tab desktop EHR monitors (Meds, History, Vi
 - **Deep explicit-only auto-presets (~20 sub-questions).** Pre-fills unambiguous follow-up fields (`doac` `ap`/`doacTime`, `antires` `arInd`/`exposed`/`arSteroid`, `steroid` `stRisk`, `antiplatelet` `stent`, `cardiac` `cvWin`, `rad` `rtWhen`/`rtDose`/`rtChemo`, `cied` `cdType`/`cdDep`, `bleeddx`, `renal` `dial`, `plt` trend/cause, `dmrx` `dmT1`/`dmHypo`, `epix`, `rxint`, `mh`, `hae`, `glp1`, `pulm` `osa`, `cnsdep` `cdResp`) while keeping bare `denosumab` and bare `asthma` unguessed.
 - **In-scanner context quick-chips (`#scan-quick-ctx`) & `v2` staging.** Offers 1-tap `proc` and `anes` chips when absent (live preview, zero mutation before Apply), sets `step:preop:e`, and pre-stages `S.v2` modifiers (`ant`, `sed`, `proc`, `grf`, `sin`) on Apply.
 - **1-tap signed iPhone Shortcuts (`shortcuts/`).** Ships native `AEA1`-signed `Compass-Scan.shortcut` (Multi-Tab Hybrid AI+OCR) and `Compass-Scan-Instant.shortcut` (Instant `<0.5s` OCR), both supporting Share Sheet PDFs/images, multi-tab camera capture in RAM (never saved to Photos), and `Local Only` clipboard privacy.
+
+## v3.73.0 — Dec 25, 2026 (merge approved by Steven Dec 25, 2026) — Pre-op scan: fewer wrong deferral suggestions
+
+Proposal-only parser changes in `preop-scan.js`. Nothing else changes: no doses, pathway steps, SOS cards or patient handouts.
+
+- **Past or resolved events go to Investigate, not Unstable (step a).** A history-of, past, resolved or dated (2 years or more) mention of DVT/PE, hypertensive urgency or crisis, intoxication or withdrawal, or a resected pheochromocytoma no longer pre-selects step a.
+- **AV block.** Only high-grade block (Mobitz II, third-degree, complete, high-grade) pre-selects step a; first-degree and unqualified AV block route to Investigate.
+- **Liver.** Newborn jaundice and a bare “decompensated” with no liver context no longer pre-select step a. Decompensated cirrhosis still does, even when the mention is historical.
+- **PE.** “New”, “acute” or “recent” PE is now recognized and pre-selects step a.
+- **Rules Steven approved on Dec 25, 2026:** the 2-year cutoff for “dated”, the AV block threshold, and keeping historical decompensated cirrhosis at step a.
 
 ## v3.72.0 — Dec 24, 2026 (merge approved by Steven Dec 25, 2026) — Focused iPhone On-Device Apple Intelligence & Siri Shortcut scan
 
