@@ -2,9 +2,9 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.70.0 — Dec 24, 2026 (PENDING review by Steven) — Full-page EHR capture via `#scan` & iPhone Shortcut
+## v3.70.0 — Dec 24, 2026 (merge approved by Steven Dec 24, 2026) — Full-page EHR capture via `#scan` & iPhone Shortcut
 
-Works around iOS keyboard **AutoFill › Scan Text** limiting capture to a few lines by adding a zero-PHI `#scan` deep link and a 1-tap Apple Vision Shortcut workflow that reads an entire EHR monitor or printed page on-device in under a second without saving photos to Camera Roll or iCloud Photos. **Pending review by Dr. Steven Young, DDS; automated software checks do not establish clinical validity.**
+Works around iOS keyboard **AutoFill › Scan Text** limiting capture to a few lines by adding a zero-PHI `#scan` deep link and a 1-tap Apple Vision Shortcut workflow that reads an entire EHR monitor or printed page on-device in under a second without saving photos to Camera Roll or iCloud Photos. **Automated software checks do not establish clinical validity.**
 
 - **Zero-PHI `#scan` deep link.** Opens the full-screen scanner on cold boot, after fresh first-use acknowledgment, and on warm navigation (re-focusing **Paste full page** without closing if already open). Immediately wipes `#scan` and any accidental `#scan=...` / `#scan?...` payload unread; blocked in Staff and SOS-only views and safe if `preop-scan.js` fails to load. Closes cleanly on Back, Escape, or Close.
 - **Prominent Paste & automatic clipboard wipe.** Adds a top **Paste full page / screen** button above `#scan-in` with graceful fallback when clipboard access is denied, and best-effort clears the clipboard (`writeText('')`) on Apply and Close when text came from the clipboard.
