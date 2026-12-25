@@ -313,7 +313,7 @@ const A_NEONATAL_RE=/\b(?:newborn|neonat\w*|as\s+an?\s+(?:infant|baby)|at\s+birt
 const A_RESOLVED_RE=/\b(?:resected|removed|excised|resolved|completed\s+(?:anticoagulation|treatment|therapy)|newborn|neonat\w*|as\s+an?\s+(?:infant|baby)|at\s+birth)\b/i;
 function aHistorical(cl,idx){
  const pre=cl.slice(0,Math.max(0,idx)).split(/[,;\n]|\bbut\b/).pop()||'';
- return HIST_CTX.test(pre)||PAST_RE.test(pre)||A_RESOLVED_RE.test(cl)||isOldEvent(cl);
+ return HIST_CTX.test(pre)||PAST_RE.test(pre)||/\b(?:remote|distant|(?<!year[- ])old)\b/i.test(pre)||A_RESOLVED_RE.test(cl)||isOldEvent(cl);
 }
 function aLive(cl,re){const m=cl.match(re);return !!m&&!clauseNegated(cl,m.index)&&!clauseFamily(cl,m.index)&&!aHistorical(cl,m.index);}
 const A_VTE_HTN_RE=/\b(?:(?:acute|new|recent)\s+(?:vte|pe)|dvt|pulmonary\s+embolism|hypertensive\s+(?:crisis|urgency|emergency))\b/i;
