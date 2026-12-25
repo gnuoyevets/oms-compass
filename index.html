@@ -631,6 +631,7 @@ html:has(#scansheet){overflow:hidden}
 #scan-in{width:100%;max-width:100%;min-height:112px;font:16px/1.4 var(--sans);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
 .scan-tools{display:flex;flex-wrap:wrap;gap:8px}
 .scan-btn{min-height:44px;min-width:44px;border-radius:10px;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);font:700 14px/1.2 var(--sans);padding:6px 12px}
+.scan-btn:disabled{background:var(--soft);color:var(--ink);border:2px dashed var(--line);opacity:1}
 .scan-phi{background:var(--red-bg);border:2px solid var(--red-ink);color:var(--red-ink);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;display:grid;gap:8px}
 .scan-phi p{margin:0;color:var(--red-ink)}
 .scan-phi .scan-btn{border:2px solid var(--red-ink);background:var(--surface);color:var(--red-ink);justify-self:start}
@@ -666,6 +667,14 @@ html:has(#scansheet){overflow:hidden}
 .scan-sc ol{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--ink)}
 .scan-sc p,.scan-sc li,.scan-sc b{margin:0;color:var(--ink)}
 .scan-sc code{display:block;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;word-break:break-word}
+.scan-sc h4{margin:4px 0 0;font:800 13.5px/1.3 var(--display);color:var(--ink)}
+.scan-ai-badge{background:var(--chip);border:2px solid var(--accent);color:var(--chip-ink);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.scan-ai-badge b,.scan-ai-badge p{margin:0;color:var(--chip-ink)}
+.scan-sh-chk{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:44px;min-width:44px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:10px;background:var(--surface);color:var(--ink);font:600 13.5px/1.35 var(--sans);overflow-wrap:anywhere}
+.scan-sh-chk.on{border:2px solid var(--accent);background:var(--chip);color:var(--chip-ink)}
+.scan-sh-chk:disabled{background:var(--soft);color:var(--ink);border:2px dashed var(--line);opacity:1}
+.scan-sh-chk span{color:inherit}
+.scan-sh-acts{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 </head><body>
 
@@ -2118,7 +2127,8 @@ const scanEl=()=>document.getElementById('scansheet');
 function scanResHTML(parsed,picks,origin){
  const p=parsed||{items:[],allergies:[],unrec:[],phi:[],hints:[],info:[],modules:[]};
  const isOn=it=>Object.prototype.hasOwnProperty.call(picks,it.key)?!!picks[it.key]:!!it.def;
- const phiHTML=`<div class="scan-phi" id="scan-phi" role="alert"${p.phi.length?'':' hidden'}><p><b>Possible patient identifier${p.phi.length>1?'s':''}:</b> ${esc(p.phi.join(', '))}. Strip before reviewing — raw text is never saved or copied into notes.</p><button type="button" class="scan-btn" data-scan-strip>Strip identifiers</button></div>`;
+ const aiHTML=p.source==='ct2'?`<div class="scan-ai-badge" id="scan-ai-note" role="note"><p><b>AI-extracted CT2 proposals — verify every item against the chart.</b> Unseen items are never assumed absent.</p></div>`:'';
+ const phiHTML=`<div class="scan-phi" id="scan-phi" role="alert"${p.phi.length?'':' hidden'}><p><b>Possible patient identifier${p.phi.length>1?'s':''}:</b> ${esc(p.phi.join(', '))}. Scrub before reviewing or sending — raw text is never saved or copied into notes.</p><button type="button" class="scan-btn" data-scan-strip>Scrub 18 HIPAA identifiers</button></div>`;
  const pv=typeof PREOP_SCAN!=='undefined'&&typeof PREOP_SCAN.preview==='function'?PREOP_SCAN.preview(p,picks):null;
  const pvHTML=pv?`<div class="scan-prev pv-${pv.tone}" id="scan-preview" role="status"><b>${esc(pv.label)}</b><p>${esc(pv.act)}</p>${pv.miss.length?`<p><b>Confirm after Apply (${pv.miss.length}):</b> ${esc(pv.miss.slice(0,3).join('; '))}${pv.miss.length>3?'…':''}</p>`:''}<p>Preview only — unseen items are never assumed absent.</p></div>`:'';
  const algHTML=p.allergies.length?`<div class="scan-alg" id="scan-allergies" role="note"><p><b>Allergies noted (not active meds):</b> ${esc(p.allergies.join(' · '))}</p></div>`:'';
@@ -2139,22 +2149,42 @@ function scanResHTML(parsed,picks,origin){
  const altDest=priDest==='asmt'?'preop':'asmt';
  const altLabel=altDest==='asmt'?'Apply & view decision (Assessment)':'Apply & run Pre-op screen';
  const altBtn=count?`<button type="button" class="scan-alt" data-scan-apply-alt="${altDest}">${altLabel}</button>`:'';
- return phiHTML+pvHTML+algHTML+notes+itemsHTML+unrecHTML+modHTML+`<div class="scan-acts"><button type="button" class="scan-apply" data-scan-apply="${priDest}"${count?'':' disabled'}>${esc(priLabel)}</button>${altBtn}</div>`;
+ return aiHTML+phiHTML+pvHTML+algHTML+notes+itemsHTML+unrecHTML+modHTML+`<div class="scan-acts"><button type="button" class="scan-apply" data-scan-apply="${priDest}"${count?'':' disabled'}>${esc(priLabel)}</button>${altBtn}</div>`;
+}
+function scanClaudeHTML(raw,parsed,shOk){
+ const txt=String(raw||'').trim(),hasTxt=!!txt;
+ const isAi=hasTxt&&typeof PREOP_SCAN!=='undefined'&&PREOP_SCAN.isCt2(txt);
+ const phi=parsed?parsed.phi:(typeof PREOP_SCAN!=='undefined'?PREOP_SCAN.detectPhi(txt):[]);
+ const gated=hasTxt&&!isAi&&phi.length===0;
+ const checked=gated&&!!shOk;
+ const status=
+  !hasTxt?'Paste or scan chart text above first.':
+  isAi?'CT2 code already loaded — verify proposals below and tap Apply.':
+  phi.length?`Blocked: possible HIPAA identifiers detected (${esc(phi.join(', '))}). Scrub first before sending to consumer Claude.`:
+  'No automated HIPAA identifiers detected. Visually check the text box above for any remaining patient, provider, or facility identifiers (Safe Harbor).';
+ const scrubBtn=phi.length&&!isAi?`<div><button type="button" class="scan-btn" data-scan-strip-sh>Scrub 18 HIPAA identifiers</button></div>`:'';
+ return`<p id="scan-sh-status">${status}</p>${scrubBtn}
+ <button type="button" class="scan-sh-chk${checked?' on':''}" data-scan-sh-ok aria-pressed="${checked}"${gated?'':' disabled'}><span aria-hidden="true">${checked?'☑':'☐'}</span><span>I checked the text box above — no patient, provider, clinic, or date identifiers remain (HIPAA Safe Harbor)</span></button>
+ <div class="scan-sh-acts">
+  <button type="button" class="scan-btn" data-scan-claude-open${checked?'':' disabled'}>📋 Copy scrubbed + open Claude ↗</button>
+  <button type="button" class="scan-btn" data-scan-claude-copy${checked?'':' disabled'}>📋 Copy scrubbed prompt only</button>
+ </div>
+ <p>Consumer Claude (Free/Pro/Max) has <b>no HIPAA BAA</b> — Safe Harbor de-identification + your visual check are required before sending. Copy Claude’s <code>CT2;…</code> line and tap <b>Paste full page / screen</b> above.</p>`;
 }
 function scanLinkUrl(){return /^https?:$/i.test(location.protocol)?location.origin+location.pathname+'#scan':'https://gnuoyevets.github.io/oms-compass/#scan'}
 function scanWipeClip(el){if(!el||!el._fromClip)return;try{if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function')navigator.clipboard.writeText('').catch(()=>{})}catch(x){}}
 function scanOpen(from,opts){if(typeof PREOP_SCAN==='undefined'||staff()||scanEl())return;
  const fromLink=!!(opts&&opts.fromLink),origin=S.view==='asmt'?'asmt':S.view==='mod'&&S.mod==='preop'?'preop':'home',el=document.createElement('div');
  el.id='scansheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','scan-t');
- el._from=from;el._origin=origin;el._picks={};el._parsed=PREOP_SCAN.parse('');el._fromClip=false;
+ el._from=from;el._origin=origin;el._picks={};el._parsed=PREOP_SCAN.parse('');el._fromClip=false;el._shOk=false;
  el.innerHTML=`<header class="scan-hd"><h2 id="scan-t">Scan med list / history</h2><button type="button" class="scan-x" data-scan-close>Close</button></header>
  <div class="scan-body">
-  <p class="scan-help">Paste a full-page capture from the iPhone Shortcut below (reads an entire 50-line monitor or page at once), or tap the box and use <b>AutoFill › Scan Text</b> for a few lines. Runs 100% on this phone — no AI, nothing is sent or saved; clipboard clears on Apply/Close when permitted.</p>
+  <p class="scan-help">Paste a full-page capture or a compact <b>CT2</b> AI extraction code from the Shortcuts below, or use <b>AutoFill › Scan Text</b>. Runs 100% on this phone — nothing is sent or saved; clipboard clears on Apply/Close when permitted.</p>
   <button type="button" class="scan-paste-hero" data-scan-paste>📋 Paste full page / screen</button>
-  <div class="scan-ta-row"><label class="lab" for="scan-in">Scanned or pasted text</label><textarea id="scan-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Active Medications:&#10;- Eliquis 5 mg PO BID&#10;PMH: TAVR, HTN&#10;Vitals: 72M, 82 kg, BP 138/84"></textarea></div>
+  <div class="scan-ta-row"><label class="lab" for="scan-in">Scanned or pasted text</label><textarea id="scan-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Active Medications:&#10;- Eliquis 5 mg PO BID&#10;PMH: TAVR, HTN&#10;or paste a CT2;… AI extraction line"></textarea></div>
   <div class="scan-tools"><button type="button" class="scan-btn" data-scan-append>＋ Next screen</button><button type="button" class="scan-btn" data-scan-clear>Clear text</button><span class="scan-note" id="scan-msg" role="status" aria-live="polite"></span></div>
   <details class="box scan-sc" id="scan-shortcut">
-   <summary>📱 Scan a whole screen or page on iPhone (1-tap Shortcut)</summary>
+   <summary>📱 Scan a whole screen or page on iPhone (3 AI &amp; OCR Shortcuts)</summary>
    <div class="scan-sc-b">
     <p>iOS keyboard Scan Text only reads a few lines at a time. A 4-action Apple <b>Shortcut</b> uses Apple’s on-device Vision OCR to capture an entire EHR screen or printed page in &lt;1 second — <b>Take Photo stays in memory and does not save to Camera Roll or iCloud Photos</b>.</p>
     <ol>
@@ -2164,45 +2194,75 @@ function scanOpen(from,opts){if(typeof PREOP_SCAN==='undefined'||staff()||scanEl
      <li><b>Open URLs</b> → paste this zero-PHI link:</li>
     </ol>
     <code id="scan-link-code">${esc(scanLinkUrl())}</code>
-    <div><button type="button" class="scan-btn" data-scan-copylink>Copy #scan link</button></div>
-    <p><b>Tip:</b> Add the Shortcut to your Home Screen or iPhone Action Button. Snap the screen → Compass opens here → tap <b>Paste full page</b>. Without Shortcuts: snap in Camera/Notes → Live Text icon → Select All → Copy → Paste here (delete photo afterward).</p>
+    <h4>Path 1 — Fastest &amp; 100% On-Device (iOS 26 Apple Intelligence)</h4>
+    <p>Insert <b>Use Model → On-Device</b> between <b>Extract Text from Image</b> and <b>Copy to Clipboard</b> using the compact <code>CT2</code> prompt below. Zero data leaves the iPhone; no BAA or API key needed.</p>
+    <h4>Path 2 — Consumer Claude Pro/Max (no BAA)</h4>
+    <p>Run the 4-action OCR Shortcut above → Paste here → open <b>De-identify &amp; ask Claude</b> below → Scrub 18 HIPAA Safe Harbor identifiers → visually check → send scrubbed text → Paste Claude’s <code>CT2;…</code> reply back here.</p>
+    <h4>Path 3 — HIPAA-BAA Claude API / Bedrock / Vertex (2 taps)</h4>
+    <p>Insert <b>Get Contents of URL</b> (<code>POST</code> to your BAA-covered <b>Claude API</b> endpoint with the <code>CT2</code> prompt below) before <b>Copy to Clipboard</b>. Requires a signed HIPAA <b>BAA</b>.</p>
+    <div class="scan-sh-acts">
+     <button type="button" class="scan-btn" data-scan-copylink>Copy #scan link</button>
+     <button type="button" class="scan-btn" data-scan-copyprompt>Copy AI CT2 prompt</button>
+    </div>
+    <p><b>Tip:</b> Add the Shortcut to your Home Screen or iPhone Action Button. Without Shortcuts: snap in Camera/Notes → Live Text → Select All → Copy → Paste here (delete photo afterward).</p>
    </div>
+  </details>
+  <details class="box scan-sc" id="scan-claude">
+   <summary>🤖 De-identify &amp; ask Claude (Safe Harbor → CT2)</summary>
+   <div class="scan-sc-b" id="scan-claude-b">${scanClaudeHTML('',el._parsed,false)}</div>
   </details>
   <div class="scan-res" id="scan-results">${scanResHTML(el._parsed,el._picks,origin)}</div>
  </div>`;
  document.body.appendChild(el);
  const ta=el.querySelector('#scan-in');if(ta)ta.addEventListener('paste',()=>{el._fromClip=true});
  navArm();const fTarget=fromLink?el.querySelector('[data-scan-paste]'):ta;if(fTarget)try{fTarget.focus({preventScroll:true})}catch(x){}}
-function scanClose(){const el=scanEl();if(!el)return false;scanWipeClip(el);const ta=el.querySelector('#scan-in');if(ta)ta.value='';el._parsed=null;el._picks=null;
+function scanClose(){const el=scanEl();if(!el)return false;scanWipeClip(el);const ta=el.querySelector('#scan-in');if(ta)ta.value='';el._parsed=null;el._picks=null;el._shOk=false;
  const b=el._from&&el._from.isConnected?el._from:document.querySelector('[data-scan-open]');el.remove();if(b)try{b.focus({preventScroll:true})}catch(x){}return true}
-function scanRefreshRes(el,keepKey){const ta=el.querySelector('#scan-in'),res=el.querySelector('#scan-results');if(!ta||!res)return;
+function scanRefreshRes(el,keepKey){const ta=el.querySelector('#scan-in'),res=el.querySelector('#scan-results'),cb=el.querySelector('#scan-claude-b');if(!ta||!res)return;
  el._parsed=PREOP_SCAN.parse(ta.value);res.innerHTML=scanResHTML(el._parsed,el._picks,el._origin);
- if(keepKey){const nb=res.querySelector(`[data-scank="${keepKey}"]`);if(nb)try{nb.focus({preventScroll:true})}catch(x){}}}
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='scan-in'){const el=scanEl();if(el)scanRefreshRes(el)}},true);
+ if(cb)cb.innerHTML=scanClaudeHTML(ta.value,el._parsed,el._shOk);
+ if(keepKey==='__sh_ok__'){const sb=el.querySelector('[data-scan-sh-ok]');if(sb)try{sb.focus({preventScroll:true})}catch(x){}}
+ else if(keepKey){const nb=res.querySelector(`[data-scank="${keepKey}"]`);if(nb)try{nb.focus({preventScroll:true})}catch(x){}}}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='scan-in'){const el=scanEl();if(el){el._shOk=false;scanRefreshRes(el)}}},true);
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  const op=t.closest('[data-scan-open]');if(op){e.preventDefault();e.stopImmediatePropagation();return scanOpen(op)}
  if(t.closest('[data-scanclear]')){e.preventDefault();e.stopImmediatePropagation();delete S.scan;return open(S.mod||'preop')}
  const el=scanEl();if(!el)return;
  if(t.closest('[data-scan-close]')){e.preventDefault();e.stopImmediatePropagation();return scanClose()}
- if(t.closest('[data-scan-clear]')){e.preventDefault();e.stopImmediatePropagation();const ta=el.querySelector('#scan-in'),msg=el.querySelector('#scan-msg');if(ta)ta.value='';if(msg)msg.textContent='';el._picks={};scanRefreshRes(el);ta&&ta.focus();return}
+ if(t.closest('[data-scan-clear]')){e.preventDefault();e.stopImmediatePropagation();const ta=el.querySelector('#scan-in'),msg=el.querySelector('#scan-msg');if(ta)ta.value='';if(msg)msg.textContent='';el._picks={};el._shOk=false;scanRefreshRes(el);ta&&ta.focus();return}
  if(t.closest('[data-scan-paste]')){e.preventDefault();e.stopImmediatePropagation();const ta=el.querySelector('#scan-in'),msg=el.querySelector('#scan-msg');if(!ta)return;
-  if(navigator.clipboard&&typeof navigator.clipboard.readText==='function'){navigator.clipboard.readText().then(txt=>{if(!txt||!txt.trim()){if(msg)msg.textContent='Long-press the box below and tap Paste, or use AutoFill › Scan Text.';ta.focus();return}el._fromClip=true;ta.value=ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n'+txt:txt;scanRefreshRes(el);if(msg)msg.textContent='Pasted on-device.'}).catch(()=>{if(msg)msg.textContent='Long-press the box below and tap Paste, or use AutoFill › Scan Text.';ta.focus()})}
+  if(navigator.clipboard&&typeof navigator.clipboard.readText==='function'){navigator.clipboard.readText().then(txt=>{if(!txt||!txt.trim()){if(msg)msg.textContent='Long-press the box below and tap Paste, or use AutoFill › Scan Text.';ta.focus();return}el._fromClip=true;el._shOk=false;if(PREOP_SCAN.isCt2(txt)){ta.value=txt.trim();el._picks={};scanRefreshRes(el);if(msg)msg.textContent='CT2 AI extraction pasted — verify every item below.'}else{ta.value=ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n'+txt:txt;scanRefreshRes(el);if(msg)msg.textContent='Pasted on-device.'}}).catch(()=>{if(msg)msg.textContent='Long-press the box below and tap Paste, or use AutoFill › Scan Text.';ta.focus()})}
   else{if(msg)msg.textContent='Long-press the box below and tap Paste, or use AutoFill › Scan Text.';ta.focus()}return}
  if(t.closest('[data-scan-copylink]')){e.preventDefault();e.stopImmediatePropagation();const msg=el.querySelector('#scan-msg'),u=scanLinkUrl();
   if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){navigator.clipboard.writeText(u).then(()=>{if(msg)msg.textContent='Copied #scan link.'}).catch(()=>{if(msg)msg.textContent='Copy the link above manually: '+u})}
   else if(msg)msg.textContent='Copy the link above manually: '+u;return}
+ if(t.closest('[data-scan-copyprompt]')){e.preventDefault();e.stopImmediatePropagation();const msg=el.querySelector('#scan-msg'),pr=PREOP_SCAN.CT2_PROMPT||'';
+  if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){navigator.clipboard.writeText(pr).then(()=>{if(msg)msg.textContent='Copied AI CT2 prompt.'}).catch(()=>{if(msg)msg.textContent='Clipboard blocked — copy prompt manually.'})}
+  else if(msg)msg.textContent='Clipboard unavailable.';return}
  if(t.closest('[data-scan-append]')){e.preventDefault();e.stopImmediatePropagation();const ta=el.querySelector('#scan-in'),msg=el.querySelector('#scan-msg');if(!ta)return;
-  if(ta.value.trim()&&!/\n\n$/.test(ta.value))ta.value=ta.value.replace(/\s+$/,'')+'\n\n';
-  ta.focus();try{const n=ta.value.length;ta.setSelectionRange(n,n)}catch(x){}
+  el._shOk=false;if(ta.value.trim()&&!/\n\n$/.test(ta.value))ta.value=ta.value.replace(/\s+$/,'')+'\n\n';
+  scanRefreshRes(el);ta.focus();try{const n=ta.value.length;ta.setSelectionRange(n,n)}catch(x){}
   if(msg)msg.textContent='Ready for next screen — use Scan Text or Paste to append.';return}
- if(t.closest('[data-scan-strip]')){e.preventDefault();e.stopImmediatePropagation();const ta=el.querySelector('#scan-in');if(ta)ta.value=PREOP_SCAN.stripPhi(ta.value);scanRefreshRes(el);return}
+ if(t.closest('[data-scan-strip],[data-scan-strip-sh]')){e.preventDefault();e.stopImmediatePropagation();const ta=el.querySelector('#scan-in');el._shOk=false;if(ta)ta.value=PREOP_SCAN.stripPhi(ta.value);scanRefreshRes(el);return}
+ if(t.closest('[data-scan-sh-ok]')){e.preventDefault();e.stopImmediatePropagation();const ta=el.querySelector('#scan-in'),txt=ta?ta.value.trim():'';
+  if(!txt||PREOP_SCAN.isCt2(txt)||PREOP_SCAN.detectPhi(txt).length)return;
+  el._shOk=!el._shOk;scanRefreshRes(el,'__sh_ok__');return}
+ const clAct=t.closest('[data-scan-claude-copy],[data-scan-claude-open]');if(clAct){e.preventDefault();e.stopImmediatePropagation();
+  const ta=el.querySelector('#scan-in'),msg=el.querySelector('#scan-msg'),txt=ta?ta.value.trim():'';
+  if(!txt||PREOP_SCAN.isCt2(txt)||PREOP_SCAN.detectPhi(txt).length||!el._shOk)return;
+  const full=PREOP_SCAN.buildClaudePrompt(txt);
+  const doOpen=clAct.hasAttribute('data-scan-claude-open');
+  const openClaude=()=>{const qUrl='https://claude.ai/new?q='+encodeURIComponent(full);PREOP_SCAN.openUrl(qUrl.length>5800?'https://claude.ai/new':qUrl,'_blank','noopener')};
+  if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){navigator.clipboard.writeText(full).then(()=>{if(msg)msg.textContent=doOpen?'Copied scrubbed CT2 prompt and opened Claude.':'Copied scrubbed CT2 prompt.'}).catch(()=>{if(msg)msg.textContent=doOpen?'Opened Claude — clipboard write blocked.':'Clipboard blocked.'})}
+  else if(msg)msg.textContent=doOpen?'Opened Claude.':'Clipboard unavailable.';
+  if(doOpen)openClaude();return}
  const kb=t.closest('[data-scank]');if(kb){e.preventDefault();e.stopImmediatePropagation();const k=kb.getAttribute('data-scank'),p=el._parsed,it=p&&p.items.find(x=>x.key===k);if(!it)return;
   const cur=Object.prototype.hasOwnProperty.call(el._picks,k)?!!el._picks[k]:!!it.def,next=!cur;
   if(next&&it.kind==='lab')p.items.filter(x=>x.kind==='lab'&&x.k===it.k).forEach(x=>{el._picks[x.key]=false});
   if(next&&it.kind==='wt')p.items.filter(x=>x.kind==='wt').forEach(x=>{el._picks[x.key]=false});
   el._picks[k]=next;scanRefreshRes(el,k);return}
  const ap=t.closest('[data-scan-apply],[data-scan-apply-alt]');if(ap){e.preventDefault();e.stopImmediatePropagation();const dest=ap.getAttribute('data-scan-apply')||ap.getAttribute('data-scan-apply-alt')||el._origin,ok=PREOP_SCAN.apply(el._parsed,el._picks);if(!ok)return;
-  scanWipeClip(el);const ta=el.querySelector('#scan-in');if(ta)ta.value='';el._parsed=null;el._picks=null;el.remove();
+  scanWipeClip(el);const ta=el.querySelector('#scan-in');if(ta)ta.value='';el._parsed=null;el._picks=null;el._shOk=false;el.remove();
   if(dest==='asmt'){S.atab='find';asmtView()}else{open('preop')}}},true);
 document.addEventListener('keydown',e=>{const el=scanEl();if(!el)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();scanClose();return}
  if(e.key!=='Tab')return;const f=[...el.querySelectorAll('button:not(:disabled),textarea,a[href]')].filter(x=>x.offsetParent!==null||x.getClientRects().length),i=f.indexOf(document.activeElement);if(i<0||(e.shiftKey?i===0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}},true);
@@ -2659,8 +2719,9 @@ function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK(
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.70.0';
+const VER='3.71.0';
 const CHANGES=[
+{v:'3.71.0',d:'Dec 24, 2026',i:['Unified CT2 AI extraction & HIPAA Safe Harbor de-identification (PENDING review by Dr. Young): adds a compact CT2; structured AI extraction importer (auto-detected on Paste, prose-wrapped or standalone, badged “AI-extracted — verify” across all 36 finding cards, presets, unit-checked labs, STOP-Bang, positive Pre-op steps, and allergies). Never emits No for unseen risk steps, never auto-finalizes Pre-op, refuses unitless weight/platelets/A1c, comma decimals, and CrCl, and guards against prototype pollution and DOM injection.','Upgrades client-side HIPAA Safe Harbor (18-identifier) detection and scrubbing: removes unlabeled ALL-CAPS EHR banners, titled/provider/clinic names, street addresses and City/ST/ZIP+4, spelled-out and numeric calendar dates (preserving years like MI 2018 and relative durations), caps ages >89 to 90+, and strips phone/fax, email, URLs/IPs, SSNs, and MRN/account/policy/Rx/device IDs without false positives on clean clinical acronyms.','Adds collapsed-by-default “De-identify & ask Claude” handoff gated on automated zero-PHI plus clinician Safe Harbor confirmation (resetting on any edit), smart CT2 Paste replacement (plain Paste still appends), and expands the iPhone Shortcut guide for all 3 paths (On-Device Apple Vision, iOS 26 Use Model On-Device, Consumer Claude Safe Harbor, and HIPAA-BAA Claude API) with 1-tap prompt copy. Zero new dependencies, zero backend, zero storage writes. Software checks only; does not establish clinical validity.']},
 {v:'3.70.0',d:'Dec 24, 2026',i:['Full-page EHR capture via #scan & iPhone Shortcut (merge approved by Dr. Young, Dec 24, 2026): adds a zero-PHI #scan deep link (cold boot, fresh ack, warm navigation, and already-open re-focus; wipes #scan and any accidental #scan= / #scan? payload unread; blocked in Staff and SOS-only views).','Adds a prominent top “Paste full page / screen” button above the text box, automatic best-effort clipboard wipe on Apply and Close when text came from the clipboard, and a collapsed-by-default 4-action Apple Vision Shortcut setup guide (Take Photo in memory → Extract Text from Image → Copy to Clipboard → Open URLs #scan; never saves to Camera Roll or iCloud Photos) with 1-tap “Copy #scan link”.','Zero new dependencies, zero backend, zero storage writes, and works offline after one visit. Software checks only; does not establish clinical validity.']},
 {v:'3.69.0',d:'Dec 24, 2026',i:['Comprehensive Pre-op clearance (merge approved by Dr. Young, Dec 24, 2026): expands Pre-op clearance with step org (organ disease, chronic steroids, pregnancy, severe allergy/HAE, sickle cell, MG, epilepsy, CIED and high-risk meds) and step sedFit (office-sedation exclusions including ASA IV, age <13/<40 kg, MH susceptibility, active URI/asthma flare, non-NPO and escort), sharpens Step 1 across all organ systems, and updates the healthy-adult shortcut to “No to all 7”.','Adds 13 primary-source-backed Assessment finding cards (23 → 36 total): Cardiovascular disease, Pulmonary & airway disease, Liver disease & cirrhosis, Pregnancy, Thyroid & pheochromocytoma, Sickle cell disease, Anemia & neutropenia, Hereditary angioedema, Malignant hyperthermia & high-risk myopathies, Myasthenia gravis, Epilepsy & seizure disorder, Severe drug/material allergy, and Substance use & intoxication — plus biologic/immunosuppressant matching on Organ transplant.','Expands cross-finding reconciliation (suppresses routine ibuprofen and generic pain handouts in liver disease, pregnancy and heart failure; warns on myasthenia + IE macrolides/fluoroquinolones and MH + sedation; detects Pre-op screen contradictions for a, org and sedFit) and upgrades on-device preop-scan.js with strict unit-checked critical vitals/labs (SpO₂, HR, Temp, Hgb, ANC, K⁺, glucose, BMI ≥40 incl. height+weight, pediatric sedation).','Streamlined EHR screen-capture scan: adds a 1-tap Home scan button, live read-only Decision Preview (never resolves to Proceed), Paste and Next screen multi-screen capture buttons, dental/EHR checkbox and questionnaire negation handling, Family History isolation (keeping MH/HAE/bleeding/sickle cell), remote vs recent MI/stroke filtering, explicit-only auto-presets, and broader abbreviations/lay terms.','Adds 10 verified primary sources (WAO/EAACI 2021, MHAUS, ASH 2020, MGFA 2020, AABB 2023, ASRA 2023, thyroid, asthma, URI and seizure reviews) and updates the 2024 AHA/ACC Circulation citation. Software checks only; does not establish clinical validity.']},
 {v:'3.68.0',d:'Dec 23, 2026',i:['New on-device “Scan med list” button in Pre-op clearance and Assessment (full-screen dialog using iPhone/iPad AutoFill › Scan Text or pasted text, kept in memory only, zero AI calls, zero network, zero storage).','Extracts medications, multi-drug combinations (DAPT, multiple CNS depressants, SSRI/lithium/methotrexate), labs (strict units; competing values never auto-selected), BP ≥180/110, STOP-Bang clues, allergies and unrecognized drugs as clinician-confirmed proposals.','Never suggests No for unseen Pre-op risk steps, hides the “No to all 6” shortcut once scan flags are loaded, pauses on every suggested step with its evidence, and scrubs common identifiers in one tap.']},
