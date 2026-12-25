@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.71.0 — Dec 24, 2026 (PENDING review by Steven) — Unified `CT2` AI extraction & HIPAA Safe Harbor de-identification
+## v3.71.0 — Dec 24, 2026 (merge approved by Steven Dec 24, 2026) — Unified `CT2` AI extraction & HIPAA Safe Harbor de-identification
 
 Adds one shared, strictly validated **`CT2;`** AI-extraction format, an upgraded **HIPAA Safe Harbor (18-identifier)** scrubber, and a **Safe-Harbor-gated Claude handoff** inside `#scansheet`, supporting all three chairside capture paths (iOS 26 `Use Model` On-Device, Consumer Claude Pro/Max after visual Safe Harbor verification, and HIPAA-BAA Claude API). **Automated software checks do not establish clinical validity.**
 

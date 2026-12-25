@@ -400,8 +400,8 @@ function parseCt2(raw){
     const rv=part.slice(eq+1).trim();
     if(!k||!rv||BAD_KEYS.has(k))continue;
     if(k==='age'){
-     if(/^90\+$/.test(rv)){ageVal=90;addCtx('age','90','Safe Harbor age cap (90+)');}
-     else if(/^\d{1,3}$/.test(rv)&&+rv>=1&&+rv<=120){ageVal=+rv;addCtx('age',String(+rv));}
+     if(/^90\+$/.test(rv)||(/^\d{1,3}$/.test(rv)&&+rv>=90&&+rv<=120)){ageVal=90;addCtx('age','90','Safe Harbor age cap (90+)');}
+     else if(/^\d{1,3}$/.test(rv)&&+rv>=1&&+rv<=89){ageVal=+rv;addCtx('age',String(+rv));}
     }else if(k==='wt'){
      const wm=rv.match(/^(\d{1,3}(?:\.\d{1,2})?)\s*(kg|kgs|kilograms?|lb|lbs|pounds?)$/i);
      if(!wm){
