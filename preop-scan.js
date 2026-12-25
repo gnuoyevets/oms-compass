@@ -212,11 +212,15 @@ const STEP_A_RE=[
  [/\buncontrolled\s+(?:arrhythmia|afib|a-fib|atrial\s+fibrillation|rvr)\b/i,'uncontrolled arrhythmia'],
  [/\b(?:uncontrolled\s+diabetes|dka|ketoacidosis)\b/i,'uncontrolled diabetes/DKA'],
  [/\bactive\s+bleeding(?:\s+disorder)?\b/i,'active bleeding'],
- [/\b(?:decompensated|ascites|jaundice|encephalopathy|varices|liver\s+failure|hepatic\s+failure)\b/i,'decompensated liver disease'],
+ [/\b(?:decompensated\s+(?:cirrhosis|liver(?:\s+disease)?|hepatic\s+disease|esld)|(?:cirrhosis|liver\s+disease)[^;\n]{0,25}\bdecompensat(?:ed|ion)|ascites|hepatic\s+encephalopathy|encephalopathy|varices|liver\s+failure|hepatic\s+failure|jaundice)\b/i,'decompensated liver disease'],
+ [/\bdecompensated\b(?!\s+(?:heart|hf|chf|cirrhosis|liver|hepatic|esld|hyper|hypo|thyroid|graves))/i,'decompensated (liver, by context)'],
  [/\b(?:missed|off)\s+dialysis\b/i,'missed/off dialysis'],
  [/\bintoxicat(?:ed|ion)\b/i,'acute intoxication'],
  [/\b(?:alcohol\s+withdrawal|delirium\s+tremens|dts|(?:cocaine|meth(?:amphetamine)?|stimulant)\s+(?:use\s+)?(?:today|last\s+night|<\s*24\s*h|within\s+24\s*h))\b/i,'acute withdrawal / recent stimulant'],
- [/\b(?:(?:severe|critical|symptomatic)\s+(?:aortic\s+stenosis|mitral\s+stenosis|pulmonary\s+hypertension|phtn|pah)|hcm|hypertrophic\s+cardiomyopathy|acute\s+vte|\bdvt\b|pulmonary\s+embolism|av\s+block|heart\s+block|hypertensive\s+(?:crisis|urgency))\b/i,'high-risk/unstable cardiac condition'],
+ [/\b(?:(?:severe|critical|symptomatic)\s+(?:aortic\s+stenosis|mitral\s+stenosis|pulmonary\s+hypertension|phtn|pah)|hcm|hypertrophic\s+cardiomyopathy)\b/i,'high-risk/unstable cardiac condition'],
+ [/\b(?:(?:acute|new|recent)\s+(?:vte|pe)|dvt|pulmonary\s+embolism)\b/i,'recent VTE'],
+ [/\b(?:(?:second|2nd)[- ]degree\s+(?:av\s+|heart\s+)?block,?\s+(?:type\s+(?:ii|2)|mobitz\s+(?:ii|2))|mobitz\s+(?:type\s+)?(?:ii|2)|(?:third|3rd)[- ]degree\s+(?:av\s+|heart\s+)?block|complete\s+(?:av\s+|heart\s+)?block|high[- ]grade\s+(?:av\s+|heart\s+)?block|chb)\b/i,'high-grade AV block'],
+ [/\bhypertensive\s+(?:crisis|urgency|emergency)\b/i,'hypertensive crisis'],
  [/\b(?:(?:uncontrolled|overt|decompensated)\s+(?:hyperthyroid(?:ism)?|hypothyroid(?:ism)?|graves(?:\s+disease)?|thyroid(?:\s+disease)?)|thyrotoxic(?:osis)?|thyroid\s+storm|myxedema|pheochromocytoma|pheo)\b/i,'unoptimized thyroid / pheochromocytoma'],
  [/\b(?:pneumonia|wheez(?:e|ing)|upper\s+respiratory|\buri\b|asthma\s+(?:flare|attack|exacerbation)|copd\s+(?:flare|exacerbation)|covid(?:-?19)?|influenza)\b/i,'active respiratory illness / flare'],
  [/\b(?:preeclampsia|eclampsia)\b/i,'preeclampsia / eclampsia'],
@@ -303,6 +307,20 @@ function clausePast(cl,idx){
  return PAST_RE.test(pre)||/\b(?:prior|former|previously|stopped|discontinued|held|d\/c|dc'd)\b/i.test(cl);
 }
 const HIST_CTX=/\b(?:history\s+of|hx\s+of|s\/p|status\s+post|past|declined?|refused?|avoid)\b/i;
+/* Step a acute-only labels: a history-of / past / dated (≥2 y) mention routes to org, never to a default-selected Yes. */
+const A_ACUTE_ONLY=new Set(['recent VTE','hypertensive crisis','acute intoxication','acute withdrawal / recent stimulant','unoptimized thyroid / pheochromocytoma']);
+const A_NEONATAL_RE=/\b(?:newborn|neonat\w*|as\s+an?\s+(?:infant|baby)|at\s+birth)\b/i;
+const A_RESOLVED_RE=/\b(?:resected|removed|excised|resolved|completed\s+(?:anticoagulation|treatment|therapy)|newborn|neonat\w*|as\s+an?\s+(?:infant|baby)|at\s+birth)\b/i;
+function aHistorical(cl,idx){
+ const pre=cl.slice(0,Math.max(0,idx)).split(/[,;\n]|\bbut\b/).pop()||'';
+ const post=cl.slice(Math.max(0,idx)).split(/[,;\n]|\bbut\b/)[0]||'';
+ const seg=pre+post; /* judge each event by its own segment, so 'DVT in 2012 but new PE today' keeps the new PE */
+ return HIST_CTX.test(pre)||PAST_RE.test(pre)||/\b(?:remote|distant|(?<!year[- ])old)\b/i.test(pre)||A_RESOLVED_RE.test(seg)||isOldEvent(seg);
+}
+const aMatches=(cl,re)=>[...cl.matchAll(new RegExp(re.source,re.flags.includes('g')?re.flags:re.flags+'g'))];
+function aLive(cl,re){return aMatches(cl,re).some(m=>!clauseNegated(cl,m.index)&&!clauseFamily(cl,m.index)&&!aHistorical(cl,m.index));}
+const A_VTE_HTN_RE=/\b(?:(?:acute|new|recent)\s+(?:vte|pe)|dvt|pulmonary\s+embolism|hypertensive\s+(?:crisis|urgency|emergency))\b/i;
+const A_HIGH_AVB_RE=/\b(?:(?:second|2nd)[- ]degree\s+(?:av\s+|heart\s+)?block,?\s+(?:type\s+(?:ii|2)|mobitz\s+(?:ii|2))|mobitz\s+(?:type\s+)?(?:ii|2)|(?:third|3rd)[- ]degree\s+(?:av\s+|heart\s+)?block|complete\s+(?:av\s+|heart\s+)?block|high[- ]grade\s+(?:av\s+|heart\s+)?block|chb)\b/i;
 function ctxUncertain(t,ev){
  const i=t.indexOf(ev);if(i<0)return true;
  const pre=t.slice(0,i).split(/[,;\n]|\bbut\b/).pop()||'';
@@ -970,9 +988,17 @@ function parse(raw){
   /* Step a: explicit unstable history (non-negated; skip discontinued med section/past drugs/family history/old MI-stroke) */
   if(!isFmhClause){
    for(const [re,lbl] of STEP_A_RE){
+    if(A_ACUTE_ONLY.has(lbl)){
+     if(cl.sec==='past'||!aLive(cl.low,re))continue;
+     if(lbl==='unoptimized thyroid / pheochromocytoma'&&clausePast(cl.low,0))continue;
+     addStep('a',true,lbl);continue;
+    }
     const m=cl.low.match(re);
     if(!m||clauseNegated(cl.low,m.index)||clauseFamily(cl.low,m.index)||cl.sec==='past')continue;
     if(lbl==='unoptimized thyroid / pheochromocytoma'&&clausePast(cl.low,m.index))continue;
+    if(A_ACUTE_ONLY.has(lbl)&&aHistorical(cl.low,m.index))continue;
+    if(lbl==='decompensated liver disease'&&A_NEONATAL_RE.test(cl.low))continue;
+    if(lbl==='decompensated (liver, by context)'){if(!/^\s*(?:now\s+|is\s+)?decompensated\s*\.?\s*$/i.test(cl.low)||!/\b(?:cirrhosis|liver|hepatic|esld)\b/i.test(tAll))continue;addStep('a',true,'decompensated liver disease');continue;}
     if((lbl==='recent MI'||lbl==='recent stroke/stent')&&isOldEvent(cl.low))continue;
     addStep('a',true,lbl);
    }
@@ -1172,6 +1198,11 @@ function parse(raw){
    Object.entries(seen).forEach(([k,vs])=>{if(vs.size===1)preset[k]=[...vs][0]});
   }
   if(b.extraPreset)Object.entries(b.extraPreset).forEach(([k,v])=>{if(preset[k]===undefined)preset[k]=v});
+  /* A resected, past or dated pheochromocytoma does not preset the pheo branch (it defers); leave the type for the clinician (Investigate). */
+  if(fid==='thyroid'&&preset.thType==='pheo'){
+   const pc=(b.clauses&&b.clauses.length?b.clauses:active).filter(c=>/\bpheo(?:chromocytoma)?\b/i.test(c));
+   if(pc.length&&!pc.some(c=>aLive(c,/\bpheo(?:chromocytoma)?\b/i)))delete preset.thType;
+  }
 
   /* Explicit-only contextual auto-presets (never guess unstated control/severity). */
   if(isAct){
@@ -1188,7 +1219,7 @@ function parse(raw){
      if(wmP){const wk=+wmP[1];if(wk>=1&&wk<=13)setP('pgTri','t1');else if(wk>=14&&wk<=27)setP('pgTri','t2');else if(wk>=28&&wk<=42)setP('pgTri','t3');}
     }
    }else if(fid==='liver'){
-    if(/\b(?:decompensated|ascites|jaundice|icterus|encephalopathy|varices|variceal|child[- ]?pugh\s*[bc]|esld|end[- ]stage\s+liver|liver\s+failure|hepatic\s+failure)\b/.test(jAll))setP('lvDec','y');
+    if((b.clauses&&b.clauses.length?b.clauses:active).some(c=>!A_NEONATAL_RE.test(c)&&/\b(?:decompensated|ascites|jaundice|icterus|encephalopathy|varices|variceal|child[- ]?pugh\s*[bc]|esld|end[- ]stage\s+liver|liver\s+failure|hepatic\s+failure)\b/i.test(c)))setP('lvDec','y');
     else if(/\bcompensated\b/.test(jAll)&&!/\bdecompensated\b/.test(jAll))setP('lvDec','n');
    }else if(fid==='cardiac'){
     if(/\b(?:heart\s+failure|chf|hfref|hfpef|reduced\s+ef|(?:lv)?ef\s*[<≤:=]?\s*[1-4]\d\s*%)\b/.test(jAll))setP('cvHf','y');
@@ -1219,7 +1250,7 @@ function parse(raw){
    }else if(fid==='seizure'){
     if(/\b(?:uncontrolled\s+seizures?|status\s+epilepticus)\b/.test(jAll))setP('szCtrl','n');
    }else if(fid==='substance'){
-    if(/\b(?:intoxicat|withdrawal|delirium\s+tremens|\bdts\b|slurred\s+speech)\b/.test(jAll))setP('suNow','y');
+    if((b.clauses&&b.clauses.length?b.clauses:active).some(c=>aLive(c,/\b(?:intoxicat\w*|withdrawal|delirium\s+tremens|dts|slurred\s+speech)\b/i)))setP('suNow','y');
     if(/\b(?:cocaine|meth|stimulant|amphetamine)\b/.test(jAll))setP('suType','stim');
     else if(/\b(?:etoh|alcohol|\baud\b|heavy\s+drinking|daily\s+drinking)\b/.test(jAll))setP('suType','etoh');
     else if(/\b(?:weed|marijuana|cannabis|thc|edibles)\b/.test(jAll))setP('suType','can');
@@ -1256,16 +1287,18 @@ function parse(raw){
    if(['sglt2','glp1'].includes(fid))addStep('d2',true,hitsShown);
    if(fid==='ie'&&STEP_B_RE.some(([re])=>re.test(joined)))addStep('b',true,hitsShown);
    if(fid==='cardiac'){
-    const oldOnly=/\b(recent mi|myocardial infarction|heart attack|nstemi|stemi|recent stroke|cva)\b/i.test(joined)&&srcCl.every(c=>isOldEvent(c))&&!/\b(hcm|hypertrophic cardiomyopathy|decompensated|unstable|acute vte|dvt|pulmonary embolism|av block|heart block|hypertensive crisis|hypertensive urgency|hr \d+|(?:severe|critical|symptomatic)\s+(?:as|ms|ph|aortic|mitral|pulmonary))\b/i.test(joined);
-    if(!oldOnly&&/\b(hcm|hypertrophic cardiomyopathy|decompensated|unstable|recent mi|myocardial infarction|heart attack|nstemi|stemi|recent stroke|cva|acute vte|dvt|pulmonary embolism|av block|heart block|hypertensive crisis|hypertensive urgency|hr \d+|(?:severe|critical|symptomatic)\s+(?:as|ms|ph))\b/i.test(joined))addStep('a',true,hitsShown);
+    const oldOnly=/\b(recent mi|myocardial infarction|heart attack|nstemi|stemi|recent stroke|cva)\b/i.test(joined)&&srcCl.every(c=>isOldEvent(c))&&!/\b(hcm|hypertrophic cardiomyopathy|decompensated (?:heart failure|hf|chf)|unstable|hr \d+|(?:severe|critical|symptomatic)\s+(?:as|ms|ph|aortic|mitral|pulmonary))\b/i.test(joined)&&!srcCl.some(c=>aLive(c,A_VTE_HTN_RE)||A_HIGH_AVB_RE.test(c));
+    if(!oldOnly&&/\b(hcm|hypertrophic cardiomyopathy|decompensated (?:heart failure|hf|chf)|unstable|recent mi|myocardial infarction|heart attack|nstemi|stemi|recent stroke|cva|hr \d+|(?:severe|critical|symptomatic)\s+(?:as|ms|ph))\b/i.test(joined))addStep('a',true,hitsShown);
+    /* VTE / hypertensive crisis count only when current (not history-of, dated ≥2 y or treated to completion); AV block only when high-grade. */
+    if(srcCl.some(c=>aLive(c,A_VTE_HTN_RE)||A_HIGH_AVB_RE.test(c)&&!clauseNegated(c,c.search(A_HIGH_AVB_RE))))addStep('a',true,hitsShown);
     addStep('org',true,hitsShown);
    }
    if(fid==='thyroid'){
-    if(/\b(thyrotoxic|thyrotoxicosis|thyroid storm|myxedema|pheochromocytoma|pheo)\b/i.test(joined))addStep('a',true,hitsShown);
+    if(srcCl.some(c=>aLive(c,/\b(thyrotoxic|thyrotoxicosis|thyroid storm|myxedema|pheochromocytoma|pheo)\b/i)))addStep('a',true,hitsShown);
     addStep('org',true,hitsShown);
    }
    if(fid==='liver'){
-    if(/\b(decompensated|ascites|jaundice|icterus|encephalopathy|varices|variceal|child[- ]?pugh\s*[bc]|esld|end[- ]stage\s+liver|liver failure|hepatic failure)\b/i.test(joined))addStep('a',true,hitsShown);
+    if(srcCl.some(c=>!A_NEONATAL_RE.test(c)&&/\b(decompensated|ascites|jaundice|icterus|encephalopathy|varices|variceal|child[- ]?pugh\s*[bc]|esld|end[- ]stage\s+liver|liver failure|hepatic failure)\b/i.test(c)))addStep('a',true,hitsShown);
     addStep('org',true,hitsShown);
    }
    if(fid==='pulm'){
@@ -1273,7 +1306,7 @@ function parse(raw){
     else if(/\b(home oxygen|home o2|supplemental oxygen|oxygen concentrator|copd|emphysema|chronic bronchitis|asthma|interstitial lung|pulmonary fibrosis|l\/min|o2|oxygen)\b/i.test(joined))addStep('org',true,hitsShown);
    }
    if(fid==='substance'){
-    if(/\b(intoxicat|withdrawal|delirium tremens|dts|slurred speech)\b/i.test(joined))addStep('a',true,hitsShown);
+    if(srcCl.some(c=>aLive(c,/\b(intoxicat|withdrawal|delirium tremens|dts|slurred speech)/i)))addStep('a',true,hitsShown);
     else addStep('org',true,hitsShown);
    }
    if(fid==='anemia'){
