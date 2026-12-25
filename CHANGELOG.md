@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.74.0 — Dec 25, 2026 (PENDING review by Steven) — Multi-tab EHR scan, Hybrid AI+OCR recall, zero-PHI lab recency & deep presets
+## v3.74.0 — Dec 25, 2026 (merge approved by Steven Dec 25, 2026) — Multi-tab EHR scan, Hybrid AI+OCR recall, zero-PHI lab recency & deep presets
 
 Takes Compass Scan further for multi-tab desktop EHR monitors (Meds, History, Vitals/Labs across 2–3 screens) with zero backend, zero telemetry, and zero PHI persistence. **Automated software checks do not establish clinical validity.**
 
