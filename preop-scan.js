@@ -1,4 +1,4 @@
-/* OMS Compass — on-device Pre-op med-list & history scanner (v3.74.0).
+/* OMS Compass — on-device Pre-op med-list & history scanner (v3.75.0).
    Pure deterministic rules run 100% locally in memory: zero network calls,
    zero storage writes, zero PHI persistence. Supports multi-tab desktop EHR
    capture, Hybrid On-Device Apple Intelligence + raw Vision OCR recall,
@@ -168,28 +168,28 @@ const EXTRA_SYN=[
  ['cardiac',/\b(?:nstemi|stemi|(?:prior|old|history\s+of|hx\s+(?:of\s+)?|s\/p)\s+mi|mi\s+(?:in\s+)?(?:19|20)\d{2}|acs|pci|ptca|(?:lad|rca|lcx|circumflex|coronary)\s+stent|heart\s+stint|stents?|open\s+heart\s+surgery|(?:triple|quadruple|double|coronary)\s+bypass|congestive\s+heart\s+failure|(?:lv)?ef\s*[<≤:=]?\s*[1-4]\d\s*%|reduced\s+ef|atrial\s+flutter|a-?flutter|svt|vtach|mobitz|(?:2nd|second|3rd|third)[- ]degree\s+(?:av|heart)\s+block|complete\s+heart\s+block|blood\s+clot\s+in\s+(?:lung|leg)|(?:acute|history\s+of|hx\s+of|s\/p)\s+pe)\b/gi],
  ['ie',/\b(?:lvad|ventricular\s+assist\s+device|tavr|tavi|mitraclip|prosthetic\s+valve|mechanical\s+valve|bioprosthetic\s+valve|artificial\s+(?:heart\s+)?valve|(?:tissue|porcine|bovine)\s+valve|valve\s+replacement|valve\s+repair|savr|avr|mvr|bentall|heart\s+transplant[^,;\n]{0,40}(?:valve|valvular|valvulopathy|regurgitation|insufficiency)|(?:valve|valvular|valvulopathy|regurgitation|insufficiency)[^,;\n]{0,40}heart\s+transplant|cyanotic\s+chd|total\s+(?:knee|hip|shoulder)(?:\s+(?:replacement|arthroplasty))?|\btka\b|\btha\b|\btkr\b|\bthr\b|artificial\s+(?:joint|hip|knee)|(?:needs?|dental)\s+premed(?:ication)?|premedicate)\b/gi],
  ['antiplatelet',/\b(?:asa\s*(?:81|162|325)(?:\s*mg)?|aspirin\s*(?:81|162|325)(?:\s*mg)?|(?:ec|enteric[- ]coated)\s+aspirin|dual\s+anti-?platelet)\b/gi],
- ['antires',/\b(?:evenity|romosozumab|(?:osteoporosis|bone)\s+(?:shot|injection|infusion)|(?:iv|oral)\s+bisphosphonate|zoledronate|alendronic|risedronic|ibandronic|rankl\s+inhibitor|cabozantinib|lenvatinib|sorafenib|pazopanib|axitinib|regorafenib|tyrosine\s+kinase\s+inhibitor)\b/gi],
+ ['antires',/\b(?:evenity|romosozumab|(?:osteoporosis|bone)\s+(?:shot|injection|infusion)|(?:iv|oral)\s+bisphosphonate|zoledronate|alendronic|risedronic|ibandronic|rankl\s+inhibitor|cabozantinib|lenvatinib|sorafenib|pazopanib|axitinib|regorafenib)\b/gi],
  ['sglt2',/\b(?:brenzavvy|bexagliflozin)\b/gi],
  ['glp1',/\b(?:soliqua|xultophy|compounded\s+(?:semaglutide|tirzepatide)|glp-?1\s*(?:ra|agonist))\b/gi],
  ['dmrx',/\b(?:humulin\s*70\/30|novolin\s*70\/30|novolog\s*(?:70\/30|mix)|humalog\s*(?:75\/25|50\/50|mix)|u-?500|u-?300|u-?200|tandem|t:slim|medtronic\s+(?:pump|insulin)|insulin\s+dependent|iddm)\b/gi],
  ['renal',/\b(?:ckd\s*(?:stage\s*)?[1-5][ab]?|ckd\s*(?:iii|iv|v)|eskd|kidney\s+failure|renal\s+insufficiency|av\s+fistula|dialysis\s+fistula|peritoneal\s+dialysis|on\s+hd|hd\s+(?:mwf|tths|mon|tue|3x)|(?:missed|off)\s+dialysis)\b/gi],
- ['liver',/\b(?:esld|end[- ]stage\s+liver|child[- ]?pugh(?:\s*[abc])?|meld(?:\s+score)?\s*\d+|variceal\s+bleed|hep\s*[bc]|hbv|hcv|chronic\s+liver\s+disease|lactulose|xifaxan|rifaximin|icterus)\b/gi],
+ ['liver',/\b(?:esld|end[- ]stage\s+liver|child[- ]?pugh(?:\s*[abc])?|meld(?:\s+score)?\s*\d+|variceal\s+bleed|hep\s*[bc](?!\s+(?:vaccin|immun|ab\b|antibod|surface\s+ab|s\s*ab|titer))|hbv(?!\s+(?:vaccin|immun|ab\b|antibod|surface\s+ab|s\s*ab|titer))|hcv(?!\s+(?:vaccin|immun|ab\b|antibod|surface\s+ab|s\s*ab|titer))|chronic\s+liver\s+disease|lactulose|xifaxan|rifaximin|icterus)\b/gi],
  ['pulm',/\b(?:shortness\s+of\s+breath|sob|dyspnea|orthopnea|copd\s+exacerbation|asthma\s+(?:attack|exacerbation)|(?:on\s+)?\d+\s*l(?:\/min)?\s*(?:o2|oxygen|nc)|oxygen\s+concentrator|uses?\s+oxygen\s+at\s+home|rescue\s+inhaler|ventolin|proair|proventil|combivent|dulera|qvar|pulmicort|wixela|anoro|stiolto|breztri|bevespi|apap|covid(?:-?19)?|influenza|rsv|(?:active|productive)\s+cough)\b/gi],
- ['preg',/\b(?:expecting|(?:1st|2nd|3rd)\s+trimester|\d{1,2}\s*(?:w\d+d|wks?\s*(?:gestation|pregnant|ega)|weeks?\s*(?:gestation|pregnant|ega))|ega\s*\d{1,2}\s*w|gestational\s+(?:hypertension|htn)|placenta\s+previa|high[- ]risk\s+pregnancy)\b/gi],
+ ['preg',/\b(?:expecting\s+(?:a\s+baby|twins|a\s+child|triplets)|(?:1st|2nd|3rd)\s+trimester|\d{1,2}\s*(?:w\d+d|wks?\s*(?:gestation|pregnant|ega)|weeks?\s*(?:gestation|pregnant|ega))|ega\s*\d{1,2}\s*w|gestational\s+(?:hypertension|htn)|placenta\s+previa|high[- ]risk\s+pregnancy)\b/gi],
  ['thyroid',/\b(?:ptu|unithroid|np\s+thyroid|cytomel|liothyronine|graves'|hashimoto'?s|thyroidectomy|(?:overactive|underactive)\s+thyroid)\b/gi],
  ['steroid',/\b(?:addison'?s?(?:\s+disease)?|hypopituitarism|panhypopituitarism|solu-?medrol|decadron|florinef|fludrocortisone|medrol\s+dose\s*pak|chronic\s+prednisone|long[- ]term\s+steroids?)\b/gi],
- ['bleeddx',/\b(?:factor\s+(?:viii|ix|xi|vii|8|9|11|7)\s+deficiency|clotting\s+disorder|coagulopathy|glanzmann|bernard[- ]soulier)\b/gi],
+ ['bleeddx',/\b(?:factor\s+(?:viii|ix|xi|vii|8|9|11|7)\s+deficiency|glanzmann|bernard[- ]soulier)\b/gi],
  ['scd',/\b(?:scd|hbs\s*beta|sickle\s+crisis|vaso[- ]?occlusive\s+crisis|hemoglobin\s+ss)\b/gi],
- ['anemia',/\b(?:active\s+chemo(?:therapy)?|bone\s+marrow\s+transplant|bmt|hsct|stem\s+cell\s+transplant|chronic\s+lymphocytic\s+leukemia|acute\s+myeloid\s+leukemia|cml)\b/gi],
- ['tx',/\b(?:imuran|skyrizi|risankizumab|taltz|ixekizumab|tremfya|guselkumab|olumiant|baricitinib|cimzia|certolizumab|simponi|golimumab|kevzara|sarilumab|dupixent|dupilumab|leflunomide|arava|belatacept|biologics|anti[- ]tnf|immunocompromised)\b/gi],
+ ['anemia',/\b(?:bone\s+marrow\s+transplant|bmt|hsct|stem\s+cell\s+transplant|chronic\s+lymphocytic\s+leukemia|acute\s+myeloid\s+leukemia|cml)\b/gi],
+ ['tx',/\b(?:imuran|skyrizi|risankizumab|taltz|ixekizumab|tremfya|guselkumab|olumiant|baricitinib|cimzia|certolizumab|simponi|golimumab|kevzara|sarilumab|dupixent|dupilumab|leflunomide|arava|belatacept|nulojix|zortress|biologics|anti[- ]tnf|immunocompromised|chemoradiation|chemo-?rt)\b/gi],
  ['cied',/\b(?:pacer|ppm|crt-?p|crt-?d|biv\s+(?:icd|pacer|pacemaker)|lifevest|(?:wearable|implanted)\s+defibrillator)\b/gi],
  ['hae',/\b(?:firazyr|icatibant|berinert|cinryze|takhzyro|lanadelumab|c1[- ]?esterase\s+inhibitor|ace[- ]?i\s+angioedema|angioedema\s+(?:from|on|due\s+to|with)\s+(?:lisinopril|enalapril|ramipril|benazepril|ace))\b/gi],
  ['mh',/\b(?:(?:family\s+(?:hx|history)|fhx)\s+of\s+(?:mh|malignant\s+hyperthermia)|dmd|becker\s+md|hyperkalemic\s+periodic\s+paralysis)\b/gi],
  ['mg',/\b(?:mestinon|pyridostigmine|myasthenic\s+crisis|bulbar\s+weakness|lambert[- ]eaton|guillain[- ]barr[eé])\b/gi],
  ['seizure',/\b(?:grand\s+mal|tonic[- ]clonic|(?:absence|focal)\s+seizures?|briviact|fycompa|perampanel|onfi|clobazam|zonegran|primidone|ethosuximide|(?:vagal|vagus)\s+nerve\s+stimulator)\b/gi],
- ['allergy',/\b(?:auvi-?q|hibiclens|septocaine|carbocaine|marcaine|mcas|mast\s+cell\s+activation|metabisulfite|natural\s+rubber\s+allergy)\b/gi],
- ['substance',/\b(?:etoh\s+(?:abuse|use\s+disorder|dependence|withdrawal|daily|heavy)|heavy\s+alcohol|daily\s+drinking|alcohol\s+dependence|aud|dts|daily\s+(?:cannabis|marijuana|weed|thc)|weed|crack\s+cocaine|meth\s+use|amphetamine\s+abuse|slurred\s+speech|whippets)\b/gi],
- ['rad',/\b(?:h\s*&\s*n\s*(?:xrt|rad(?:iation|iotherapy)?|cancer)|chemoradiation|chemo-?rt|(?:neck|throat|jaw)\s+(?:xrt|radiation)|oral\s+cancer\s+s\/p\s+(?:xrt|radiation))\b/gi]
+ ['allergy',/\b(?:auvi-?q|mcas|mast\s+cell\s+activation|metabisulfite|natural\s+rubber\s+allergy)\b/gi],
+ ['substance',/\b(?:etoh\s+(?:abuse|use\s+disorder|dependence|withdrawal|daily|heavy)|heavy\s+alcohol|daily\s+drinking|alcohol\s+dependence|aud|dts|daily\s+(?:cannabis|marijuana|weed|thc)|weed|crack\s+cocaine|meth\s+use|amphetamine\s+abuse|whippets)\b/gi],
+ ['rad',/\b(?:(?:h\s*&\s*n|head\s*(?:and|&)?\s*neck|neck|throat|jaw|oral)\s+(?:xrt|rad(?:iation|iotherapy)?|chemoradiation|chemo-?rt)|h\s*&\s*n\s+cancer|oral\s+cancer\s+s\/p\s+(?:xrt|radiation))\b/gi]
 ];
 
 const ASPIRIN_HITS=new Set(['aspirin','baby aspirin','asa','asa 81','acetylsalicylic acid','ecotrin','bayer aspirin','bufferin','low dose aspirin','81 mg aspirin']);
@@ -243,6 +243,10 @@ const STEP_B_RE=[
 ];
 const STEP_C_EXTRA=/\b(enoxaparin|lovenox|heparin|fondaparinux|dalteparin|argatroban|bivalirudin)\b/gi;
 const HN_SITE=/\b(?:head\s*(?:and|&)?\s*neck|h\s*&\s*n|jaw|mandib(?:le|ular)|maxill(?:a|ary)|oral|oropharyn(?:x|geal)|nasopharyn(?:x|geal)|laryn(?:x|geal)|throat|tonsil|tongue|parotid|salivary|palate|sinus|facial|neck|cervical\s+node)\b/i;
+const NON_HN_SITE=/\b(?:chest|thorax|thoracic|lung|pulmonary|breast|pelvi(?:c|s)|prostat(?:e|ic)|abdominal|abdomen|spine|spinal|whole[- ]brain|brain|mediastin(?:al|um)|rectal|cervical\s+cancer|uterine|endometrial|ovarian|bladder|kidney|renal|liver|hepatic)\b/i;
+const NON_CORONARY_STENT_RE=/\b(?:ureter(?:al|ic)?|biliary|pancreatic|colonic|esophageal|tracheal|bronchial|airway|carotid|renal|iliac|femoral|venous|hepatic|duct)\s+$/i;
+const isNonCoronaryStent=(cl,idx)=>NON_CORONARY_STENT_RE.test(cl.slice(Math.max(0,idx-30),idx));
+const LEUK_REM_RE=/\b(?:in\s+remission|remission|cured|resolved|childhood)\b/i;
 const STEP_D_ORN=/\b(?:osteoradionecrosis|orn)\b/i;
 const STEP_D_RAD=/\b(?:radiation|radiotherapy|xrt|imrt|irradiated|chemoradiation|chemo-?rt)\b/i;
 const STEP_G_RE=[
@@ -311,7 +315,7 @@ function clausePast(cl,idx){
 }
 const HIST_CTX=/\b(?:history\s+of|hx\s+of|s\/p|status\s+post|past|declined?|refused?|avoid)\b/i;
 /* Step a acute-only labels: a history-of / past / dated (≥2 y) mention routes to org, never to a default-selected Yes. */
-const A_ACUTE_ONLY=new Set(['recent VTE','hypertensive crisis','acute intoxication','acute withdrawal / recent stimulant','unoptimized thyroid / pheochromocytoma']);
+const A_ACUTE_ONLY=new Set(['recent VTE','hypertensive crisis','acute intoxication','acute withdrawal / recent stimulant','unoptimized thyroid / pheochromocytoma','active respiratory illness / flare']);
 const A_NEONATAL_RE=/\b(?:newborn|neonat\w*|as\s+an?\s+(?:infant|baby)|at\s+birth)\b/i;
 const A_RESOLVED_RE=/\b(?:resected|removed|excised|resolved|completed\s+(?:anticoagulation|treatment|therapy)|newborn|neonat\w*|as\s+an?\s+(?:infant|baby)|at\s+birth)\b/i;
 function aHistorical(cl,idx){
@@ -339,8 +343,8 @@ const SIRI_PROMPT=[
  'Age/Sex:',
  'Weight:',
  'Plan: procedure, extractions count, anesthesia (local/IV sedation/GA), urgency',
- 'Meds: anticoagulants (warfarin, Eliquis, Xarelto, DOAC), antiplatelets (aspirin, Plavix), antiresorptives (bisphosphonate, Prolia/denosumab), GLP-1, SGLT2, insulin/sulfonylurea, steroids, opioids/benzos/gabapentinoids, biologics/immunosuppressants, antithyroid (methimazole, PTU), seizure meds',
- 'Conditions: cardiac/MI/stent/HF/valve/TAVR, HTN, asthma/COPD/home O2/OSA, diabetes, CKD/dialysis, liver/cirrhosis, pregnancy, thyroid/pheo, bleeding disorder, sickle cell, anemia/neutropenia, HAE, MH, myasthenia gravis, seizures, jaw/H&N radiation, CIED/pacemaker/ICD, substance/alcohol/stimulant use',
+ 'Meds: anticoagulants (warfarin, Eliquis, Xarelto, DOAC), antiplatelets (aspirin, Plavix), antiresorptives (bisphosphonate, Prolia/denosumab, VEGF antiangiogenics only), GLP-1, SGLT2, insulin/sulfonylurea, steroids, opioids/benzos/gabapentinoids, transplant immunosuppressants vs cancer chemo/immunotherapy/targeted therapy vs autoimmune biologics/DMARDs (state indication!), antithyroid (methimazole, PTU), seizure meds',
+ 'Conditions: cardiac/MI/stent/HF/valve/TAVR (specify stent site), HTN, asthma/COPD/home O2/OSA, diabetes, CKD/dialysis, liver/cirrhosis, pregnancy, thyroid/pheo, bleeding disorder, sickle cell, anemia/neutropenia, HAE, MH, myasthenia gravis, seizures, jaw/H&N radiation (state site — never assume distant radiation hits the jaw), CIED/pacemaker/ICD, substance/alcohol/stimulant use',
  'Vitals: BP, HR, SpO2, Temp, BMI/height',
  'Labs: INR, platelets, HbA1c, eGFR, Hgb, ANC, K, glucose',
  'Allergies: drug/material + reaction',
@@ -354,7 +358,7 @@ const CT2_PROMPT=[
  'Leave out anything unknown or unseen — NEVER assume an unseen item is normal or negative.',
  'Format: CT2;ctx:age=<n|90+>,wt=<n><kg|lb>,proc=<none|low|high|major>,anes=<la|sed|ga>,urg=<el|urg>;f:<id>(<k>=<v>);lab:inr=<n>,plt=<n><k|/ul>,a1c=<n>%,egfr=<n>;sb:<s,t,o,p,b,a,n,g>;preop:<a,b,c,d,d2,org,e,e0,sedFit,f,g>;alg:<allergies>',
  'If nothing clinically relevant is present, output CT2;none.',
- 'Valid f ids: doac(doacAg=api|dab|riv|edo), fxia, warfarin, antiplatelet(apReg=asp|one|dual), antires, glp1, sglt2(sgAg=std), steroid(stAI=y), rad, inr, plt, a1c, renal, bleeddx, ie(ieHi=y|n), cied, bupe, epix, cnsdep(cdAg=op|bz|gb|multi,cdCyp=y), rxint, dmrx(dmAg=basal|bb|mix|pump|su), tx, imgai, cardiac(cvType=unstable|recent,cvHf=y), pulm(puStatus=acute|sev), liver(lvDec=y|n), preg(pgTri=t1|t2|t3|hi), thyroid(thType=hyper|hypo,thCtrl=y|n), scd(scCrisis=y,scGeno=y), anemia(anSev=y,anAnc=y), hae(haeType=acei), mh, mg(mgBulbar=y), seizure(szCtrl=n), allergy(alType=la|chx|latex|abx,alSev=ig), substance(suNow=y,suType=stim|etoh|can).',
+ 'Valid f ids: doac(doacAg=api|dab|riv|edo), fxia, warfarin, antiplatelet(apReg=asp|one|dual), antires, glp1, sglt2(sgAg=std), steroid(stAI=y), rad, inr, plt, a1c, renal, bleeddx, ie(ieHi=y|n), cied, bupe, epix, cnsdep(cdAg=op|bz|gb|multi,cdCyp=y), rxint, dmrx(dmAg=basal|bb|mix|pump|su), tx(txType=sot|onc|imid|oth), imgai, cardiac(cvType=unstable|recent,cvHf=y), pulm(puStatus=acute|sev), liver(lvDec=y|n), preg(pgTri=t1|t2|t3|hi), thyroid(thType=hyper|hypo,thCtrl=y|n), scd(scCrisis=y,scGeno=y), anemia(anSev=y,anAnc=y), hae(haeType=acei), mh, mg(mgBulbar=y), seizure(szCtrl=n), allergy(alType=la|chx|latex|abx,alSev=ig), substance(suNow=y,suType=stim|etoh|can).',
  'Include units on wt (kg/lb), plt (k or /ul), and a1c (% or mmol/mol). Only preop e may use e0 (local only); never emit 0 for risk steps.'
 ].join('\n');
 
@@ -1095,6 +1099,23 @@ function parse(raw,opts){
    const isNeg=clauseNegated(cl.low,idx);
    const isFam=isFmhClause||clauseFamily(cl.low,idx);
    if(isFam&&!FAM_OK.has(f.id))return;
+   if(f.id==='cardiac'&&/^stents?$/.test(hLow)){
+    const stMs=[...cl.low.matchAll(/\bstents?\b/g)];
+    if(stMs.length&&stMs.every(m=>isNonCoronaryStent(cl.low,m.index)))return;
+   }
+   if(f.id==='rad'&&/^(?:radiation|radiotherapy|xrt|imrt|irradiated|chemoradiation|chemo-?rt)$/.test(hLow)&&NON_HN_SITE.test(cl.low)&&!HN_SITE.test(cl.low)){
+    if(/^chemo/.test(hLow)&&!isNeg&&!isFam){const tb=ensureBucket('tx');if(!tb.clauses)tb.clauses=[];tb.active.push(hLow);if(!tb.clauses.includes(cl.low))tb.clauses.push(cl.low);}
+    return;
+   }
+   if(f.id==='allergy'){
+    if(/^latex/.test(hLow)&&/^latex[- ]free\b/i.test(cl.low.slice(idx)))return;
+    if(/^(?:chlorhexidine|chx|peridex)$/.test(hLow)&&cl.sec!=='allergy'&&!/\b(?:allerg|anaphylax|reaction|hives|rash|intoleran|sensitivity)\b/i.test(cl.low))return;
+   }
+   if(f.id==='preg'&&/^gravid(?:a)?$/.test(hLow)&&/\bgravida?\s*\d+\s*para\s*\d+\b/i.test(cl.low)&&!/\b(?:pregnant|trimester|weeks?\s*(?:gestation|pregnant|ega)|current(?:ly)?\s+pregnant)\b/i.test(cl.low))return;
+   if(f.id==='scd'&&/^(?:hydroxyurea|droxia|siklos)$/.test(hLow)&&!/\b(?:sickle|hbss|hbsc|hbs\s*beta|\bscd\b|vaso[- ]?occlusive)\b/i.test(tAll)){
+    if(!isNeg&&!isFam&&cl.sec!=='past'&&!clausePast(cl.low,idx)){const ab=ensureBucket('anemia');if(!ab.clauses)ab.clauses=[];ab.active.push(hLow);if(!ab.clauses.includes(cl.low))ab.clauses.push(cl.low);}
+    return;
+   }
    if((f.id==='doac'||f.id==='fxia')&&/^(?:blood\s+thinners?|anticoagulants?)$/.test(hLow)){
     matchedWords.add('blood');matchedWords.add('thinner');matchedWords.add('thinners');matchedWords.add('anticoagulant');
     if(!isNeg&&cl.sec!=='past'&&!clausePast(cl.low,idx)&&!isFam){
@@ -1133,6 +1154,7 @@ function parse(raw,opts){
     const m=cl.low.match(re);
     if(!m||clauseNegated(cl.low,m.index)||clauseFamily(cl.low,m.index)||cl.sec==='past')continue;
     if(lbl==='unoptimized thyroid / pheochromocytoma'&&clausePast(cl.low,m.index))continue;
+    if(lbl==='severe anemia / neutropenia / marrow failure'&&(LEUK_REM_RE.test(cl.low)||aHistorical(cl.low,m.index)))continue;
     if(A_ACUTE_ONLY.has(lbl)&&aHistorical(cl.low,m.index))continue;
     if(lbl==='decompensated liver disease'&&A_NEONATAL_RE.test(cl.low))continue;
     if(lbl==='decompensated (liver, by context)'){if(!/^\s*(?:now\s+|is\s+)?decompensated\s*\.?\s*$/i.test(cl.low)||!/\b(?:cirrhosis|liver|hepatic|esld)\b/i.test(tAll))continue;addStep('a',true,'decompensated liver disease');continue;}
@@ -1165,7 +1187,7 @@ function parse(raw,opts){
    if(/\b(diabetes|diabetic|dm|t1dm|t2dm|a1c|hba1c|hga1c|insulin|metformin|glp-?1|sglt2)\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('dm');
    if(/\b(htn|hypertension|high\s+blood\s+pressure)\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('htn');
    if(/\b(cirrhosis|liver\s+disease|hepatitis|esld)\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('liver');
-   if(/\b(pregnant|pregnancy|expecting)\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('preg');
+   if(/\b(pregnant|pregnancy|expecting\s+(?:a\s+baby|twins|a\s+child|triplets))\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('preg');
    if(/\b(ckd|kidney\s+disease|renal|dialysis|esrd|eskd)\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('renal');
    if(/\b(steroid|prednisone|adrenal\s+insufficiency|addison)\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('steroid');
   }
@@ -1359,19 +1381,23 @@ function parse(raw,opts){
     if(hasAct('warfarin'))setP('inrOn','war');
     else if(hasAct('doac'))setP('inrOn','doac');
    }else if(fid==='antiplatelet'){
-    const stm=clinAll.match(/\b(?:stents?|des|bms|drug[- ]eluting|bare[- ]metal)\b/i);
-    if(stm&&!clauseNegated(tAll,stm.index)&&!clauseFamily(tAll,stm.index))setP('stent','y');
+    const stRe=/\b(?:stents?|des|bms|drug[- ]eluting|bare[- ]metal)\b/gi;let stm;
+    while((stm=stRe.exec(clinAll))){
+     if(!clauseNegated(tAll,stm.index)&&!clauseFamily(tAll,stm.index)&&!isNonCoronaryStent(clinAll,stm.index)){setP('stent','y');break;}
+    }
    }else if(fid==='antires'){
     if(/\b(?:zometa|xgeva|myeloma|bone\s+mets?|metasta(?:tic|ses)|oncolog(?:y|ic|ical)|monthly\s+(?:zoledronic|denosumab)|q\s*4\s*w(?:ks?|eeks?)?)\b/i.test(jAll))setP('arInd','onc');
     else if(/\b(?:prolia|fosamax|alendronate|actonel|risedronate|boniva|ibandronate|reclast|evenity|romosozumab|osteoporosis|osteoporotic|osteopenia|osteopenic|q\s*6\s*mo)\b/i.test(jAll))setP('arInd','osteo');
     if(/\b(?:exposed\s+bone|mronj|fistula\s+(?:to|probing)\s+bone)\b/i.test(jAll))setP('exposed','y');
     if(hasAct('steroid'))setP('arSteroid','y');
    }else if(fid==='rad'){
-    if(/\b(?:planned|upcoming|prior\s+to\s+radiation|before\s+radiation|pre-?xrt)\b/i.test(jAll))setP('rtWhen','planned');
-    else if(/\b(?:s\/p|history\s+of|hx\s+of|prior|completed|post[- ]?(?:xrt|radiation|imrt)|(?:19|20)\d{2})\b/i.test(jAll))setP('rtWhen','done');
-    const gyM=jAll.match(/\b(\d{2,3})\s*gy\b/i);
-    if(gyM)setP('rtDose',+gyM[1]>=50?'y':'n');
-    if(/\b(?:active\s+chemo|concurrent\s+chemo|chemoradiation)\b/i.test(jAll))setP('rtChemo','y');
+    if(HN_SITE.test(srcCl)||STEP_D_ORN.test(srcCl)){
+     if(/\b(?:planned|upcoming|prior\s+to\s+radiation|before\s+radiation|pre-?xrt)\b/i.test(jAll))setP('rtWhen','planned');
+     else if(/\b(?:s\/p|history\s+of|hx\s+of|prior|completed|post[- ]?(?:xrt|radiation|imrt)|(?:19|20)\d{2})\b/i.test(jAll))setP('rtWhen','done');
+     const gyM=jAll.match(/\b(\d{2,3})\s*gy\b/i);
+     if(gyM)setP('rtDose',+gyM[1]>=50?'y':'n');
+     if(/\b(?:active\s+chemo|concurrent\s+chemo|chemoradiation)\b/i.test(jAll))setP('rtChemo','y');
+    }
    }else if(fid==='cied'){
     if(/\b(?:icd|aicd|crt-?d|defibrillator|lifevest)\b/i.test(jAll))setP('cdType','icd');
     else if(/\b(?:pacemaker|pacer|ppm|crt-?p)\b/i.test(jAll))setP('cdType','pm');
@@ -1407,6 +1433,19 @@ function parse(raw,opts){
     if(/\b(?:methotrexate|trexall)\b/i.test(jAll))setP('rxMtx','y');
    }else if(fid==='tx'){
     if(hasAct('steroid'))setP('txSteroid','y');
+    const txSrc=srcCl+' '+active.join(' ');
+    const txSot=/\b(?:organ\s+transplant|kidney\s+transplant|renal\s+transplant|liver\s+transplant|heart\s+transplant|lung\s+transplant|transplant\s+recipient|tacrolimus|prograf|cyclosporine|ciclosporin|neoral|sandimmune|sirolimus|rapamune|zortress|belatacept|nulojix)\b/i.test(txSrc);
+    const txOncDrug=/\b(?:pembrolizumab|keytruda|nivolumab|opdivo|atezolizumab|tecentriq|durvalumab|imfinzi|ipilimumab|yervoy|avelumab|cemiplimab|carboplatin|cisplatin|oxaliplatin|pemetrexed|paclitaxel|docetaxel|gemcitabine|doxorubicin|fluorouracil|5-fu|capecitabine|irinotecan|temozolomide|osimertinib|tagrisso|erlotinib|gefitinib|alectinib|lorlatinib|crizotinib|imatinib|gleevec|dasatinib|nilotinib|ibrutinib|venetoclax|lenalidomide|revlimid|bortezomib|velcade|trastuzumab|herceptin|pertuzumab|cetuximab|erbitux|checkpoint\s+inhibitor)\b/i.test(txSrc);
+    const txOncDx=/\b(?:lung\s+cancer|nsclc|sclc|breast\s+cancer|colon\s+cancer|colorectal\s+cancer|prostate\s+cancer|pancreatic\s+cancer|ovarian\s+cancer|melanoma|sarcoma|carcinoma|adenocarcinoma|malignan(?:cy|t)|neoplasm|oncolog(?:y|ic)|chemo(?:therapy)?|chemoradiation|chemo-?rt)\b/i.test(clinAll);
+    const txImid=/\b(?:adalimumab|humira|infliximab|remicade|etanercept|enbrel|tocilizumab|actemra|abatacept|orencia|tofacitinib|xeljanz|upadacitinib|rinvoq|secukinumab|cosentyx|ustekinumab|stelara|skyrizi|risankizumab|dupixent|dupilumab|taltz|ixekizumab|tremfya|guselkumab|olumiant|baricitinib|cimzia|certolizumab|simponi|golimumab|kevzara|sarilumab|leflunomide|arava)\b/i.test(txSrc);
+    const txOth=/\b(?:hiv|aids|hsct|bmt|bone\s+marrow\s+transplant|stem\s+cell\s+transplant|primary\s+immunodeficiency)\b/i.test(txSrc);
+    const txCyto=/\b(?:carboplatin|cisplatin|oxaliplatin|pemetrexed|paclitaxel|docetaxel|gemcitabine|doxorubicin|cyclophosphamide|fluorouracil|5-fu|capecitabine|irinotecan|temozolomide|chemo(?:therapy)?|chemoradiation|chemo-?rt)\b/i.test(txSrc);
+    const hasOnc=txOncDrug||(txOncDx&&active.some(h=>/chemo|immunosuppress|targeted|immunotherap|rituximab|cyclophosphamide/i.test(h)));
+    if(txSot&&!hasOnc&&!txImid)preset.txType='sot';
+    else if(hasOnc&&!txSot&&!txImid){preset.txType='onc';if(txCyto)setP('txOncTx','y');}
+    else if(txImid&&!txSot&&!hasOnc)preset.txType='imid';
+    else if(txOth&&!txSot&&!hasOnc&&!txImid)preset.txType='oth';
+    else delete preset.txType;
    }else if(fid==='cnsdep'){
     if(hasAct('pulm')||/\b(?:osa|sleep\s+apnea|cpap|bipap|copd)\b/i.test(clinAll)||(ageVal!=null&&ageVal>=65))setP('cdResp','y');
    }else if(fid==='mh'){
@@ -1421,7 +1460,7 @@ function parse(raw,opts){
     else if(/\b(?:2nd|second)\s+trimester\b/.test(jAll))setP('pgTri','t2');
     else if(/\b(?:3rd|third)\s+trimester\b/.test(jAll))setP('pgTri','t3');
     else{
-     const wmP=srcCl.match(/\b(\d{1,2})\s*(?:w\d+d|wks?|weeks?)\b/i)||srcCl.match(/\bega\s*(\d{1,2})\s*w\b/i);
+     const wmP=srcCl.match(/\b(\d{1,2})\s*(?:w\d+d|wks?|weeks?)\b(?!\s+ago\b)/i)||srcCl.match(/\bega\s*(\d{1,2})\s*w\b/i);
      if(wmP){const wk=+wmP[1];if(wk>=1&&wk<=13)setP('pgTri','t1');else if(wk>=14&&wk<=27)setP('pgTri','t2');else if(wk>=28&&wk<=42)setP('pgTri','t3');}
     }
    }else if(fid==='liver'){
@@ -1429,7 +1468,8 @@ function parse(raw,opts){
     else if(/\bcompensated\b/.test(jAll)&&!/\bdecompensated\b/.test(jAll))setP('lvDec','n');
    }else if(fid==='cardiac'){
     if(/\b(?:heart\s+failure|chf|hfref|hfpef|reduced\s+ef|(?:lv)?ef\s*[<≤:=]?\s*[1-4]\d\s*%)\b/.test(jAll))setP('cvHf','y');
-    if(/\b(?:unstable\s+angina|decompensated|(?:severe|critical|symptomatic)\s+(?:aortic|mitral|pulmonary|as\b|ms\b|ph\b)|hcm|hypertrophic\s+cardiomyopathy|uncontrolled\s+(?:arrhythmia|afib|a-fib|atrial\s+fibrillation)|rvr)\b/.test(jAll))setP('cvType','unstable');
+    const cSrc=b.clauses&&b.clauses.length?b.clauses:active;
+    if(/\b(?:unstable\s+angina|decompensated|(?:severe|critical|symptomatic)\s+(?:aortic|mitral|pulmonary|as\b|ms\b|ph\b)|hcm|hypertrophic\s+cardiomyopathy|uncontrolled\s+(?:arrhythmia|afib|a-fib|atrial\s+fibrillation))\b/.test(jAll)||cSrc.some(c=>{const rm=c.match(/\brvr\b/i);return rm&&!clauseNegated(c,rm.index)}))setP('cvType','unstable');
     else{
      const recHit=(b.clauses||active).some(c=>/\b(?:recent\s+(?:mi|stroke|cva|stent|pci|des)|nstemi|stemi|acute\s+(?:mi|vte|dvt|pe)|(?:mi|stent|pci|des|stroke|cva)\s+(?:placed\s+)?(?:[1-9]|1[0-2])\s*(?:days?|weeks?|wks?|mo|mos|months?)\s+ago)\b/i.test(c)&&!isOldEvent(c));
      if(recHit){
@@ -1440,38 +1480,44 @@ function parse(raw,opts){
      }
     }
    }else if(fid==='pulm'){
-    if(/\b(?:pneumonia|wheez|upper\s+respiratory|\buri\b|flare|exacerbation|asthma\s+attack|spo2|covid|influenza)\b/.test(jAll))setP('puStatus','acute');
+    const pCl=b.clauses&&b.clauses.length?b.clauses:active;
+    if(active.some(h=>/^spo2\s/i.test(h))||pCl.some(c=>aLive(c,/\b(?:pneumonia|wheez\w*|upper\s+respiratory|\buri\b|flare|exacerbation|asthma\s+attack|covid(?:-?19)?|influenza)\b/i)))setP('puStatus','acute');
     else if(/\b(?:home\s+(?:o2|oxygen)|supplemental\s+oxygen|\d+\s*l(?:\/min)?\s*(?:o2|oxygen|nc)|oxygen\s+concentrator|severe\s+(?:copd|asthma))\b/.test(jAll))setP('puStatus','sev');
     else if(/\b(?:osa|obstructive\s+sleep\s+apnea|cpap|bipap)\b/.test(jAll)&&!/\b(?:asthma|copd|emphysema|bronchitis|interstitial|fibrosis)\b/.test(jAll))setP('puStatus','osa');
    }else if(fid==='thyroid'){
-    if(active.some(h=>h==='ptu'))setP('thType','hyper');
+    if(active.some(h=>h==='ptu'||/^graves/i.test(h)))setP('thType','hyper');
+    else if(active.some(h=>/^(?:hashimoto|unithroid|np\s+thyroid|cytomel|liothyronine)/i.test(h)))setP('thType','hypo');
     if(/\b(?:(?:uncontrolled|overt|decompensated)\s+(?:hyper(?:thyroid(?:ism)?)?|hypo(?:thyroid(?:ism)?)?|graves(?:\s+disease)?|thyroid(?:\s+disease)?)|thyrotoxic(?:osis)?|thyroid\s+storm|myxedema)\b/.test(jAll))setP('thCtrl','n');
     else if(/\b(?:euthyroid|controlled\s+(?:hyper(?:thyroid(?:ism)?)?|hypo(?:thyroid(?:ism)?)?|graves(?:\s+disease)?|thyroid(?:\s+disease)?))\b/.test(jAll))setP('thCtrl','y');
    }else if(fid==='scd'){
     if(/\b(?:crisis|vaso[- ]?occlusive|acute\s+chest)\b/.test(jAll))setP('scCrisis','y');
     if(/\b(?:hbss|hbs\s*beta|hbsβ|hemoglobin\s+ss)\b/.test(jAll))setP('scGeno','y');
    }else if(fid==='anemia'){
-    if(/\b(?:severe\s+anemia|hgb\s|hb\s)/.test(jAll))setP('anSev','y');
-    if(/\b(?:anc\s|neutropen|pancytopenia|aplastic|myelodysplastic|\bmds\b|leukemia|aml|cll|cml|marrow\s+failure)\b/.test(jAll))setP('anAnc','y');
+    if(active.some(h=>/^hgb\s/i.test(h))||/\bsevere\s+anemia\b/i.test(jAll))setP('anSev','y');
+    const aCl=b.clauses&&b.clauses.length?b.clauses:active;
+    if(active.some(h=>/^anc\s/i.test(h))||aCl.some(c=>!LEUK_REM_RE.test(c)&&!aHistorical(c,0)&&/\b(?:neutropen|pancytopenia|aplastic|myelodysplastic|\bmds\b|acute\s+(?:myeloid|lymphoblastic|lymphocytic)\s+leukemia|\baml\b|marrow\s+failure)\b/i.test(c)))setP('anAnc','y');
    }else if(fid==='mg'){
     if(/\b(?:myasthenic\s+crisis|bulbar)\b/.test(jAll))setP('mgBulbar','y');
    }else if(fid==='seizure'){
     if(/\b(?:uncontrolled\s+seizures?|status\s+epilepticus)\b/.test(jAll))setP('szCtrl','n');
    }else if(fid==='substance'){
-    if((b.clauses&&b.clauses.length?b.clauses:active).some(c=>aLive(c,/\b(?:intoxicat\w*|withdrawal|delirium\s+tremens|dts|slurred\s+speech)\b/i)))setP('suNow','y');
+    if((b.clauses&&b.clauses.length?b.clauses:active).some(c=>aLive(c,/\b(?:intoxicat\w*|withdrawal|delirium\s+tremens|dts)\b/i)))setP('suNow','y');
     if(/\b(?:cocaine|meth|stimulant|amphetamine)\b/.test(jAll))setP('suType','stim');
     else if(/\b(?:etoh|alcohol|\baud\b|heavy\s+drinking|daily\s+drinking)\b/.test(jAll))setP('suType','etoh');
     else if(/\b(?:weed|marijuana|cannabis|thc|edibles)\b/.test(jAll))setP('suType','can');
    }else if(fid==='steroid'){
     if(/\b(?:adrenal\s+insufficiency|addison)\b/.test(jAll))setP('stAI','y');
-    if(/\b(?:chronic\s+(?:prednisone|steroids?)|long[- ]term\s+steroids?|prednisone\s+(?:[5-9]|[1-9]\d)\s*mg|methylprednisolone\s+(?:[4-9]|[1-9]\d)\s*mg|dexamethasone|hydrocortisone)\b/i.test(jAll))setP('stRisk','y');
+    const stCl=b.clauses&&b.clauses.length?b.clauses:active;
+    const stExclude=/\b(?:cream|ointment|lotion|gel|ophthalmic|eye\s+drops?|drops?|nasal\s+spray|dose\s*pak|dose\s*pack|[3-7][- ]day|taper|short\s+burst|chemo(?:therapy)?\s+days?|antiemetic|0\.5\s*%|1\s*%)\b/i;
+    if(stCl.some(c=>!stExclude.test(c)&&/\b(?:chronic\s+(?:prednisone|steroids?)|long[- ]term\s+steroids?|prednisone\s+(?:[5-9]|[1-9]\d)\s*mg|methylprednisolone\s+(?:[4-9]|[1-9]\d)\s*mg|dexamethasone|hydrocortisone)\b/i.test(c)))setP('stRisk','y');
    }else if(fid==='hae'){
     if(/\b(?:ace[- ]?i\s+angioedema|angioedema\s+(?:from|on|due\s+to|with)\s+(?:lisinopril|enalapril|ramipril|benazepril|ace))\b/.test(jAll))setP('haeType','acei');
     else if(/\b(?:hereditary\s+angioedema|\bhae\b|c1[- ]?(?:inh|esterase)|icatibant|firazyr|berinert|cinryze|takhzyro|lanadelumab)\b/i.test(jAll))setP('haeType','hae');
    }else if(fid==='sglt2'){
     if(/\b(?:empagliflozin|jardiance|dapagliflozin|farxiga|canagliflozin|invokana|synjardy|xigduo|invokamet|glyxambi|qtern|trijardy|bexagliflozin|brenzavvy|sotagliflozin|inpefa)\b/.test(jAll))setP('sgAg','std');
    }else if(fid==='ie'){
-    if(STEP_B_RE.some(([re])=>re.test(srcCl)))setP('ieHi','y');
+    const ieCl=b.clauses&&b.clauses.length?b.clauses:active;
+    if(ieCl.some(c=>STEP_B_RE.some(([re])=>{const m=c.match(re);return m&&!clauseNegated(c,m.index)&&!clauseFamily(c,m.index)})))setP('ieHi','y');
     else if(/\b(?:joint\s+replacement|hip\s+replacement|knee\s+replacement|total\s+(?:knee|hip|shoulder)|tka|tha|tkr|thr|artificial\s+(?:joint|hip|knee)|prosthetic\s+joint)\b/.test(jAll)&&!/\b(?:valve|endocarditis|chd|lvad|mitraclip)\b/.test(jAll))setP('ieHi','n');
    }else if(fid==='allergy'){
     if(allergies.some(a=>/\b(?:penicillin|amoxicillin|ampicillin|augmentin)\b/i.test(a)&&/anaphylax/i.test(a))){setP('alType','abx');setP('alSev','ig');}
@@ -1495,7 +1541,7 @@ function parse(raw,opts){
    if(['doac','fxia','warfarin','antiplatelet'].includes(fid))addStep('c',true,hitsShown);
    if(fid==='antires')addStep('d',true,hitsShown);
    if(['sglt2','glp1'].includes(fid))addStep('d2',true,hitsShown);
-   if(fid==='ie'&&STEP_B_RE.some(([re])=>re.test(joined)))addStep('b',true,hitsShown);
+   if(fid==='ie'&&preset.ieHi==='y')addStep('b',true,hitsShown);
    if(fid==='cardiac'){
     const oldOnly=/\b(recent mi|myocardial infarction|heart attack|nstemi|stemi|recent stroke|cva)\b/i.test(joined)&&srcCl.every(c=>isOldEvent(c))&&!/\b(hcm|hypertrophic cardiomyopathy|decompensated (?:heart failure|hf|chf)|unstable|hr \d+|(?:severe|critical|symptomatic)\s+(?:as|ms|ph|aortic|mitral|pulmonary))\b/i.test(joined)&&!srcCl.some(c=>aLive(c,A_VTE_HTN_RE)||A_HIGH_AVB_RE.test(c));
     if(!oldOnly&&/\b(hcm|hypertrophic cardiomyopathy|decompensated (?:heart failure|hf|chf)|unstable|recent mi|myocardial infarction|heart attack|nstemi|stemi|recent stroke|cva|hr \d+|(?:severe|critical|symptomatic)\s+(?:as|ms|ph))\b/i.test(joined))addStep('a',true,hitsShown);
@@ -1512,15 +1558,15 @@ function parse(raw,opts){
     addStep('org',true,hitsShown);
    }
    if(fid==='pulm'){
-    if(/\b(pneumonia|wheez|upper respiratory|\buri\b|flare|exacerbation|asthma attack|spo2|covid|influenza)\b/i.test(joined)){addStep('a',true,hitsShown);addStep('sedFit',true,hitsShown);}
+    if(preset.puStatus==='acute'){addStep('a',true,hitsShown);addStep('sedFit',true,hitsShown);}
     else if(/\b(home oxygen|home o2|supplemental oxygen|oxygen concentrator|copd|emphysema|chronic bronchitis|asthma|interstitial lung|pulmonary fibrosis|l\/min|o2|oxygen)\b/i.test(joined))addStep('org',true,hitsShown);
    }
    if(fid==='substance'){
-    if(srcCl.some(c=>aLive(c,/\b(intoxicat|withdrawal|delirium tremens|dts|slurred speech)/i)))addStep('a',true,hitsShown);
+    if(srcCl.some(c=>aLive(c,/\b(intoxicat|withdrawal|delirium tremens|dts)/i)))addStep('a',true,hitsShown);
     else addStep('org',true,hitsShown);
    }
    if(fid==='anemia'){
-    if(/\b(severe anemia|hgb |hb |anc |neutropen|pancytopenia|aplastic|myelodysplastic|mds|leukemia|aml|cll|cml|bone marrow failure)\b/i.test(joined))addStep('a',true,hitsShown);
+    if(preset.anSev==='y'||preset.anAnc==='y')addStep('a',true,hitsShown);
     else addStep('org',true,hitsShown);
    }
    if(fid==='scd'){

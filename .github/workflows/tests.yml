@@ -45,3 +45,5 @@ jobs:
         run: node tests/acceptance-ondevice-siri-scan.cjs
       - name: Acceptance checks (Multi-tab Hybrid scan, lab recency & deep presets)
         run: node tests/acceptance-multitab-deep-scan.cjs
+      - name: Acceptance checks (Clinical category distinctions & AI handoff)
+        run: node tests/acceptance-clinical-distinctions-ai.cjs
