@@ -1,4 +1,4 @@
-# Runs all test suites on every pull request and push to main.
+# Runs all test suites in parallel on every pull request and push to main.
 # Software checks only; they do not establish clinical validity.
 name: Tests
 
@@ -7,13 +7,17 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
 jobs:
-  tests:
+  preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,39 +25,57 @@ jobs:
           node-version: 22
       - name: Preflight (version sync, service worker, and all dependency-free suites)
         run: node tests/preflight.cjs
+      - name: CI sharding checks (no dependencies)
+        run: node tests/acceptance-ci-sharding.cjs
+
+  browser-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Browser checks (iPhone 13 emulation)
         run: node tests/run.cjs
-      - name: Acceptance checks (trust release)
-        run: node tests/acceptance-trust.cjs
-      - name: Acceptance checks (review batch 17)
-        run: node tests/acceptance-batch17.cjs
-      - name: Acceptance checks (Show me pictures)
-        run: node tests/acceptance-diagrams.cjs
-      - name: Acceptance checks (Pre-op med-list scan)
-        run: node tests/acceptance-preop-scan.cjs
-      - name: Acceptance checks (Comprehensive Pre-op clearance)
-        run: node tests/acceptance-preop-comprehensive.cjs
-      - name: Acceptance checks (EHR screen-capture scan)
-        run: node tests/acceptance-scan-capture.cjs
-      - name: Acceptance checks (Full-page #scan & Shortcut flow)
-        run: node tests/acceptance-scan-fullpage.cjs
-      - name: Acceptance checks (On-device Apple Intelligence & Siri Shortcut scan)
-        run: node tests/acceptance-ondevice-siri-scan.cjs
-      - name: Acceptance checks (Multi-tab Hybrid scan, lab recency & deep presets)
-        run: node tests/acceptance-multitab-deep-scan.cjs
-      - name: Acceptance checks (Clinical category distinctions & AI handoff)
-        run: node tests/acceptance-clinical-distinctions-ai.cjs
-      - name: Acceptance checks (Batch 18 SOS emergency cards)
-        run: node tests/acceptance-batch18-sos.cjs
-      - name: Acceptance checks (Batch 19 preop, sed & 36 FIND cards)
-        run: node tests/acceptance-batch19-preop-find.cjs
-      - name: Acceptance checks (Batch 20 medical, post-op, trauma & LA-complication modules)
-        run: node tests/acceptance-batch20-modules.cjs
-      - name: Acceptance checks (Batch 21 final 13 surgical, implant, infection & pathology modules)
-        run: node tests/acceptance-batch21-modules.cjs
-      - name: Acceptance checks (Batch 22 Ref cards 0–24, Calc, IO & public primary sources)
-        run: node tests/acceptance-batch22-ref-calc.cjs
+
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Acceptance checks (shard ${{ matrix.shard }}/2)
+        run: node tests/run-acceptance-shard.cjs ${{ matrix.shard }}/2
+
+  # Aggregate gate preserving the single "tests" check name for branch protection.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    needs: [preflight, browser-core, acceptance]
+    if: always()
+    steps:
+      - name: Verify all parallel test jobs passed
+        env:
+          PREFLIGHT: ${{ needs.preflight.result }}
+          BROWSER_CORE: ${{ needs.browser-core.result }}
+          ACCEPTANCE: ${{ needs.acceptance.result }}
+        run: |
+          echo "preflight=$PREFLIGHT browser-core=$BROWSER_CORE acceptance=$ACCEPTANCE"
+          if [ "$PREFLIGHT" != "success" ] || [ "$BROWSER_CORE" != "success" ] || [ "$ACCEPTANCE" != "success" ]; then
+            exit 1
+          fi
