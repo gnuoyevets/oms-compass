@@ -2,6 +2,12 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.79.1 — Dec 26, 2026 — Home Screen PWA Shortcut variant (no Safari launch)
+
+Adds a signed Shortcut tailored for clinicians running OMS Compass as a pinned iPhone Home Screen web app. No clinical content, doses, or storage keys changed.
+
+- **`shortcuts/Compass-Scan-PWA.shortcut` (`index.html`).** Ships a native `AEA1`-signed Hybrid AI+OCR (`Apple Intelligence on Device` + `---RAW---`) multi-tab & Share Sheet Shortcut with `Local Only` clipboard that omits `Open URLs`, so running it via Action Button, Control Center, Back Tap, or Siri returns directly to your foreground Home Screen PWA without spawning a Safari tab.
+
 ## v3.79.0 — Dec 26, 2026 (Batch 21 review approved by Steven Dec 26, 2026) — Final primary-source audit of 13 surgical, implant, infection & pathology modules (50/50 modules signed)
 
 Final primary-source audit and sign-off of the remaining 13 modules (`extraction`, `implant`, `graft`, `sinus`, `arch`, `periimpl`, `infection`, `dns`, `biopsy`, `lesion`, `rl`, `mronj`, `jaw`; `SIGNED`: **37/50 → 50/50**), completing **50/50 modules, 20/20 SOS emergency cards, and 36/36 clinical finding cards**. Audited in parallel by two **Claude Opus 5.6 (`claudeAgent`)** reviews with all cited PubMed PMIDs independently cross-verified. **Automated software checks do not establish clinical validity; no independent external clinician peer review is recorded yet.**
