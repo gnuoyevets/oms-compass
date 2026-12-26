@@ -2,6 +2,14 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.76.0 — Dec 25, 2026 (Batch 18 SOS review approved by Steven Dec 25, 2026) — All 20 SOS emergency cards primary-source audited
+
+Primary-source audit and sign-off of the remaining 16 SOS emergency cards and 7 pediatric algorithms (`SIGNED_EM`: **4/20 → 20/20**), clearing all SOS `[verify]` tags and replacing the obsolete `binder` source on `seizure`. **Automated software checks do not establish clinical validity.**
+
+- **Safety caps & boundary fixes.** Caps `PEDS.hypo` D10 bolus at `25 g / 250 mL` (adds ISPAD `0.3 g/kg` max `15 g` oral carb); caps `PEDS.arrest` defibrillation at `200 J` (adds AHA 2025 pediatric AED pads `<8 y or <25 kg`); caps adrenal crisis NS bolus at `1,000 mL` (adult & child, Bornstein et al. 2016); fixes LAST `≥70 kg` vs `<70 kg` boundary and propofol cardiovascular-instability warning (`asraLast`); caps adult full IV succinylcholine at `150 mg` and adds FDA Boxed Warning / MH-myopathy exclusion notes (`lspasm`, `PEDS.lspasm`).
+- **Guideline updates & primary sources.** AHA 2025 adult cardiac arrest (`5–6 cm` depth, IV before IO); GINA 2024/2025 bronchospasm (`4–10 puffs`, `2–6 puffs ≤5 y`, `SpO₂ 92–95%`, 911 `<92%`, resolving the prior `≤94%` conflict); ACC/AHA 2025 ACS (`162–325 mg` aspirin, `SpO₂ <90%`, PDE-5 `12/24/48 h` washout); AHA/ACC 2025 HBP (`MAP ≤25%` first hour); WAO/EAACI 2021 HAE on-demand agents (`IV C1-INH, SC icatibant, SC ecallantide`); ESGE 2016 sharp-object endoscopy windows (esophageal preferably within 2 h, at most 6 h; gastric `<24 h`); FDA pediatric naloxone titration (`0.005–0.01 mg/kg`, max `0.2 mg` IV q2–3 min); adult D10 `100–250 mL` alternative (`Moore & Woollard 2005`); anaphylaxis `<15 kg` ampule/`0.1 mg` and adolescent `<18 y` `0.3 mg` JTFPP notes + low-start adult IV infusion; `seizure` single initial IM midazolam dose; `brady` wide-QRS AV block pearl; `mh` non-DHP CCB (verapamil/diltiazem) warning.
+- **Primary `SRC` additions:** `asraLast` (PMID 33148630), `gina25`, `born16` (PMID 26760044), `accAcs25` (DOI 10.1161/CIR.0000000000001309), `ahaHbp25` (DOI 10.1161/CIR.0000000000001356), `esgeFb` (PMID 26862844), `ispad22` (PMID 36537534), `d10Hypo` (PMID 15983093); refreshed `chk` dates to `2026-12-25` across audited SOS sources.
+
 ## v3.75.0 — Dec 25, 2026 (PENDING review by Steven) — Clinical category distinctions & AI validation handoff
 
 Fixes clinical-category conflations across decision trees, finding cards, and the on-device Pre-op scanner (triggered by lung cancer + immunosuppressant/chemotherapy being treated as solid-organ transplant) and adds bottom-of-screen zero-PHI AI validation handoff controls. **Automated software checks do not establish clinical validity.**
