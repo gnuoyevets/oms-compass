@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.82.0 — Dec 26, 2026 (pending Dr. Young's review) — Pre-op scan reads real chart layouts
+## v3.82.0 — Dec 26, 2026 (reviewed and merge approved by Dr. Young, Dec 26, 2026) — Pre-op scan reads real chart layouts
 
 Fixes wrong and missing details in the Pre-op scan and its AI handoff when text comes from real EHR layouts. No clinical rule, dose or threshold changed, but some items are now ticked, or no longer ticked, because the chart is read correctly. **Automated software checks do not establish clinical validity.**
 
