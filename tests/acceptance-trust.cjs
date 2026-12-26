@@ -4,10 +4,10 @@
 const path=require('path'),fs=require('fs'),http=require('http');const {chromium,devices}=require('playwright');
 const ROOT=path.resolve(__dirname,'..'),T={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'};
 const YOUNG='+14012737802',BAYSIDE='+15084225007';
-/* Sign-off dates recorded in CHANGELOG.md, review batches 1, 3–5, 8–11, 19 and 20. */
+/* Sign-off dates recorded in CHANGELOG.md, review batches 1, 3–5, 8–11 and 19–21. */
 const SIGNED={'Dec 16, 2026':['lac','osaref'],'Dec 17, 2026':['oac','displaced','ods','canine','onc','tmd','dysplasia'],
  'Dec 18, 2026':['salivary','jawom','mandfx','tmjdx','orthoref','tmjsurg','tori','frenum','denture','supnum','mucran','pedinf'],
- 'Dec 26, 2026':['preop','sed','dm','htn','renal','liver','preg','steroid','pain','calltri','ao','bleed','nerve','trauma','dentotrauma','lacx']};
+ 'Dec 26, 2026':['preop','sed','dm','htn','renal','liver','preg','steroid','pain','calltri','ao','bleed','nerve','trauma','dentotrauma','lacx','extraction','implant','graft','sinus','arch','periimpl','infection','dns','biopsy','lesion','rl','mronj','jaw']};
 const PRIVATE=/drive\.google\.com|read\.readwise\.io/;
 const STALE=/drafted Oct 23|by Claude from the sources|clinician-review draft|items tagged verify/i;
 let seed=20261222;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648,pick=a=>a[Math.floor(rnd()*a.length)];

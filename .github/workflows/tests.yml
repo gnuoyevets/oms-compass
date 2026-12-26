@@ -53,3 +53,5 @@ jobs:
         run: node tests/acceptance-batch19-preop-find.cjs
       - name: Acceptance checks (Batch 20 medical, post-op, trauma & LA-complication modules)
         run: node tests/acceptance-batch20-modules.cjs
+      - name: Acceptance checks (Batch 21 final 13 surgical, implant, infection & pathology modules)
+        run: node tests/acceptance-batch21-modules.cjs
