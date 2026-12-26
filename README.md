@@ -1,48 +1,49 @@
 # OMS Compass — home-screen app
 
-Offline web app version of OMS Compass. This repo is the canonical copy; the "OMS Compass" artifact mirrors it. Changes: see CHANGELOG.md.
+Offline-first, zero-backend web app for Oral & Maxillofacial Surgery (OMS) chairside decision support, emergency protocols, and patient handouts. This repo is the canonical copy; hosted on GitHub Pages at https://gnuoyevets.github.io/oms-compass/. Changes: see [CHANGELOG.md](CHANGELOG.md).
 
-Clinical information stays in memory and is lost on reload or **New patient**. Saved on the device (v3.40.0): settings (practice mode, high contrast, practice site, on-call switch), the recent-module list, the staff-view switch (which also stores the SOS-only view, v3.65.0), the switch that hides the Home office-setup line (v3.60.0), the office phone and address, the practice name and logo, drill team roles (v3.57.0), the EMS entry note, team certifications, the equipment checklist and drill debriefs (v3.58.0), the SOS event log until it is cleared, and office records: drill logbook, crash-cart list and checks (with drug categories and, from v3.59.0, a vial strength picked from the app's list), SOS protocol review dates and clinical review queue decisions. No patient data, no tracking, no third-party requests; the full list is in AGENTS.md. v3.23.0 added audit corrections and a draft gate for source-unverified content; its consultation workspace was removed in v3.23.1.
+Clinical information stays in memory and is lost on reload or **New patient**. Saved on the device (settings and office readiness only — zero patient data, zero tracking, zero third-party requests): practice mode, high-contrast display, practice site, on-call switch, recent module IDs, staff view / SOS-only view, Home office-setup toggle, office phone/address, practice name/logo, drill team roles, EMS entry note, team certifications, equipment checklist, anonymous SOS event log, anonymous drill logbook/debriefs, crash-cart list/vial strengths/checks, per-SOS-card review dates, and clinical review queue decisions. See [AGENTS.md](AGENTS.md) for the complete storage allowlist and contributor safety rules.
 
-See [docs/reviews/IMPLEMENTATION-REVIEW.md](docs/reviews/IMPLEMENTATION-REVIEW.md) for corrections, feature preservation, source limits and remaining clinical review (the every-node audit ledger is kept privately). Software checks do not establish clinical validity.
+**Review status (`v3.80.1`):** Primary-source audits (Batches 1–22) are recorded for **50/50** decision modules, **20/20** SOS emergency cards (+ 12 pediatric algorithms), **36/36** clinical finding cards, and **25/25** Reference cards (0 open items in the built-in review queue). Software checks do not establish clinical validity; no independent external clinician peer review is recorded yet. Historical audit notes live in [docs/reviews/](docs/reviews/).
 
 ## Files
-- `index.html` — the app
-- `manifest.webmanifest` — name, icon, full-screen mode
-- `sw.js` — offline cache
-- `CHANGELOG.md` — dated change log
-- `handouts/v2.js` — v2 patient-journey codes, link rules, composition and English content (shared by app and patient page)
-- `handouts/data.js` — the one copy of patient handout text (post-op instructions, FAQs, option grids) in four languages, used by the app's Patient tab and the patient page. Edit patient text here only.
-- `diagrams.js` — the “Show me” pictures opened from SOS cards and modules
-- `preop-scan.js` — on-device deterministic parser for scanned/pasted Pre-op med lists and histories (10 organ systems + strictly unit-checked critical vitals/labs; memory only; zero AI, zero storage)
-- `handouts/index.html` — standalone patient page: post-op instructions and FAQs, from `handouts/data.js`
-- `handouts/qr/` — front-desk QR sheets (PDF, Dr. Young and Bayside; English, Spanish, Kriolu and 中文, two pages each). Regenerate after adding or renaming topics: `python3 handouts/qr/make_qr_sheets.py`
-- `*.png` — app icons
-- `tests/run.cjs` — automated checks (software behavior, not clinical validation). Run: `npm i -D playwright && npx playwright install chromium && node tests/run.cjs`
-- `tests/graph.cjs` — all graph paths/Unknown stops, audit regressions, draft gate and v3.22.0 feature-preservation checks (no dependencies)
+- `index.html` — Clinician PWA (`Decide`, `SOS`, `Calc`, `Ref`, `Patient`, `Assessment`, `Intraop`, SOAP note)
+- `styles.css` — Shared clinician app stylesheet (extracted from `index.html`, precached by `sw.js`)
+- `handouts/v2.js` — v2 patient-journey codes, zero-PHI link rules, composition, and approved English content (shared by app and patient page)
+- `handouts/data.js` — Single copy of legacy patient handout text (post-op instructions, FAQs, option grids) in four languages (`en`, `es`, `kea`, `zh-Hant-TW`), loaded by both `index.html` and `handouts/index.html`. Edit patient text here only.
+- `handouts/index.html` — Standalone patient page: post-op instructions, FAQs, option grids, and v2 journeys
+- `handouts/qr/` — Front-desk QR sheets (PDF, Dr. Young and Bayside; English, Spanish, Kriolu, and 繁體中文). Regenerate after adding or renaming topics: `python3 handouts/qr/make_qr_sheets.py`
+- `diagrams.js` — “Show me” clinical diagrams opened from SOS cards and modules
+- `preop-scan.js` — On-device deterministic parser for scanned/pasted Pre-op med lists & histories (10 organ systems, multi-tab EHR stacking, Hybrid `OMS-SCAN` + `---RAW---` Apple Intelligence/OCR recall, zero-PHI relative lab recency, ~20 explicit-only sub-question presets, strictly unit-checked critical vitals/labs, and 18-identifier HIPAA Safe Harbor scrubber; memory only, zero backend, zero storage)
+- `shortcuts/` — Native `AEA1`-signed iOS Shortcuts (`Compass-Scan.shortcut`, `Compass-Scan-Instant.shortcut`, and `Compass-Scan-PWA.shortcut` for pinned Home Screen PWAs without Safari launch)
+- `sw.js` — Offline Service Worker (`13` core precached files; bounded 2.5s network-first with cache fallback for HTML/JS/CSS; cache-first for icons/manifest; zero third-party requests)
+- `manifest.webmanifest` & `*.png` — PWA manifest and app icons
+- `AGENTS.md` — Non-negotiable clinical safety, zero-PHI, version-sync, and PR rules for AI partners and contributors
+- `CHANGELOG.md` — Dated change log (newest first)
+- `tests/` — Preflight (`tests/preflight.cjs`), deterministic unit/graph/reconciliation/v2/search suites, core iPhone 13 browser suite (`tests/run.cjs`), auto-sharded acceptance runner (`tests/run-acceptance-shard.cjs`), and feature acceptance suites (`tests/acceptance-*.cjs`)
 
 ## Publish
-GitHub Pages serves `main` from the repo root at https://gnuoyevets.github.io/oms-compass/. Every change goes through a pull request; see AGENTS.md §3 for version sync and pre-flight. A public repo makes the site public; it contains no patient data.
+GitHub Pages serves `main` from the repo root at https://gnuoyevets.github.io/oms-compass/. Every change goes through a pull request; see [AGENTS.md](AGENTS.md) §3 for version sync and pre-flight. A public repo makes the site public; it contains no patient data.
 
 ## Install on iPhone
 1. Open the site in **Safari**.
 2. Tap **Share → Add to Home Screen → Add**.
-3. Open it once while online so it caches for offline use.
+3. Open it once while online so `sw.js` caches all 13 core files for offline use.
 
 ## Validation
 
-Run `node tests/preflight.cjs` for a single-command preflight check (version sync across `index.html`, `sw.js`, and `CHANGELOG.md`, Service Worker asset checks, plus all five dependency-free suites). Contributor and AI safety rules live in `AGENTS.md`.
-See `docs/reviews/RECONCILIATION-REVIEW.md` for scope, source checks and limitations.
-The existing browser suite remains `node tests/run.cjs` (requires Playwright Chromium).
-Pull requests also get advisory AI reviews (Gemini CLI via `.github/workflows/gemini-review.yml`; comment `@gemini-cli /review` to re-run). AI reviews are software feedback only.
-Software tests do not establish clinical validity.
+Run `node tests/preflight.cjs` for a single-command zero-dependency check (version sync across `index.html`, `handouts/index.html`, `sw.js`, and `CHANGELOG.md`, Service Worker precache sync, plus all five dependency-free suites).
 
-## v3.16.0 clinical workflow repair
+GitHub Actions (`.github/workflows/tests.yml`) runs **in parallel** on every PR and push to `main`:
+- `preflight` — `node tests/preflight.cjs` + `node tests/acceptance-ci-sharding.cjs`
+- `browser-core` — `node tests/run.cjs` (Playwright iPhone 13 emulation)
+- `acceptance` (shards `1/2` & `2/2`) — `node tests/run-acceptance-shard.cjs`, which auto-discovers every `tests/acceptance-*.cjs` file
+- `tests` — Aggregate gate check requiring all parallel jobs to pass
 
-See `docs/reviews/CLINICAL-WORKFLOW-REVIEW.md` for the approved changes, primary sources and validation. Run `node tests/clinical-workflow.cjs` in addition to the existing suites. Set `COMPASS_REVIEW_OUTPUT` to an artifact directory to save the two mobile review screenshots during the browser suite. No patient data is included.
+Pull requests also receive advisory AI reviews (Gemini CLI via `.github/workflows/gemini-review.yml`; comment `@gemini-cli /review` to re-run). AI reviews and software tests are engineering checks only and do not establish clinical validity.
 
-## v3.28.0 patient journey (v2; English live since v3.43.0)
+## Patient Journey (v2 — English live since v3.43.0)
 
-`handouts/v2.js` holds the v2 codes, link rules, `composeProtocol()` and the English content (procedures `ext3`, `imp`, `aox`; 7 modifier chips). The app's Patient tab composer and `handouts/index.html` both load it. Link format: `handouts/?site=bayside#v-ext3-r-sed.grf-en`; add `-d` for the draft preview. Only `?site=` or `?ph=` are allowed in the query string.
+`handouts/v2.js` holds the v2 codes, strict zero-PHI link rules, `composeProtocol()`, and English content (procedures `ext3`, `imp`, `aox`; 7 modifier chips + `nd`). Link format: `handouts/?site=bayside#v-ext3-r-sed.grf-en`; add `-d` for draft previews. Only `?site=` or `?ph=` are allowed in the query string.
 
-English v2 went live in v3.43.0 (Dr. Young approved it Dec 13, 2026; `last_reviewed` set in each module). English QR codes open v2; other languages open the approved handouts until their v2 translations are written and reviewed. `tests/v2.cjs` fails if a non-English v2 language is added without updating that check.
+English v2 has been live since `v3.43.0` (approved by Dr. Young Dec 13, 2026). English QR codes open v2; `es`, `kea`, and `zh` continue opening the approved legacy handouts (preserving the medication-precaution QR hold) until their v2 translations are written and reviewed.
