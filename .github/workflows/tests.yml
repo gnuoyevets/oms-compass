@@ -51,3 +51,5 @@ jobs:
         run: node tests/acceptance-batch18-sos.cjs
       - name: Acceptance checks (Batch 19 preop, sed & 36 FIND cards)
         run: node tests/acceptance-batch19-preop-find.cjs
+      - name: Acceptance checks (Batch 20 medical, post-op, trauma & LA-complication modules)
+        run: node tests/acceptance-batch20-modules.cjs
