@@ -57,3 +57,5 @@ jobs:
         run: node tests/acceptance-batch21-modules.cjs
       - name: Acceptance checks (Batch 22 Ref cards 0–24, Calc, IO & public primary sources)
         run: node tests/acceptance-batch22-ref-calc.cjs
+      - name: Acceptance checks (Complete scan-to-AI handoff)
+        run: node tests/acceptance-scan-handoff.cjs

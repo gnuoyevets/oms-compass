@@ -2,6 +2,15 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.81.0 — Dec 26, 2026 (pending Dr. Young's review) — Complete scan-to-AI handoff
+
+Fixes the incomplete prompt sent when **Validate with AI** is opened from the Pre-op scan. No clinical rule, dose or threshold changed. **Automated software checks do not establish clinical validity.**
+
+- **What the prompt now includes:** vitals, labs, drug doses and frequencies (also for drugs Compass doesn't know; stopped drugs marked), planned procedure and tooth numbers, procedure/anesthesia choices, family history labelled "not the patient" with the relative, unticked items, the full "still to confirm" list and the scan notes. Values are marked unverified, with "unit not stated" when the chart gave none.
+- **Blank question:** asks for a check of errors, missed risks and missing information. A typed question replaces it.
+- **After Apply:** the Assessment and Pre-op AI prompts keep the scan details, in memory only. Copied notes do not include them. **Clear** and **New patient** remove them.
+- **Privacy:** details are rebuilt from fixed labels plus the chart's own numbers, units and frequencies. The one open slot is the word beside a dose, sent as the drug name. Links still carry nothing.
+
 ## v3.80.0 — Dec 26, 2026 (Batch 22 — lock approved by Steven Dec 26, 2026) — Public primary-source audit of all 25 Ref cards, Calc, Intraop & undated SRC keys
 
 Audits all 25 `Ref` cards (removing all private Drive/Readwise refs so **25/25 cards are publicly readable in Colleague mode** with `chk: '2026-12-26'`), `Calc`, the Intraop checklist (`IO`), and the 8 formerly undated public `SRC` keys. **Automated software checks do not establish clinical validity; no independent external clinician peer review is recorded yet.**

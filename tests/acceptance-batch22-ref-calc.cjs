@@ -271,7 +271,7 @@ test('6. Mobile 320/390 px, 4-theme contrast/overflow, and >=44 px touch targets
  }
 });
 
-test('7. Release versions stay synced across release files at v3.80.0 with Batch 22 heading and preserved v3.79.1 and v3.79.0 entries',async()=>{
+test('7. Release versions stay synced across release files with Batch 22 heading and preserved v3.79.1 and v3.79.0 entries',async()=>{
  const idx=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
  const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
  const ho=fs.readFileSync(path.join(ROOT,'handouts','index.html'),'utf8');
@@ -284,7 +284,7 @@ test('7. Release versions stay synced across release files at v3.80.0 with Batch
  const cl380=(cl.match(/^## v(3\.80\.0[^\n]+)/m)||[])[1]||'';
  const cl3791=(cl.match(/^## v(3\.79\.1[^\n]+)/m)||[])[1]||'';
  const cl3790=(cl.match(/^## v(3\.79\.0[^\n]+)/m)||[])[1]||'';
- must(ver==='3.80.0'&&ch0===ver,'VER/CHANGES[0].v mismatch: '+ver+' vs '+ch0);
+ must(ver&&ch0===ver,'VER/CHANGES[0].v mismatch: '+ver+' vs '+ch0);
  must(swV&&swV.endsWith('-v'+ver),'sw.js VERSION mismatch: '+swV);
  must(hoV===ver,'handouts/index.html CONTENT_VERSION mismatch: '+hoV);
  must(clH.startsWith(ver),'CHANGELOG top heading mismatch: '+clH);
