@@ -484,6 +484,8 @@ body.iodock .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}bo
 .ioit{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line)}
 .io>.ioit:first-of-type,.io h3+.ioit{border-top:0}
 .ioit .ioi{border-top:0}
+.ioit .ioi span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:380px){.ioit{grid-template-columns:minmax(0,1fr)}.ioit .iost{padding:0 12px 8px 50px}}
 .iost{display:flex;gap:4px;padding:4px 8px 4px 0}
 .iost .tg{min-height:44px;min-width:44px;padding:4px 7px;font-size:12px;text-align:center;color:var(--ink)}
 .iost .tg.on{background:var(--chip);color:var(--chip-ink);border-color:var(--chip-ink)}
@@ -744,7 +746,7 @@ apapFDA:{n:'FDA · Acetaminophen',v:'Adult total ceiling 4000 mg/24 h; 3000 mg r
 cacRev:{n:'Case-based review · Panoramic radiographs as opportunistic screening for carotid calcifications',v:'Schiroli et al., Cureus 2025;17(10):e94585 · single-case review; confirm with carotid imaging',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12614913/',chk:'2026-11-19'},
 su17:{n:'Su et al. · Predictive value of panoramic radiography for IAN injury after mandibular third molar surgery',v:'J Oral Maxillofac Surg 2017;75(4):663–679 · PMID 28041843',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/28041843/'},
 joms08:{n:'Nakamori et al. · Panoramic signs vs CT before third molar removal',v:'J Oral Maxillofac Surg 2008;66(11):2308–2313 · PMID 18940497',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/18940497/'},
-tan12:{n:'Tan 2012 · Ridge changes after extraction (systematic review)',v:'Clin Oral Implants Res 2012',u:'https://pubmed.ncbi.nlm.nih.gov/22211303/'},
+tan12:{n:'Tan 2012 · Ridge changes after extraction (systematic review)',v:'Clin Oral Implants Res 2012;23 Suppl 5:1–21 · PMID 22211303 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/22211303/'},
 avila19:{n:'Avila-Ortiz 2019 · Alveolar ridge preservation (systematic review)',v:'J Clin Periodontol 2019',u:'https://pubmed.ncbi.nlm.nih.gov/30623987/'},
 cousoq22:{n:'Couso-Queiruga 2022 · Ridge preservation and later bone augmentation',v:'J Periodontol 2022',u:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9322559/'},
 pjet07:{n:'Pjetursson 2007 · Survival of tooth- vs implant-supported restorations',v:'Clin Oral Implants Res 2007',u:'https://pubmed.ncbi.nlm.nih.gov/17594374/'},
@@ -754,7 +756,7 @@ coro25:{n:'Di Spirito et al. · Re-intervention after coronectomy (review of rev
 teachback:{n:'AHRQ · Teach-back (Health Literacy Universal Precautions Toolkit, Tool 5)',v:'AHRQ 2020',u:'https://www.ahrq.gov/health-literacy/improve/precautions/tool5.html'},
 optgrid:{n:'Option Grid decision aids (Elwyn et al.)',v:'BMC Health Serv Res 2014',u:'https://link.springer.com/article/10.1186/1472-6963-14-160'},
  nkfpain:{n:'National Kidney Foundation · Pain medicines and kidney disease',v:'Patient guidance; NSAID kidney precautions',chk:'2026-12-26',u:'https://www.kidney.org/kidney-topics/pain-medicines-and-kidney-disease'},
-sux:{n:'Succinylcholine chloride (Anectine) prescribing information',v:'IM 3–4 mg/kg; total IM dose ≤150 mg; pediatric Boxed Warning',chk:'2026-12-25',u:'https://www.drugs.com/dosage/anectine.html'},
+sux:{n:'Succinylcholine chloride (Anectine) · FDA label (DailyMed)',v:'IM 3–4 mg/kg; total IM dose ≤150 mg; pediatric Boxed Warning (hyperkalemic cardiac arrest)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a4e6f5-6fa1-42e1-a3f9-21fca7786b15'},
 asraLast:{n:'ASRA · Local anesthetic systemic toxicity checklist (Neal et al.)',v:'Reg Anesth Pain Med 2021;46(1):81–82 · PMID 33148630 · lipid ≥70 kg vs <70 kg, epi <1 mcg/kg',chk:'2026-12-25',u:'https://pubmed.ncbi.nlm.nih.gov/33148630/'},
 gina25:{n:'GINA · Global strategy for asthma management and prevention',v:'2024/2025 updates · SABA 4–10 puffs (2–6 ≤5 y) q20 min; SpO₂ target 92–95%',chk:'2026-12-25',u:'https://ginasthma.org/reports/'},
 born16:{n:'Endocrine Society · Primary adrenal insufficiency guideline (Bornstein et al.)',v:'J Clin Endocrinol Metab 2016;101(2):364–389 · PMID 26760044 · hydrocortisone 100 mg (25/50/100 peds), NS 1 L',chk:'2026-12-25',u:'https://pubmed.ncbi.nlm.nih.gov/26760044/'},
@@ -867,7 +869,7 @@ d50:{n:'Dextrose 50% injection · FDA label',v:'10–25 g (20–50 mL) IV',chk:'
 ntg:{n:'Nitrostat (nitroglycerin SL) · FDA label',v:'0.4 mg q5 min, max 3 in 15 min',chk:'2026-12-25',u:'https://www.drugs.com/pro/nitrostat.html'},
 merck:{n:'Merck Manual · Medications for ACS',v:'Aspirin 160–325 mg chewed',u:'https://www.merckmanuals.com/professional/cardiovascular-disorders/coronary-artery-disease/medications-for-acute-coronary-syndromes'},
 epicat:{n:'UTHSCSA CAT · Research fails to support an epinephrine limit',v:'Godzieba 2014 SR: ≤4 carps 1:100k',u:'https://cats.uthscsa.edu/found_cats_view.php?id=3263'},
-asaps:{n:'ASA Physical Status Classification',v:'Approved 2014; examples updated',chk:'2026-12-26',u:'https://asahq.org/resources/clinical-information/asa-physical-status-classification-system'},
+asaps:{n:'ASA Physical Status Classification',v:'Amended Oct 15, 2025 · Anesthesiol Open 2026;1(1):e0002 · OSA examples seen in search excerpts only',chk:'2026-12-26',u:'https://asahq.org/resources/clinical-information/asa-physical-status-classification-system'},
 fast:{n:'ASA preoperative fasting guideline (2023 modular update of 2017)',v:'Anesthesiology 2023;138(2):132–151 · PMID 36629465 · Joshi et al. modular update of 2017',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/36629465/'},
 asamon:{n:'ASA Standards for Basic Anesthetic Monitoring',v:'ASA · continuous oxygenation, ventilation (EtCO₂ for moderate/deep sedation), circulation and temperature',chk:'2026-12-26',u:'https://www.asahq.org/standards-and-practice-parameters/standards-for-basic-anesthetic-monitoring'},
 mysed:{n:'Dr. Young’s Chairside Sedation Card — No-Pump (ASA I–III)',v:'Oct 7, 2026 · personal protocol; doses not label-verified',u:'https://drive.google.com/open?id=1_me16BdLXlR7RPbVQZq1Ar4XKjt43jNKUcixff7S948'},
@@ -947,10 +949,122 @@ fxabx:{n:'Harryman et al. · Prophylactic antibiotics in mandible fractures (TRI
 apnotes:{n:'Dr. Young’s Surgical pearls notes (Apple Notes, exported to Drive)',v:'Oct 2026 · personal study notes',u:'https://drive.google.com/file/d/1eL3lAqwXZN1AgLigA4wfm-e63RfTnZVs/view'},
 pathimg:{n:'Dr. Young’s Oral pathology & diagnostic imaging notes (Drive)',v:'Jul 2026 · personal study notes',u:'https://drive.google.com/file/d/1TUuHVJcFk1G4kN9ujLLNSJVUS4x1Nmmf/view'},
 rwax:{n:'Dr. Young’s All-on-X and micromotion notes (Readwise)',v:'Personal protocol notes',u:'https://read.readwise.io/'},
-cg:{n:'Cockcroft & Gault · Creatinine clearance from serum creatinine',v:'Nephron 1976 · standard formula',u:'https://pubmed.ncbi.nlm.nih.gov/1244564/'},
+cg:{n:'Cockcroft & Gault · Creatinine clearance from serum creatinine',v:'Nephron 1976 · standard formula',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/1244564/'},
 dexobese:{n:'Dexmedetomidine dosed on adjusted body weight in obese ICU patients (Atyia 2023; Robertson 2025)',v:'Weight ≥120% of ideal; sedation goals and hypotension similar to actual-weight dosing · infusion data, not office bolus',chk:'2026-11-12',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12020650/'},
-devine:{n:'Devine ideal body weight; Janmahasatian lean body weight',v:'Drug Intell Clin Pharm 1974; Clin Pharmacokinet 2005 · standard formulas',u:'https://pubmed.ncbi.nlm.nih.gov/16176118/'},
-padss:{n:'Chung · Modified Post-Anesthetic Discharge Scoring System (PADSS)',v:'Can J Anaesth 1995;42(11):1056–1058 (original PADSS: Chung, Chan & Ong, J Clin Anesth 1995;7(6):500–506) · item wording not checked: table not in abstract',u:'https://pubmed.ncbi.nlm.nih.gov/8590498/'},
+devine:{n:'Devine ideal body weight; Janmahasatian lean body weight',v:'Drug Intell Clin Pharm 1974; Clin Pharmacokinet 2005 · standard formulas',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/16176118/'},
+padss:{n:'Chung · Modified Post-Anesthetic Discharge Scoring System (PADSS)',v:'Can J Anaesth 1995;42(11):1056–1058 · Table II pain scale: 2 minimal, 1 moderate, 0 severe · PMID 8590498',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/8590498/'},
+padss03:{n:'McGrath & Chung · Postoperative recovery and discharge',v:'Anesthesiol Clin North Am 2003;21(2):367–386 · PMID 12812401 · Table 3 (2/1 acceptable wording)',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/12812401/'},
+epi14:{n:'Godzieba et al. · Safe use of local anaesthesia with vasoconstrictors in cardiovascular patients (SR)',v:'Med Sci Monit 2014;20:393–398 · PMID 24608362',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/24608362/'},
+botoxLbl:{n:'Botox Cosmetic (onabotulinumtoxinA) · FDA label (DailyMed)',v:'FDA label (DailyMed)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=485d9b71-6881-42c5-a620-a4360c7192ab'},
+dysportLbl:{n:'Dysport (abobotulinumtoxinA) · FDA label (DailyMed)',v:'FDA label (DailyMed) · units not interchangeable; 24 h refrigerated after reconstitution',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=71313a04-1349-4c26-b840-a39e4a3ddaed'},
+xeominLbl:{n:'Xeomin (incobotulinumtoxinA) · FDA label (DailyMed)',v:'FDA label (DailyMed) · unopened vials room-temp stable; 24 h refrigerated after reconstitution',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3f35d6e0-3450-4abc-a0da-cc7b277e7c6e'},
+kybellaLbl:{n:'Kybella (deoxycholic acid) · FDA label (DailyMed)',v:'FDA label (DailyMed) · avoid 1–1.5 cm below inferior mandibular border; dysphagia caution',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fe431ed4-ea6f-4e99-b4bc-ec25ae7b8553'},
+ketLbl:{n:'Ketalar (ketamine hydrochloride) · FDA label (DailyMed)',v:'FDA label (DailyMed)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=46dab560-8ecd-4d92-8c92-6baa2310b09b'},
+midazLbl:{n:'Midazolam injection · FDA label (DailyMed)',v:'FDA label (DailyMed)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c2fd6ee-4ede-4ee4-8c05-34c93598f381'},
+fentLbl:{n:'Fentanyl citrate injection · FDA label (DailyMed)',v:'FDA label (DailyMed)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bfa8018a-4cbc-434b-e09e-782872b0340a'},
+ondanLbl:{n:'Ondansetron injection · FDA label (DailyMed)',v:'FDA label (DailyMed) · QT prolongation warning',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a44601b-c31c-4779-a688-28cc4cc75e8b'},
+lidoLbl:{n:'Lignospan (lidocaine 2% + epi) · FDA label (DailyMed)',v:'FDA label (DailyMed)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f8ca7d03-01c8-450f-9279-59789c3497ea'},
+mepiLbl:{n:'Carbocaine (mepivacaine 3% plain) · FDA label (DailyMed)',v:'FDA label (DailyMed) · pediatric max 270 mg',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1f2f9e40-e437-4124-97b7-df67dbafd154'},
+priloLbl:{n:'Citanest Forte (prilocaine 4%) · FDA label (DailyMed)',v:'FDA label (DailyMed)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60c8710b-ae55-4fdf-e053-2991aa0adc75'},
+artiLbl:{n:'Septocaine (articaine 4% + epi) · FDA label (DailyMed)',v:'FDA label (DailyMed)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0eba0bd2-ccb6-4f7e-8d0c-e4b4e6cdce03'},
+bupiLbl:{n:'Vivacaine (bupivacaine 0.5% + epi) · FDA label (DailyMed)',v:'FDA label (DailyMed)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b4c60d8e-e350-45b2-9d6b-5815eeb6c994'},
+apiLbl:{n:'Eliquis (apixaban) · FDA label (DailyMed)',v:'FDA label (DailyMed)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9481622-7cc6-418a-acb6-c5450daae9b0'},
+rivLbl:{n:'Xarelto (rivaroxaban) · FDA label (DailyMed)',v:'FDA label (DailyMed)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610'},
+edoLbl:{n:'Savaysa (edoxaban) · FDA label (DailyMed)',v:'FDA label (DailyMed)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e77d3400-56ad-11e3-949a-0800200c9a66'},
+dabLbl:{n:'Dabigatran etexilate · FDA label (DailyMed)',v:'FDA label (DailyMed)',chk:'2026-12-26',u:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=13649035-a498-4e31-a7ea-8b18cedceca7'},
+hyalgan:{n:'Hyalgan (sodium hyaluronate) · US prescribing information',v:'Knee OA indication only; avian-allergy caution',chk:'2026-12-26',u:'https://products.sanofi.us/hyalgan/hyalgan.pdf'},
+smoke12:{n:'Wong et al. · Short-term preoperative smoking cessation (SR & MA)',v:'Can J Anaesth 2012;59(3):268–279 · PMID 22187226 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/22187226/'},
+smoke25:{n:'Tang et al. · Short-duration smoking cessation & post-op complications (SR & MA)',v:'J Clin Anesth 2025;106:111967 · PMID 40840082 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/40840082/'},
+uriPed10:{n:'von Ungern-Sternberg et al. · Pediatric perioperative respiratory risk',v:'Lancet 2010;376:773–783 · PMID 20816545 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/20816545/'},
+ketIM11:{n:'Green et al. · ED ketamine dissociative sedation guideline (2011 update)',v:'Ann Emerg Med 2011;57(5):449–461 · PMID 21256625',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/21256625/'},
+ketIM99:{n:'Green et al. · Optimal IM ketamine dose for pediatric sedation',v:'Acad Emerg Med 1999;6(1):21–26 · PMID 9928972 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/9928972/'},
+ketIM95:{n:'Pruitt et al. · IM ketamine, midazolam & glycopyrrolate in children',v:'J Oral Maxillofac Surg 1995;53(1):13–17 · PMID 7799115 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/7799115/'},
+larynx09:{n:'Dalal et al. · Pediatric laryngeal dimensions',v:'Anesth Analg 2009;108(5):1475–1479 · PMID 19372324 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/19372324/'},
+cuffETT23:{n:'Kim et al. · Pediatric application of cuffed endotracheal tubes',v:'West J Emerg Med 2023;24(3):579–587 · PMID 37278787',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37278787/'},
+khine08:{n:'Duracher et al. · Cuffed tracheal tube size (Khine formula)',v:'Paediatr Anaesth 2008;18(2):113–118 · PMID 18184241 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/18184241/'},
+midazAge84:{n:'Greenblatt et al. · Age, gender & obesity in midazolam kinetics',v:'Anesthesiology 1984;61(1):27–35 · PMID 6742481 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/6742481/'},
+fentAge87:{n:'Scott & Stanski · Decreased fentanyl dose requirements with age',v:'J Pharmacol Exp Ther 1987;240(1):159–166 · PMID 3100765 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/3100765/'},
+esaicPod24:{n:'Aldecoa et al. · ESAIC guideline on postoperative delirium',v:'Eur J Anaesthesiol 2024;41(2):81–108 · PMID 37599617',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37599617/'},
+csht92:{n:'Hughes et al. · Context-sensitive half-time of IV anesthetics',v:'Anesthesiology 1992;76(3):334–341 · PMID 1539843 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/1539843/'},
+midFent90:{n:'Bailey et al. · Hypoxemia & apnea with midazolam and fentanyl',v:'Anesthesiology 1990;73(5):826–830 · PMID 2122773 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/2122773/'},
+rigid97:{n:'Bennett et al. · Opioid-induced vocal cord closure',v:'Anesthesiology 1997;87(5):1070–1074 · PMID 9366458 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/9366458/'},
+ponv20:{n:'Gan et al. · Fourth PONV consensus guidelines',v:'Anesth Analg 2020;131(2):411–448 · PMID 32467512',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/32467512/'},
+af23:{n:'Joglar et al. · 2023 ACC/AHA/ACCP/HRS AF guideline (pre-excited AF)',v:'Circulation 2024;149(1):e1–e156 · PMID 38033089',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/38033089/'},
+ptosis21:{n:'Nestor et al. · Botulinum toxin-induced blepharoptosis',v:'J Cosmet Dermatol 2021;20(10):3133–3146 · PMID 34378298',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/34378298/'},
+nonsmoke10:{n:'Kruse et al. · Oral SCC in non-smoking, non-drinking patients',v:'Head Neck Oncol 2010;2:24 · PMID 20920351 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/20920351/'},
+osjaw05:{n:'Nakayama et al. · Diagnostic imaging of jaw osteosarcoma',v:'Dentomaxillofac Radiol 2005;34(3):182–188 · PMID 15897290 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/15897290/'},
+osjaw22:{n:'Charmelo-Silva et al. · Early signs of jaw osteosarcoma',v:'Oral Surg Oral Med Oral Pathol Oral Radiol 2022;133(2):e57–e62 · PMID 34758943 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/34758943/'},
+numbchin23:{n:'Perez et al. · Numb chin syndrome',v:'J Am Dent Assoc 2023;154(1):79–93 · PMID 35644699 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/35644699/'},
+nasolab20:{n:'Almutairi et al. · Nasolabial cyst management review',v:'BMC Surg 2020;20(1):10 · PMID 31924189 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/31924189/'},
+fdjaw12:{n:'Lee et al. · Craniofacial fibrous dysplasia clinical guidelines',v:'Orphanet J Rare Dis 2012;7(Suppl 1):S2 · PMID 22640797',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/22640797/'},
+fcod24:{n:'Gabay et al. · Florid cemento-osseous dysplasia management (SR)',v:'Oral Surg Oral Med Oral Pathol Oral Radiol 2024;138(6):686–701 · PMID 39306516 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/39306516/'},
+cgcgRx27:{n:'Shafiei et al. · Pharmacologic management of CGCG (SR)',v:'Oral Surg Oral Med Oral Pathol Oral Radiol 2027;143(2):203–226 · PMID 42624685 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/42624685/'},
+gardner23:{n:'D’Agostino et al. · Jaw osteoma & Gardner syndrome',v:'J Clin Med 2023;12(4):1496 · PMID 36836031 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/36836031/'},
+lchjaw21:{n:'Chugh et al. · Pediatric maxillofacial LCH (SR)',v:'Oral Maxillofac Surg 2021;25(4):429–444 · PMID 33591444 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/33591444/'},
+abcjaw25:{n:'Venugopal et al. · Gene-confirmed primary jaw ABC (SR)',v:'Cureus 2025;17(4):e82484 · PMID 40385861 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/40385861/'},
+neckmass17:{n:'Pynnonen et al. · Clinical practice guideline: adult neck mass',v:'Otolaryngol Head Neck Surg 2017;157(2 Suppl):S1–S30 · PMID 28891406',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/28891406/'},
+asconeck19:{n:'Koyfman et al. · ASCO neck guideline (oral cavity/oropharynx SCC)',v:'J Clin Oncol 2019;37(20):1753–1774 · PMID 30811281',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/30811281/'},
+end15:{n:'D’Cruz et al. · Elective vs therapeutic neck dissection RCT',v:'N Engl J Med 2015;373(6):521–529 · PMID 26027881 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/26027881/'},
+ajcc8hn:{n:'Lydiatt et al. · AJCC 8th edition head & neck staging changes',v:'CA Cancer J Clin 2017;67(2):122–137 · PMID 28128848',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/28128848/'},
+margin23:{n:'Young et al. · Oral cancer margin distance & local recurrence (SR & MA)',v:'Head Neck 2023;45(5):1305–1314 · PMID 36891759 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/36891759/'},
+pocrt05:{n:'Bernier et al. · EORTC 22931 & RTOG 9501 post-op chemoradiation',v:'Head Neck 2005;27(10):843–850 · PMID 16161069 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/16161069/'},
+spt01:{n:'Khuri et al. · Second primary tumors in head & neck SCC',v:'Cancer Epidemiol Biomarkers Prev 2001;10(8):823–829 · PMID 11489748 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/11489748/'},
+micromo98:{n:'Szmukler-Moncler et al. · Micromotion threshold at bone-implant interface',v:'J Biomed Mater Res 1998;43(2):192–203 · PMID 9619438 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/9619438/'},
+cpap23:{n:'Rodriguez et al. · Full-arch implant failure & CPAP (case report)',v:'J Prosthodont 2023;32(9):759–765 · PMID 37199327 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37199327/'},
+efpsock19:{n:'Tonetti et al. · EFP XV Group 3 consensus: socket & implant timing',v:'J Clin Periodontol 2019;46(Suppl 21):183–194 · PMID 31215112',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/31215112/'},
+iti23load:{n:'Morton et al. · Group 5 ITI Consensus Report: placement & loading',v:'Clin Oral Implants Res 2023;34(Suppl 26):349–356 · PMID 37750529',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37750529/'},
+km26:{n:'Dos Reis et al. · Keratinized mucosa & peri-implant disease (SR & MA)',v:'J Periodontal Res 2026;61(5):452–472 · PMID 42131984 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/42131984/'},
+bundle05:{n:'Araújo et al. · Ridge alterations after immediate implant (preclinical)',v:'J Clin Periodontol 2005;32(6):645–652 · PMID 15882225 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/15882225/'},
+shield18:{n:'Gluckman et al. · 128 socket-shield cases',v:'Clin Implant Dent Relat Res 2018;20(2):122–129 · PMID 29178381 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/29178381/'},
+shieldpet17:{n:'Gluckman et al. · Partial extraction therapies (PET) classification',v:'Int J Periodontics Restorative Dent 2017;37(3):377–385 · PMID 28402349 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/28402349/'},
+shieldsr21:{n:'Sáez-Alcaide et al. · Socket shield systematic review',v:'Ann Anat 2021;238:151779 · PMID 34087383 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/34087383/'},
+iti18g1:{n:'Jung et al. · Group 1 ITI Consensus Report: implant length & design',v:'Clin Oral Implants Res 2018;29(Suppl 16):69–77 · PMID 30328189',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/30328189/'},
+short22:{n:'Toledano et al. · Short vs standard implants in augmented sinuses (SR & MA)',v:'Clin Oral Investig 2022;26(11):6681–6698 · PMID 36070150 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/36070150/'},
+shortsr:{n:'Yu et al. · Extra-short vs longer implants (21 RCTs, SR & MA)',v:'Sci Rep 2021;11:8152 · erratum 11:18730 · PMID 33854095 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/33854095/'},
+iezzi20:{n:'Iezzi et al. · <7 mm vs longer implants in augmented bone',v:'Clin Implant Dent Relat Res 2020;22(5):552–566 · PMID 32902123 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/32902123/'},
+patzi23:{n:'Ponnusamy et al. · PATZi protocol for full-arch maxilla',v:'Int J Oral Maxillofac Implants 2023;38(5):996–1004 · PMID 37847841 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37847841/'},
+itizyg23:{n:'Al-Nawas et al. · ITI consensus report on zygomatic implants',v:'Int J Implant Dent 2023;9(1):28 · PMID 37698775',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37698775/'},
+impl10y19:{n:'Howe, Keys & Richards · 10-year dental implant survival (SR & MA)',v:'J Dent 2019;84:9–21 · PMID 30904559 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/30904559/'},
+implrt13:{n:'Nooh · Dental implant survival in irradiated oral cancer patients (SR)',v:'Int J Oral Maxillofac Implants 2013;28(5):1233–1242 · PMID 24066313 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/24066313/'},
+fail14:{n:'Greenstein & Cavallaro · Failed dental implants: diagnosis & removal',v:'J Am Dent Assoc 2014;145(8):835–842 · PMID 25082932 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/25082932/'},
+implperio24:{n:'Marty et al. · Implant health in treated periodontitis patients (SR & MA)',v:'Dent J (Basel) 2024;12(8):240 · PMID 39195084 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/39195084/'},
+cephSt:{n:'Ghodasra & Brizuela · Orthodontics, Cephalometric Analysis (StatPearls)',v:'StatPearls 2023 · PMID 37603663 · Steiner SNA 82° / SNB 80° / ANB 2°',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37603663/'},
+ndi25:{n:'Pachiou et al. · Narrow-diameter implants posteriorly (SR & MA)',v:'J Prosthodont 2025;34(7):670–685 · PMID 40252237 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/40252237/'},
+implfx24:{n:'Manfredini et al. · Clinical factors on dental implant fractures (SR)',v:'Dent J (Basel) 2024;12:200 · PMID 39056987 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/39056987/'},
+apspread:{n:'Walter et al. · Utility of AP spread for distal cantilever length',v:'J Am Dent Assoc 2020;151(10):790–795 · PMID 32979958 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/32979958/'},
+itispace:{n:'ITI · Interocclusal space assessment for full-arch prostheses',v:'ITI blog; expert guidance (11–14 mm zirconia, 12–15 mm acrylic hybrid)',chk:'2026-12-26',u:'https://blog.iti.org/clinical-insights/interocclusal-space-assessment-for-full-arch-implant-supported-prostheses/'},
+hyalsr26:{n:'Sardellitti et al. · Hyaluronidase for filler vascular occlusion (SR)',v:'Oral (Basel) 2026;6(3):51 · PMID 43213595',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/43213595/'},
+hyal26b:{n:'Madero-Pérez et al. · Cutaneous filler vascular occlusion protocols',v:'Aesthetic Plast Surg 2026;50(5):2068–2082 · PMID 40770496 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/40770496/'},
+eantn:{n:'Bendtsen et al. · EAN guideline on trigeminal neuralgia',v:'Eur J Neurol 2019;26(6):831–849 · PMID 30860637',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/30860637/'},
+eulargca:{n:'Mukhtyar et al. · 2025 EULAR recommendations for PMR & large vessel vasculitis',v:'Ann Rheum Dis 2026 · PMID 42481270',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/42481270/'},
+eancl:{n:'May et al. · EAN guidelines on cluster headache',v:'Eur J Neurol 2023;30(10):2955–2979 · PMID 37515405',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37515405/'},
+bms22:{n:'Tan et al. · Burning mouth syndrome treatments (SR)',v:'Cephalalgia 2022;42(2):128–161 · PMID 34404247 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/34404247/'},
+pifp17:{n:'Benoliel · Persistent idiopathic facial pain',v:'Cephalalgia 2017;37(7):680–691 · PMID 28425324 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/28425324/'},
+cleft23:{n:'Gamble et al. · Timing of primary surgery for cleft palate (RCT)',v:'N Engl J Med 2023;389(9):795–807 · PMID 37646677 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37646677/'},
+abg19:{n:'Fahradyan et al. · Optimal timing of secondary alveolar bone grafting',v:'J Oral Maxillofac Surg 2019;77(4):843–849 · PMID 30576671 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/30576671/'},
+ica22q:{n:'Duckett et al. · Pre-op imaging in 22q11 deletion syndrome (SR)',v:'Laryngoscope 2024;134(6):2551–2561 · PMID 38050953 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/38050953/'},
+aapih:{n:'Krowchuk et al. · AAP guideline: infantile hemangiomas',v:'Pediatrics 2019;143(1):e20183475 · PMID 30584062',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/30584062/'},
+issva25:{n:'Goldenberg et al. · ISSVA classification of vascular anomalies',v:'J Vasc Anom (Phila) 2025 · PMID 40636925 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/40636925/'},
+khe25:{n:'Gasparella et al. · Kaposiform hemangioendothelioma pathways',v:'Eur J Pediatr 2025 · PMID 41389323 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/41389323/'},
+parfna:{n:'Liu et al. · Parotid fine-needle aspiration accuracy (SR & MA)',v:'Otolaryngol Head Neck Surg 2016;154(1):9–23 · PMID 26428476',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/26428476/'},
+sgtice:{n:'Aegisdottir et al. · Salivary gland tumours in Iceland 1986–2015',v:'APMIS 2021;129(2):55–60 · PMID 33064861 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/33064861/'},
+ascosg:{n:'Geiger et al. · ASCO guideline: salivary gland malignancy',v:'J Clin Oncol 2021;39(17):1909–1941 · PMID 33900808',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/33900808/'},
+sialo24:{n:'Beumer et al. · Success rate of sialendoscopy (SR & MA)',v:'Oral Dis 2024;30(4):1843–1860 · PMID 37486613 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37486613/'},
+capa23:{n:'Levyn et al. · Risk of carcinoma in pleomorphic adenomas',v:'JAMA Otolaryngol Head Neck Surg 2023;149(11):1034–1041 · PMID 37824134 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37824134/'},
+tmjvol22:{n:'Tsui et al. · Lavage volume in TMJ arthrocentesis (SR)',v:'Diagnostics (Basel) 2022 · PMID 36359466 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/36359466/'},
+tmjscope:{n:'Al-Moraissi · Arthroscopy vs arthrocentesis for TMJ internal derangement',v:'Int J Oral Maxillofac Surg 2015 · PMID 25123511 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/25123511/'},
+okcnma:{n:'Al-Moraissi et al. · OKC treatments (network meta-analysis)',v:'Int J Oral Maxillofac Surg 2023;52(1):32–43 · PMID 36150944 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/36150944/'},
+gorlin21:{n:'Gold et al. · Nevoid basal cell carcinoma syndrome criteria in children',v:'Sci Rep 2021 · PMID 34611197 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/34611197/'},
+amelo15:{n:'Antonoglou & Sándor · Ameloblastoma recurrence (SR)',v:'J Craniomaxillofac Surg 2015;43(1):149–157 · PMID 25465490 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/25465490/'},
+myx19:{n:'Saalim et al. · Odontogenic myxoma recurrence (SR)',v:'Br J Oral Maxillofac Surg 2019;57(10):985–991 · PMID 31551163 (corrigendum 32061381) · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/31551163/'},
+ceot17:{n:'Chrcanovic & Gomez · CEOT analysis of 339 cases',v:'J Craniomaxillofac Surg 2017;45(8):1117–1123 · PMID 28601296 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/28601296/'},
+goc18:{n:'Chrcanovic & Gomez · Glandular odontogenic cyst (169 cases)',v:'Oral Dis 2018;24(5):717–724 · PMID 28744957 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/28744957/'},
+coc18:{n:'de Arruda et al. · Calcifying odontogenic cyst & ghost cell lesions',v:'J Oral Pathol Med 2018 · PMID 29738629 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/29738629/'},
+cemento17:{n:'Chrcanovic & Gomez · Cementoblastoma (258 cases)',v:'J Craniomaxillofac Surg 2017 · PMID 28869132 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/28869132/'},
+stab25:{n:'Razaghi et al. · Primary stability in nonimmediately loaded implants (SR)',v:'Int J Prosthodont 2025 · PMID 40172942 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/40172942/'},
+spray00:{n:'Spray et al. · Facial bone thickness & marginal bone response',v:'Ann Periodontol 2000;5(1):119–128 · PMID 11885170 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/11885170/'},
+buccal23:{n:'Monje et al. · Buccal bone wall thickness & peri-implant tissues (SR)',v:'Clin Oral Implants Res 2023;34(3):157–176 · PMID 36626118 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/36626118/'},
+memexp18:{n:'Garcia et al. · Effect of membrane exposure on GBR (SR & MA)',v:'Clin Oral Implants Res 2018;29(3):328–338 · PMID 29368353 · abstract read',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/29368353/'},
 lect:{n:'Dr. Young’s OMS Lecture Pearls (Drive)',v:'Jun 2026 · lecture notes',u:'https://drive.google.com/file/d/1KKI7X5dwrOVV1oFIWOo5q__TgCMON8UP/view'},
 board:{n:'Dr. Young’s OMS Clinical Protocols — Board Review (Readwise)',v:'Board-review notes; textbook-derived',u:'https://read.readwise.io/'},
 dysp:{n:'AAOMS · Position paper on oral mucosal dysplasia (Carlson et al.)',v:'J Oral Maxillofac Surg 2023;81(8):1042–1054 · PMID 37244288',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37244288/'},
@@ -962,15 +1076,15 @@ rcscan:{n:'RCS England (FDS) · Management of the palatally ectopic maxillary ca
 pathdeck:{n:'Dr. Young’s Oral Pathology Pearls lecture (Drive)',v:'2026 · lecture deck',u:'https://drive.google.com/file/d/1zdtsxQlMum5LKlvEN9MRdEaMwON8oPd5/view'},
 quickp:{n:'Dr. Young’s Readwise Quick Passages (GBR protocol, Dr. Cho narrow-ridge lecture, extraction checklist)',v:'Personal notes',u:'https://read.readwise.io/'},
 who22:{n:'Soluk-Tekkesin & Wright · WHO 2022 (5th ed.) odontogenic lesions: summary of changes',v:'Turk Patoloji Derg 2022;38(2):168–184',chk:'2026-12-26',u:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9999699/'},
-prptmj:{n:'Haddad et al. · PRP injections for TMJ disorders (systematic review)',v:'J Oral Rehabil 2023 · 7 studies, small and heterogeneous',u:'https://doi.org/10.1111/joor.13545',chk:'2026-10-27'},
-fillervo:{n:'Vascular occlusion after hyaluronic acid filler injection (review)',v:'Review; case-based evidence',u:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8016809/',chk:'2026-10-26'},
-fillervis:{n:'Consensus opinion · Management of soft-tissue filler-induced vision loss',v:'J Clin Aesthet Dermatol 2021',u:'https://jcadonline.com/cmac-soft-tissue-filler-vision-loss/',chk:'2026-10-26'},
-cochimp:{n:'Esposito et al. · Antibiotics at dental implant placement (Cochrane CD004152)',v:'Cochrane review 2013',u:'https://www.cochrane.org/CD004152/ORAL_antibiotic-prophylaxis-at-dental-implant-placement',chk:'2026-10-26'},
-eaoelf:{n:'National Elf Service · Implant antibiotic protocol (summarizes EAO 2015 consensus)',v:'Secondary summary',u:'https://nationalelfservice.net/dentistry/restorative-dentistry/dental-implant-placement-antibiotic-protocol',chk:'2026-10-26'},
+prptmj:{n:'Haddad et al. · PRP injections for TMJ disorders (systematic review)',v:'J Oral Rehabil 2023 · 7 studies, small and heterogeneous',chk:'2026-12-26',u:'https://doi.org/10.1111/joor.13545'},
+fillervo:{n:'Vascular occlusion after hyaluronic acid filler injection (case report)',v:'Single-patient case report (300 IU); replaced on Ref card by hyalsr26',chk:'2026-12-26',u:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8016809/'},
+fillervis:{n:'Consensus opinion · Management of soft-tissue filler-induced vision loss',v:'J Clin Aesthet Dermatol 2021',chk:'2026-12-26',u:'https://jcadonline.com/cmac-soft-tissue-filler-vision-loss/'},
+cochimp:{n:'Esposito et al. · Antibiotic prophylaxis for dental implant placement without bone augmentation (Cochrane)',v:'Cochrane Database Syst Rev 2026;Issue 9:CD004152.pub5 · PMID 42677885 · 10 studies, 1,919 people, NNT ~19',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/42677885/'},
+eaoelf:{n:'National Elf Service · Implant antibiotic protocol (summarizes EAO 2015 consensus)',v:'Secondary summary (Klinge 2015, PMID 26385621)',chk:'2026-12-26',u:'https://nationalelfservice.net/dentistry/restorative-dentistry/dental-implant-placement-antibiotic-protocol'},
 mynotes:{n:'Dr. Young’s Readwise clinical notes (immediate placement, socket shield, PATZy, short implants)',v:'Personal protocol notes',u:'https://read.readwise.io/'},
 perio6:{n:'Periospot · A 6-mm implant is not a shortcut',v:'Via author’s Readwise checklist',u:'https://www.periospot.com/'},
 binder:{n:'Dr. Young’s Office Emergency Binder',v:'May 2026 · cites ACLS 2020 · needs re-verification',u:'https://drive.google.com/file/d/1cm2t4yNo2BUDjviZJHhqzFfdJD7dEgTi/view'},
-lee:{n:'Revised Cardiac Risk Index (Lee et al.)',v:'Circulation 1999',u:'https://pubmed.ncbi.nlm.nih.gov/10477528/'},
+lee:{n:'Revised Cardiac Risk Index (Lee et al.)',v:'Circulation 1999 · rates 0.4% / 0.9% / 7% / 11%',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/10477528/'},
 malamed:{n:'Maximum recommended LA doses (Malamed, Handbook of Local Anesthesia; FDA labels)',v:'Textbook values · verify vs label',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/?term=Malamed+maximum+recommended+dose+local+anesthetic'},
 aha:{n:'AHA · Prevention of viridans group streptococcal IE (Wilson et al.)',v:'Circulation 2021;143(20):e963–e978 · PMID 33853363',chk:'2026-12-26',u:'https://www.ahajournals.org/doi/10.1161/CIR.0000000000000969'},
 sunharboPI:{n:'FDA label · Sunharbo (asundexian) prescribing information',v:'Revised Nov 2026',u:'https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f48aee87-69a8-45a6-afa5-0917807efb70',chk:'2026-12-06'},
@@ -980,7 +1094,7 @@ pass06:{n:'Wang & Boyapati · “PASS” principles for predictable bone regener
 aaomsLes:{n:'AAOMS · Oral lesion evaluation, biopsy techniques and referral criteria (position paper)',v:'AAOMS © 2023',chk:'2026-12-26',u:'https://aaoms.org/wp-content/uploads/2024/03/oral_lesion_position_paper.pdf'},
 msdId:{n:'Powers · How to drain a tooth abscess (MSD Manual Professional)',v:'Reviewed May 2025',u:'https://www.msdmanuals.com/professional/dental-disorders/how-to-do-dental-procedures/how-to-drain-a-tooth-abscess',chk:'2026-12-09'},
 yjnl:{n:'Dr. Young’s surgical journal pearls (Apr–Jul 2026, from Drive notes)',v:'Personal technique notes',u:'https://drive.google.com/'},
-adaImpDraft:{n:'ADA News · 5 resources to help dentists prescribe antibiotics responsibly (implant prophylaxis draft, not final)',v:'Nov 18, 2026',u:'https://adanews.ada.org/ada-news/2026/november/5-resources-to-help-dentists-prescribe-antibiotics-responsibly/',chk:'2026-12-06'},
+adaImpDraft:{n:'ADA News · 5 resources to help dentists prescribe antibiotics responsibly (implant prophylaxis draft, not final)',v:'Nov 18, 2026 · no-augmentation scope',chk:'2026-12-26',u:'https://adanews.ada.org/ada-news/2026/november/5-resources-to-help-dentists-prescribe-antibiotics-responsibly/'},
 adaPro:{n:'ADA · Antibiotic prophylaxis prior to dental procedures',v:'Updated Jul 15, 2026',chk:'2026-12-26',u:'https://www.ada.org/resources/ada-library/oral-health-topics/antibiotic-prophylaxis/'},
 sdcep:{n:'SDCEP · Anticoagulants & antiplatelets, quick reference',v:'2nd ed., Mar 2022 · UK',chk:'2026-12-26',u:'https://www.SDCEP.org.uk/media/imrflqss/sdcep-anticoagulants-quick-reference-guide-2nd-edition.pdf'},
 aaoms:{n:'AAOMS · MRONJ position paper (Ruggiero et al.)',v:'J Oral Maxillofac Surg 2022;80(5):920–943 · PMID 35300956',u:'https://aaoms.org/wp-content/uploads/2024/03/mronj_position_paper.pdf',chk:'2026-12-26'},
@@ -1004,11 +1118,11 @@ perio:{n:'Periospot · Sinus lift: lateral window or transcrestal? (Teixeira Bar
 adaAbx:{n:'ADA · Evidence-based guideline on antibiotic use for pulpal/periapical pain & intraoral swelling',v:'J Am Dent Assoc 2019;150(11):906–921.e12 · PMID 31668170',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/31668170/'},
 sdcepAbs:{n:'SDCEP · Dental abscess',v:'Online prescribing guidance · UK',chk:'2026-12-26',u:'https://sdcepdentalprescribing.nhs.scot/guidance/bacterial-infections/dental-abscess/'},
 oralca:{n:'ADA · Oral cancer living guideline',v:'Updated Aug 31, 2026 (cytology, vital staining, light-based, salivary)',chk:'2026-12-26',u:'https://www.ada.org/resources/research/science/evidence-based-dental-research/oral-cancer-guideline'},
-dctmd:{n:'DC/TMD diagnostic criteria (Schiffman et al.)',v:'2014',u:'https://ubwp.buffalo.edu/rdc-tmdinternational/wp-content/uploads/sites/58/2017/01/DC-TMD-Diagnostic-Criteria_2014_01_21.pdf'},
-dcscore:{n:'DC/TMD self-report scoring manual (GCPS, PHQ-4)',v:'2014-06-06',u:'https://dentistry.uiowa.edu/sites/dentistry.uiowa.edu/files/2026-05/DC-TMD-Self-report-Instrument-Scoring-Manual_2014_06_06.pdf'},
-rcs:{n:'RCS England · Painful TMD in adults',v:'v1.1, Aug 2025 · UK',u:'https://www.rcseng.ac.uk/-/media/FDS/Comprehensive-guideline-Management-of-painful-Temporomandibular-disorder-in-adults.pdf'},
-bmj:{n:'BMJ · Chronic TMD pain guideline (Busse et al.)',v:'BMJ 2023;383:e076227',u:'https://www.bmj.com/content/383/bmj-2023-076227'},
-gramp:{n:'NHS Grampian · TMD protocol',v:'Aligned with RCS · UK',u:'https://www.hi-netgrampian.scot.nhs.uk/wp-content/uploads/2026/08/Temporomandibular-Disorders.pdf'},
+dctmd:{n:'DC/TMD diagnostic criteria (Schiffman et al.)',v:'2014',chk:'2026-12-26',u:'https://ubwp.buffalo.edu/rdc-tmdinternational/wp-content/uploads/sites/58/2017/01/DC-TMD-Diagnostic-Criteria_2014_01_21.pdf'},
+dcscore:{n:'DC/TMD self-report scoring manual (GCPS, PHQ-4)',v:'Version: June 6, 2016',chk:'2026-12-26',u:'https://dentistry.uiowa.edu/sites/dentistry.uiowa.edu/files/2026-05/DC-TMD-Self-report-Instrument-Scoring-Manual_2014_06_06.pdf'},
+rcs:{n:'RCS England · Painful TMD in adults',v:'v1.1, Aug 2025 · UK',chk:'2026-12-26',u:'https://www.rcseng.ac.uk/-/media/FDS/Comprehensive-guideline-Management-of-painful-Temporomandibular-disorder-in-adults.pdf'},
+bmj:{n:'BMJ · Chronic TMD pain guideline (Busse et al.)',v:'BMJ 2023;383:e076227',chk:'2026-12-26',u:'https://www.bmj.com/content/383/bmj-2023-076227'},
+gramp:{n:'NHS Grampian · TMD protocol',v:'Aligned with RCS · UK',chk:'2026-12-26',u:'https://www.hi-netgrampian.scot.nhs.uk/wp-content/uploads/2026/08/Temporomandibular-Disorders.pdf'},
 asthma:{n:'Australian Asthma Handbook · Acute asthma in adults, primary care',v:'Salbutamol 4–12 puffs q20 min; IM adrenaline if needed',u:'https://www.asthmahandbook.org.au/acute-asthma/adults-and-adolescents/managing-acute-asthma-in-adults-and-adolescents-in-primary-care'},
 choke:{n:'2025 AHA guidelines · conscious adult choking (EMS1 summary)',v:'Alternate 5 back blows and 5 abdominal thrusts',u:'https://ems1.com/cpr/2025-aha-cpr-guidelines-changes-to-mechanical-cpr-choking-single-chain-of-survival'},
 fba:{n:'Dionysopoulos · Accidental ingestion and aspiration of foreign objects in dental practice',v:'Stomatol Dis Sci 2017;1:87',chk:'2026-12-25',u:'https://www.oaepublish.com/articles/2573-0002.2016.07'},
@@ -1037,7 +1151,7 @@ methb:{n:'emDocs · Methemoglobinemia',v:'Nov 2020 · methylene blue 1–2 mg/kg
 kodsi:{n:'Kodsi · Nerve damage associated with IAN block',v:'J Can Dent Assoc 2012;78:c127',chk:'2026-12-26',u:'https://jcda.ca/node/13440'},
 mcgill:{n:'McGill OMFS · Patient instructions (extractions; bone graft/sinus lift)',v:'Patient information pages',chk:'2026-12-26',u:'https://www.mcgill.ca/omfs/patient-info/teeth-extractions'},
 hsdm:{n:'Harvard School of Dental Medicine · Pre- and post-sedation instructions',v:'Patient sheet',chk:'2026-12-26',u:'https://www.hsdm.harvard.edu/resource/preandpostsedationpostopinstructions-qrpdf'},
-bont:{n:'Ferrillo et al. · Botulinum toxin for TMD: current evidence (narrative review)',v:'Toxins 2026;18:419 · Sep 29, 2026',u:'https://www.mdpi.com/2072-6651/18/10/419'},
+bont:{n:'Ferrillo et al. · Botulinum toxin for TMD: current evidence (narrative review)',v:'Toxins 2026;18(10):419 · Sep 29, 2026',chk:'2026-12-26',u:'https://www.mdpi.com/2072-6651/18/10/419'},
 chen23:{n:'Chen et al. · Botulinum toxin for bruxism: systematic review & meta-analysis of RCTs',v:'Aesthetic Plast Surg 2023;47:775 · doi:10.1007/s00266-023-03256-8',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/36694050/'},
 gkioka24:{n:'Gkioka et al. · Botulinum toxin A for TMD: systematic review (47 studies)',v:'Balkan J Dent Med 2024;28:172 · 10–75 U per muscle',u:'https://doi.org/10.5937/bjdm2403172g'},
 bontnhs:{n:'NHS Humber & North Yorkshire · Botulinum toxin to masticatory muscles (policy)',v:'2025 · not commissioned; relapse ~3 months',u:'https://humberandnorthyorkshire.icb.nhs.uk/wp-content/uploads/2025/07/145-Botulinum-Toxin-A-injection-to-Masticatory-Muscles.docx'},
@@ -1872,7 +1986,7 @@ const MODS=[
  },
  look:[['Screen for referred pain',['Ears: canal and eardrum','Neck: cervical pain, cervicogenic headache']],['Causes of synovitis',['Trauma or overloading','Autoimmune, reactive or metabolic arthritis (medical treatment differs)']]]},
 {id:'tmd',g:'TMJ & orthognathic',title:'TMD & orofacial pain',d:'Self-care, refer to PT/CBT, or urgent workup',
- inputs:['tmd'],start:'a',refs:['dctmd','dcscore','rcs','bmj','gramp','bont','bontnhs','chen23'],
+ inputs:['tmd'],start:'a',refs:['dctmd','dcscore','rcs','bmj','gramp','bont','chen23'],
  red:'<b>Not TMD until proven:</b> prior cancer with new facial pain, face/neck mass, jaw claudication, weight loss, fever (with or without swelling or trismus), persistent nosebleeds or purulent nasal discharge, neuro signs, pain on coughing/straining, acute trismus, ulcer or hoarseness ≥3 weeks, new occlusal change, new jaw pain on antiresorptives (RCS).',
  caveat:'Questionnaires screen; they do not diagnose. BMJ 2023 conditionally advises against reversible splints; RCS allows them as an adjunct for muscle pain. Botulinum toxin: not first line (RCS); BMJ 2023 conditionally recommends against botulinum toxin for chronic TMD pain; the personal protocol below differs from that guidance.',
  nodes:{
@@ -2320,214 +2434,210 @@ function emHTMLCore(){const kid=sosKid(),q=S.sosQ||'',hc=hcOn();
  <p class="caveat">Rebuilt from 2025 AHA guidelines and cited sources. Every dose is checked against a guideline or FDA label (Oct 23, 2026). Confirm against your crash-cart concentrations.</p>`;
 }
 const REF=[
-{t:'Asthma & COPD around surgery',k:'asthma copd bronchospasm wheeze inhaler smoking pulmonary lung',src:['lect','apnotes'],i:[
- 'Pulmonary patients often look better than they are; most asthmatics are not optimally controlled — check control before surgery',
- 'Office vs hospital: severity of last exacerbation, hospitalizations, current medications, FEV1 (>80% mild, 60–80% moderate, <60% severe). COPD stage 3–4 or recent pneumonia admission → hospital; delay elective care and re-optimize',
- 'Continue β2-agonists and steroid inhalers through surgery; systemic steroids in the last 6 months → consider stress dosing',
- 'No upper or lower respiratory infection for 4–6 weeks (especially children). Smoking cessation: longer is better; ≥2 months ideal, a recent stop may briefly increase secretions',
- 'Bronchospasm kit: IV access, albuterol MDI with spacer or nebulizer ready; fentanyl preferred (no histamine release); avoid β-blockers',
+{t:'Asthma & COPD around surgery',k:'asthma copd bronchospasm wheeze inhaler smoking pulmonary lung',chk:'2026-12-26',src:['gina25','pulmPeriop','giai','uriPeriop','uriPed10','smoke12','smoke25'],i:[
+ 'Pulmonary patients often look better than they are; check asthma/COPD control before surgery',
+ 'Author’s practice: weigh severity of last exacerbation, hospitalizations, current medications, and FEV1 (thresholds not guideline-validated). Severe/unstable COPD or recent pneumonia admission → hospital; delay elective care and re-optimize',
+ 'Continue β2-agonists and steroid inhalers through surgery; long-term high-dose ICS, or oral steroids >2 weeks within the last 6 months → perioperative hydrocortisone cover (GINA 2024, asthma). ESE/Endocrine Society 2024 uses a longer general threshold (≥3–4 weeks above ~15–25 mg/day hydrocortisone-equivalent); the Steroid module follows it, so check both in asthma',
+ 'Stop smoking at any time before surgery — benefit grows with duration (no added harm shown for <4 wk abstinence). Current or <2-week URI raises pediatric respiratory risk; individualize timing (Author’s practice: wait 4–6 weeks)',
+ 'Bronchospasm kit: IV access, albuterol MDI with spacer or nebulizer ready. Author’s practice: fentanyl preferred and avoid nonselective β-blockers',
  'Intraoperative wheeze: deepen anesthesia first (light anesthesia and airway stimulation are common triggers). Propofol for stable asthmatics; ketamine if hemodynamically unstable',
- 'Silent chest during an attack = life-threatening → SOS',
- 'Author’s notes; doses and thresholds not label-verified']},
-{t:'Pediatric & geriatric anesthesia',k:'pediatric child infant geriatric elderly airway ketamine laryngospasm ett fluids delirium',src:['lect','apnotes'],i:[
- 'Children: small FRC → desaturate fast; larynx higher; cricoid is the narrowest point; obligate nasal breathers (infants)',
+ 'Silent chest during an attack = life-threatening → SOS']},
+{t:'Pediatric & geriatric anesthesia',k:'pediatric child infant geriatric elderly airway ketamine laryngospasm ett fluids delirium',chk:'2026-12-26',src:['sux','palsbr','ketLbl','ketIM11','ketIM99','ketIM95','larynx09','cuffETT23','khine08','midazAge84','fentAge87','esaicPod24','phelbl','ephlbl'],i:[
+ 'Office sedation in this app is an adult-only protocol, offered only at ≥13 y and ≥40 kg; pediatric pearls below are hospital/reference context only',
+ 'Children: small FRC → desaturate fast; larynx higher; glottis is the narrowest point (cricoid is the rigid ring); obligate nasal breathers (infants)',
  'Pediatric bradycardia = hypoxia until proven otherwise; cardiac output is rate-dependent',
  '<6 months: hyper-responders (immature clearance and BBB); 6–12 months: higher mg/kg needs',
- 'IM ketamine 3 mg/kg (onset 3–5 min); warn parents the eyes stay open. Always place an IV after IM induction',
- 'Laryngospasm without IV: succinylcholine 4 mg/kg IM (max 150 mg) + atropine 0.02 mg/kg IM (min 0.1 mg); bag-mask ready. Lay out sux, atropine, BVM and airways before every pediatric case',
- 'ETT: ID (mm) = age/4 + 4; oral length (cm) = age/2 + 12; cuff ≤25 cmH₂O',
+ 'IM ketamine: solo pediatric dissociative sedation 4–5 mg/kg IM (Green 1999/2011; Ketalar label anesthetic range 6.5–13 mg/kg). 3 mg/kg IM was studied combined with midazolam 0.05 mg/kg + glycopyrrolate 0.005 mg/kg (Pruitt 1995). Warn parents eyes stay open. Author’s practice: place IV after IM induction',
+ 'Emergency airway rescue only: succinylcholine 4 mg/kg IM (max 150 mg). Never in MH-susceptible patients or known/suspected skeletal muscle myopathy (FDA Boxed Warning: hyperkalemic cardiac arrest). Atropine 0.02 mg/kg (max 0.5 mg IV/IO bradycardia cap; follow SOS card). Author’s practice: lay out sux, atropine, BVM and airways before pediatric cases',
+ 'ETT size: cuffed age/4 + 3.5 (>1 yr); uncuffed age/4 + 4; oral length (cm) = age/2 + 12; cuff <20–25 cmH₂O',
  'Fluids 4-2-1 rule (Calc → Maintenance fluids); 500 mL bag + micro-drip set',
- 'Older adults: start low, go slow (3–5 min between doses); midazolam duration ~2×, fentanyl up to ~3×; propofol hypotension → phenylephrine/ephedrine ready',
- 'Plan for postoperative delirium and orthostatic hypotension; warm fluids and forced air',
- 'Office sedation in this app is adult-only. Author’s notes; doses not label-verified']},
-{t:'Sedation pharmacology pearls',k:'propofol midazolam fentanyl ketamine remifentanil antiemetic ondansetron reversal flumazenil naloxone wpw',src:['lect','apnotes'],i:[
+ 'Older adults: start low, go slow (Author’s practice: 3–5 min spacing); midazolam half-life may roughly double (especially men); fentanyl dose needs fall by about half by the late 80s; propofol hypotension → phenylephrine/ephedrine ready',
+ 'Plan for postoperative delirium (ESAIC 2024) and orthostatic hypotension; warm fluids and forced air']},
+{t:'Sedation pharmacology pearls',k:'propofol midazolam fentanyl ketamine remifentanil antiemetic ondansetron reversal flumazenil naloxone wpw',chk:'2026-12-26',src:['midazLbl','fentLbl','ketLbl','ondanLbl','fluma','nalox','asamon','csht92','midFent90','rigid97','ponv20','af23'],i:[
  'Propofol: fast, clean recovery, antiemetic; potent respiratory depressant; drops BP in older patients',
- 'Midazolam: amnesia; paradoxical agitation in children and older adults',
- 'Fentanyl: chest-wall rigidity if pushed fast; context-sensitive half-time rises with long infusions — remifentanil is the better infusion opioid',
+ 'Midazolam: amnesia; paradoxical agitation in children and older adults — rule out hypoxia first (FDA label)',
+ 'Fentanyl: chest-wall rigidity and vocal-cord closure if pushed fast (opioid class effect; Bennett 1997 studied sufentanil 3 mcg/kg); context-sensitive half-time rises with long infusions — remifentanil is the better infusion opioid',
  'Ketamine: keeps respiratory drive and BP; emergence reactions → pair with a benzodiazepine; salivation',
- 'Midazolam + fentanyl are synergistic ("1 + 1 = 3"): titrate and wait for effect-site equilibration',
+ 'Midazolam + fentanyl are synergistic (Bailey 1990: hypoxemia 11/12, apnea 6/12): titrate and wait for effect-site equilibration',
  'Reversal agents often wear off before the drug → re-sedation risk; keep monitoring',
- 'Antiemetics: ondansetron 4 mg IV at end of case; dexamethasone raises glucose; metoclopramide → extrapyramidal effects; propofol TIVA reduces PONV',
- 'Nasal cannula ≤3–4 L/min keeps the capnography waveform readable; loss of waveform = apnea, obstruction or misplacement',
- 'WPW (delta wave): avoid adenosine, β-blockers, calcium-channel blockers and digoxin',
- 'Author’s notes; doses not label-verified']},
-{t:'Neuromodulators & Kybella',k:'botox dysport xeomin botulinum toxin neuromodulator glabella frontalis crows feet ptosis kybella deoxycholic masseter',src:['lect'],i:[
- 'Conversion: 1 U Botox ≈ 1 U Xeomin ≈ 2.5–3 U Dysport. Onset 1–2 days, peak 1–2 weeks, lasts 3–4 months',
- 'After reconstitution: Botox/Xeomin within 24 h; Dysport within 4 h. Xeomin is stable unrefrigerated',
- 'Glabella ~20 U Botox/Xeomin; aspirate. Frontalis: lowest row ≥2 cm above the brow (label), never closer than 1 cm above the central brow, and above the lowest active fold; author’s notes: never cross the mid-pupillary line. Crow’s feet: ≥1 cm outside the orbital rim',
- 'Ptosis prevention: stay above the orbital septum; treat with apraclonidine or phenylephrine 2.5% eye drops',
- 'Brow asymmetry: ~5 U to the higher brow’s frontalis',
- 'Kybella: mark the inferior mandibular border to protect the marginal mandibular nerve; sessions 1 month apart',
- 'Filler vascular events: see Filler complications & vision loss. Author’s notes; doses not label-verified']},
-{t:'Radiograph interpretation pearls',k:'radiograph panoramic cbct radiolucency sinus halo stafne pdl osteosarcoma vincent numb chin rule of 7 print biopsy',src:['pathimg','apnotes'],i:[
- 'Rule of 7s: ~7 days = inflammatory; 7 weeks–7 months = suspect neoplasia; ≥7 years = developmental',
- 'Unexplained mucosal lesion >10–14 days without signs of resolution → biopsy',
- 'PRINT screen — Paresthesia, Rapid growth, Induration, Non-healing >14 days, Tethered: any one → biopsy, even without risk factors (27% of oral cancers have none)',
+ 'Antiemetics (PONV 2020): ondansetron 4 mg IV at end of case — avoid in congenital long QT (FDA label); dexamethasone raises glucose; metoclopramide → extrapyramidal effects; propofol TIVA reduces PONV',
+ 'Author’s practice: nasal cannula ≤3–4 L/min keeps capnography readable; loss of waveform = apnea, obstruction or misplacement',
+ 'Pre-excited AF (WPW with irregular wide-complex tachycardia; 2023 ACC/AHA AF guideline): do not give adenosine, β-blockers, diltiazem/verapamil, digoxin or amiodarone (risk of VF). Unstable → cardioversion. Stable → ibutilide or procainamide, with 911/cardiology']},
+{t:'Neuromodulators & Kybella',k:'botox dysport xeomin botulinum toxin neuromodulator glabella frontalis crows feet ptosis kybella deoxycholic masseter',chk:'2026-12-26',src:['botoxLbl','dysportLbl','xeominLbl','kybellaLbl','ptosis21','hyalsr26','fillervis'],i:[
+ 'Boxed Warning, all botulinum toxins (FDA labels): effect can spread beyond the injection site hours to weeks later. Trouble swallowing, speaking or breathing can be life-threatening → emergency care',
+ 'Units are not interchangeable (FDA labels); dose each product from its own label. Glabella: Botox 20 U; Dysport 50 U. Onset 1–2 days, peak 1–2 weeks, lasts 3–4 months',
+ 'After reconstitution, all three: refrigerate at 2–8 °C and use within 24 h (FDA labels). Only unopened Xeomin vials may be kept at room temperature',
+ 'Glabella 20 U Botox/Xeomin; frontalis: lowest row ≥2 cm above the brow (label), treat together with the glabella to reduce brow-ptosis risk. Crow’s feet: ≥1 cm outside the orbital rim. Author’s practice: aspirate, never cross the mid-pupillary line',
+ 'Ptosis prevention: stay above the orbital septum; treat with apraclonidine or oxymetazoline 0.1% eye drops (avoid phenylephrine in narrow-angle glaucoma)',
+ 'Author’s practice: brow asymmetry ~5 U to the higher brow’s frontalis',
+ 'Kybella (deoxycholic acid): do not inject above the inferior border of the mandible, or within 1–1.5 cm below it (marginal mandibular nerve). 0.2 mL per site, 1 cm apart; max 50 sites/10 mL per session; ≥1 month apart, up to 6 sessions. Avoid with current/prior dysphagia; caution with bleeding risk',
+ 'Filler vascular events: see Filler complications & vision loss']},
+{t:'Radiograph interpretation pearls',k:'radiograph panoramic cbct radiolucency sinus halo stafne pdl osteosarcoma vincent numb chin rule of 7 print biopsy',chk:'2026-12-26',src:['aaomsLes','wjr24','mand14','stafne25','jawmets24','odsDx','nonsmoke10','osjaw05','osjaw22','numbchin23'],i:[
+ 'Author’s practice (Rule of 7s heuristic): ~7 days = inflammatory; 7 weeks–7 months = suspect neoplasia; ≥7 years = developmental — do not use to delay a 2-week biopsy',
+ 'Unexplained mucosal lesion not resolved within 2 weeks → biopsy (AAOMS 2023)',
+ 'Author’s practice (PRINT screen): Paresthesia, Rapid growth, Induration, Non-healing >2 weeks, Tethered — any one → biopsy, even without risk factors (~1 in 4 oral SCC patients in one series had no tobacco/alcohol use)',
  'Three questions for any lesion: attenuation, margins (corticated = slow; wide transition = aggressive), relation to teeth',
  'Benign: corticated, expands with intact cortex, displaces roots. Malignant: moth-eaten, cortical destruction, loose teeth, widened PDL',
- 'Symmetrically widened PDL around one tooth: early osteosarcoma sign',
- 'Sinus halo (periosteal elevation of the floor) → pulp-test the adjacent teeth; antral wall destruction = malignancy red flag. A clean film does not exclude sinusitis if the ostium is closed',
+ 'Unexplained PDL widening, including unilateral/one-sided widening: consider early osteosarcoma',
+ 'Sinus floor elevation/mucosal thickening: pulp-test adjacent teeth (Author’s practice; odontogenic sinusitis); antral wall destruction = malignancy red flag. A clean film does not exclude sinusitis if the ostium is closed',
  'Scalloping between roots without resorption = simple bone cyst; root resorption → think ameloblastoma',
  'Stafne defect: lingual, below the IAN canal at the angle — no treatment',
- 'Vincent’s sign (numb lip/chin, no dental cause) with a lytic lesion: urgent — metastasis or myeloma',
- 'Author’s notes']},
-{t:'Non-odontogenic jaw lesions',k:'traumatic bone cyst aneurysmal stafne nasopalatine nasolabial fibrous dysplasia ossifying fibroma cemento-osseous cgcg giant cell langerhans gardner mccune albright',src:['lect'],i:[
+ 'Vincent’s sign (numb lip/chin, no dental cause; Perez 2023) with a lytic lesion: urgent — metastasis or myeloma']},
+{t:'Non-odontogenic jaw lesions',k:'traumatic bone cyst aneurysmal stafne nasopalatine nasolabial fibrous dysplasia ossifying fibroma cemento-osseous cgcg giant cell langerhans gardner mccune albright',chk:'2026-12-26',src:['wjr24','abc21','abcjaw25','npd24','npdc25','nasolab20','fdjaw12','fcod24','bt23','cgcgRx27','gardner23','lchjaw21'],i:[
  'Simple (traumatic) bone cyst: vital teeth, scalloped; surgical exploration is diagnostic and curative (curettage, induce bleeding)',
- 'Aneurysmal bone cyst: fluid–fluid levels on T2 MRI; curettage recurs more, en bloc less',
- 'Nasopalatine duct cyst: most common non-odontogenic cyst; suspect a cyst above 6 mm, but a normal canal can be wider; enucleation (large: marsupialize first)',
- 'Nasolabial cyst: not seen on plain films — CT/MRI; sublabial excision',
- 'Fibrous dysplasia (young, maxilla, ground glass, burns out) vs ossifying fibroma (30s–40s, mandible, well defined, keeps growing). No radiation for fibrous dysplasia; recontour after growth',
- 'Cemento-osseous dysplasia: vital teeth, no treatment; florid form can become infected',
- 'CGCG: check calcium, PTH and kidney function before surgery (brown tumor); aggressive features → medical therapy options (intralesional steroid, calcitonin, denosumab)',
+ 'Aneurysmal bone cyst: fluid–fluid levels on T2 MRI; curettage recurs more (6/13 in a recent review), en bloc less',
+ 'Nasopalatine duct cyst: most common non-odontogenic cyst; suspect a cyst above 6 mm, but a normal canal can be wider (7 mm cutoff if >60 y); enucleation (large: marsupialize first)',
+ 'Nasolabial cyst: not seen on plain films — CT/MRI; sublabial or endoscopic excision',
+ 'Fibrous dysplasia (young, maxilla, ground glass, burns out) vs ossifying fibroma (30s–40s, mandible, well defined, keeps growing). Recontour FD after skeletal maturity',
+ 'Cemento-osseous dysplasia: vital teeth, no treatment; florid form can become infected (manage symptomatically)',
+ 'CGCG: check calcium, PTH and kidney function before surgery (brown tumor); aggressive features → medical therapy options (intralesional steroid, calcitonin, denosumab — watch for rebound hypercalcemia and recurrence after stopping denosumab)',
  'Multiple osteomas → screen for Gardner syndrome (GI referral). Sunray pattern → biopsy for osteosarcoma',
- 'Langerhans cell histiocytosis: "floating teeth", punched-out lesions',
- 'See also Jaw radiolucency differential and Jaw lesion modules. Author’s notes']},
-{t:'Oral cancer workup & neck',k:'oral cancer scc squamous cell carcinoma neck mass lymph node neck dissection depth of invasion surveillance',src:['lect','pathimg'],i:[
- 'Painless adult neck mass = cancer until proven otherwise. Also: unknown primary, lymphoma, carotid body tumor, branchial cleft cyst',
- 'Biopsy any suspicious lesion present >2–3 weeks, regardless of risk factors',
+ 'Langerhans cell histiocytosis: "floating teeth", punched-out lesions']},
+{t:'Oral cancer workup & neck',k:'oral cancer scc squamous cell carcinoma neck mass lymph node neck dissection depth of invasion surveillance',chk:'2026-12-26',src:['aaomsLes','neckmass17','asconeck19','end15','ajcc8hn','margin23','pocrt05','spt01','orn','nciOnc'],i:[
+ 'Painless adult neck mass = cancer until proven otherwise (AAO-HNS 2017). Also: unknown primary, lymphoma, carotid body tumor, branchial cleft cyst',
+ 'Biopsy any suspicious lesion not resolved within 2 weeks, regardless of risk factors (AAOMS 2023)',
  'After an SCC diagnosis: review pathology (depth of invasion, grade, perineural/perivascular invasion); panoramic; CT skull base–clavicles with contrast (check creatinine); MRI for soft tissue; chest imaging; PET for stage III–IV or unknown primary',
- 'Malignant node on CT: central lucency with rim enhancement, round shape, poorly defined, >1 cm (jugulodigastric >1.5 cm)',
- 'Depth of invasion >3.5–4 mm → high occult metastasis risk; elective supraomohyoid (levels I–III) dissection for N0 oral cavity',
- 'Margins: ≥1 cm gross (tongue ~1.5 cm) with frozen sections',
- 'Post-op radiation: >1 positive node, extranodal extension, close/positive margin, perineural invasion. Chemoradiation: extranodal extension or positive margin',
- 'Second primary 4–7% per year → close surveillance ≥3 years; dental clearance before radiation',
- 'Notes cite AJCC 7th edition; current staging (AJCC 8th) adds depth of invasion. Author’s notes']},
-{t:'Full-arch & digital workflow',k:'all-on-x all on 4 full arch hybrid zirconia ap spread cantilever conversion shell temporary dual scan photogrammetry micromotion soft diet',src:['lect','rwax','apnotes'],i:[
- 'Measure interarch space in the plan before surgery: ≥13–15 mm acrylic hybrid with titanium bar; ~8–10 mm monolithic zirconia; <7 mm crown and bridge',
- 'Hybrid–ridge junction must hide under the lip at rest and in function; evaluate the smile line with the patient’s eyes closed',
- 'Cantilever ≤1.5× AP spread; tilt posterior implants (17°/30°) to widen AP spread. Posterior implants ≥4 mm diameter; ~7 mm ridge width for a 4 mm implant',
- 'Denture conversion: one arch at a time; healing caps on as soon as the denture is off; leave the palate on the maxillary transitional during pickup',
- 'Edentulous dual scan: radiographic markers on the denture (not the intaglio), CBCT with and without the patient, merge',
- 'Maxillary implants often diverge → check parallelism; shell or conversion must fit the printed model before surgery',
- 'Low sinus exposed by reduction: ceramic bur near the sinus, or outline and elevate with a hand instrument',
- 'Micromotion is the silent killer: soft diet ~3 months, no clenching; high-risk patients (infection, poor bone, uncontrolled diabetes, heavy smoking) → consider staging instead of immediate load',
- 'CPAP during early healing has been linked to full-arch failure — flag CPAP users',
- 'Intraop: Assessment → Intraop checklist → "If All-on-X". Author’s notes']},
-{t:'Immediate implant placement',k:'implant esthetic socket buccal',src:['mynotes','board'],i:[
- 'Buccal wall <1 mm on CBCT: do not place immediately — stage with GBR',
- 'Thin biotype: add a connective tissue graft',
- 'Palatal position; seat ≥3 mm apical to crest; prosthetically driven axis first',
+ 'Malignant node on CT (longest-diameter criteria): central lucency with rim enhancement, round shape, poorly defined, >1 cm (jugulodigastric >1.5 cm); small nodes can still be malignant',
+ 'Refer for elective neck decision in cN0 oral SCC (D’Cruz 2015: 3-yr survival 80% vs 67.5% in T1–T2 N0; ASCO 2019: levels Ia–III, ≥18 nodes); depth informs risk but is not the only trigger',
+ 'Aim for final histologic margin ≥5 mm (Young 2023: <5 mm ~2× local recurrence). Author’s practice: gross 1–1.5 cm with frozen sections',
+ 'Post-op radiation: >1 positive node, extranodal extension, close/positive margin, perineural invasion. Chemoradiation: extranodal extension or positive margin (EORTC/RTOG, Bernier 2005)',
+ 'Second primary 3–7% per year (Khuri 2001) → Author’s practice: close surveillance ≥3 years; dental clearance before radiation',
+ 'AJCC 8th edition adds depth of invasion and extranodal extension']},
+{t:'Full-arch & digital workflow',k:'all-on-x all on 4 full arch hybrid zirconia ap spread cantilever conversion shell temporary dual scan photogrammetry micromotion soft diet',chk:'2026-12-26',src:['iti13','schwarz','gcm4','aparicio14','micromo98','cpap23','itispace'],i:[
+ 'Interocclusal space (ITI expert guidance): ~12–15 mm acrylic hybrid; ~11–14 mm monolithic zirconia; <7 mm crown and bridge (Author’s practice)',
+ 'Author’s practice: hybrid–ridge junction must hide under the lip at rest and in function; evaluate smile line with eyes closed',
+ 'Author’s practice: cantilever ≤1.5× AP spread (unvalidated rule of thumb); tilt posterior implants (17°/30°) to widen AP spread; posterior implants ≥4 mm diameter',
+ 'Author’s practice: denture conversion one arch at a time; healing caps on immediately; leave palate on maxillary transitional during pickup',
+ 'Author’s practice: edentulous dual scan with radiographic markers on the denture (not intaglio), CBCT with and without patient, merge',
+ 'Author’s practice: maxillary implants often diverge → check parallelism; shell or conversion must fit printed model before surgery',
+ 'Author’s practice: low sinus exposed by reduction → ceramic bur near sinus, or outline and elevate with a hand instrument',
+ 'Micromotion threshold ~50–150 µm (Szmukler-Moncler 1998); Author’s practice: soft diet ~3 months, no clenching; high-risk patients → consider staging instead of immediate load',
+ 'CPAP and early full-arch failure: one case report only (Rodriguez 2023); causation unproven — coordinate with the sleep physician; do not stop CPAP on your own',
+ 'Intraop: Assessment → Intraop checklist → "If All-on-X"']},
+{t:'Immediate implant placement',k:'implant esthetic socket buccal',chk:'2026-12-26',src:['efpsock19','iti23load','km26','bundle05'],i:[
+ 'Thin or damaged buccal wall increases risk — favor early/staged placement (EFP 2019 / ITI 2023). Author’s practice: <1 mm buccal wall on CBCT → stage with GBR',
+ 'Author’s practice: thin biotype → add connective tissue graft',
+ 'Author’s practice: palatal position; seat ≥3 mm apical to crest; prosthetically driven axis first',
  'Typical study criteria: torque 25–35 Ncm; immediate loading commonly uses ISQ ≥70 + good bone + occlusal control (no single validated cutoff)',
- 'Graft any esthetic-zone gap; ≥2 mm gap: slowly resorbing xenograft',
- '≥2 mm keratinized mucosa before committing',
- 'Immediate implants do not prevent buccal bundle-bone resorption — set expectations']},
-{t:'Socket shield (partial extraction)',k:'implant shield ace bundle bone',src:['mynotes'],i:[
- 'Single-rooted anterior, intact (even thin) buccal plate, no active periapical infection',
- 'Crescent shield mesio- to disto-buccal line angle, full socket depth, 1.0–1.5 mm thick (>2 mm risks implant contact)',
- 'Bevel to or just below crest; ~1 mm below the gingival margin',
- 'Extract the palatal half with palatal force only; any shield mobility → abort to ridge preservation',
- 'Technique-sensitive; limited long-term data']},
-{t:'6-mm implant vs sinus lift',k:'short implant sinus posterior maxilla',src:['perio6','iti18'],i:[
- 'Candidate: single posterior maxillary site, 5–7 mm residual height on CBCT, adequate width',
+ 'Author’s practice: graft esthetic-zone gap (≥2 mm: slowly resorbing xenograft)',
+ 'Keratinized mucosa ≥2 mm preferred (less peri-implantitis, RR 0.56; Dos Reis 2026); plan augmentation if less',
+ 'Immediate implants do not prevent buccal bundle-bone resorption (Araújo 2005) — set expectations']},
+{t:'Socket shield (partial extraction)',k:'implant shield ace bundle bone',chk:'2026-12-26',src:['shieldpet17','shield18','shieldsr21'],i:[
+ 'Single-rooted anterior, intact (even thin) buccal plate, no active periapical infection (PET, Gluckman 2017/2018)',
+ 'Author’s practice: crescent shield mesio- to disto-buccal line angle, full socket depth, 1.0–1.5 mm thick (>2 mm risks implant contact)',
+ 'Author’s practice: bevel to or just below crest; ~1 mm below gingival margin',
+ 'Author’s practice: extract palatal half with palatal force only; any shield mobility → abort to ridge preservation',
+ 'Technique-sensitive; limited long-term human data (Sáez-Alcaide 2021)']},
+{t:'6-mm implant vs sinus lift',k:'short implant sinus posterior maxilla',chk:'2026-12-26',src:['iti18g1','shortsr','iezzi20','short22'],i:[
+ 'ITI 2018 Group 1: short implants survive 86.7–100% vs 95–100% for longer implants (more variable); Yu 2021 (21 RCTs): no survival difference at 1–3 y; at 5 y, longer slightly better overall (RR 0.970), NS vs augmented bone (RR 0.977)',
+ 'Author’s practice: single posterior maxillary site, 5–7 mm residual height on CBCT, adequate width',
  'Plan for primary stability in D3/D4; be ready to abort to grafting',
- 'Delayed loading; screw-retained; controlled occlusion; assess crown-to-implant ratio',
- 'Don’t substitute when: <5 mm height, no long-term maintenance, 4–5 mm “ultrashort”']},
-{t:'Zygomatic implants (PATZy)',k:'zygoma quad pterygoid atrophic maxilla',src:['mynotes'],i:[
- 'Zones: inadequate premolar zone → double zygoma; premolar + anterior → quad',
- 'Always cross-arch splint; place anterior implants first',
- 'Posterior zygoma as posterior as possible (keeps a rescue option)',
- 'Block extraorally at the zygoma before infiltration; never deglove before injecting',
- 'Window parallel to the anterior/posterior wall line; see the 2.9 mm drill tip through the zygoma']},
-{t:'Implant outcomes & removal',k:'implant survival failure peri-implantitis',src:['board'],i:[
- '5-year combined success ~94.6%; mandible 15-yr ~91%; maxilla ~84%; irradiated maxilla ~80%',
- 'Remove if mobile or <2–3 mm supporting bone; ≥50% bone loss: strongly consider removal',
- 'Pockets ≥6 mm elsewhere seed implants; disease surfaces ~2–3 years later',
- 'Swelling ~3 weeks after graft/implant: suspect necrotic bone — re-expose and debride']},
-{t:'Cephalometric norms',k:'orthognathic ceph steiner',src:['board'],i:[
- 'SNA 81 ± 3° · SNB 79 ± 3° · ANB 2 ± 2° (Steiner)',
- 'Occlusal plane 7–8° to Frankfort',
- 'Holdaway ratio: 0.5 women, 1 men',
- 'Interpupillary distance 65 ± 3 mm; gingival show on smile ≤1–2 mm']},
-{t:'Cleft care timing',k:'cleft lip palate alveolar bone graft',src:['goodson','lect','board'],i:[
- 'Lip: 3–5 months (Goodson) or 4–6 months (lecture); Rule of 10s: ≥10 weeks, ≥10 lb, Hb ≥10 g/dL',
- 'Palate: 6–9 months (Goodson) or 10–12 months (lecture); before 12 months → fewer misarticulations',
- 'Speech surgery 3–5 y · alveolar bone graft 9–11 y (canine root ½–⅔) · orthodontics ~12 y · orthognathic 16 F / 18 M',
- 'Submucous cleft: ~25% VPI after adenotonsillectomy — screen first',
- '22q11: image for medialized carotids before pharyngoplasty; recheck after retractor placement',
- 'Stickler (cleft palate): early pediatric ophthalmology referral']},
-{t:'Vascular lesions',k:'hemangioma malformation avm',src:['lect'],i:[
- 'Present at birth → malformation; rapid postnatal growth or involution → hemangioma',
+ 'Author’s practice: delayed loading; screw-retained; controlled occlusion; assess crown-to-implant ratio; avoid <5 mm “ultrashort” without maintenance plan']},
+{t:'Zygomatic implants (PATZy)',k:'zygoma quad pterygoid atrophic maxilla patzi',chk:'2026-12-26',src:['patzi23','itizyg23','aparicio14','gcm2'],i:[
+ 'Zones: inadequate premolar zone → double zygoma; premolar + anterior → quad (published protocol spelling: PATZi, Ponnusamy 2023)',
+ 'Always cross-arch splint (ITI 2023 zygomatic consensus); place anterior implants first (Author’s practice)',
+ 'Sinusitis is the most common complication (~14.2% pooled, ITI 2023); screen and treat sinus disease first',
+ 'Author’s practice: posterior zygoma as posterior as possible; block extraorally before infiltration; window parallel to anterior/posterior wall line; confirm 2.9 mm drill tip through zygoma']},
+{t:'Implant outcomes & removal',k:'implant survival failure peri-implantitis',chk:'2026-12-26',src:['impl10y19','implrt13','impl24','fail14','implperio24','aoaap25'],i:[
+ '10-year survival ~96% (~93% in sensitivity analysis; Howe 2019). Irradiated patients (Nooh 2013): mandible ~93%, maxilla ~79% (doses >55 Gy lower survival)',
+ 'Mobile or fractured: remove. Discuss removal at ≥50% bone loss; ≥75% loss or ≤3 mm apical bone generally favors removal (no single universal cutoff; Greenstein & Cavallaro 2014)',
+ 'History of periodontitis raises peri-implantitis and failure risk (Marty 2024); treat it before placement',
+ 'Author’s practice: swelling ~3 weeks after graft/implant → suspect necrotic bone; re-expose and debride']},
+{t:'Cephalometric norms',k:'orthognathic ceph steiner',chk:'2026-12-26',src:['cephSt'],i:[
+ 'SNA 82° · SNB 80° · ANB 2° (Steiner; StatPearls 2023)',
+ 'Author’s practice: occlusal plane ~7–8° to Frankfort',
+ 'Author’s practice: Holdaway ratio ~1:1 (general norm)',
+ 'Author’s practice: interpupillary distance ~65 ± 3 mm; gingival show on smile ≤1–2 mm']},
+{t:'Cleft care timing',k:'cleft lip palate alveolar bone graft',chk:'2026-12-26',src:['cleft23','abg19','ica22q'],i:[
+ 'Author’s practice: lip repair ~3–6 months (classic Rule of 10s: ≥10 weeks, ≥10 lb, Hb ≥10 g/dL)',
+ 'Isolated cleft palate (Gamble 2023, NEJM): velopharyngeal insufficiency at 5 y was 8.9% with repair at 6 mo vs 15.0% at 12 mo',
+ 'Secondary alveolar bone graft: lead with dental age (canine root ½–⅔); published “late” secondary window ~8–12 y before canine eruption (Fahradyan 2019)',
+ 'Author’s practice: speech surgery 3–5 y · orthodontics ~12 y · orthognathic 16 F / 18 M; screen submucous cleft before adenotonsillectomy (avoid speech worsening)',
+ '22q11: image for medialized carotids before pharyngoplasty (Duckett 2024); recheck after retractor placement',
+ 'Author’s practice: Stickler (cleft palate) → early pediatric ophthalmology referral']},
+{t:'Vascular lesions',k:'hemangioma malformation avm',chk:'2026-12-26',src:['aapih','issva25','khe25','vascimg','javm'],i:[
+ 'Present at birth → vascular malformation (exception: congenital hemangiomas, which are present at birth; ISSVA 2025); rapid postnatal growth or involution → infantile hemangioma',
  'Compressible, enlarges with Valsalva → venous; fluctuates with infection → lymphatic; pulsatile, bruit, warm → AVM (high flow)',
- 'MRI/MRA is the gold standard; biopsy is usually unnecessary; phleboliths = low flow',
- 'Infantile hemangioma: propranolol first line; ~50% resolved by age 5',
- 'Kasabach-Merritt (low platelets, low fibrinogen): emergency — hematology before any surgery']},
-{t:'Salivary glands',k:'parotid submandibular stone tumor ranula',src:['lect','board'],i:[
- 'Malignancy rate rises as glands get smaller: parotid ~20%, submandibular ~35–50%, minor 50–85%',
- 'Fine-needle aspiration before any surgery (sens ~78%, spec ~97%)',
- 'Only ~20% of parotid stones show on plain film — CT if negative; distal stones: sialendoscopy',
- 'Pleomorphic adenoma: excise with pseudocapsule intact; new facial palsy → carcinoma ex-PA',
- 'Sialadenitis: hydration, sialogogues, warm compresses, hygiene, antibiotics',
+ 'MRI/MRA is first-line imaging; biopsy is usually unnecessary; phleboliths = low flow',
+ 'Infantile hemangioma: refer early (by 1 month; AAP 2019); propranolol first line; monitor for residual skin change',
+ 'Kasabach-Merritt phenomenon (low platelets, low fibrinogen): tied to kaposiform hemangioendothelioma (not ordinary infantile hemangioma) — emergency, hematology before surgery']},
+{t:'Salivary glands',k:'parotid submandibular stone tumor ranula',chk:'2026-12-26',src:['parfna','sgtice','ascosg','sialo24','capa23','ranNma'],i:[
+ 'Malignancy rate varies by setting (e.g., Iceland 9% parotid, 22% submandibular, 26% minor; tertiary series higher, up to ~75% minor)',
+ 'Parotid FNA before surgery (Liu 2016: sensitivity 78%, specificity 98%)',
+ 'Parotid stones are often missed on plain films; CT if negative; distal stones: sialendoscopy (Beumer 2024)',
+ 'Pleomorphic adenoma: excise with pseudocapsule intact; new facial palsy → carcinoma ex-PA (Levyn 2023; ASCO 2021)',
+ 'Author’s practice: sialadenitis — hydration, sialogogues, warm compresses, hygiene, antibiotics when indicated',
  'Plunging ranula: check the airway']},
-{t:'TMJ arthrocentesis',k:'tmj arthrocentesis arthroscopy prp platelet-rich plasma hyaluronic acid steroid injectate',src:['lect','prptmj'],i:[
- '20–21 G needles into the superior joint space; avoid scuffing the fossa',
- 'Lavage ≥60 mL lactated Ringer’s (200 mL clears degraded proteins)',
- 'Lavage alone is a reasonable finish; the injectate is optional, then stretch',
- 'Steroid: use sparingly, one or two injections per joint at most',
- 'Hyaluronic acid: not FDA-approved for the TMJ (off-label) and causes significant inflammation at first; avoid with avian allergy',
- 'PRP is an alternative, often given at arthroscopy; small trials favor it over HA for pain and opening, but protocols vary',
- 'Senior OMS reviewer (Oct 2026): prefers arthroscopy with PRP; uses steroid rarely and avoids HA',
- 'Exercises, Rule of 10: 10 reps of opening, laterals, protrusion, for ≥10 days',
- 'Expect ~47% pain reduction (arthroscopy ~70%); better results if symptoms <6 months']},
-{t:'Filler complications & vision loss',k:'filler hyaluronidase vascular occlusion blindness necrosis cosmetic botox ptosis',src:['lect','fillervo','fillervis'],i:[
- 'Keep hyaluronidase in every office that injects HA filler (refrigerated; check expiry)',
- 'Prevention: plain lidocaine in the mix (epinephrine blanching mimics ischemia); blunt cannula for deep cheek and temple; with a needle in the glabella or deep nasolabial fold, aspirate and inject slowly',
- 'Arterial occlusion (blanching, then mottling, pain): stop; flood the whole ischemic territory with high-dose hyaluronidase and repeat until capillary refill returns. Published doses run from ≥200 U to ~1,500 U per area (no agreed dose)',
+{t:'TMJ arthrocentesis',k:'tmj arthrocentesis arthroscopy prp platelet-rich plasma hyaluronic acid steroid injectate',chk:'2026-12-26',src:['aaomsTmj','prptmj','tmjvol22','tmjscope','hyalgan'],i:[
+ 'Author’s practice: 20–21 G needles into the superior joint space; avoid scuffing the fossa',
+ 'Lavage volume evidence varies (Tsui 2022: <150 mL performed well with low certainty; some protocols use ≥60–300 mL lactated Ringer’s)',
+ 'Lavage alone is a reasonable finish; injectate is optional, then stretch',
+ 'Author’s practice: steroid sparingly, 1–2 injections per joint at most',
+ 'Hyaluronic acid (Hyalgan US label): indicated for knee OA only (off-label in TMJ); may cause transient inflammation; caution (not strict ban) with avian allergy',
+ 'PRP is an alternative, often given at arthroscopy; small trials favor it over HA for pain and opening, but protocols vary (Haddad 2023)',
+ 'Author’s practice: prefers arthroscopy with PRP; uses steroid rarely and avoids HA',
+ 'Author’s practice: Rule of 10 exercises — 10 reps of opening, laterals, protrusion, ≥10 days',
+ 'Arthroscopy vs arthrocentesis: arthroscopy generally shows greater pain/opening gain across pooled series (Al-Moraissi 2015)']},
+{t:'Filler complications & vision loss',k:'filler hyaluronidase vascular occlusion blindness necrosis cosmetic botox ptosis',chk:'2026-12-26',src:['hyalsr26','hyal26b','fillervis','ptosis21'],i:[
+ 'Author’s practice: keep hyaluronidase in every office that injects HA filler (refrigerated; check expiry)',
+ 'Author’s practice: plain lidocaine in the mix (epinephrine blanching mimics ischemia); blunt cannula for deep cheek/temple; aspirate and inject slowly with a needle in glabella/nasolabial fold',
+ 'Arterial occlusion (blanching, mottling, pain): stop; flood the ischemic territory with high-dose hyaluronidase and repeat until capillary refill returns. Published doses ~150–1,500 U as distributed micro-injections, repeated until reperfusion (Sardellitti 2026 SR; protocols vary)',
  'Adjuncts: warm compresses, massage, aspirin. Nitroglycerin paste is optional, with weak evidence',
- 'Venous compression (dusky purple, mild pain): warm compresses only',
+ 'Author’s practice: venous compression (dusky purple, mild pain) → warm compresses only',
  'Vision change, eye pain or ophthalmoplegia after facial filler: emergency. Transfer immediately to ED or ophthalmology; stroke signs → 911',
  'Retrobulbar hyaluronidase is unproven; not first line for non-ophthalmologists',
  'Nodules within 2 weeks: infective → antibiotics ± drainage. Granuloma (weeks–years): intralesional steroid first',
- 'Botulinum toxin eyelid ptosis: apraclonidine or phenylephrine 2.5% eye drops']},
-{t:'Oral pathology chairside framework',k:'lesion biopsy white pigmented ulcer diascopy nikolsky michel dif macho vincent radiolucency melanoma',src:['pathdeck','usc'],i:[
- 'Ask duration first (Rule of 7s, a teaching heuristic): ~7 days reactive · 7 weeks–7 months neoplastic · 7 years developmental',
- 'Unexplained lesion >10–14 days → biopsy. Healing lesions may be watched with a firm review date; stagnant or growing ones must be sampled. Lower the bar over age 40',
+ 'Botulinum toxin eyelid ptosis: apraclonidine or oxymetazoline 0.1% eye drops (avoid phenylephrine in narrow-angle glaucoma)']},
+{t:'Oral pathology chairside framework',k:'lesion biopsy white pigmented ulcer diascopy nikolsky michel dif macho vincent radiolucency melanoma',chk:'2026-12-26',src:['usc','aaomsLes','oralca','numbchin23'],i:[
+ 'Author’s practice (Rule of 7s heuristic): ~7 days reactive · 7 weeks–7 months neoplastic · 7 years developmental — never delay a 2-week biopsy',
+ 'Unexplained lesion not resolved within 2 weeks → biopsy (AAOMS 2023). Author’s practice: lower the bar over age 40',
  'Gauze test: rubs off = surface debris (candida, burn). Fixed and rough = epithelial thickening (dysplasia/SCC risk). Early SCC is painless',
  'Diascopy: blanches = intravascular (hemangioma, varix). Non-blanching and persistent → biopsy; melanoma stays on the list until excluded',
  'Nikolsky positive or chronic vesiculobullous: two specimens — formalin for H&E, perilesional tissue in Michel’s for DIF (formalin destroys the antigen)',
  'On the film: attenuation, margins, relationship to teeth. Benign displaces teeth and expands cortex; malignant loosens teeth and destroys cortex',
- 'Multilocular lucency: MACHO (myxoma, ameloblastoma, CGCG, hemangioma, OKC) has no malignancy — add it. Aspirate anything with a bruit or thrill before incising',
- 'Escalate today: fixed painless node; moth-eaten bone; symmetric widened PDL on one tooth (osteosarcoma); numb chin or lip without dental cause (Vincent’s sign — metastasis or myeloma)']},
-{t:'Odontogenic cysts & tumors: management',k:'okc kcot keratocyst ameloblastoma gorlin myxoma pindborg aot marsupialization decompression cyst tumor',src:['lect','board','who22'],i:[
+ 'Author’s practice (MACHO mnemonic): myxoma, ameloblastoma, CGCG, hemangioma, OKC (no malignancy in the acronym — add it). Image/aspirate anything with a bruit or thrill before incising',
+ 'Escalate today: fixed painless node; moth-eaten bone; unexplained/unilateral widened PDL (osteosarcoma); numb chin or lip without dental cause (Vincent’s sign — Perez 2023)']},
+{t:'Odontogenic cysts & tumors: management',k:'okc kcot keratocyst ameloblastoma gorlin myxoma pindborg aot marsupialization decompression cyst tumor',chk:'2026-12-26',src:['who22','okcnma','gorlin21','amelo15','myx19','ceot17','goc18','coc18','cemento17','aot24'],i:[
  'Submit all excised tissue. Ask for oral pathology review when a report does not fit the clinical picture',
- 'Large cyst or OKC: decompress first (drain, saline flushes 2–3×/day, often ~1 year), then enucleation + peripheral ostectomy ± liquid nitrogen (3 freeze–thaw cycles)',
- 'Multiple OKCs in a child → Gorlin syndrome workup (PTCH1). Favor conservative surgery',
- 'Ameloblastoma, solid/multicystic: resect with ~1–1.5 cm bony margin. Unicystic with mural invasion recurs in up to ~40% → treat as solid',
- 'Odontogenic myxoma: resect with 1–1.5 cm margin. CEOT (Pindborg): ~1 cm margin; enucleation alone recurs 14–20%',
- 'Calcifying odontogenic cyst: curettage plus peripheral ostectomy or cryotherapy, not curettage alone. Glandular odontogenic cyst: ~25% recurrence; long follow-up',
- 'AOT (⅔ female, ⅔ anterior maxilla, ⅔ with an impacted tooth): enucleate; recurrence rare. Cementoblastoma: vital tooth — extract with the lesion',
+ 'Large cyst or OKC (Al-Moraissi 2023 NMA): decompress first (Author’s practice: saline flushes 2–3×/day, ~1 yr), then enucleation + peripheral ostectomy ± liquid nitrogen (Author’s practice: 3 freeze–thaw cycles)',
+ 'Multiple OKCs in a child → Gorlin syndrome workup (PTCH1; Gold 2021). Favor conservative surgery',
+ 'Ameloblastoma (Antonoglou 2015): resection carries lower recurrence than conservative care; unicystic mural invasion acts aggressively (Author’s practice: ~1–1.5 cm margin for solid/mural)',
+ 'Odontogenic myxoma (Saalim 2019): recurrence 19% conservative vs 6% resection (present both options). CEOT / Pindborg (Chrcanovic 2017, 339 cases): overall recurrence 12.6%',
+ 'Calcifying odontogenic cyst (de Arruda 2018): enucleation/curettage with follow-up. Glandular odontogenic cyst (Chrcanovic 2018, 169 cases): 21.6% recurrence; long follow-up',
+ 'AOT (⅔ female, ⅔ anterior maxilla, ⅔ with an impacted tooth): enucleate; recurrence rare. Cementoblastoma (Chrcanovic 2017): usually removed with the tooth; tooth-sparing reported',
  'WHO 2022 (5th ed.) is conceptually similar to 2017; adenoid ameloblastoma is the one new odontogenic tumor']},
-{t:'GBR & narrow ridge',k:'gbr guided bone regeneration membrane ridge width narrow alveoloplasty dehiscence graft',src:['quickp','mynotes'],i:[
- 'Never judge width by palpation — thick palatal tissue hides narrow ridges. CBCT every case; expect 0.5–1 mm resorption after surgery',
- 'Simultaneous GBR for contained defects (intra-socket, dehiscence) with good primary stability (typical study criteria ~≥35 Ncm or ISQ >60; no validated cutoff). Stage horizontal and vertical defects',
- 'Buccal bone <1.8 mm after placement tends to resorb → augment (single-source threshold)',
- 'Layering: autogenous chips on the implant surface, xenograft over it for volume; decorticate; over-contour',
- 'Membrane ≥2 mm beyond the defect, immobilized (pins or tacks). Tension-free closure: mattress sutures reinforced with simple interrupted sutures',
- 'Alveoloplasty: reduce only at implant sites, ≤4 mm. After removing cortex, drill one step narrower',
- 'Narrow implants (≤3.5 mm): mandibular incisors and maxillary laterals only; ≥4.5 mm for molars',
- 'Infected socket: debride thoroughly and graft the same day']},
-{t:'Implant biomechanics & restorative space',k:'implant length diameter short narrow hex cement screw bruxism overload hybrid zirconia space',src:['lect'],i:[
- 'Short rough-surface implants (≤10 mm, down to 6 mm) perform comparably; length mainly helps primary stability',
- 'No narrow-diameter (≤3.5 mm) implants in posterior load areas — augment and place standard or wide',
- 'Non-axial load stresses components (screws, abutments, implant walls), not the bone interface',
- 'External hex: avoid posteriorly (late screw fatigue). Tapered internal connections can split: crescent bone loss + widened walls = suspect wall fracture',
- 'Late bone loss: rule out subgingival cement and wall fracture before blaming overload or peri-implantitis. Keep cement margins at or above the tissue',
- 'Do not leave provisionals out of occlusion for long — opposing teeth supererupt',
- 'Bruxism is not a contraindication: consent, night guard, metal or monolithic occlusal surfaces',
- 'Full-arch space: ≥13–15 mm acrylic hybrid on a bar · 8–10 mm monolithic zirconia · <7 mm crown and bridge. Cantilever ≤1.5× AP spread']},
-{t:'Orofacial pain red flags',k:'trigeminal neuralgia giant cell arteritis burning mouth atypical odontalgia cluster headache neuropathic facial pain splint',src:['lect'],i:[
+{t:'GBR & narrow ridge',k:'gbr guided bone regeneration membrane ridge width narrow alveoloplasty dehiscence graft',chk:'2026-12-26',src:['tan12','stab25','spray00','buccal23','memexp18','ndi25','pass06'],i:[
+ 'Never judge width by palpation — thick palatal tissue hides narrow ridges. CBCT every case; post-extraction horizontal width loss averages ~3.8 mm at 6 months (Tan 2012 SR; 29–63% of width)',
+ 'Simultaneous GBR for contained defects (intra-socket, dehiscence) with good primary stability (typical study criteria ~≥35 Ncm or ISQ >60; no validated cutoff; Razaghi 2025). Stage horizontal and vertical defects',
+ 'Spray 2000 observational threshold ~1.8 mm facial bone (recent Monje 2023 review found critical thickness inconsistent); augment thin buccal walls',
+ 'Author’s practice: layering — autogenous chips on implant surface, xenograft over it for volume; decorticate; over-contour',
+ 'Membrane exposure worsens GBR outcomes (Garcia 2018); Author’s practice: extend membrane ≥2 mm beyond defect, immobilize (pins/tacks), tension-free mattress + simple interrupted closure',
+ 'Author’s practice: alveoloplasty only at implant sites, ≤4 mm; after removing cortex, drill one step narrower',
+ 'Narrow implants (<3.75 mm, Pachiou 2025): 96.5–97.0% survival posteriorly, higher fracture risk. Author’s practice: prefer standard/wide in molar sites',
+ 'Author’s practice: infected socket → debride thoroughly before considering same-day grafting']},
+{t:'Implant biomechanics & restorative space',k:'implant length diameter short narrow hex cement screw bruxism overload hybrid zirconia space',chk:'2026-12-26',src:['shortsr','iti18g1','ndi25','implfx24','apspread','itispace','brux'],i:[
+ 'Short rough-surface implants (6 mm) show similar survival at 1–3 y, slightly lower overall at 5 y vs longer implants (RR 0.970; NS vs augmented bone, Yu 2021)',
+ 'Author’s practice: prefer standard or wide implants in posterior load sites (narrow diameter raises fracture risk; Manfredini 2024; Pachiou 2025)',
+ 'Author’s practice: non-axial load stresses prosthetic components (screws, abutments, walls)',
+ 'Author’s practice: avoid external hex posteriorly (screw fatigue); crescent bone loss + widened tapered walls = suspect wall fracture',
+ 'Author’s practice: late bone loss — rule out subgingival cement and wall fracture before blaming overload or peri-implantitis; keep cement margins at/above tissue',
+ 'Author’s practice: do not leave provisionals out of occlusion for long (supereruption)',
+ 'Bruxism roughly doubles implant failure odds (OR 2.19; Häggman-Henrikson 2024): consent, night guard, metal or monolithic occlusal surfaces',
+ 'Full-arch space (ITI expert guidance): ~12–15 mm acrylic hybrid · ~11–14 mm monolithic zirconia · <7 mm crown and bridge. Cantilever ≤1.5× AP spread is unvalidated (Walter 2020)']},
+{t:'Orofacial pain red flags',k:'trigeminal neuralgia giant cell arteritis burning mouth atypical odontalgia cluster headache neuropathic facial pain splint',chk:'2026-12-26',src:['eantn','eulargca','eancl','bms22','pifp17','bmj','rcs'],i:[
  'Rule out dental causes first, then TMJ, myofascial, neuropathic and vascular causes',
- 'Trigeminal neuralgia: seconds-long electric unilateral attacks, trigger zones, rarely at night. Carbamazepine first line; alternatives oxcarbazepine, gabapentin, baclofen, lamotrigine. MRI — urgently if young or any cranial nerve deficit',
- 'Giant cell arteritis (age >50): temporal headache, jaw claudication, visual symptoms → same-day ESR/CRP and urgent steroids to protect vision; physician referral for temporal artery biopsy',
- 'Atypical odontalgia: continuous dull pain, often posterior maxilla, poor response to local anesthetic. No endodontics or extraction; amitriptyline or nortriptyline',
- 'Burning mouth: a diagnosis of exclusion. Check candida, xerostomia, B12/iron/folate, glucose, thyroid, contact allergy. Clonazepam (topical) and CBT',
- 'Cluster headache: young male, periorbital, tearing and rhinorrhea; high-flow oxygen aborts attacks',
+ 'Trigeminal neuralgia (EAN 2019): seconds-long electric unilateral attacks, trigger zones. First line: carbamazepine or oxcarbazepine; alternatives gabapentin, baclofen, lamotrigine. MRI for every new TN work-up (urgent if neurologic deficit)',
+ 'Giant cell arteritis (age >50; EULAR 2025): temporal headache, jaw claudication, visual symptoms → do not delay glucocorticoids for ESR/CRP or biopsy; same-day emergency referral (immediate if vision affected)',
+ 'Atypical odontalgia / persistent idiopathic facial pain (Benoliel 2017): continuous dull pain, poor response to local anesthetic. Avoid unnecessary endodontics or extraction',
+ 'Burning mouth (Tan 2022 SR): diagnosis of exclusion; check candida, xerostomia, B12/iron/folate, glucose, thyroid, contact allergy. Topical clonazepam and CBT may help',
+ 'Cluster headache (EAN 2023): unilateral periorbital pain with tearing/rhinorrhea; high-flow 100% O₂ ≥12 L/min for 15 min aborts attacks',
  'Post-surgical neuropathic pain: gabapentin or TCA, topical capsaicin; refer early',
- 'Splints: hard, flat-plane, full coverage. Avoid long-term anterior-only (NTI) or posterior-only appliances']},
-{t:'Implant antibiotic prophylaxis',k:'implant antibiotic amoxicillin prophylaxis failure cochrane',src:['cochimp','eaoelf','adaImpDraft'],i:[
- 'Cochrane (6 RCTs, 1,162 patients): amoxicillin 2 g PO 1 h before placement reduced implant failure; NNT 25 at a 6% baseline failure rate',
- 'No evidence that post-op courses add benefit; best agent unknown',
- 'EAO 2015 consensus: no routine prophylaxis for straightforward placement in healthy patients (resistance, adverse events)',
- 'ADA living guideline (draft, Nov 18, 2026): recommendations for healthy patients having implants placed without same-day ridge or sinus grafting. Comments closed Nov 27; final expected spring 2027. Not final: no change yet.',
+ 'Author’s practice: hard, flat-plane, full-coverage splints; avoid long-term anterior-only (NTI) or posterior-only appliances']},
+{t:'Implant antibiotic prophylaxis',k:'implant antibiotic amoxicillin prophylaxis failure cochrane',chk:'2026-12-26',src:['cochimp','eaoelf','adaImpDraft','aha'],i:[
+ 'Cochrane 2026 (CD004152.pub5; 10 studies, 1,919 people, implants without bone augmentation): amoxicillin reduced early failure (~80 → 27 per 1,000; NNT ~19). Studied regimen: most trials gave a single 2 g oral dose pre-op',
+ 'Single vs multiple doses: little to no difference (5 studies, 760 people); pre-op vs post-op timing very uncertain',
+ 'EAO 2015 summary: no routine prophylaxis for straightforward placement in healthy patients (resistance, adverse events)',
+ 'ADA living guideline (draft, Nov 18, 2026): healthy patients without same-day ridge or sinus grafting. Comments closed Nov 27; final expected spring 2027. Not final: no change yet',
  'Commonly used when grafting, placing into infected sites, for long procedures or medically compromised patients (practice consensus, not trial-tested)',
  'Endocarditis prophylaxis is a separate decision (AHA)']}
 ];
@@ -2546,34 +2656,35 @@ const LA=[
  ['Bupivacaine 0.5% + epi',5,1.3,90]];
 const RCRI=['High-risk surgery (intraperitoneal, intrathoracic, suprainguinal vascular)','Ischemic heart disease','Heart failure history','Cerebrovascular disease','Insulin-treated diabetes','Creatinine >2.0 mg/dL'];
 /* Obesity scaling (Steven, Nov 12, 2026): only when weight >120% of ideal or BMI ≥30. Precedex on adjusted, ketamine mg/kg on ideal; fixed doses stay fixed; never above actual weight. */
+/* Heights outside 120–230 cm are treated as entry errors (e.g. inches typed as cm): no scaling, and sedTab says so. */
 function sedScale(){const w=S.wt,h=cxN('ht'),sex=cxV('sex');if(!w||!h||!sex)return{w,need:[!h?'height':'',!sex?'sex':''].filter(Boolean)};
- const ibw=Math.max(0,(sex==='m'?50:45.5)+2.3*(h/2.54-60)),bmi=w/((h/100)**2),abw=w>ibw?ibw+0.4*(w-ibw):w,ob=w>1.2*ibw||bmi>=30;
- return{w,ibw,bmi,abw,ob,dex:ob?Math.min(abw,w):w,ket:ob?Math.min(ibw,w):w}}
+ const ibw=Math.max(0,(sex==='m'?50:45.5)+2.3*(h/2.54-60)),bmi=w/((h/100)**2),abw=w>ibw?ibw+0.4*(w-ibw):w,badHt=h<120||h>230,ob=!badHt&&(w>1.2*ibw||bmi>=30);
+ return{w,ibw,bmi,abw,ob,badHt,dex:ob?Math.min(abw,w):w,ket:ob?Math.min(ibw,w):w}}
 function sedRows(a3,dx,kt){const Dx=(k,u)=>F(Math.round(k*dx)+' '+u),Rx=(lo,hi,wt,u)=>{const x=Math.round(lo*wt),y=Math.round(hi*wt);return F((x===y?x:x+'–'+y)+' '+u)};
- return[['Midazolam',a3?F('≤1.5 mg IV over ≥2 min'):F('1–2 mg IV'),a3?'Upfront; label start for ≥60 y or chronically ill; ≥50% less with other CNS depressants':'Upfront; anxiolysis, amnesia (label: ≤2.5 mg over ≥2 min; ~30% less with opioids)'],
+ return[['Midazolam',a3?F('≤1.5 mg IV over ≥2 min'):F('1–2 mg IV'),a3?'Upfront; label start for ≥60 y or chronically ill (regardless of case length); ≥50% less with other CNS depressants':'Upfront; anxiolysis, amnesia (label: ≤2.5 mg over ≥2 min; ≥60 y or ill: ≤1.5 mg; ~30% less with opioids)'],
   ['Precedex',a3?Rx(0.3,0.5,dx,'mcg'):Dx(0.5,'mcg'),a3?'Single slow load over 10–15 min':'Single slow load over ~10 min'],
   ...(a3?[['Precedex re-bolus',Rx(0.1,0.2,dx,'mcg'),'q45–60 min to hold the floor']]:[]),
   ['Ketamine',a3?F('10–20 mg touches'):Rx(0.25,0.5,kt,'mg'),a3?'Small touches':'Titrated'],
   ['Propofol',a3?F('10 mg increments'):F('10–20 mg touches'),'Reserve for depth only'],
   ['Decadron',F('4–10 mg IV'),'Swelling, PONV'],
-  ['Glycopyrrolate',F('0.1–0.2 mg IV'),'Drawn up: bradycardia, secretions']]}
+  ['Glycopyrrolate',F('0.1–0.2 mg IV'),'Drawn up: bradycardia (label: 0.1 mg single IV dose), secretions']]}
 function sedTab(){const a3=S.asa==='3',sc=sedScale(),r1=x=>Math.round(x*10)/10;
  const tab=rows=>`<table class="ctab"><tr><th>Drug</th><th>Dose</th><th>Use</th></tr>${rows.map(([n,d,u])=>`<tr><td>${n}</td><td>${d}</td><td>${u}</td></tr>`).join('')}</table>`;
- const kgRows=()=>[['Midazolam',a3?F('≤1.5 mg IV over ≥2 min'):F('1–2 mg IV'),a3?'Upfront; label start for ≥60 y or chronically ill; ≥50% less with other CNS depressants':'Upfront; anxiolysis, amnesia (label: ≤2.5 mg over ≥2 min; ~30% less with opioids)'],
+ const kgRows=()=>[['Midazolam',a3?F('≤1.5 mg IV over ≥2 min'):F('1–2 mg IV'),a3?'Upfront; label start for ≥60 y or chronically ill (regardless of case length); ≥50% less with other CNS depressants':'Upfront; anxiolysis, amnesia (label: ≤2.5 mg over ≥2 min; ≥60 y or ill: ≤1.5 mg; ~30% less with opioids)'],
   ['Precedex',a3?DR(0.3,0.5,null,'mcg'):D(0.5,null,'mcg',0),a3?'Single slow load over 10–15 min':'Single slow load over ~10 min'],
   ...(a3?[['Precedex re-bolus',DR(0.1,0.2,null,'mcg'),'q45–60 min to hold the floor']]:[]),
   ['Ketamine',a3?F('10–20 mg touches'):DR(0.25,0.5,null,'mg'),a3?'Small touches':'Titrated'],
   ['Propofol',a3?F('10 mg increments'):F('10–20 mg touches'),'Reserve for depth only'],
   ['Decadron',F('4–10 mg IV'),'Swelling, PONV'],
-  ['Glycopyrrolate',F('0.1–0.2 mg IV'),'Drawn up: bradycardia, secretions']];
- const fast=wt=>`${wt?F(Math.round(0.25*wt*10)/10+' mcg'):F('0.25 mcg/kg')} over ~5 min. Glycopyrrolate drawn up before the push. Expect brief hypertension, then rebound bradycardia.`;
+  ['Glycopyrrolate',F('0.1–0.2 mg IV'),'Drawn up: bradycardia (label: 0.1 mg single IV dose), secretions']];
+ const fast=wt=>`${wt?F(Math.round(0.25*wt*10)/10+' mcg'):F('0.25 mcg/kg')} over ~5 min (smaller, shorter load — same rate as 0.5 over 10 min). Glycopyrrolate drawn up before the push. Expect brief hypertension, then rebound bradycardia.`;
  const keto=`<p class="caveat" style="margin:6px 0 0">Ketofol 1:1: propofol 10 mg/mL 10 mL + ketamine 50 mg/mL 2 mL = 12 mL, ≈8.3 mg/mL each (1 mL ≈ 8.3 mg of each).</p>`;
  if(sc.ob){return`${tab(sedRows(a3,sc.dex,sc.ket))}
  <div class="calc">Obese (${Math.round(100*sc.w/sc.ibw)}% of ideal · BMI ${r1(sc.bmi)}): Precedex on adjusted ${r1(sc.dex)} kg${a3?'':`, ketamine on ideal ${r1(sc.ket)} kg`}; fixed doses unchanged ${UNV}</div>
- <div class="sub">Faster Precedex load (caution${a3?' — avoid in fragile ASA III hearts':''})</div><p class="caveat" style="margin:0">${fast(sc.dex)}</p>
+ <div class="sub">Smaller, shorter Precedex load (caution${a3?' — avoid in fragile ASA III hearts':''})</div><p class="caveat" style="margin:0">${fast(sc.dex)}</p>
  <details class="box" style="margin-top:8px"><summary>More <em>actual-weight doses · ketofol</em></summary><div class="inner">${tab(kgRows())}${keto}</div></details>`}
- return`${tab(kgRows())}${sc.w&&sc.need?`<p class="caveat" style="margin:6px 0 0">Add ${sc.need.join(' and ')} (Body weight card) to check for obesity scaling.</p>`:''}
- <div class="sub">Faster Precedex load (caution${a3?' — avoid in fragile ASA III hearts':''})</div><p class="caveat" style="margin:0">${D(0.25,null,'mcg',1)} over ~5 min. Glycopyrrolate drawn up before the push. Expect brief hypertension, then rebound bradycardia.</p>
+ return`${sc.badHt?`<div class="calc" id="sed-badht"><b>Check the height: ${r1(cxN('ht'))} cm looks wrong.</b> Doses below use full body weight and are not scaled for obesity.</div>`:''}${tab(kgRows())}${sc.w&&sc.need?`<p class="caveat" style="margin:6px 0 0">Add ${sc.need.join(' and ')} (Body weight card) to check for obesity scaling.</p>`:''}
+ <div class="sub">Smaller, shorter Precedex load (caution${a3?' — avoid in fragile ASA III hearts':''})</div><p class="caveat" style="margin:0">${D(0.25,null,'mcg',1)} over ~5 min (same rate as 0.5 over 10 min). Glycopyrrolate drawn up before the push. Expect brief hypertension, then rebound bradycardia.</p>
  <details class="box" style="margin-top:8px"><summary>More <em>ketofol</em></summary><div class="inner">${keto}</div></details>`}
 function sedHTMLCore(){
  const a3=S.asa==='3';
@@ -2588,14 +2699,14 @@ function sedHTMLCore(){
 function calcHTML(){
  const w=S.wt,kid=pedsLock(),lk=laKid();
  const la=w?laRows(w,lk).map(r=>r.blocked?`<tr class="lablock"><td>${r.n}</td><td colspan="2"><b>Not recommended under ${r.minAge} y</b> (label) ${srcLink(r.limSrc)}</td></tr>`:`<tr><td>${r.n}${lk?`<br><span class="small">${r.nolist?'not in AAPD table · label':r.pk+' mg/kg AAPD'}</span>`:''}${r.ageQ?`<br><span class="small" style="color:var(--red-ink)">Enter age — not under ${r.minAge} y</span>`:''}</td><td><b>${r.mg} mg</b>${r.capped?' (cap)':''}</td><td><b>${r.carp}</b></td></tr>`).join(''):LA.map(([n,mgml,pk,cap0])=>{const cap=lk&&LA_PEDS_CAP[n]!=null?LA_PEDS_CAP[n]:cap0;return`<tr><td>${n}</td><td>${lk&&LA_PEDS[n]!=null?LA_PEDS[n]:pk} mg/kg${cap?` · max ${cap} mg`:''}</td><td>–</td></tr>`}).join('');
- const rc=S.rcri||{},rn=Object.values(rc).filter(Boolean).length,rr=['0.4%','0.9%','6.6%','≥11%'][Math.min(rn,3)];
+ const rc=S.rcri||{},rn=Object.values(rc).filter(Boolean).length,rr=['0.4%','0.9%','7%','11%'][Math.min(rn,3)];
  const mf=fluids(w);
  return `${ptBar('Shared with SOS and the Assessment.')}
  ${adultSedationEligible()?teenSedationNote()+auWrap(sedHTML()):adultSedationGate()}
- <details class="box" open><summary>Local anesthetic maximum <em>${lk?'pediatric · AAPD':'1.7 mL cartridges'}</em></summary><div class="inner"><table class="ctab"><tr><th>Agent</th><th>Max dose</th><th>Carps</th></tr>${la}</table>
- <p class="caveat" style="margin:10px 0 0">Combining agents: doses add; stay under the lower ceiling. Cardiac patients: the classic 0.04 mg epinephrine cap (≈2 carps 1:100k) lacks research support; a systematic review found up to 4 carps 1:100k well tolerated with monitoring. Recent MI, decompensated heart failure or significant arrhythmia: physician consult first. ${srcLink('epicat')} Reduce for elderly, liver disease, children and sedation. Articaine: the US label sets 7 mg/kg with no absolute total.${lk?` <b>Under 18:</b> AAPD pediatric maximums used (lidocaine and mepivacaine 4.4 mg/kg, max 300 mg; articaine 7 mg/kg, max 500 mg; bupivacaine 1.3 mg/kg, max 90 mg). Reduce the maximum when sedating, especially children given opioids or other CNS depressants (AAPD); prilocaine is not in the AAPD table, label value shown. Articaine is not recommended under age 4; dental bupivacaine not under age 12 (labels) — those rows are blocked when age is entered. ${srcLink('aapdla')}`:''} ${srcLink('malamed')}</p></div></details>
+ <details class="box" open><summary>Local anesthetic maximum <em>${lk?'pediatric · AAPD/FDA':'1.7 mL cartridges'}</em></summary><div class="inner"><table class="ctab"><tr><th>Agent</th><th>Max dose</th><th>Carps</th></tr>${la}</table>
+ <p class="caveat" style="margin:10px 0 0">Combining agents: doses add; stay under the lower ceiling. Cardiac patients: the classic 0.04 mg epinephrine cap (≈2 carps 1:100k) lacks research support; a systematic review found up to 4 carps 1:100k well tolerated with monitoring. Recent MI, decompensated heart failure or significant arrhythmia: physician consult first. ${srcLink('epi14')} Reduce for elderly, liver disease, children and sedation. Articaine: the US label sets 7 mg/kg with no absolute total.${lk?` <b>Under 18:</b> AAPD pediatric mg/kg limits used (lidocaine and mepivacaine 4.4 mg/kg; articaine 7 mg/kg; bupivacaine 1.3 mg/kg). Total-mg caps also apply. FDA label: mepivacaine 270 mg (Carbocaine), bupivacaine 90 mg. App safety ceilings, not label values: lidocaine 300 mg, articaine 500 mg. Reduce the maximum when sedating, especially children given opioids or other CNS depressants (AAPD); prilocaine is not in the AAPD table, label value shown. Articaine is not recommended under age 4; dental bupivacaine not under age 12 (labels) — those rows are blocked when age is entered. ${srcLink('aapdla')}`:''} ${srcLink('lidoLbl')} · ${srcLink('mepiLbl')} · ${srcLink('priloLbl')} · ${srcLink('artiLbl')} · ${srcLink('bupiLbl')}</p></div></details>
  <details class="box"><summary>Revised Cardiac Risk Index <em>${rn}/6</em></summary><div class="inner"><div class="chk">${RCRI.map((t,k)=>`<button class="tg${rc[k]?' on':''}" data-rc="${k}" aria-pressed="${!!rc[k]}" style="text-align:left">${esc(t)}</button>`).join('')}</div>
- <div class="calc">RCRI ${rn} · major cardiac event ≈ ${rr} (Lee 1999)</div><p class="caveat" style="margin:10px 0 0">Most OMS cases are low-risk surgery. Testing only when poor functional capacity and elevated risk would change management (2024 AHA/ACC). ${srcLink('lee')} ${srcLink('acc')}</p></div></details>
+ <div class="calc">RCRI ${rn} · major cardiac event ≈ ${rr} (Lee 1999)</div><p class="small" style="margin:6px 0 0">By number of factors: 0 = 0.4%, 1 = 0.9%, 2 = 7%, 3 or more = 11%.</p><p class="caveat" style="margin:10px 0 0">Most OMS cases are low-risk surgery. Testing only when poor functional capacity and elevated risk would change management (2024 AHA/ACC). ${srcLink('lee')} ${srcLink('acc')}</p></div></details>
  ${cxHTML()}
  <details class="box"><summary>Maintenance fluids <em>4-2-1</em></summary><div class="inner"><div class="calc" id="mfluid">${mf!=null?`${mf} mL/h`:'Enter weight in the bar at the top'}</div><p class="caveat" style="margin:10px 0 0">Holliday–Segar: 4 mL/kg/h for the first 10 kg, 2 for the next 10, 1 per kg after. NPO deficit ≈ rate × hours fasting.</p></div></details>`;
 }
@@ -2620,7 +2731,7 @@ function cxBody(){S.cx=S.cx||{};const a=ageNum(),w=S.wt,sex=cxV('sex'),cr=cxN('s
  out.crcl=cc==null?`Needs ${[a==null?'age (bar at top)':'',!w?'weight (bar at top)':'',!sex?'sex':'',!cr?'creatinine':''].filter(Boolean).join(', ')}`:`CrCl ≈ <b>${r0(cc)} mL/min</b> (actual weight)${ccI?` · ≈ ${r0(ccI)} mL/min with adjusted body weight (weight >120% of ideal)`:''}${cc<30?' · <b>severe impairment</b>':cc<50?' · moderate impairment':''}`;
  out.bw=!h||!w||!sex?`Needs ${[!h?'height':'',!w?'weight (bar at top)':'',!sex?'sex':''].filter(Boolean).join(', ')}`:`BMI ${r1(bmi)} · ideal ${r1(ibw)} kg · lean ${r1(lbw)} kg${abw?` · adjusted ${r1(abw)} kg`:''}`;
  const P=['pv','pa','pn','pp','pb'].map(k=>cxV(k)),ps=P.every(x=>x!=null)?P.reduce((t,x)=>t+(+x),0):null;
- out.padss=ps==null?`Score ${P.filter(x=>x!=null).reduce((t,x)=>t+(+x),0)}/10 · ${P.filter(x=>x==null).length} item(s) left`:`PADSS <b>${ps}/10</b> · ${ps>=9?'meets the discharge score (≥9) — escort and written instructions still required':'below 9: not discharge-ready by score'}`;
+ out.padss=ps==null?`Score ${P.filter(x=>x!=null).reduce((t,x)=>t+(+x),0)}/10 · ${P.filter(x=>x==null).length} item(s) left`:`PADSS <b>${ps}/10</b> · ${ps>=9?'meets the discharge score (≥9) — escort and written instructions still required':P[3]==='0'?'below 9: not discharge-ready (severe/unacceptable pain)':'below 9: not discharge-ready by score'}`;
  const ag=cxV('dag'),hr=cxN('dhr'),HL={api:[12,12,'apixaban ~12 h'],riv:[5,13,'rivaroxaban 5–9 h, 11–13 h in older adults'],dab:[12,17,'dabigatran 12–17 h; longer if CrCl <50'],edo:[10,14,'edoxaban 10–14 h']}[ag];
  out.doac=!ag||hr==null?'Needs agent and hours since the last dose':`${hr} h since the last dose · ${HL[2]} → about ${HL[0]===HL[1]?r1(hr/HL[0]):r1(hr/HL[1])+'–'+r1(hr/HL[0])} half-lives (≈${HL[0]===HL[1]?r0(100*Math.pow(.5,hr/HL[0])):r0(100*Math.pow(.5,hr/HL[0]))+'–'+r0(100*Math.pow(.5,hr/HL[1]))}% of the drug left). Timing rule: DOAC finding.`;
  const asa=['a4','a3','a2'].find(k=>Object.keys(S.cx.asa||{}).some(x=>x.startsWith(k+'_')&&S.cx.asa[x]));
@@ -2628,12 +2739,12 @@ function cxBody(){S.cx=S.cx||{};const a=ageNum(),w=S.wt,sex=cxV('sex'),cr=cxN('s
  const u=cxN('ins'),it=cxV('ityp');
  out.ins=!u||!it?'Needs usual dose and insulin type':it==='nph'?`NPH: about ${r0(u*0.5)} units (one-half of ${u}) — for the prescriber conversation`:`Long-acting analog on the fasting day: about ${r0(u*0.75)}–${r0(u*0.8)} units (75–80% of ${u}); evening-before dose about ${r0(u*0.75)} units (≈25% lower) — the prescriber confirms`;
  return out}
-const ASA_EX={a2:['Well-controlled diabetes or hypertension','Current smoker; social alcohol use','Pregnancy','BMI 30–40','Mild lung disease'],a3:['Poorly controlled diabetes or hypertension','COPD','BMI ≥40','Active hepatitis; alcohol dependence','Pacemaker','ESRD on regular dialysis','MI, stroke, TIA or stents >3 months ago'],a4:['MI, stroke, TIA or stents <3 months ago','Ongoing cardiac ischemia or severe valve dysfunction','Severely reduced ejection fraction','Sepsis, DIC or ESRD not on dialysis']};
+const ASA_EX={a2:['Well-controlled diabetes or hypertension','Current smoker; social alcohol use','Pregnancy','BMI 30–40','Mild lung disease','Mild/moderate OSA (CPAP-adherent)'],a3:['Poorly controlled diabetes or hypertension','COPD','BMI ≥40','Active hepatitis; alcohol dependence','Pacemaker','ESRD on regular dialysis','MI, stroke, TIA or stents >3 months ago','Severe OSA, or OSA not CPAP-adherent'],a4:['MI, stroke, TIA or stents <3 months ago','Ongoing cardiac ischemia or severe valve dysfunction','Severely reduced ejection fraction','Sepsis, DIC or ESRD not on dialysis']};
 function cxHTML(){const o=cxBody(),asa=(S.cx||{}).asa||{};
  return`<details class="box"><summary>Creatinine clearance <em>Cockcroft-Gault</em></summary><div class="inner">${cxCh('sex',[['m','Male'],['f','Female']])}${cxIn('scr','Serum creatinine','mg/dL','e.g. 1.1')}<div class="calc" id="cxo-crcl">${o.crcl}</div><p class="caveat" style="margin:10px 0 0">Uses age and weight from the bar above. eGFR is not CrCl; use CrCl where a label or protocol asks for it. Unstable kidney function makes any estimate unreliable. ${srcLink('cg')}</p></div></details>
  <details class="box"><summary>Body weight for dosing <em>BMI · ideal · lean</em></summary><div class="inner">${cxCh('sex',[['m','Male'],['f','Female']])}${htIn()}<div class="calc" id="cxo-bw">${o.bw}</div><p class="caveat" style="margin:10px 0 0">Obese patients: many sedatives are dosed on lean or ideal weight, not total weight — check each drug. ${srcLink('devine')}</p></div></details>
- <details class="box"><summary>Discharge readiness <em>modified PADSS</em></summary><div class="inner">${[['pv','Vital signs',[['2','Within 20% of pre-op'],['1','20–40%'],['0','>40%']]],['pa','Activity',[['2','Steady gait, no dizziness'],['1','Needs help'],['0','Unable to walk']]],['pn','Nausea / vomiting',[['2','Minimal'],['1','Moderate'],['0','Severe']]],['pp','Pain',[['2','Acceptable on oral analgesics'],['1','Not acceptable']]],['pb','Surgical bleeding',[['2','Minimal'],['1','Moderate'],['0','Severe']]]].map(([k,l,op])=>`<div class="small" style="margin-top:6px"><b>${esc(l)}</b></div>${cxCh(k,op)}`).join('')}<div class="calc" id="cxo-padss">${o.padss}</div><p class="caveat" style="margin:10px 0 0">Score ≥9 of 10 supports discharge with a responsible escort. Item wording not checked against the original paper. ${srcLink('padss')}</p></div></details>
- <details class="box"><summary>DOAC last dose <em>time elapsed</em></summary><div class="inner">${cxCh('dag',[['api','Apixaban'],['riv','Rivaroxaban'],['dab','Dabigatran'],['edo','Edoxaban']])}${cxIn('dhr','Hours since the last dose','h','e.g. 14')}<div class="calc" id="cxo-doac">${o.doac}</div><p class="caveat" style="margin:10px 0 0">Shows elapsed time only; it does not decide timing. Search the DOAC finding for the guideline timing rule and CrCl adjustments.</p></div></details>
+ <details class="box"><summary>Discharge readiness <em>modified PADSS</em></summary><div class="inner">${[['pv','Vital signs',[['2','Within 20% of pre-op'],['1','20–40%'],['0','>40%']]],['pa','Activity',[['2','Steady gait, no dizziness'],['1','Needs help'],['0','Unable to walk']]],['pn','Nausea / vomiting',[['2','Minimal'],['1','Moderate'],['0','Severe']]],['pp','Pain',[['2','Minimal / acceptable'],['1','Moderate'],['0','Severe / not acceptable']]],['pb','Surgical bleeding',[['2','Minimal'],['1','Moderate'],['0','Severe']]]].map(([k,l,op])=>`<div class="small" style="margin-top:6px"><b>${esc(l)}</b></div>${cxCh(k,op)}`).join('')}<div class="calc" id="cxo-padss">${o.padss}</div><p class="caveat" style="margin:10px 0 0">Score ≥9 of 10 (with pain controlled) supports discharge with a responsible escort. Pain scale follows Chung 1995 Table II (2 minimal, 1 moderate, 0 severe); McGrath & Chung 2003 gives the 2/1 acceptable wording. ${srcLink('padss')} · ${srcLink('padss03')}</p></div></details>
+ <details class="box"><summary>DOAC last dose <em>time elapsed</em></summary><div class="inner">${cxCh('dag',[['api','Apixaban'],['riv','Rivaroxaban'],['dab','Dabigatran'],['edo','Edoxaban']])}${cxIn('dhr','Hours since the last dose','h','e.g. 14')}<div class="calc" id="cxo-doac">${o.doac}</div><p class="caveat" style="margin:10px 0 0">Shows elapsed time only; it does not decide timing. Search the DOAC finding for the guideline timing rule and CrCl adjustments. ${srcLink('apiLbl')} · ${srcLink('rivLbl')} · ${srcLink('dabLbl')} · ${srcLink('edoLbl')}</p></div></details>
  <details class="box"><summary>ASA class helper <em>suggestion</em></summary><div class="inner">${['a2','a3','a4'].map(k=>`<div class="small" style="margin-top:6px"><b>ASA ${k==='a2'?'II':k==='a3'?'III':'IV'} examples</b></div><div class="chk">${ASA_EX[k].map((t,i)=>`<button class="tg${asa[k+'_'+i]?' on':''}" data-asah="${k}_${i}" aria-pressed="${!!asa[k+'_'+i]}" style="text-align:left">${esc(t)}</button>`).join('')}</div>`).join('')}<div class="small" style="margin-top:6px"><b>Emergency (E)?</b></div>${cxCh('asaE',[['y','Yes'],['n','No']])}<div class="calc" id="cxo-asa">${o.asa}</div><p class="caveat" style="margin:10px 0 0">Examples from the ASA Physical Status definitions; the list is not exhaustive. ${srcLink('asaps')}</p></div></details>
  <details class="box"><summary>Fasting insulin dose <em>ADA 2026</em></summary><div class="inner">${cxCh('ityp',[['ana','Long-acting analog'],['nph','NPH']])}${cxIn('ins','Usual basal dose','units','e.g. 40')}<div class="calc" id="cxo-ins">${o.ins}</div><p class="caveat" style="margin:10px 0 0">Fasting surgery only. Never omit basal insulin in type 1 diabetes. Pumps, premixed or concentrated insulin need an individualized plan. The dose is the prescriber’s decision. ${srcLink('ada16')}</p></div></details>`}
 function htIn(){return`<label class="small" for="cx-ht">Height</label><div class="htrow"><div class="numrow"><input id="cx-ht" data-cx="ht" inputmode="decimal" autocomplete="off" value="${esc(cxV('ht')||'')}" placeholder="e.g. 170"><span class="small">cm</span></div><span class="small">or</span><div class="numrow"><input id="cx-htft" data-cx="htft" inputmode="numeric" autocomplete="off" value="${esc(cxV('htft')||'')}" placeholder="5" aria-label="Height, feet"><span class="small">ft</span></div><div class="numrow"><input id="cx-htin" data-cx="htin" inputmode="decimal" autocomplete="off" value="${esc(cxV('htin')||'')}" placeholder="7" aria-label="Height, inches"><span class="small">in</span></div></div>`}
@@ -2726,8 +2837,8 @@ function ptBar(note,cls){return`<div class="wtbar pt${cls?' '+cls:''}">${ptField
 function lockWhy(){const a=ageNum();return a!=null?`age ${a} y`:`age not entered, weight ${S.wt} kg`}
 function lockHTML(){return`<div class="plock" role="alert" id="plock"><span class="pb">PEDIATRIC LOCKOUT (&lt;12 YO / &lt;40 KG)</span><div>Adult non-pump IV sedation protocol is suppressed for patients under 12 years old (or &lt;40 kg). Follow AAP/AAPD weight-based pediatric sedation guidelines and PALS airway/equipment sizing.</div><div class="small" style="color:inherit;margin-top:6px">Triggered by ${esc(lockWhy())}. Local anesthetic maximums, maintenance fluids and SOS cards stay on and scale to ${S.wt?esc(wtLine()):'the entered weight'}. ${srcLink('aapdsed')}</div></div>`}
 const LA_PEDS={'Lidocaine 2% + epi':4.4,'Mepivacaine 3% plain':4.4,'Articaine 4% + epi':7,'Bupivacaine 0.5% + epi':1.3};
-/* AAPD absolute maximums for patients under 18 (applied instead of the adult caps). */
-const LA_PEDS_CAP={'Lidocaine 2% + epi':300,'Mepivacaine 3% plain':300,'Articaine 4% + epi':500,'Bupivacaine 0.5% + epi':90};
+/* Pediatric mg/kg limits from AAPD; total-mg caps from FDA labels (Carbocaine pediatric max 270 mg; bupivacaine 90 mg) or app ceilings (lidocaine 300, articaine 500). */
+const LA_PEDS_CAP={'Lidocaine 2% + epi':300,'Mepivacaine 3% plain':270,'Articaine 4% + epi':500,'Bupivacaine 0.5% + epi':90};
 function laKid(){const a=ageNum();return a!=null?a<18:pedsLock()}
 /* Label age limits: articaine not recommended under 4 y; dental bupivacaine not recommended under 12 y. */
 const LA_MINAGE={'Articaine 4% + epi':[4,'aapdla'],'Bupivacaine 0.5% + epi':[12,'bupilabel']};
@@ -2760,8 +2871,9 @@ function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK(
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.79.1';
+const VER='3.80.0';
 const CHANGES=[
+{v:'3.80.0',d:'Dec 26, 2026',i:['Batch 22 primary-source audit (Dr. Young approved lock & build, Dec 26, 2026): audits all 25 Ref cards (removing all private Drive/Readwise refs so 25/25 cards are publicly readable in Colleague mode with chk: 2026-12-26), Calc, Intraop checklist (IO), and the 8 formerly undated public SRC keys. Software checks only; does not establish clinical validity; no independent external clinician review is recorded yet.','P1 safety fixes: REF[1] moves adult-only to line 1, adds succinylcholine Boxed Warning (hyperkalemic arrest/myopathy), atropine 0.5 mg cap, cuffed ETT age/4 + 3.5, and solo vs combined IM ketamine dosing; REF[2] scopes WPW to pre-excited AF + adds amiodarone, ondansetron congenital long QT, and midazolam hypoxia check; REF[3] warns botulinum toxin units are not interchangeable, corrects Dysport 24 h stability, unopened-only Xeomin room-temp, frontalis + glabella, and Kybella 1–1.5 cm border / dysphagia caution. Calc fixes PADSS pain scale to Chung 1995 Table II (2/1/0; severe pain blocks discharge readiness), pediatric mepivacaine cap 300 → 270 mg (FDA Carbocaine label), and adds OSA options to ASA II/III.','P2/P3 updates & primary SRC: adds 91 NCBI-verified PubMed PMIDs + 18 DailyMed FDA labels (plus StatPearls cephalometrics 37603663, Cochrane 2026 42677885, McGrath & Chung 12812401), updates sux to DailyMed Anectine, removes dead bontnhs from tmd.refs, fixes RCRI 7%/11%, flags an implausible height (outside 120–230 cm) in the sedation card instead of silently using full body weight, updates IO with WHO site marking, airway/aspiration, blood loss, sterility, 60-min surgical antibiotic, equipment and recovery items (marking All-on-X author’s draft), registers 34 guideline/label keys in SRC_GL, and fixes 320 px Intraop text overflow (.ioit stacking + overflow-wrap).']},
 {v:'3.79.1',d:'Dec 26, 2026',i:['Home Screen PWA Shortcut variant (no Safari launch): adds shortcuts/Compass-Scan-PWA.shortcut (signed AEA1 Hybrid AI+OCR, Local Only clipboard, multi-tab camera & Share Sheet PDF/image support, omitting Open URLs so triggering via Action Button, Control Center, Back Tap or Siri returns directly to a pinned Home Screen PWA without opening Safari). No clinical content, doses, or storage keys changed.']},
 {v:'3.79.0',d:'Dec 26, 2026',i:['Review batch 21 (Dr. Young, Dec 26, 2026): final primary-source audit and sign-off of the remaining 13 surgical, implant, infection and pathology modules (extraction, implant, graft, sinus, arch, periimpl, infection, dns, biopsy, lesion, rl, mronj, jaw; SIGNED: 37/50 → 50/50 modules, completing 50/50 modules, 20/20 emergency cards, 36/36 clinical finding cards). Software checks only; does not establish clinical validity; no independent external clinician review is recorded yet.','P1 & P2 clinical safety fixes: infection.oAbx gates failure amoxicillin-clavulanate to no penicillin allergy; infection.oNoSC states ADA 2019 exceptions (pulpitis; delayed Rx) and infection.look updates submandibular mass to FNA/core biopsy first (ESMO 2022); ABX_TIERS corrects Bridwell 2021 & Pöschl 2010 (18%/11%). dns adds Miller 1999 CT-alone 95%/53%, vancomycin loading/monitoring, Endo 1999 IIA/IIB, Prado-Calleros 2016 (17.5%), Estrera 1983 (~42%), and Edetanlen & Saheeb 2018. mronj safeguards fracture/fistula/extension without infection from Stage 1, notes <8-wk follow-up, and adds AAOMS 2022 early-operative guidance. biopsy.d.q requires clinically benign + ~1 cm, drops suspicious orientation suture from oExc, leads with aaomsLes + gilvetti19; jaw populates refs and adds intrabony aspiration pearl; lesion adds toluidine blue & salivary research-only caveat.','Implant/sinus/extraction/arch/periimpl & CSS fixes: extraction cites coro22/coro25 (~4% reintervention) and third, adds roots not mobile; implant qualifies ITI 2018 immediate-loading criteria; sinus drops perio blog (testori+odsTx, gcm2, lyu+danesh17, Henriques 2022, Radmand 2023, Raghoebar 2019, Starch-Jensen 2021, Sammartino 2011, GCCG Group 3) and splits nLat/nLat2; arch splits nBx/nBx2 (brux Häggman-Henrikson 2024; mijir), drops unverified 99% & unused bont; periimpl adds line/profuse bleeding (EFP S3 2023) + AO/AAP 2025 note; REF torque/ISQ reworded as typical study criteria; fixes 17 px .fsec.bx 320 px grid overflow. Adds 13 primary SRC keys, upgrades 19+ entries, adds schwarz/aoaap25 to SRC_GL, refreshes chk dates to 2026-12-26.','NSAID-contraindicated analgesia (Dr. Young directive): pain.oApap (also surfaced in Pre-op Today’s plan and Assessment NSAID alerts) recommends acetaminophen first-line (≤1000 mg/dose, recommend ≤3000 mg/day, ceiling 4000 mg/day; cirrhosis 500 mg q6h, max 2 g/day per AASLD 2022) with opioids strictly for breakthrough pain after reassessing the cause, reconciling all acetaminophen-containing products, and confirming opioid eligibility separately.','Pre-PR review fixes (Claude Opus 5.6): mronj adds aShort/oShort (<8 wk exposed bone) and cExt/oS3NoInf (uninfected fracture/extension → urgent OMS referral; CZ.mronj.cExt=1); sinus auto-flags mem >4 mm to ENT at step a, defines >3–4 mm OMC check, and credits GCCG Group 3 resorbable membrane for ≤5 mm perforations; infection.oER, dns.oNoCT and dns.nAbx add explicit penicillin/severe β-lactam allergy branches, infection.oNoSC/oAbx restore ludwig as src2 (Evidence-informed) with Tier 3 failure escalation; arch.nBx2 marks au:1 so the off-label BoNT-A protocol folds behind the Author disclosure in Colleague mode and stays out of Colleague copied/SOAP notes; fixes danesh17 journal (J Periodontal Res), iti18 Group 2 title, dns.oMed ludwig src2, extraction.oCor comparator, periimpl.oHealth bleeding wording, and adds aaomsLes to SRC_GL.']},
 {v:'3.78.0',d:'Dec 26, 2026',i:['Review batch 20 (Dr. Young, Dec 26, 2026): primary-source audit and sign-off of 14 medical, post-op, trauma, and local-anesthetic-complication modules (dm, htn, renal, liver, preg, steroid, pain, calltri, ao, bleed, nerve, trauma, dentotrauma, lacx; SIGNED: 23/50 → 37/50). Software checks only; does not establish clinical validity; no independent external clinician review is recorded yet.','Clinical safety & guideline updates: FIND.cardiac removes cvDes, adds cvWin="past" (Past full window → modify), and defers non-urgent m3p (>3 mo) cases pending DES indication and exact date (≥6 mo CCD / ≥12 mo ACS; urgent/time-sensitive past 3 mo returns modify with cardiology confirmation). dentotrauma.oRep aligns with IADT 2020 (Fouad) / AAPD 2025 (passive, flexible splint 2 wk isolated avulsion; more rigid splint ~4 wk with associated alveolar or jaw fracture; amoxicillin/penicillin first choice 7 d, doxycycline alternative ≥12 y only, avoiding <12 y due to permanent tooth discoloration); oAlv uses passive, flexible splint 4 wk (Bourguignon 2020). dm.oOk removes the unsupported textbook routine-antibiotic suggestion in favor of individualized team follow-up; nerve.oOne clarifies the 1-month early-assessment checkpoint (CALAOMS / Meyer & Bagheri; Suhaym & Miloro 2021 covers 2-, 3-, and 6-mo cutoffs).','Primary SRC additions & upgrades: adds iadtPrim (PMID 32458553, registered in SRC_GL), suhaym21 (50(6):820–829, PMID 33168370), meyer11 (PMID 21277501), septHem25 (Jackson, Jia & Edafe 2025;139(3):153–159, PMID 39434415), garisto10 (PMID 20592403), jenyon20 (PMID 32900723), and tzermp12 (PMID 22428971); upgrades ada24 (PMID 38325969), aotx (PMID 36156769), aoprev (PMID 23235637), canth (PMID 32491408), fxabx (PMID 37309842), iadtfx (PMID 32475015), needle (PMID 24471054), and aapdav (PMID 32460393); aligns calltri/bleed/trauma.oFace citations; removes private Drive/Readwise and secondary oep/steroid/dialysis citations from the 14 audited modules (keys remain defined in SRC for baseline compatibility); refreshes chk dates to 2026-12-26.']},
@@ -3029,7 +3141,7 @@ function searchHitsHTML(q){const terms=q.toLowerCase().split(/\s+/).filter(Boole
 /* ===== Basis labels (descriptive, not evidence grades) ===== */
 const BASIS={gl:'Guideline / label',ev:'Evidence-informed',au:'Author’s practice',un:'Unverified draft'};
 const BASIS_RANK={gl:0,ev:1,au:2,un:3};
-const SRC_GL=['aasldPal','escie','aaosAuc','adaPj','wfh3','provay','aes16','liLbl','infbao','anapp23','acc','chest','glp1','glp1k','aapdsed','aapdla','palsca','palsbr','flumaped','glucaped','bupilabel','giai','parcare','aha25','aha25s','anaph','brady','adahypo','asaps','fast','asamon','preg','nsaidpreg','orn','ada24','atls','dysp','aha','adaPro','sdcep','sdcepFull','sdcepDoac','aaoms','third','iti18','iti13','adaAbx','sdcepAbs','oralca','rcs','bmj','choke','aaem','aha26','efp','aapdav','iadtfx','aae26','dctmd','dcscore','asthma','apsf','nalox','fluma','d50','ntg','dant','epipen','sglt2','ada16','apapFDA','sunharboPI','fdaAsx','sux','wfhdent','kohan','tetcdc','idsa14','aha25t','ephlbl','phelbl','asafire','gcm2','gcm3','gcm4','efps3','ese23','rcscan','esmo22','tmjdx18','aaomsOrtho','aap24','aapd25','acp11','aapdOs','aapdAbx','hae21','mhausSafe','ashScd','mgfa20','aabb23','asraCan','asraLast','gina25','born16','accAcs25','ahaHbp25','esgeFb','ispad22','nciOnc','fdaOpBz','fdaGaba','mtxLbl','paxSpc','tramLbl','iadtPrim','schwarz','aoaap25','aaomsLes'];
+const SRC_GL=['aasldPal','escie','aaosAuc','adaPj','wfh3','provay','aes16','liLbl','infbao','anapp23','acc','chest','glp1','glp1k','aapdsed','aapdla','palsca','palsbr','flumaped','glucaped','bupilabel','giai','parcare','aha25','aha25s','anaph','brady','adahypo','asaps','fast','asamon','preg','nsaidpreg','orn','ada24','atls','dysp','aha','adaPro','sdcep','sdcepFull','sdcepDoac','aaoms','third','iti18','iti13','adaAbx','sdcepAbs','oralca','rcs','bmj','choke','aaem','aha26','efp','aapdav','iadtfx','aae26','dctmd','dcscore','asthma','apsf','nalox','fluma','d50','ntg','dant','epipen','sglt2','ada16','apapFDA','sunharboPI','fdaAsx','sux','wfhdent','kohan','tetcdc','idsa14','aha25t','ephlbl','phelbl','asafire','gcm2','gcm3','gcm4','efps3','ese23','rcscan','esmo22','tmjdx18','aaomsOrtho','aap24','aapd25','acp11','aapdOs','aapdAbx','hae21','mhausSafe','ashScd','mgfa20','aabb23','asraCan','asraLast','gina25','born16','accAcs25','ahaHbp25','esgeFb','ispad22','nciOnc','fdaOpBz','fdaGaba','mtxLbl','paxSpc','tramLbl','iadtPrim','schwarz','aoaap25','aaomsLes','botoxLbl','dysportLbl','xeominLbl','kybellaLbl','ketLbl','midazLbl','fentLbl','ondanLbl','lidoLbl','mepiLbl','priloLbl','artiLbl','bupiLbl','apiLbl','rivLbl','edoLbl','dabLbl','hyalgan','ketIM11','esaicPod24','ponv20','af23','neckmass17','asconeck19','ajcc8hn','efpsock19','iti23load','iti18g1','itizyg23','eantn','eulargca','eancl','aapih','ascosg'];
 const SRC_AU=['syrev','yjnl','apnotes','pathimg','rwax','mysed','fa6','mynotes','lect','board','pathdeck','quickp'];
 const SRC_UN=['binder'];
 function basisOf(keys,text){
@@ -4501,13 +4613,13 @@ function oncallHTML(on){return`<button class="oncall" role="switch" aria-checked
 /* Intraoperative cognitive checklist (memory only; New patient clears it). */
 const IO=[
  ['Time-out · before incision',[
-  ['id','Patient, procedure, side and tooth numbers confirmed aloud against consent and imaging'],
+  ['id','Patient, procedure, side, tooth numbers and surgical site marking confirmed aloud against consent and imaging'],
   ['cons','Consent signed, including alternatives and no treatment'],
   ['alg','Allergies restated: local anesthetic, latex, chlorhexidine, antibiotics'],
-  ['gate','Medical gate items done: IE prophylaxis given, antithrombotic plan, SGLT2/GLP-1 timing',[['preop','Pre-op clearance']]],
+  ['gate','Medical gate items done: IE or surgical antibiotic prophylaxis (within 60 min if indicated), antithrombotic plan, SGLT2/GLP-1 timing',[['preop','Pre-op clearance']]],
   ['img','Imaging up; nerve and sinus proximity reviewed'],
-  ['kit','Implants, grafts, instruments and lot labels in the room'],
-  ['em','Suction, O₂ and emergency kit checked; team roles known',[['@emergency','SOS']]]]],
+  ['kit','Implants, grafts, instruments, sterility confirmed and lot labels in the room'],
+  ['em','Airway and aspiration risk assessed; expected blood loss and critical steps reviewed; suction, O₂ and emergency kit checked; team roles known',[['@emergency','SOS']]]]],
  ['If sedated',[
   ['mon','Monitors on and baseline recorded: SpO₂, BP, ECG, capnography'],
   ['iv','IV patent; reversal agents and airway equipment at hand'],
@@ -4523,7 +4635,7 @@ const IO=[
   ['spec','Specimen labeled; requisition complete',[['biopsy','Biopsy']]],
   ['lot','Implant and graft lot numbers recorded'],
   ['hem','Hemostasis confirmed',[['bleed','Bleeding']]],
-  ['po','Instructions, prescriptions and after-hours number given'],
+  ['po','Instructions, prescriptions, after-hours number, equipment problems and recovery concerns reviewed'],
   ['dc','If sedated: discharge criteria met and escort present']]],
  ['If extraction · author’s draft',[
   ['exroot','Removed tooth and roots matched against the preoperative image; nothing left unintentionally',[['displaced','Displaced root']]],
@@ -4536,7 +4648,7 @@ const IO=[
   ['imppos','Position checked against the plan or guide: depth, angulation, distance to teeth and to the nerve or sinus',[['nerve','Nerve']]],
   ['imptq','Insertion torque or stability recorded; cover screw or healing abutment chosen to match'],
   ['imprad','Post-placement radiograph taken if planned']]],
- ['If All-on-X (full-arch, immediate load)',[
+ ['If All-on-X (full-arch, immediate load) · author’s draft',[
   ['axplan','Prosthetic plan confirmed before reduction: vertical dimension, midline, smile line and planned prosthesis space',[['arch','Full-arch']]],
   ['axscan','Fiducial markers placed; photogrammetry or scans captured before surgery'],
   ['axred','Bone reduction checked against the plan (or reduction guide); restorative space verified before implant placement. Low sinus exposed by reduction: ceramic bur near the sinus, or outline it and push up with a hand instrument'],
@@ -4618,7 +4730,7 @@ function inputsHTML(m){
   <div class="calc" id="calc-tmd"></div></div></details>`)}
  return out.join('');
 }
-function srcLink(k){const s=SRC[k];if(!s)return'';const n=esc(s.n.split(' · ')[0]),u=srcHref(k);return u?`<a href="${u}" target="_blank" rel="noopener">${n} ↗</a>`:`<span class="srcp">${n} (${srcNote(k)})</span>`}
+function srcLink(k){const s=SRC[k];if(!s)return'';const n=esc(s.n.split(' · ')[0]),u=srcHref(k);return u?`<a href="${u}" data-srck="${k}" target="_blank" rel="noopener">${n} ↗</a>`:`<span class="srcp">${n} (${srcNote(k)})</span>`}
 function pathHTML(m,w){const st=w.steps.filter(s=>s.note||s.val!==undefined);if(!st.length)return'<p class="small">No answers yet.</p>';
  return'<div class="path">'+st.map(s=>{
   if(s.note)return`<div class="notechip">＋ ${esc(s.n.t)}</div>`;

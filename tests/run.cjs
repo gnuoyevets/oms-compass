@@ -304,7 +304,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  const ht=await E(page,()=>hoText(HO[0],'en'));ok(!/Young|Bayside|401|508|g\.page/.test(ht)&&/^Oral & Maxillofacial Surgery — Patient Instructions/.test(ht),'Colleague: shared handout has no practice name, phone or review link');
  await E(page,()=>{S.pf.age='40';view('calc')});ok(await page.locator('.audisc').count()>=1&&await E(page,()=>{const d=document.querySelector('.auhid');return d.hidden&&/Your sedation protocol/.test(d.textContent)}),'Colleague: Calc sedation protocol collapsed');
  await page.click('.audisc');ok(await E(page,()=>!document.querySelector('.auhid').hidden),'Disclosure opens the author protocol');
- await E(page,()=>{S.refq='socket shield';view('ref')});ok(await E(page,()=>{const d=document.querySelector('#vbody details.box .auhid');return!!d&&d.hidden}),'Colleague: author Ref card body collapsed');
+ await E(page,()=>{S.refq='socket shield';view('ref')});ok(await E(page,()=>{const b=document.querySelector('#vbody details.box');return!!b&&!b.querySelector('.auhid')&&/Author’s practice:/.test(b.textContent)&&![...b.querySelectorAll('a[href]')].some(a=>/drive\.google\.com|read\.readwise\.io/.test(a.getAttribute('href')||''))}),'Colleague: published-source Ref card (socket shield) is readable with inline Author’s practice labels and zero private links (Batch 22)');
  await E(page,()=>{newPatient();S.draftMode=true;S.pf.age='40';S.ans.sed={a:false,b:true,c:false,d:true,e:false};open('sed')});
  ok(await E(page,()=>{const h=[...document.querySelectorAll('.plan .auhid')];return h.length===1&&/Your card|Precedex/.test(h[0].textContent)&&!/Precedex/.test(document.querySelector('.plan').textContent.replace(h[0].textContent,''))}),'Colleague: author sedation note folded in the Decide plan');
  await E(page,()=>{setPmode('author');newPatient();S.draftMode=true;S.pf.age='40';S.ans.sed={a:false,b:true,c:false,d:true,e:false};open('sed')});
@@ -460,7 +460,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  ok(/≥70 kg/.test(d.lipNo)&&/(&lt;|<)70 kg/.test(d.lipNo),'LAST without weight shows both rules');
  ok(/2 mg/.test(d.mz10)&&!/5 mg/.test(d.mz10),'IM midazolam 10 kg = 0.2 mg/kg (got '+d.mz10+')');
  ok(/5 mg IM/.test(d.mz30),'IM midazolam 30 kg = 5 mg');
- ok(d.la16['Lidocaine 2% + epi']===300&&d.la16['Mepivacaine 3% plain']===300&&d.la16['Articaine 4% + epi']===500,'Under 18: AAPD caps 300/300/500 mg');
+ ok(d.la16['Lidocaine 2% + epi']===300&&d.la16['Mepivacaine 3% plain']===270&&d.la16['Articaine 4% + epi']===500,'Under 18: pediatric caps 300/270/500 mg (mepivacaine 270 mg per FDA Carbocaine label)');
  ok(d.la40['Lidocaine 2% + epi']===500&&d.la40['Mepivacaine 3% plain']===400,'Adult caps unchanged');
  const fpairs=[['hemophilia','bleeddx'],['von Willebrand','bleeddx'],['TAVR','ie'],['prosthetic joint','ie'],['pacemaker','cied'],['ICD','cied'],['Suboxone','bupe'],['Sublocade','bupe'],['amitriptyline','epix'],['propranolol','epix'],['cocaine','epix'],['tacrolimus','tx'],['kidney transplant','tx']];
  for(const [q,id] of fpairs)ok((await E(page,q=>findHits(q).map(h=>h.f.id),q)).includes(id),`“${q}” finds ${id}`);
@@ -1334,7 +1334,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   await p.locator('#sosrun a[data-sr="911"]').evaluate(a=>{a.addEventListener('click',e=>e.preventDefault());a.click()});await p.waitForSelector('#sr-script');
   ok(await X(()=>{const r=JSON.parse(localStorage.getItem('oms_compass_sos_run'));return !r.drill&&r.ev[1][1]==='911 dialed from this phone'})&&await p.locator('.sr-top a[href="tel:911"]').count()===1,'Live Call 911 starts the timer, logs the call and keeps a dial link');
   await X(()=>{localStorage.removeItem('oms_compass_sos_run');view('ref')});
-  ok(/0 of 25 cards have a last-checked date/.test(await p.locator('#refchk-sum').innerText())&&await p.locator('.refchk').count()===25,'Ref: every card shows its check status; none dated yet');
+  ok(/25 of 25 cards have a last-checked date/.test(await p.locator('#refchk-sum').innerText())&&await p.locator('.refchk').count()===25,'Ref: every card shows its check status; all 25 dated (Batch 22)');
   await p.close();await c34.close();await new Promise(r=>srv34.close(r))}
 
  console.log('35. v3.28.0: v2 composer (author, draft) and patient journey page');
