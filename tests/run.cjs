@@ -1277,7 +1277,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  {const c34=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});
   await c34.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');if(!localStorage.getItem('oms_compass_practice_mode'))localStorage.setItem('oms_compass_practice_mode','author')}catch(e){};window.__clip='';try{navigator.clipboard.writeText=async t=>{window.__clip=t}}catch(e){}});
   /* Served over http so device storage persists across reloads, as it does on the installed app. */
-  const http34=require('http'),fs34=require('fs'),root34=path.resolve(__dirname,'..'),T34={html:'text/html',js:'text/javascript',png:'image/png',webmanifest:'application/manifest+json'};
+  const http34=require('http'),fs34=require('fs'),root34=path.resolve(__dirname,'..'),T34={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'};
   const srv34=http34.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const f=path.join(root34,u);if(!f.startsWith(root34)||!fs34.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T34[f.split('.').pop()]||'application/octet-stream','cache-control':'no-cache'});fs34.createReadStream(f).pipe(r)});
   await new Promise(r=>srv34.listen(0,'127.0.0.1',r));const URL34=`http://127.0.0.1:${srv34.address().port}/index.html`;
   const p=await c34.newPage();await p.route(/^https?:\/\//,localOnly);await p.goto(URL34);await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
