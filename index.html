@@ -3690,6 +3690,8 @@ const FIND=[
     return p;
    }
    p.d='modify';
+   p.prov=true;
+   p.miss.push('DES indication and exact date (≥6 mo CCD / ≥12 mo ACS)');
    p.act='Time-sensitive/urgent case past 3-month window: confirm stent/ACS timing (elective DES ≥6 mo CCD / ≥12 mo ACS) and antithrombotic plan with cardiology; continue usual cardiac medications.';
    p.steps.push('Monitor BP, HR and SpO₂; minimize pain and stress.');
    return p}
