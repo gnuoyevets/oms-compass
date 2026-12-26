@@ -28,6 +28,7 @@ This file defines the non-negotiable rules every AI coding partner and contribut
 - **Pure static web app:** Plain HTML, CSS, and JavaScript with **zero runtime npm dependencies** and **no build step**. GitHub Pages serves the repository root directly.
 - **Key files:**
   - `index.html` — Clinician PWA (`Decide`, `SOS`, `Calc`, `Ref`, `Patient`, `Assessment`, `Intraop`, SOAP note).
+  - `styles.css` — Shared clinician app stylesheet (extracted from `index.html`, precached by `sw.js`, fetched network-first with cache fallback).
   - `handouts/v2.js` — Shared deterministic v2 patient-journey engine, link parser, and English content (loaded by both `index.html` and `handouts/index.html`).
   - `handouts/data.js` — The one copy of patient handout text (post-op instructions, FAQs, option grids, red-flag rule, pictograms) in all four languages, loaded by both `index.html` and `handouts/index.html`. Edit patient text here only; pre-flight fails if either page keeps its own copy.
   - `diagrams.js` — The “Show me” pictures (drawings, captions, words, source keys) opened from SOS cards and modules in `index.html`. Clinical content: any change needs Steven's review. `tests/acceptance-diagrams.cjs` pins the text and drawings.

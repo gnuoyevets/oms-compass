@@ -67,6 +67,10 @@ for (const entry of coreEntries) {
   if (!fs.existsSync(path.join(ROOT, target))) missingCore.push(entry);
 }
 check('every sw.js CORE precache path exists on disk', missingCore.length === 0, `missing: ${missingCore.join(', ')}`);
+check('sw.js precaches styles.css and index.html links it', coreEntries.includes('./styles.css') && indexHtml.includes('<link rel="stylesheet" href="styles.css">'), 'add ./styles.css to CORE and <link rel="stylesheet" href="styles.css"> to index.html');
+const swCoreMatch = indexHtml.match(/const SW_CORE\s*=\s*\[([\s\S]*?)\];/);
+const swCoreEntries = swCoreMatch ? [...swCoreMatch[1].matchAll(/'([^']+)'/g)].map(m => m[1]) : [];
+check('index.html SW_CORE matches sw.js CORE', JSON.stringify(swCoreEntries) === JSON.stringify(coreEntries), `SW_CORE=${swCoreEntries.length} vs CORE=${coreEntries.length}`);
 check('sw.js precaches the shared handout file', coreEntries.includes('./handouts/data.js'), 'add ./handouts/data.js to CORE');
 check('sw.js precaches the pictures file', coreEntries.includes('./diagrams.js'), 'add ./diagrams.js to CORE');
 check('sw.js precaches the pre-op scanner file', coreEntries.includes('./preop-scan.js'), 'add ./preop-scan.js to CORE');
@@ -75,7 +79,7 @@ check('sw.js fetches same-origin JS/CSS network-first (no version skew)',
   'expected network-first handler for local .js/.css assets');
 
 // 3. No stray git conflict markers in core source files
-const scanFiles = ['index.html', 'sw.js', 'handouts/index.html', 'handouts/v2.js', 'handouts/data.js', 'diagrams.js', 'preop-scan.js', 'CHANGELOG.md', 'README.md', 'AGENTS.md'];
+const scanFiles = ['index.html', 'styles.css', 'sw.js', 'handouts/index.html', 'handouts/v2.js', 'handouts/data.js', 'diagrams.js', 'preop-scan.js', 'CHANGELOG.md', 'README.md', 'AGENTS.md'];
 const conflicted = scanFiles.filter(f => {
   const p = path.join(ROOT, f);
   if (!fs.existsSync(p)) return false;
