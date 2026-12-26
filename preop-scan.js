@@ -323,7 +323,7 @@ function layoutLines(lines,flags={}){
   if(isLabel(x)&&(isLabel(L[i-1])||isLabel(v)||isVal(L[i+2]))&&L.slice(i+1,i+13).some(isVal))flags.apart=true;
   /* "Creatinine, Serum 1.62" */
   x=x.replace(/([a-z]),?\s+(?:serum|plasma|random|fasting|whole\s+blood|poc)(?=\s*[:=]?\s*[<>]?\d)/gi,'$1');
-  x=x.replace(FLAG_UNIT_RE,'$1 $3 ($2)').replace(REF_RANGE_RE,(...a)=>{const[lab,unit,val]=[a[1],a[2],a[a.length-3]];return val?`${lab} ${val}${unit?' '+unit:''}`:`${lab} `;});
+  x=x.replace(/\bapprox\.\s/gi,'approx ').replace(FLAG_UNIT_RE,'$1 $3 ($2)').replace(REF_RANGE_RE,(...a)=>{const[lab,unit,val]=[a[1],a[2],a[a.length-3]];return val?`${lab} ${val}${unit?' '+unit:''}`:`${lab} `;});
   out.push(x);
  }
  return out;
@@ -1087,17 +1087,23 @@ function historyFacts(lines){
   const low=t.toLowerCase(),toks=[...t.matchAll(HX_TOKEN_RE)].map(m=>{const g=m.groups,k=Object.keys(g).find(x=>g[x]!==undefined);let v=sp(m[0]);
    if(k==='mdy'){const p=v.split('/');v=agoFrom(+p[p.length-1],+p[0])}else if(k==='yr')v=agoFrom(+v,0);
    return{k,v,i:m.index}}).filter(x=>x.v&&!((x.k==='ev'||x.k==='air')&&clauseNegated(low,x.i)));
-  const isT=x=>/^(?:ago|mdy|yr)$/.test(x.k),isE=x=>x.k==='ev'||x.k==='air',times=toks.filter(isT);
+  const isT=x=>/^(?:ago|mdy|yr)$/.test(x.k),isE=x=>x.k==='ev'||x.k==='air';
+  /* "Quit smoking 2010 and had MI in 2020": a time right after "quit" belongs to quitting; any other time belongs to the event. */
+  let qTok=null;
+  for(const q of low.matchAll(/\b(?:quit|stopped)\b(?:\s+(?:(smoking|tobacco|cigarettes?)|(drinking|alcohol|etoh|drugs?)))?(?:\s+(?:in|about|around|approximately|approx\.?|since|on)(?![a-z])|\s*[,:~(-])*\s*/g)){
+   const qi=toks.findIndex(x=>isT(x)&&x.i===q.index+q[0].length);
+   if(qi>=0){const x=toks.splice(qi,1)[0];if(!q[2]&&(!qTok||q[1]))qTok=x;}
+  }
+  const times=toks.filter(isT);
   const emit=(evs,time)=>{const e=evs.filter(isE);if(!e.length||!time&&!e.some(x=>x.k==='air'))return;
    add((time?e:e.filter(x=>x.k==='air')).map(x=>x.v).join(', ')+(time?' '+time:'')+(time&&e.length>1&&evs.some(x=>x.k==='and')?' (listed together; check which one the time belongs to)':''))};
-  if(times.length===1&&/\b(?:quit|stopped)\b/.test(low))emit([],''); /* the time belongs to quitting */
-  else if(times.length===1)emit(toks.filter(x=>!isT(x)),times[0].v);
+  if(times.length===1)emit(toks.filter(x=>!isT(x)),times[0].v);
   else{let buf=[];for(const x of toks){if(!isT(x))buf.push(x);else{if(buf.some(isE))emit(buf,x.v);buf=[]}}emit(buf,'')}
   for(const m of t.matchAll(HX_WALK_RE))if(m[1]||m[5]||/stairs/i.test(m[4])||/\b(?:walks?|walking|climbs?|climbing|ambulat\w*|exercise|toleran\w*|city)\b/i.test(t))add('exercise tolerance: '+sp((m[1]||'')+(m[2]||'')+m[3]+' '+m[4]+' '+(m[5]||'')));
   const met=t.match(/([<>≥≤]|less than|more than|greater than|at least)?\s*(?<![\d.])(\d{1,2}(?:\.\d)?)\s*(\+?)\s*(?:METs?|METS)\b/);
   if(met)add('exercise tolerance: '+sp((met[1]||'')+' '+met[2]+met[3]+' METs'));
   const ny=t.match(/\bnyha\s*(?:functional\s+)?(?:class|fc)?\s*(iv|iii|ii|i|[1-4])\b/i);if(ny)add('NYHA class '+ny[1].toUpperCase());
-  const quit=low.match(/\b(?:quit|stopped)\b(?!\s+(?:drinking|alcohol|etoh|drugs?))(?:\s+(?:smoking|tobacco))?/),qt=quit&&times.length===1?' '+times[0].v:'';
+  const quit=low.match(/\b(?:quit|stopped)\b(?!\s+(?:drinking|alcohol|etoh|drugs?))(?:\s+(?:smoking|tobacco))?/),qTime=qTok||(times.length===1&&!toks.some(isE)?times[0]:null),qt=quit&&qTime?' '+qTime.v:'';
   const past=quit||/\b(?:former|formerly|previously|used\s+to|ex-?smoker)\b/.test(low);
   const pp=t.match(HX_PPD_RE),py=t.match(/(?<![\d.])(\d{1,3})\s*-?\s*pack[- ]?years?\b/i),st=low.match(/\b(current|former|never|ex|non)[- ]?\s*(?:every\s+day\s+)?smoker\b/);
   const bits=[pp?sp(pp[1]+' '+pp[2])+(pp[3]?` x ${pp[3]} years`:''):'',py?py[1]+' pack-years':'',st?st[1]+' smoker':''].filter(Boolean);

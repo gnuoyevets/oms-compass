@@ -22,6 +22,10 @@ const CASES=[
  ['Injections, nerve blocks and physical exam are not history','PE: 11/02/2020 lungs clear. Received a shot today. Had a block. Denies 3 drinks per day.',[],[/HISTORY \S/]],
  ['Smoking and alcohol keep their own status',`Former smoker, quit ${Y-8}. Drinks 4 beers daily.\nQuit smoking ${Y-16}; recent NSTEMI`,[/alcohol: 4 beers daily(?! \(past)/],[/NSTEMI about 16/]],
  ['A current smoker is not marked as quit',`Current smoker 1 ppd; quit drinking 2 years ago`,[/current smoker/],[/current smoker \(quit/]],
+ ['An event date is not taken as the quit date',`Quit smoking and had MI in ${Y-6}`,[/MI about 6 years ago/],[/quit about/]],
+ ['Quit and event dates stay apart',`Quit smoking ${Y-16} and had MI in ${Y-6}`,[/MI about 6 years ago/,/quit about 16 years ago/],[/MI about 16/]],
+ ['An approximate quit date is not given to the next event',`Quit smoking approx. ${Y-16} with recent NSTEMI`,[/quit about 16 years ago/],[/NSTEMI about/]],
+ ['A quit-drinking date is not the smoking date',`Quit drinking ${Y-6} and quit smoking`,[/smoking: quit/],[/about 6 years/]],
  ['A bare recent year is not turned into a precise time',`NSTEMI ${Y-1}`,[/NSTEMI last calendar year \(month not stated\)/],[/about 1 year/]],
  ['Labels scanned apart from their values are flagged','Heart Rate\nBlood Pressure\n78\n158/92',[/scanned apart from their values/],[/HR 78|BP 158/]]
 ];
