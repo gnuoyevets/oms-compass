@@ -2,6 +2,15 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.81.0 — Dec 26, 2026 (pending Dr. Young's review) — Complete scan-to-AI handoff
+
+Fixes the incomplete prompt sent when **Validate with AI** is opened from the Pre-op scan. No clinical rule, dose or threshold changed. **Automated software checks do not establish clinical validity.**
+
+- **What the prompt now includes:** vitals, labs, drug doses and frequencies (also for drugs without a Compass entry; stopped drugs marked), planned procedure and tooth numbers, procedure/anesthesia choices, family history labelled "not the patient" with the relative, unticked items, the full "still to confirm" list and the scan notes. Values are marked unverified, with "unit not stated" when the chart gave none.
+- **Blank question:** asks for a check of errors, missed risks and missing information. A typed question replaces it.
+- **After Apply:** the Assessment and Pre-op AI prompts keep the scan details, in memory only. Copied notes do not include them. **Clear** and **New patient** remove them.
+- **Privacy:** details are rebuilt from fixed labels plus the chart's own numbers, units and frequencies. A word read from the chart as a drug, allergy or unrecognized term is sent only if it is on a built-in list of drug, allergy and condition words, so a stray surname cannot go out in that slot. Anything else is marked "withheld, check the chart" (the dose still goes) and stays on the scan screen. This also closes the same gap in the Allergies and Unrecognized terms lines, present since v3.75.0. Limit: a rare, new or misspelled drug name is withheld too. Links still carry nothing.
+
 ## v3.80.1 — Dec 26, 2026 (approved by Steven Dec 26, 2026; pure CSS modularization refactor, no clinical content changed) — Extract styles.css from index.html
 
 - **Modularization (`styles.css`, `index.html`):** extracted the 688-line (`74 KB`) main stylesheet from `index.html` into standalone `styles.css` loaded via `<link rel="stylesheet" href="styles.css">`, keeping the minimal inline safe-area/`[hidden]` bootstrap block and dropping `index.html` below 1 MB (`1.02 MB → 941 KB`). Zero visual, behavioral, or clinical changes.

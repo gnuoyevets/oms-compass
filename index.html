@@ -1699,7 +1699,7 @@ function scanRefreshRes(el,keepKey){const ta=el.querySelector('#scan-in'),res=el
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='scan-in'){const el=scanEl();if(el)scanRefreshRes(el)}},true);
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  const op=t.closest('[data-scan-open]');if(op){e.preventDefault();e.stopImmediatePropagation();return scanOpen(op)}
- if(t.closest('[data-scanclear]')){e.preventDefault();e.stopImmediatePropagation();delete S.scan;return open(S.mod||'preop')}
+ if(t.closest('[data-scanclear]')){e.preventDefault();e.stopImmediatePropagation();delete S.scan;delete S.scanAI;return open(S.mod||'preop')}
  const el=scanEl();if(!el)return;
  if(t.closest('[data-scan-close]')){e.preventDefault();e.stopImmediatePropagation();return scanClose()}
  const sca=t.closest('a[href$=".shortcut"]');if(sca){if(navigator.standalone)sca.setAttribute('target','_blank');const msg=el.querySelector('#scan-msg');if(msg)msg.textContent='Tap Download, then open Files › Downloads → long-press file → Share › Shortcuts → Add Shortcut.';return}
@@ -1727,7 +1727,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
   if(next&&it.kind==='lab')p.items.filter(x=>x.kind==='lab'&&x.k===it.k).forEach(x=>{el._picks[x.key]=false});
   if(next&&it.kind==='wt')p.items.filter(x=>x.kind==='wt').forEach(x=>{el._picks[x.key]=false});
   el._picks[k]=next;scanRefreshRes(el,k);return}
- const ap=t.closest('[data-scan-apply],[data-scan-apply-alt]');if(ap){e.preventDefault();e.stopImmediatePropagation();const dest=ap.getAttribute('data-scan-apply')||ap.getAttribute('data-scan-apply-alt')||el._origin,ok=PREOP_SCAN.apply(el._parsed,el._picks,el._ctxOv);if(!ok)return;
+ const ap=t.closest('[data-scan-apply],[data-scan-apply-alt]');if(ap){e.preventDefault();e.stopImmediatePropagation();const dest=ap.getAttribute('data-scan-apply')||ap.getAttribute('data-scan-apply-alt')||el._origin,kept=scanKeep(el._parsed,el._picks,el._ctxOv||{}),ok=PREOP_SCAN.apply(el._parsed,el._picks,el._ctxOv);if(!ok)return;S.scanAI=kept;
   scanWipeClip(el);const ta=el.querySelector('#scan-in');if(ta)ta.value='';el._parsed=null;el._picks=null;el._ctxOv=null;el._labRecency=null;el._labSnap=null;el.remove();
   if(dest==='asmt'){S.atab='find';asmtView()}else{open('preop')}}},true);
 document.addEventListener('keydown',e=>{const ak=document.getElementById('asksheet');if(ak&&!ak.hidden){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();ak.hidden=true}return}const el=scanEl();if(!el)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();scanClose();return}
@@ -2182,8 +2182,9 @@ function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK(
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.80.1';
+const VER='3.81.0';
 const CHANGES=[
+{v:'3.81.0',d:'Dec 26, 2026',i:['AI handoff from the Pre-op scan now carries the case details: vitals, lab values, drug doses and frequencies, planned procedure and tooth numbers, procedure/anesthesia choices, family history with the relative, unticked items, everything still to confirm, and the scan notes. Values are marked unverified, with \'unit not stated\' when the chart gave none.','Leaving the question blank now asks for a check of errors, missed risks and missing information. After Apply, the Assessment and Pre-op AI prompts keep the scan details in memory only; copied notes do not include them, and Clear or New patient removes them.','Privacy: a word read as a drug, allergy or unrecognized term is sent only if Compass recognizes it as one. Anything else, such as a stray surname or a rare or misspelled drug, is marked withheld; its dose still goes. No clinical rule, dose or threshold changed. Pending Dr. Young\'s review.']},
 {v:'3.80.1',d:'Dec 26, 2026',i:['Modularization: extracted the 74 KB main stylesheet from index.html into styles.css (precached by sw.js and fetched network-first with cache fallback), bringing index.html below 1 MB. No visual, behavioral, or clinical changes.']},
 {v:'3.80.0',d:'Dec 26, 2026',i:['Batch 22 primary-source audit (Dr. Young approved lock & build, Dec 26, 2026): audits all 25 Ref cards (removing all private Drive/Readwise refs so 25/25 cards are publicly readable in Colleague mode with chk: 2026-12-26), Calc, Intraop checklist (IO), and the 8 formerly undated public SRC keys. Software checks only; does not establish clinical validity; no independent external clinician review is recorded yet.','P1 safety fixes: REF[1] moves adult-only to line 1, adds succinylcholine Boxed Warning (hyperkalemic arrest/myopathy), atropine 0.5 mg cap, cuffed ETT age/4 + 3.5, and solo vs combined IM ketamine dosing; REF[2] scopes WPW to pre-excited AF + adds amiodarone, ondansetron congenital long QT, and midazolam hypoxia check; REF[3] warns botulinum toxin units are not interchangeable, corrects Dysport 24 h stability, unopened-only Xeomin room-temp, frontalis + glabella, and Kybella 1–1.5 cm border / dysphagia caution. Calc fixes PADSS pain scale to Chung 1995 Table II (2/1/0; severe pain blocks discharge readiness), pediatric mepivacaine cap 300 → 270 mg (FDA Carbocaine label), and adds OSA options to ASA II/III.','P2/P3 updates & primary SRC: adds 91 NCBI-verified PubMed PMIDs + 18 DailyMed FDA labels (plus StatPearls cephalometrics 37603663, Cochrane 2026 42677885, McGrath & Chung 12812401), updates sux to DailyMed Anectine, removes dead bontnhs from tmd.refs, fixes RCRI 7%/11%, flags an implausible height (outside 120–230 cm) in the sedation card instead of silently using full body weight, updates IO with WHO site marking, airway/aspiration, blood loss, sterility, surgical antibiotic timing (60 min; 120 min for vancomycin or a fluoroquinolone, ASHP/IDSA/SIS/SHEA 2013), equipment and recovery items (marking All-on-X author’s draft), registers 34 guideline/label keys in SRC_GL, and fixes 320 px Intraop text overflow (.ioit stacking + overflow-wrap).']},
 {v:'3.79.1',d:'Dec 26, 2026',i:['Home Screen PWA Shortcut variant (no Safari launch): adds shortcuts/Compass-Scan-PWA.shortcut (signed AEA1 Hybrid AI+OCR, Local Only clipboard, multi-tab camera & Share Sheet PDF/image support, omitting Open URLs so triggering via Action Button, Control Center, Back Tap or Siri returns directly to a pinned Home Screen PWA without opening Safari). No clinical content, doses, or storage keys changed.']},
@@ -3824,10 +3825,10 @@ function newPatient(){
  S.changes=[];delete S.compare;delete S.compareEligible;document.body.classList.remove('kb');
  ['consult','autoOverrides'].forEach(k=>{delete S[k]});S.draftMode=false;
  ['pf','ans','inp','rcri','io','bx','cx'].forEach(k=>{S[k]={}});S.asmt=[];S.atab='find';
- ['tri','triErr','scan','wt','wtIn','lkc','asa','today','q','refq','sosQ','fid','fhit','adultOK','fast','emOpen','hoOpen','mod','ioSig','ioReset','labPick','casePick','v2'].forEach(k=>{delete S[k]});
+ ['tri','triErr','scan','scanAI','wt','wtIn','lkc','asa','today','q','refq','sosQ','fid','fhit','adultOK','fast','emOpen','hoOpen','mod','ioSig','ioReset','labPick','casePick','v2'].forEach(k=>{delete S[k]});
  home()}
 const hpFilled=o=>Object.values(o||{}).some(v=>v&&typeof v==='object'?Object.values(v).some(Boolean):v!==''&&v!=null&&v!==false);
-function hasPatient(){return!!((S.asmt&&S.asmt.length)||Object.keys(S.lkc||{}).length||Object.keys(S.pf||{}).length||Object.values(S.ans||{}).some(o=>o&&Object.keys(o).length)||Object.values(S.inp||{}).some(o=>o&&Object.keys(o).length)||S.tri||S.scan||S.wt||Object.values(S.rcri||{}).some(Boolean)||Object.values(S.io||{}).some(Boolean)||hpFilled(S.cx)||hpFilled(S.bx)||!!(S.v2&&((S.v2.mods||[]).length||S.v2.proc!=='ext3'||S.v2.stage!=='r')))}
+function hasPatient(){return!!((S.asmt&&S.asmt.length)||Object.keys(S.lkc||{}).length||Object.keys(S.pf||{}).length||Object.values(S.ans||{}).some(o=>o&&Object.keys(o).length)||Object.values(S.inp||{}).some(o=>o&&Object.keys(o).length)||S.tri||S.scan||S.scanAI||S.wt||Object.values(S.rcri||{}).some(Boolean)||Object.values(S.io||{}).some(Boolean)||hpFilled(S.cx)||hpFilled(S.bx)||!!(S.v2&&((S.v2.mods||[]).length||S.v2.proc!=='ext3'||S.v2.stage!=='r')))}
 let npArm=0;
 /* v3.29 docked intraop bar: once any checklist item is set, a slim bar stays on every screen until reset. Memory only. */
 function ioActive(){return Object.keys(S.io||{}).length>0}
@@ -4492,40 +4493,60 @@ function planText(m,w){if(m.id==='preop')cwFastSync();return czProvText(m,w,plan
 
 const ASK_URL='https://claude.ai/new',ASK_ALT='https://chatgpt.com/';
 function askBtn(k,cls){if(typeof staff==='function'&&staff())return'';const full=cls==='full';return`<button type="button" class="askbtn${full?' full':''}" data-ask${k?`="${k}"`:''}>${full?'Validate with AI (Claude · ChatGPT · app) ↗':'Ask AI ↗'}</button>`}
+/* v3.81.0: scan details for the AI prompt. Rebuilt values only (never the pasted text); S.scanAI is memory only and never reaches a note. */
+const SCAN_FACTS=[['vitals','Vitals'],['labs','Labs'],['doses','Drug doses'],['planned','Planned procedure'],['chosen','Chosen on the scan screen'],['family','Family history (not the patient)'],['off','Not ticked by me'],['notes','Compass scan notes']];
+const scanIsOn=(it,picks)=>Object.prototype.hasOwnProperty.call(picks,it.key)?!!picks[it.key]:!!it.def;
+const scanScrub=t=>typeof PREOP_SCAN!=='undefined'&&typeof PREOP_SCAN.stripPhi==='function'?PREOP_SCAN.stripPhi(t):t;
+function scanFacts(p,picks,ov){const f=p.facts||{},why=it=>it.fam?' (family history, not the patient)':it.read==='neg'?' (chart reads as negated)':it.read==='past'?' (stopped or past)':it.conflict?' (conflicting values)':it.kind==='f'&&(S.asmt||[]).includes(it.id)?' (already in the assessment)':'';
+ return{vitals:f.vitals||[],labs:f.labs||[],doses:f.doses||[],planned:f.planned||[],family:f.family||[],
+  chosen:['proc','anes'].filter(k=>ov[k]).map(k=>`${CTXQ[k].q.toLowerCase()}: ${CTXL[k][ov[k]]||ov[k]}`),
+  off:(p.items||[]).filter(it=>!scanIsOn(it,picks)).map(it=>it.label+why(it)),
+  notes:[...(p.info||[]),...(p.hints||[])]}}
+function scanFactLines(f){const L=SCAN_FACTS.filter(([k])=>f[k]&&f[k].length).map(([k,l])=>{const t=f[k].join(k==='planned'||k==='vitals'||k==='labs'?', ':'; ');return l+': '+(k==='off'||k==='notes'?scanScrub(t):t)});
+ return L.length?['Scanned details (unverified, read from the chart text; result dates not included):',...L]:[]}
+/* Keep the details of an applied scan for later prompts. A second scan adds to the first. */
+function scanKeep(p,picks,ov){const n=scanFacts(p,picks,ov),o=S.scanAI||{},on=(p.items||[]).filter(it=>scanIsOn(it,picks)).map(it=>it.label);
+ SCAN_FACTS.forEach(([k])=>{n[k]=[...new Set([...(o[k]||[]),...n[k]])]});
+ n.chosen=n.chosen.filter((x,i,a)=>!a.slice(i+1).some(y=>y.split(': ')[0]===x.split(': ')[0]));
+ n.off=n.off.filter(x=>!on.some(l=>x===l||x.startsWith(l+' (')));return n}
+const scanKept=()=>S.scanAI?scanFactLines(S.scanAI).join('\n'):'';
 function askScanContext(){
  const el=scanEl(),p=el&&el._parsed;
  if(!p)return{t:'Scan review',b:''};
  const picks=(el&&el._picks)||{},ov=(el&&el._ctxOv)||{};
- const isOn=it=>Object.prototype.hasOwnProperty.call(picks,it.key)?!!picks[it.key]:!!it.def;
- const onItems=(p.items||[]).filter(isOn);
+ const onItems=(p.items||[]).filter(it=>scanIsOn(it,picks));
  const L=[];
  onItems.forEach(it=>{
   const hs=it.hits&&it.hits.length?` [${it.hits.join(', ')}]`:'';
   const ps=it.preset&&Object.keys(it.preset).length?` (${Object.entries(it.preset).map(([k,v])=>k+'='+v).join(', ')})`:'';
-  L.push(`- ${it.label}${hs}${ps}`);
+  L.push(`- ${it.label}${hs}${ps}${it.fam?' (family history, not the patient)':''}`);
  });
- if(p.allergies&&p.allergies.length)L.push('Allergies: '+p.allergies.join(', '));
- if(p.unrec&&p.unrec.length)L.push('Unrecognized terms (verify reference): '+p.unrec.join(', '));
+ if(p.allergies&&p.allergies.length)L.push('Allergies: '+PREOP_SCAN.aiAllergies(p.allergies).join(', '));
+ /* A word Compass cannot place may be a person's name: it stays on this screen and only the count is sent. */
+ const un=PREOP_SCAN.aiTerms(p.unrec);
+ if(un.ok.length)L.push('Unrecognized terms (verify reference): '+un.ok.join(', '));
+ if(un.held)L.push(`Withheld: ${un.held} word${un.held>1?'s':''} Compass could not identify as a drug or condition (check the chart)`);
  const pv=typeof PREOP_SCAN!=='undefined'&&typeof PREOP_SCAN.preview==='function'?PREOP_SCAN.preview(p,picks,ov):null;
  if(pv)L.push(`Preview: ${pv.label} — ${pv.act}`);
- const b=L.join('\n');
- return{t:'Parsed scan review (structured proposals only)',b:typeof PREOP_SCAN!=='undefined'&&typeof PREOP_SCAN.stripPhi==='function'?PREOP_SCAN.stripPhi(b):b}}
+ if(pv&&pv.missAll&&pv.missAll.length)L.push('Still to confirm: '+pv.missAll.join('; '));
+ return{t:'Parsed scan review (structured proposals only)',b:[scanScrub(L.join('\n')),...scanFactLines(scanFacts(p,picks,ov))].filter(Boolean).join('\n')}}
 function askContext(k){
  if(k==='scan')return askScanContext();
- if(k==='asmt')return{t:'Patient assessment',b:asmtText()};
- if(k==='home'){const hasData=(S.asmt||[]).length||S.wt||ageNum()!=null||Object.keys(S.ans.preop||{}).length;return hasData?{t:'Patient assessment',b:asmtText()}:{t:'General OMS Compass validation',b:''}}
+ const kept=scanKept(),withScan=b=>kept?b+'\n\n'+kept:b;
+ if(k==='asmt')return{t:'Patient assessment',b:withScan(asmtText())};
+ if(k==='home'){const hasData=(S.asmt||[]).length||S.wt||ageNum()!=null||Object.keys(S.ans.preop||{}).length;return hasData||kept?{t:'Patient assessment',b:withScan(asmtText())}:{t:'General OMS Compass validation',b:''}}
  if(k&&k.startsWith('ref:')){const r=REF[+k.slice(4)];if(r)return{t:'Reference card: '+r.t,b:'Compass card text ('+BASIS[basisOf(r.src,r.i.join(' '))]+'):\n'+r.i.map(x=>'- '+x).join('\n')}}
- if(S.mod){const m=M(S.mod),w=walk(m),L=[planText(m,w)];if(w.cur){L.push('Open question: '+w.cur.n.q);if(w.cur.n.h)L.push('Criteria shown: '+w.cur.n.h.join('; '))}if((S.asmt||[]).length)L.push('','Active assessment summary:',asmtText());return{t:m.title,b:L.join('\n')}}
+ if(S.mod){const m=M(S.mod),w=walk(m),L=[planText(m,w)];if(w.cur){L.push('Open question: '+w.cur.n.q);if(w.cur.n.h)L.push('Criteria shown: '+w.cur.n.h.join('; '))}if((S.asmt||[]).length)L.push('','Active assessment summary:',asmtText());return{t:m.title,b:withScan(L.join('\n'))}}
  if(S.view==='find'&&S.fid&&FX[S.fid]){const f=FX[S.fid],p=fPlan(f);return{t:f.t+' ('+f.kind+')',b:['Compass disposition: '+(DISP[p.d]?DISP[p.d][0]:p.d),p.act,...(p.steps||[]).map(x=>'- '+x),...((p.miss||[]).length?['Still missing: '+p.miss.join('; ')]:[])].filter(Boolean).join('\n')}}
  return{t:'General question',b:''}}
 function askPrompt(k,q){const c=askContext(k),a=ageNum(),facts=[a!=null?'age '+a:'',S.wt?'weight '+S.wt+' kg':''].filter(Boolean).join(', ');
  return['I am an oral and maxillofacial surgeon. This comes from OMS Compass v'+VER+', my chairside decision aid ('+(colleague()?'Colleague':'Author')+' mode). The case is de-identified.','',
   'Where I am: '+c.t,facts?'Patient: '+facts:'',c.b?'\nWhat Compass shows:\n'+c.b:'','',
-  'My question: '+((q||'').trim()||'[type your question here]'),'',
+  'My question: '+((q||'').trim()||(c.b?'Check this case for errors, missed risks and missing information.':'[type your question here]')),'',
   'How to answer:','- Answer first, in 150 words or fewer. OMS level; skip fundamentals.','- Separate guideline-backed points from opinion. Cite primary sources with year.','- Say what finding would change the plan.','- Do not recalculate doses; Compass does the arithmetic. Flag any dose you think is wrong.','- If you disagree with what Compass shows, say so and why.'].filter(x=>x!=='').join('\n').replace(/\n(Where I am|My question|How to answer)/g,'\n\n$1')}
 function askSheet(k){let el=document.getElementById('asksheet');if(!el){el=document.createElement('div');el.id='asksheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Validate with AI');document.body.appendChild(el)}
  S.askK=k||'';
- el.innerHTML=`<div class="sh"><div class="shx"><button class="x" data-ask-home aria-label="Home">⌂ Home</button><button class="x" data-ask-close>Close</button></div><h3>Validate with AI</h3><label class="small" for="askq">Your question. No names, dates of birth or record numbers.</label><textarea id="askq" placeholder="e.g. Confirm whether cancer therapy or transplant rules apply here." autocomplete="off"></textarea><div id="ask-phi" role="alert" hidden><span id="ask-phi-msg"></span><button type="button" data-ask-scrub>Scrub identifiers</button></div><div class="acts"><a class="p1" data-ask-go href="${ASK_URL}" target="_blank" rel="noopener">Copy &amp; open Claude</a><a class="p2" data-ask-go href="${ASK_ALT}" target="_blank" rel="noopener">Copy &amp; open ChatGPT</a><button type="button" class="p2 ask-share" data-ask-share>Share to installed AI app ↗</button></div><p class="small" id="askst" role="status">The prompt is copied; paste it in the chat. The link carries no clinical data.</p><details><summary class="small">What gets copied</summary><textarea id="askprev" readonly aria-label="Prompt preview"></textarea></details></div>`;
+ el.innerHTML=`<div class="sh"><div class="shx"><button class="x" data-ask-home aria-label="Home">⌂ Home</button><button class="x" data-ask-close>Close</button></div><h3>Validate with AI</h3><label class="small" for="askq">Your question (leave blank for a check of errors, missed risks and missing information). No names, dates of birth or record numbers.</label><textarea id="askq" placeholder="e.g. Confirm whether cancer therapy or transplant rules apply here." autocomplete="off"></textarea><div id="ask-phi" role="alert" hidden><span id="ask-phi-msg"></span><button type="button" data-ask-scrub>Scrub identifiers</button></div><div class="acts"><a class="p1" data-ask-go href="${ASK_URL}" target="_blank" rel="noopener">Copy &amp; open Claude</a><a class="p2" data-ask-go href="${ASK_ALT}" target="_blank" rel="noopener">Copy &amp; open ChatGPT</a><button type="button" class="p2 ask-share" data-ask-share>Share to installed AI app ↗</button></div><p class="small" id="askst" role="status">The prompt is copied; paste it in the chat. The link carries no clinical data.</p><details><summary class="small">What gets copied</summary><textarea id="askprev" readonly aria-label="Prompt preview"></textarea></details></div>`;
  el.hidden=false;const prev=el.querySelector('#askprev'),qi=el.querySelector('#askq'),phiBox=el.querySelector('#ask-phi'),phiMsg=el.querySelector('#ask-phi-msg');
  const upd=()=>{prev.value=askPrompt(S.askK,qi.value);const hits=typeof PREOP_SCAN!=='undefined'&&typeof PREOP_SCAN.detectPhi==='function'?PREOP_SCAN.detectPhi(qi.value):[];const blocked=hits.length>0;if(phiBox){phiBox.hidden=!blocked;if(phiMsg&&blocked)phiMsg.textContent=`Possible patient identifier${hits.length>1?'s':''}: ${hits.join(', ')}. Scrub before sending.`}const shb=el.querySelector('[data-ask-share]');if(shb)shb.disabled=blocked;el.querySelectorAll('[data-ask-go]').forEach(a=>{a.classList.toggle('ask-blocked',blocked);if(blocked)a.setAttribute('aria-disabled','true');else a.removeAttribute('aria-disabled')})};
  qi.addEventListener('input',upd);upd()}

@@ -271,7 +271,7 @@ test('6. Mobile 320/390 px, 4-theme contrast/overflow, and >=44 px touch targets
  }
 });
 
-test('7. Release versions stay synced across release files at v3.80.0 with Batch 22 heading and preserved v3.79.1 and v3.79.0 entries',async()=>{
+test('7. Release versions stay synced across release files with Batch 22 heading and preserved v3.79.1 and v3.79.0 entries',async()=>{
  const idx=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
  const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
  const ho=fs.readFileSync(path.join(ROOT,'handouts','index.html'),'utf8');

@@ -772,6 +772,246 @@ function extractLabValues(raw){
  return out;
 }
 
+/* ===== Facts for the AI handoff (v3.81.0) =====
+   Whitelist only: each fact is rebuilt from a fixed label or word list plus the chart's own number, unit and frequency.
+   The one open slot is the drug name beside a dose. Free text, names and dates around a value are never copied. */
+const REL_SRC='(?:(?:maternal|paternal|half|step)[- ]?\\s*)?(?:grandmother|grandfather|grandparents?|mother|father|mom|dad|sisters?|brothers?|siblings?|parents?|aunts?|uncles?|cousins?|sons?|daughters?|child|children)';
+const REL_RE=new RegExp('\\b'+REL_SRC+'\\b','i');
+const REL_AFTER_RE=new RegExp("^[^,;]*?(?:\\b(?:in|of)\\s+|[-(:]\\s*)(?:(?:his|her|the|their|patient'?s|pt'?s|a|an)\\s+)*"+REL_SRC+'\\b','i');
+const FACT_VAL='([<>≤≥]?\\s*\\d+(?:[.,]\\d+)*(?:-\\d+(?:\\.\\d+)?)?)(?![\\d/]|\\.\\d)';
+const FACT_LINK='\\s*(?:[:=]|\\bis\\b|\\bwas\\b|\\bof\\b)?\\s*';
+const FACT_DATE='(?:\\s*\\(?\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?\\)?)?';
+const LAB_UNIT='(%|mmol ?\\/ ?mol|g ?\\/ ?d?l|mg ?\\/ ?dl|meq ?\\/ ?l|[mµu]mol ?\\/ ?l|ng ?\\/ ?ml|ml ?\\/ ?min(?: ?\\/ ?1\\.73 ?m(?:2|²|\\^2))?|k ?\\/ ?[uµ]l|x ?10\\^?[39] ?\\/ ?[uµ]?l|cells ?\\/ ?[uµ]l|\\/ ?[uµ]l|[uµm]?iu ?\\/ ?m?l|u ?\\/ ?l|sec(?:onds)?)(?![a-z])';
+/* [label, name pattern, flags]: s = needs its unit or a labs section (short name), n = has no unit, k = a bare "k" counts as the unit. */
+const LAB_FACTS=[
+ ['INR','(?:pt ?\\/ ?)?inr','n'],['Plt','platelet count|platelets?|plts?','k'],['A1c','hba1c|hb a1c|hgb ?a1c|hga1c|hgba1c|a1c',''],
+ ['eGFR','e ?gfr|gfr',''],['CrCl','crcl|cr cl|creatinine clearance',''],['Hgb','hgb|hb|h(?:a)?emoglobin',''],['Hct','hct|h(?:a)?ematocrit',''],
+ ['WBC','wbc|white (?:blood )?(?:cell )?count','k'],['ANC','anc|absolute neutrophil(?: count)?','k'],['K','potassium|(?<!vitamin )k\\+?','s'],['Na','sodium|na\\+?','s'],
+ ['Creatinine','creatinine|scr|cr','s'],['BUN','bun',''],['Glucose','blood glucose|glucose|fsbg|bg|fingerstick|accu-?chek',''],['PT','pt|prothrombin time','s'],['aPTT','a?ptt',''],
+ ['Albumin','albumin','s'],['Bilirubin','(?:total )?bili(?:rubin)?',''],['ALT','alt','s'],['AST','ast','s'],['TSH','tsh',''],['CD4','cd4(?: count)?','n'],['LVEF','lvef|ef|ejection fraction','']
+].map(([l,n,f])=>[l,new RegExp('(?<![a-z0-9])(?:'+n+')(?![a-z0-9])'+FACT_DATE+FACT_LINK+FACT_VAL+'(?:\\s*'+LAB_UNIT+(f==='k'?'|\\s*(k)(?![a-z]|\\+|\\s*[:=]?\\s*\\d)':'')+')?','gi'),f]);
+const VITAL_FACTS=[
+ ['HR',/(?<![a-z0-9])(?:hr|heart\s*rate|pulse(?:\s+rate)?)(?![a-z])\s*(?:[:=]|\bis\b|\bwas\b)?\s*(\d{2,3})(?![\d/.])|(?<![a-z0-9])p\s*[:=]\s*(\d{2,3})(?![\d/.])|(?<![a-z0-9])p\s+(\d{2,3})\s*bpm\b/gi],
+ ['RR',/(?<![a-z0-9])(?:rr|resp(?:iratory)?(?:\s*rate)?|resps)(?![a-z])\s*(?:[:=]|\bis\b|\bwas\b)?\s*(\d{1,2})(?![\d/.])/gi],
+ ['BMI',/(?<![a-z0-9])bmi\s*(?:[:=]|\bis\b|\bof\b)?\s*(\d{2}(?:\.\d+)?)(?!\d)/gi]
+];
+const PROC_WORDS='(?:\\d{1,2}\\s+)?(?:(?:simple|surgical|full[- ](?:arch|mouth|bony)|partial(?:ly)?[- ]bony|impacted|soft[- ]tissue|bone|sinus|socket|ridge|third|3rd|wisdom|immediate|dental|incisional|excisional|open|closed)\\s+)*(?:extractions?|exts?|exo|implants?|grafts?|grafting|preservation|augmentation|biops(?:y|ies)|flaps?|lift|alveoloplasty|all[- ]on[- ]\\d|full[- ]arch|full[- ]mouth|molars?|tooth|teeth|torus|tori|frenectomy|exposure|coronectomy|apicoectomy|incision\\s+(?:and|&)\\s+drainage|i\\s*&\\s*d|cyst|enucleation|debridement|sequestrectomy|orthognathic|le ?fort(?:\\s+(?:iii|ii|i|[123]))?|bsso|genioplasty|resection|mandibulectomy|maxillectomy|orif|reduction|arthrocentesis|arthroscopy)';
+const PLAN_TOKEN_RE=new RegExp('(?<sed>\\b(?:(?:iv|deep|moderate|minimal|oral|conscious|nitrous)\\s+(?:sedation|sed)|ivs|sedation|general an(?:a)?esthesia|under ga|ga|nitrous(?:\\s+oxide)?|local an(?:a)?esthesia|local(?:\\s+only)?)\\b)'
+ +'|(?<urg>\\b(?:urgent(?:ly)?|emergen(?:cy|t)|elective)\\b)'
+ +'|(?<teeth>(?<!(?:room|apt|suite|ste|unit|bldg|box|case|order)\\s*)(?:#\\s*|\\b(?:tooth|teeth|extractions?|exts?|exo|implants?|sites?)\\s+(?:(?:of|at|numbers?|nos?\\.?)\\s*)*)#?\\d{1,2}(?!\\d|[\\/.%])(?!\\s*(?:teeth|tooth|weeks?|wks?|days?|months?|mos?|years?|yrs?|yo|y\\/o|hours?|hrs?|min(?:ute)?s?|mg|mm|cm|ml|x\\b|units?|(?:simple|surgical|impacted|wisdom|third|implants?|molars?|sites?|extractions?|exts?))\\b)(?:\\s*(?:,|and|&|-|\\s)\\s*#?\\d{1,2}(?!\\d|[\\/.%])(?!\\s*(?:weeks?|wks?|days?|months?|mos?|years?|yrs?|hours?|hrs?|min(?:ute)?s?|mg|mm|cm|ml|units?)\\b))*|#\\s*[a-t]\\b)'
+ +'|(?<proc>\\b'+PROC_WORDS+'\\b)'
+ +'|(?<side>\\b(?:left|right|bilateral|upper|lower|maxilla(?:ry)?|mandib(?:le|ular)|anterior|posterior|quadrants?|quads?)\\b)'
+ +'|(?<link>\\b(?:with|under|and|or|vs\\.?|versus|possible|then|plus)\\b)|(?<neg>\\b(?:no|not|without|declin(?:es|ed)|refus(?:es|ed))\\b)','gi');
+const DOSE_FORM=new Set('er xr sr cr xl la dr ec ir odt hcl hydrochloride chloride sodium potassium calcium succinate tartrate maleate besylate mesylate fumarate citrate acetate sulfate phosphate bisulfate gluconate carbonate medoxomil tab tabs tablet tablets cap caps capsule capsules oral po sc sq subq subcutaneous iv im sl pen kwikpen flextouch solostar inhaler injection patch solution weekly daily'.split(' '));
+const DOSE_SALT_DRUG=new Set(['potassium','calcium','sodium']);
+const DOSE_FILLER=new Set('dose dosed dosage at of to now currently increased decreased reduced tapered taper tapering burst is was been from by mouth total about approximately taking takes take started restarted continue continues continued on'.split(' '));
+const DOSE_BAD_CUE=new Set('patient pt nurse doctor per dr mr mrs ms miss rn md dds dmd np pa by with called told'.split(' '));
+const DOSE_NOT_DRUG=new Set('for and the then but nor daily ate drank radiation loss weight glucose hemoglobin creatinine albumin potency strength limit max maximum minimum goal target ordered given prescribed refill refills dispense qty quantity'.split(' '));
+const DOSE_RE=/(?<![\d.\/a-z#-])(\d[\d,]*(?:\.\d+)?(?:\s*[-\/]\s*\d[\d,]*(?:\.\d+)?)?)\s*(mg|mcg|[µu]g|grams?|gm|g|units?|iu|meq)(\s*\/\s*(?:\d+(?:\.\d+)?\s*)?(?:ml|kg|hr|hour|h|day|week|wk|actuation|puff|spray|tab(?:let)?|cap(?:sule)?|dose|m2|mg|mcg)\b)?(?![a-z])(?!\s*\/)/gi;
+const FREQ_SRC='(?:every\\s+other\\s+(?:day|week)|(?:once|twice|one\\s+time|two\\s+times|three\\s+times|four\\s+times|[1-6]\\s*(?:x|times))\\s*(?:a|per|each|every|\\/)?\\s*(?:day|daily|week|weekly|month|monthly|year|yearly|night|nightly)|every\\s+(?:\\d{1,2}(?:\\s*-\\s*\\d{1,2})?\\s*)?(?:hours?|hrs?|days?|weeks?|wks?|months?|mos?|years?|morning|evening|night|bedtime)|q\\s?\\d{1,2}(?:\\s?-\\s?\\d{1,2})?\\s?(?:hours?|hrs?|h|days?|d|weeks?|wks?|w|months?|mo|m)|b\\.?i\\.?d\\b\\.?|t\\.?i\\.?d\\b\\.?|q\\.?i\\.?d\\b\\.?|qod|qd|qhs|qam|qpm|qwk|qweek|qday|qac|qmonth|at\\s+(?:bedtime|night)|nightly|daily|weekly|monthly|yearly|annually|(?:in\\s+the\\s+)?(?:morning|evening)|once)';
+const FREQ_RE=new RegExp('(?<![a-z])'+FREQ_SRC+'(?![a-z])','i');
+const PRN_RE=/\b(?:prn|as\s+needed)\b/i;
+const QTY_RE=/\b((?:\d{1,2}(?:\.5)?|one|two|three|four|half|1\/2)(?:\s*-\s*\d)?\s*(?:tab(?:let)?s?|cap(?:sule)?s?|puffs?|sprays?|patch(?:es)?))\b/i;
+/* A comma-separated direction that belongs to the drug just before it: "metformin 500 mg, take 2 tablets twice daily". */
+const SIG_ONLY_RE=new RegExp('^(?:take|takes|taking|use|inject|apply)?\\s*(?:(?:\\d{1,2}(?:\\.5)?|one|two|three|four|half|1\\/2)\\s*(?:tab(?:let)?s?|cap(?:sule)?s?|puffs?|sprays?|patch(?:es)?|units?)?)?\\s*(?:by\\s+mouth|po|oral(?:ly)?|subcutaneous(?:ly)?|sc|sq|subq)?\\s*(?:'+FREQ_SRC+')?\\s*(?:with\\s+(?:food|meals?|breakfast|dinner))?\\s*(?:prn|as\\s+needed)?\\s*\\.?$','i');
+const STOP_ONLY_RE=/^(?:stopped|discontinued|held|on\s+hold|d\/c'?d?|dc'?d)\b(?:\s+(?:on|in|since|for|\d).*)?$/i;
+/* The dose may be someone else's: say so rather than drop it or call it the patient's. */
+const OTHER_PERSON_RE=new RegExp('\\b(?:wife|husband|spouse|partner|roommate|caregiver|friend|'+REL_SRC.replace('|child|children','')+')\\b','i');
+/* 'per daughter' names who reported it, not whose it is. */
+const aboutOther=t=>OTHER_PERSON_RE.test(t.replace(new RegExp('\\b(?:per|by|with|from)\\s+(?:(?:his|her|the|their|pt\'?s|patient\'?s)\\s+)?'+OTHER_PERSON_RE.source,'gi'),' '));
+const START_RE=/\b(?:start(?:ed|s|ing)?|takes?|taking|now|currently|continues?|continued|switched\s+to|changed\s+to|resumed|restarted)\b/i;
+const FACT_STOP_RE=/\b(?:stopped|discontinued|held|holding|on\s+hold|quit|former|formerly|previously|was\s+on|d\/c'?d?|dc'd|prior|completed)\b/i;
+
+/* Words that may leave in the AI prompt. Zero PHI: a word read from the chart is sent only when it is one of these, never because it sits where a drug would.
+   Names only, for recognition: nothing here carries a dose, a class or advice. A missing drug is withheld and flagged, not guessed. */
+const AI_DRUGS=new Set((
+ 'abacavir abatacept abemaciclib abilify acarbose accupril acebutolol acetaminophen acetazolamide aciclovir actemra actonel actos acyclovir adalimumab adderall advair advil aflibercept albuterol aldactone alendronate aleve alfuzosin allopurinol almotriptan alogliptin alprazolam alteplase amantadine ambien amiloride amiodarone amitriptyline amlodipine amoxicillin amphetamine ampicillin anastrozole apixaban apremilast aripiprazole aristada arixtra armodafinil aspirin atazanavir atenolol ativan atomoxetine atorvastatin atropine atrovent augmentin avapro azathioprine azelastine azithromycin '
+ +'bacitracin baclofen bactrim basaglar beclomethasone benadryl benazepril benicar benralizumab benzocaine benzonatate benztropine betamethasone bethanechol bevacizumab bicalutamide bictegravir biktarvy bisoprolol boniva botox breo brexpiprazole brilinta bumetanide bumex bupivacaine buprenorphine bupropion buspar buspirone butalbital bydureon byetta '
+ +'cabergoline caffeine calcitonin calcitriol calcium canagliflozin candesartan capecitabine captopril carbamazepine carbidopa cardizem cardura cariprazine carisoprodol carvedilol cefadroxil cefazolin cefdinir cefepime cefpodoxime ceftriaxone cefuroxime celebrex celecoxib celexa cellcept cephalexin certolizumab cetirizine chlorhexidine chlorthalidone cholecalciferol cholestyramine cialis cilostazol cimetidine cinacalcet cipro ciprofloxacin citalopram clarithromycin claritin clindamycin clobazam clobetasol clomipramine clonazepam clonidine clopidogrel clozapine cobalamin codeine colace colchicine colesevelam combivent concerta coreg cosentyx coumadin cozaar crestor cyanocobalamin cyclobenzaprine cyclophosphamide cyclosporine cymbalta '
+ +'dabigatran dalteparin dapagliflozin dapsone darbepoetin darunavir dasatinib decadron deltasone demerol denosumab depakote desipramine desloratadine desmopressin desvenlafaxine dexamethasone dexilant dexlansoprazole dexmedetomidine dexmethylphenidate dextroamphetamine dextromethorphan diazepam diclofenac dicyclomine digoxin dilantin dilaudid diltiazem diovan diphenhydramine diphenoxylate dipyridamole disulfiram divalproex docusate dofetilide dolutegravir donepezil doxazosin doxepin doxycycline dronabinol dronedarone dulaglutide duloxetine dupilumab dupixent dutasteride '
+ +'edoxaban efavirenz effexor effient elagolix eletriptan eliquis empagliflozin emtricitabine enalapril enbrel enoxaparin entacapone entecavir entresto entyvio epinephrine epipen eplerenone epoetin ergocalciferol erlotinib ertugliflozin erythromycin escitalopram esomeprazole estradiol estrogen eszopiclone etanercept etodolac etonogestrel evenity evista evolocumab exemestane exenatide ezetimibe '
+ +'famciclovir famotidine farxiga febuxostat felodipine fenofibrate fentanyl ferrous fexofenadine finasteride fioricet flagyl flecainide flexeril flomax flonase flovent fluconazole fludrocortisone fluoride fluorouracil fluoxetine fluphenazine fluticasone fluvoxamine folate folic fondaparinux forteo fosamax fosinopril fosphenytoin fulvestrant furosemide '
+ +'gabapentin galantamine galcanezumab gemfibrozil gentamicin glargine gleevec glimepiride glipizide glucophage glucotrol glulisine glyburide glycopyrrolate golimumab guaifenesin guanfacine guselkumab '
+ +'haldol haloperidol heparin humalog humira humulin hydralazine hydrochlorothiazide hydrocodone hydrocortisone hydromorphone hydroxychloroquine hydroxyurea hydroxyzine hyoscyamine '
+ +'ibandronate ibrutinib ibuprofen icosapent imatinib imipramine imitrex imodium imuran indapamide inderal indomethacin infliximab insulin ipratropium irbesartan iron isoniazid isosorbide isotretinoin itraconazole ivabradine ivermectin ixekizumab '
+ +'jantoven januvia jardiance keflex keppra ketamine ketoconazole ketorolac keytruda klonopin klor-con labetalol lacosamide lactulose lamictal lamivudine lamotrigine lansoprazole lantus lasix latanoprost leflunomide lenalidomide letrozole leucovorin leuprolide levalbuterol levaquin levemir levetiracetam levocetirizine levodopa levofloxacin levonorgestrel levothyroxine levoxyl lexapro lidocaine linaclotide linagliptin linezolid lioresal liothyronine lipitor liraglutide lisdexamfetamine lisinopril lispro lithium lixiana loperamide lopressor loratadine lorazepam losartan lotensin lovastatin lovenox loxapine lumigan lunesta lupron lurasidone lyrica '
+ +'macrobid magnesium marcaine maxalt meclizine medroxyprogesterone medrol megestrol meloxicam memantine meperidine mepivacaine mepolizumab mercaptopurine mesalamine metaxalone metformin methadone methimazole methocarbamol methotrexate methyldopa methylergonovine methylphenidate methylprednisolone metoclopramide metolazone metoprolol metronidazole micardis midazolam midodrine milnacipran minocycline minoxidil mirabegron miralax mirapex mirtazapine misoprostol modafinil mometasone montelukast morphine motrin mounjaro moxifloxacin multivitamin mupirocin mycophenolate myrbetriq '
+ +'nabumetone nadolol naloxone naltrexone namenda naproxen naprosyn naratriptan narcan nasonex natalizumab nateglinide nebivolol neomycin neoral neulasta neurontin nexium niacin nicotine nifedipine nitrofurantoin nitroglycerin nivolumab norco norepinephrine norethindrone nortriptyline norvasc novocaine novolin novolog nucynta nystatin '
+ +'ocrelizumab ocrevus ofloxacin olanzapine olmesartan omalizumab omeprazole ondansetron opdivo orencia orlistat oseltamivir otezla oxaliplatin oxcarbazepine oxybutynin oxycodone oxycontin oxygen ozempic '
+ +'paliperidone pamelor pamidronate pantoprazole paracetamol paroxetine paxil paxlovid pembrolizumab penicillamine penicillin pepcid percocet perphenazine phenelzine phenergan phenobarbital phentermine phenylephrine phenytoin pilocarpine pimecrolimus pioglitazone pirfenidone plaquenil plavix potassium pradaxa pramipexole prasugrel pravachol pravastatin prazosin prednisolone prednisone pregabalin premarin prevacid prilocaine prilosec primidone prinivil pristiq probenecid procardia prochlorperazine progesterone prograf prolia promethazine propafenone propofol propranolol propylthiouracil protonix prozac pseudoephedrine pulmicort pyridostigmine '
+ +'quetiapine quinapril qulipta rabeprazole raloxifene ramipril ranexa ranitidine ranolazine rapamune rasagiline reclast reglan relafen remeron remicade repaglinide repatha requip restasis restoril retinol rifampin rifaximin riluzole rinvoq risankizumab risedronate risperdal risperidone ritalin ritonavir rituxan rituximab rivaroxaban rivastigmine rizatriptan robaxin romosozumab ropinirole ropivacaine rosuvastatin rybelsus '
+ +'sacubitril salmeterol savaysa saxagliptin secukinumab selegiline semaglutide semglee senna seroquel sertraline sevelamer sildenafil simvastatin sinemet singulair sirolimus sitagliptin skyrizi sofosbuvir solifenacin sotalol spiriva spironolactone stelara strattera suboxone succinylcholine sucralfate sulfamethoxazole sulfasalazine sulindac sumatriptan sunitinib symbicort synthroid '
+ +'tacrolimus tadalafil tamiflu tamoxifen tamsulosin tapentadol tegretol telmisartan temazepam tenofovir terazosin terbinafine teriflunomide teriparatide testosterone tetracaine tetracycline theophylline thiamine thioridazine ticagrelor timolol tiotropium tirzepatide tizanidine tocilizumab tofacitinib tolterodine topamax topiramate toprol toradol torsemide toujeo tramadol trandolapril tranexamic tranylcypromine trastuzumab trazodone trelegy tresiba triamcinolone triamterene triazolam tricor trileptal trimethoprim trintellix trulicity tums tylenol tysabri '
+ +'ubrelvy ultram upadacitinib ursodiol ustekinumab valacyclovir valium valproate valproic valsartan valtrex vancomycin varenicline vascepa vasotec vedolizumab venlafaxine ventolin verapamil verzenio vesicare viagra vibramycin vicodin victoza vilazodone vimpat vitamin voltaren vortioxetine vraylar vyvanse '
+ +'warfarin wegovy welchol wellbutrin xanax xarelto xeljanz xgeva xolair zafirlukast zaleplon zanaflex zantac zarontin zepbound zestoretic zestril zetia zidovudine zinc ziprasidone zithromax zocor zofran zoledronic zoledronate zolmitriptan zoloft zolpidem zometa zonisamide zovirax zyloprim zyprexa zyrtec '
+ +'acetylsalicylic admelog afinitor aggrenox amaryl anafranil apidra apraclonidine aredia argatroban articaine asundexian atelvia avastin azilect belatacept belbuca brenzavvy brixadi bufferin butrans capsaicin carbocaine cemiplimab ciclosporin clavulanate cocaine cortef corgard corticosteroid corticosteroids dantrium dantrolene ecallantide ecotrin elavil emsam ephedrine ethosuximide everolimus fiasp gemcitabine glucagon glynase glyxambi gralise herceptin horizant icatibant inpefa invokamet invokana isocarboxazid lithobid lixisenatide lyumjev mannitol marplan methamphetamine nardil neupogen nirmatrelvir olumiant omnipod otrexup oxymetazoline parnate pazopanib pentoxifylline persantine pletal procainamide qtern quelicin rasuvo relpax salbutamol saxenda segluromet septocaine sorafenib steglatro steglujan sublocade subutex sutent synjardy tapazole temozolomide tofranil trexall trijardy versed halcion precedex flumazenil romazicon sugammadex bridion rocuronium xylocaine ancef rocephin zosyn unasyn cleocin exparel orabloc citanest naropin amoxil vivacaine xatmep xigduo zortress zubsolv zyvox '
+ +'aspart degludec detemir nph regular acid oil omega biotin melatonin turmeric ginkgo ginseng glucosamine chondroitin kratom cannabis marijuana thc cbd asa apap tmp smx hctz ntg mtx'
+ ).split(' '));
+/* Family endings checked against surname and first-name lists; "-itis", "-osis" and "-solone" were dropped because real surnames end that way. */
+const AI_DRUG_STEM=/^[a-z]{3,}(?:olol|sartan|statin|prazole|conazole|nidazole|floxacin|mycin|cillin|cycline|gliptin|gliflozin|glutide|xaban|dipine|azepam|azolam|triptan|setron|thiazide|semide|dronate|umab|ximab|zumab|tinib|rafenib|ciclib|parib|zomib|triptyline|oxetine|curonium|profen|coxib|lukast|tropium|metasone|grelor|fibrate|platin|rubicin|taxel|navir|tegravir|cyclovir|buvir|vudine|gabalin|racetam)$/;
+const AI_ALLERGY=new Set(('pcn pcns penicillins salicylate salicylates barbiturate barbiturates benzodiazepine benzodiazepines anticonvulsant anticonvulsants steroid steroids vaccine vaccines beta lactam lactams cephalosporin cephalosporins sulfa sulfas sulfonamide sulfonamides sulfite sulfites sulfate macrolide macrolides quinolone quinolones fluoroquinolone fluoroquinolones tetracyclines opioid opioids opiate opiates nsaid nsaids statins antibiotic antibiotics local anesthetic anesthetics ester esters amide amides epi preservative preservatives paraben parabens methylparaben '
+ +'latex rubber adhesive adhesives tape iodine betadine povidone contrast dye dyes chg peroxide nickel metal metals titanium cobalt chromium acrylic methacrylate resin eugenol alcohol soap egg eggs soy soybean peanut peanuts nut nuts tree milk dairy lactose gluten wheat shellfish shrimp seafood gelatin sesame strawberry strawberries banana bananas kiwi avocado pollen ragweed grass mold dust mite mites cat cats dog dogs bee bees wasp venom sting stings seasonal environmental food foods '
+ +'hives rash rashes itching itch itchy pruritus urticaria swelling angioedema anaphylaxis anaphylactic shock throat tongue lip lips face facial airway breathing trouble difficulty shortness breath wheeze wheezing bronchospasm nausea vomiting emesis diarrhea upset stomach gi headache dizziness dizzy syncope hypotension flushing blister blisters blistering sjs dress ten reaction reactions intolerance intolerant sensitivity allergy allergies allergic unknown unspecified severe moderate mild childhood remote type drug drugs medication medications product products containing and or to with of the in as a only not no known all from nkda nka').split(' '));
+const AI_CONDITION=new Set(('gout thyroid thalassemia ischemia anemia leukemia lymphoma myeloma melanoma carcinoma sarcoma adenoma glaucoma asthma eczema psoriasis migraine migraines neuralgia fibromyalgia myalgia arthralgia vertigo insomnia obesity depression anxiety bipolar schizophrenia adhd autism dementia seizure seizures stroke tremor hernia gallstones hyperlipidemia dyslipidemia hypercholesterolemia hyperglycemia hypoglycemia hyperkalemia hypokalemia hyponatremia hypernatremia hypercalcemia hypocalcemia uremia bacteremia septicemia tachycardia bradycardia arrhythmia murmur angina edema neuropathy nephropathy retinopathy cardiomyopathy myopathy lymphadenopathy coagulopathy apnea dyspnea dysphagia hypothyroidism hyperthyroidism hypoparathyroidism hyperparathyroidism gerd reflux ulcer ulcers constipation incontinence urinary bph prostate cataract cataracts tinnitus lupus scoliosis fracture arthroplasty appendectomy cholecystectomy hysterectomy tonsillectomy mastectomy colonoscopy cholesterol tobacco smoker vaping cancer tumor infection abscess '
+ +'arthritis osteoarthritis bronchitis sinusitis gastritis colitis hepatitis pancreatitis diverticulitis dermatitis cystitis nephritis rhinitis pharyngitis tonsillitis laryngitis pericarditis endocarditis myocarditis vasculitis meningitis encephalitis appendicitis bursitis tendinitis tendonitis neuritis phlebitis thrombophlebitis cellulitis osteomyelitis mastoiditis parotitis sialadenitis gingivitis periodontitis stomatitis mucositis esophagitis prostatitis conjunctivitis uveitis keratitis thyroiditis '
+ +'osteoporosis cirrhosis fibrosis stenosis thrombosis sclerosis tuberculosis sarcoidosis psychosis neurosis endometriosis osteonecrosis necrosis ankylosis kyphosis lordosis acidosis ketoacidosis alkalosis sepsis atherosclerosis arteriosclerosis spondylosis hyperhidrosis hemochromatosis neurofibromatosis diverticulosis nephrolithiasis cholelithiasis').split(' '));
+const AI_CONDITION_STEM=/^[a-z]{3,}(?:ectomy|ostomy|plasty)$/;
+const aiDrugWord=w=>{const one=x=>AI_DRUGS.has(x)||AI_DRUG_STEM.test(x),x=String(w).toLowerCase();return one(x)||/[-\/]/.test(x)&&x.split(/[-\/]/).every((y,i)=>one(y)||i>0&&DOSE_FORM.has(y))};
+const aiDrugName=n=>{if(/^ms contin$/i.test(n))return true;const t=n.toLowerCase().split(/\s+/),core=t.filter(w=>!DOSE_FORM.has(w)&&!/^(?:70\/30|75\/25|50\/50)$/.test(w));
+ return core.length?core.every((w,i)=>aiDrugWord(w)||w==='k'||core[i-1]==='vitamin'&&/^[a-k]\d{0,2}$/.test(w)):t.some(w=>DOSE_SALT_DRUG.has(w))};
+/* Allergy text keeps its known words; every other word becomes a visible marker, so an allergy is never dropped without a trace. */
+const AI_HELD='[word withheld, check the chart]';
+function aiAllergies(list){
+ return(list||[]).map(a=>String(a).replace(/[\p{L}\p{M}'’]+|\d{3,}/gu,(w,i,all)=>{const x=w.toLowerCase();return aiDrugWord(x)||AI_ALLERGY.has(x)||/^[a-k]$/.test(x)&&/vitamin\s$/i.test(all.slice(0,i))?w:'\u0001'}).replace(/\u0001(?:[\s.,\/-]*\u0001)*/g,AI_HELD));
+}
+function aiTerms(list){
+ const ok=(list||[]).filter(w=>{const x=String(w).toLowerCase();return aiDrugWord(x)||AI_CONDITION.has(x)||AI_CONDITION_STEM.test(x)});
+ return{ok,held:(list||[]).length-ok.length};
+}
+
+function vitalLabFacts(lines){
+ const vit=[],lab=[],o2=x=>x.trim().replace(/^on\s+/i,'').replace(/^ra$/i,'room air');
+ const add=(arr,label,val,unit,text,extra='')=>{
+  const same=arr.find(x=>x.label===label&&x.val===val&&(x.unit===unit||!x.unit||!unit)&&(x.extra===extra||!x.extra||!extra));
+  if(!same)arr.push({label,val,unit,text,extra});
+  else if(label==='SpO2'){same.unit=same.unit||unit;same.extra=same.extra||extra;same.text=`SpO2 ${val}${same.unit?'%':' (unit not stated)'}${same.extra?' on '+same.extra:''}`;}
+  else if(unit&&!same.unit){same.unit=unit;same.text=text;}
+ };
+ const clean=v=>v.replace(/\s+/g,'');
+ for(const {sec,text:t} of lines){
+  if(sec==='fhx'||aboutOther(t))continue;
+  let m;
+  const bp=/(?:(?<![a-z0-9])(?:bp|b\/p|blood\s+pressure)[\s:=]*(?:(?:is|was|today|now)\s+)?(\d{2,3})\s*\/\s*(\d{2,3})(?![\d\/])|(?<![\d\/])(\d{2,3})\s*\/\s*(\d{2,3})(?![\d\/])(\s*mm\s*hg)?)/gi;
+  while((m=bp.exec(t))){
+   if(!m[1]&&!m[5]&&sec!=='vitals')continue;
+   const sy=+(m[1]||m[3]),di=+(m[2]||m[4]);
+   if(sy>=50&&sy<=300&&di>=20&&di<=200&&sy>di)add(vit,'BP',sy+'/'+di,'',`BP ${sy}/${di}`);
+  }
+  const ox=/(?<![a-z0-9])(?:spo2|sao2|(?:o2|oxygen)\s*sat(?:uration)?s?|sats?|pulse\s*ox(?:imetry)?)(?![a-z])\s*(?:[:=]|\bis\b|\bwas\b|\bof\b)?\s*(\d{2,3})(?![\d\/.])\s*(%)?(\s*(?:on\s+)?(?:room\s+air|ra\b|\d{1,2}(?:\.\d)?\s*l(?:pm|\/min)?\b(?:\s*(?:nc|o2|oxygen)\b)?))?/gi;
+  while((m=ox.exec(t)))if(+m[1]>=40&&+m[1]<=100)add(vit,'SpO2',m[1],m[2]||'',`SpO2 ${m[1]}${m[2]?'%':' (unit not stated)'}${m[3]?' on '+o2(m[3]):''}`,m[3]?o2(m[3]):'');
+  for(const [label,re] of VITAL_FACTS){re.lastIndex=0;while((m=re.exec(t))){const v=m[1]||m[2]||m[3];add(vit,label,v,'',`${label} ${v}`);}}
+  const pu=sec==='vitals'&&t.match(/^\s*p\s+(\d{2,3})\s*$/i);if(pu)add(vit,'HR',pu[1],'',`HR ${pu[1]}`);
+  const tp=/(?<![a-z0-9])(?:temp(?:erature)?|tmax|t(?=\s*[:=]|\s+\d{2,3}\.\d))(?![a-z])\s*(?:[:=]|\bis\b|\bwas\b)?\s*(\d{2,3}(?:\.\d+)?)(?![\d\/])\s*°?\s*(?:([fc])(?![a-z]))?/gi;
+  while((m=tp.exec(t)))if(+m[1]>=25&&+m[1]<=45||+m[1]>=77&&+m[1]<=115)add(vit,'Temp',m[1],(m[2]||'').toUpperCase(),`Temp ${m[1]}${m[2]?'°'+m[2].toUpperCase():' (unit not stated)'}`);
+  const ht=/(?<![\d.])([3-7])\s*(?:'|ft|feet)\s*(1[01]|\d)(?!\d)\s*(?:"|in\b|inches\b)?|(?<![a-z])(?:ht|height)\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)\s*(cm|in|inches|")/gi;
+  while((m=ht.exec(t))){const h=m[1]?`${m[1]} ft ${m[2]} in`:`${m[3]} ${/^c/i.test(m[4])?'cm':'in'}`;add(vit,'Height',h,'',`Height ${h}`);}
+  for(const [label,re,fl] of LAB_FACTS){
+   re.lastIndex=0;
+   while((m=re.exec(t))){
+    const val=clean(m[1]),unit=(m[2]||m[3]||'').replace(/\s*\/\s*/g,'/').trim();
+    if(fl==='s'&&!unit&&sec!=='labs')continue;
+    if(/\b(?:goal|target|range|vitamin)\s*$/i.test(t.slice(0,m.index)))continue;
+    /* "glucose 5 mg" or "K 20 mEq" is a dose, not a result. */
+    if(!unit&&/^\s*(?:mg|mcg|meq|units?|g|gm|tabs?|tablets?)\b/i.test(t.slice(re.lastIndex)))continue;
+    add(lab,label,val,fl==='n'?'':unit,`${label} ${val}${fl==='n'?'':unit?(unit==='%'?'%':' '+unit):' (unit not stated)'}`);
+   }
+  }
+ }
+ return{vitals:vit.map(x=>x.text),labs:lab.map(x=>x.text)};
+}
+
+/* The drug a dose belongs to: walk back over salt/form and filler words; stop at anything that could introduce a person. */
+function doseDrug(pre,known){
+ const toks=pre.replace(/\([^)]*\)/g,' ').replace(/[:=]|\s-\s|-\s*$/g,' ').trim().split(/\s+/).filter(Boolean);
+ const form=[];let i=toks.length-1,seenForm=false;
+ for(;i>=0;i--){
+  const w=toks[i].toLowerCase().replace(/[.,]+$/,'');
+  if(DOSE_FORM.has(w)||/^(?:70\/30|75\/25|50\/50)$/.test(w)){form.unshift(w);seenForm=true;continue;}
+  if(!seenForm&&DOSE_FILLER.has(w))continue;
+  break;
+ }
+ const salt=()=>{const s=form.findIndex(w=>DOSE_SALT_DRUG.has(w));return s<0?null:form.slice(s).join(' ')};
+ if(i<0)return salt();
+ const w=toks[i].replace(/[.,]+$/,''),lw=w.toLowerCase(),prev=(toks[i-1]||'').toLowerCase().replace(/[.,:]+$/,'');
+ if(/^vitamin$/.test(prev)&&/^[a-k]\d{0,2}$/i.test(w))return'vitamin '+w.toUpperCase();
+ if(lw==='k')return'K';
+ if(lw==='contin'&&prev==='ms')return'MS Contin';
+ if(!/^[a-z][a-z-]{2,29}\d{0,2}(?:\/[a-z][a-z-]{2,29}){0,2}$/i.test(w)||BOILERPLATE_WORDS.has(lw)||DOSE_NOT_DRUG.has(lw)||DOSE_BAD_CUE.has(lw)||FREQ_RE.test(lw))return salt();
+ if(!known.has(lw)&&(DOSE_BAD_CUE.has(prev)||/^(?:dr|mr|mrs|ms|miss|nurse|doctor|patient|pt)[.:]?$/i.test(toks[i-2]||'')&&!DOSE_FILLER.has(prev)))return null;
+ return[/^(?:insulin|vitamin|ferrous|folic)$/.test(prev)?prev+' '+w:w,...form.filter(x=>!/^(?:daily|weekly)$/.test(x))].join(' ');
+}
+function doseFacts(lines,known){
+ const out=[];let last=null;
+ const freqOf=t=>{const f=t.match(FREQ_RE),q=t.match(QTY_RE),pr=PRN_RE.test(t);return{q:q?q[1].replace(/\s+/g,' '):'',f:[f?f[0].replace(/\s+/g,' ').trim():'',pr?'as needed':''].filter(Boolean).join(' ')}};
+ for(const [li,{sec,text:t,grp}] of lines.entries()){
+  /* "Dr. Jane Smith" was split after the title. */
+  const titled=li>0&&/\b(?:dr|mr|mrs|ms|prof)\.?$/i.test(lines[li-1].text.trim());
+  if(['fhx','vitals','labs'].includes(sec)){last=null;continue;}
+  const other=aboutOther(t);
+  if(last&&last.grp===grp&&last.sec===sec&&t.trim()){
+   if(STOP_ONLY_RE.test(t)){last.stop=true;continue;}
+   if(!last.f&&!last.q&&SIG_ONLY_RE.test(t.trim().replace(/\s+/g,' '))){const x=freqOf(t);last.f=x.f;last.q=x.q;if(x.f||x.q)continue;}
+  }
+  const ms=[...t.matchAll(DOSE_RE)];
+  if(!ms.length){
+   /* Known pattern without a strength, medication sections only: "aspirin daily". */
+   const nf=['meds','past'].includes(sec)&&t.match(new RegExp('^([a-z][a-z-]{2,29})\\s+('+FREQ_SRC+')(?:\\s+(?:stopped|discontinued|held))?$','i'));
+   if(nf&&(!titled||known.has(nf[1].toLowerCase()))&&!BOILERPLATE_WORDS.has(nf[1].toLowerCase())&&!DOSE_BAD_CUE.has(nf[1].toLowerCase())&&!DOSE_FILLER.has(nf[1].toLowerCase()))out.push(last={drug:nf[1],dose:'dose not stated',q:'',f:nf[2],stop:sec==='past'||FACT_STOP_RE.test(t),neg:false,plan:false,other,grp,sec});
+   else last=null;
+   continue;
+  }
+  let prevEnd=0,cur=null,lead='';
+  ms.forEach((m,i)=>{
+   const gap=t.slice(prevEnd,m.index),end=m.index+m[0].length,tail=t.slice(end,i+1<ms.length?ms[i+1].index:t.length);
+   prevEnd=end;
+   const dose=(m[1].replace(/\s+/g,'')+' '+m[2].toLowerCase()+(m[3]||'').replace(/\s+/g,'')),cut=/\b(?:and|but|then)\b|\s-\s|[—–]|\((?![^)]*\))/i,after=i+1<ms.length?tail.split(cut)[0]:tail,x=freqOf(after);
+   const link=cur&&gap.replace(FREQ_RE,' ').replace(/\b(?:tab(?:let)?s?|caps?(?:ule)?s?|po|by\s+mouth)\b/gi,' ').trim().toLowerCase();
+   if(cur&&/^(?:to|then|and|-|alternating with|and then)$/.test(link)){cur.more=(cur.more||'')+` ${link==='-'?'to':link} ${dose}${x.f?' '+x.f:''}`;return;}
+   let drug=doseDrug(gap,known);
+   if(!drug&&i===0&&!gap.trim()&&last&&last.grp===grp&&last.sec===sec)drug=last.drug;
+   if(!drug&&!DOSE_BAD_CUE.has((gap.trim().split(/\s+/).pop()||'').toLowerCase())){const nx=tail.match(/^\s+(?:of\s+)?([a-z][a-z-]{2,29})\b/i);if(nx&&!BOILERPLATE_WORDS.has(nx[1].toLowerCase())&&!DOSE_NOT_DRUG.has(nx[1].toLowerCase())&&!DOSE_BAD_CUE.has(nx[1].toLowerCase())&&!DOSE_FILLER.has(nx[1].toLowerCase())&&!DOSE_FORM.has(nx[1].toLowerCase())&&!FREQ_RE.test(nx[1])&&!FACT_STOP_RE.test(nx[1]))drug=nx[1];}
+   /* Outside a medication list an unknown word needs a direction beside it, so stray words are not read as drugs. */
+   if(drug&&!['meds','past'].includes(sec)&&!x.f&&!x.q&&!known.has(drug.toLowerCase().split(' ')[0]))drug=null;
+   if(drug&&titled&&i===0&&!known.has(drug.toLowerCase().split(' ')[0]))drug=null;
+   if(!drug){cur=null;return;}
+   /* On a line with several drugs, a stop or "not taking" word belongs to its own drug and carries on only until a start word. */
+   const own=i?gap.replace(/\([^)]*\)/g,' ').split(cut).pop():gap;
+   if(NEG_RE.test(own))lead='neg';else if(FACT_STOP_RE.test(own))lead='stop';else if(START_RE.test(own))lead='on';
+   const stop=sec==='past'||lead==='stop'||FACT_STOP_RE.test(after),neg=lead==='neg';
+   cur={drug,dose,q:x.q,f:x.f,stop,neg,unsure:!stop&&!neg&&lead!=='on'&&FACT_STOP_RE.test(t),plan:sec==='plan',other,grp,sec};
+   out.push(cur);
+  });
+  last=cur;
+ }
+ const key=d=>[d.drug.toLowerCase(),d.dose,d.more||'',d.stop,d.neg,d.other].join('|'),nf=f=>f.toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').replace(/^(?:twice (?:a day|daily)|2 ?x ?(?:a day|daily|\/day))$/,'bid').replace(/^(?:once (?:a day|daily)|qd|qday|every day)$/,'daily');
+ const kept=[];
+ out.forEach(d=>{
+  const same=kept.find(k=>key(k)===key(d)&&(nf(k.f)===nf(d.f)||!k.f||!d.f)&&(k.q===d.q||!k.q||!d.q));
+  if(!same)kept.push({...d});else{same.f=same.f||d.f;same.q=same.q||d.q;}
+ });
+ return kept.map(d=>`${aiDrugName(d.drug)?d.drug:'[drug name withheld, check the chart]'} ${d.dose}${d.q?', '+d.q:''}${d.f?' '+d.f:''}${d.more||''}${d.neg?' (chart reads as not taking)':d.stop?' (stopped or held)':d.unsure?' (this line also says stopped or held; check which drug)':''}${d.plan?' (from the plan)':''}${d.other?' (this line names another person; check whose drug it is)':''}`);
+}
+
+function plannedFacts(lines){
+ const groups=new Map();let carry=false,at='';
+ for(const {sec,text:t,grp} of lines){
+  if(at!==sec+grp){carry=false;at=sec+grp;}
+  const past=HIST_CTX.test(t)||PAST_RE.test(t)||isOldEvent(t)||FAM_RE.test(t);
+  const inPlan=sec==='plan'||/^(?:a\s*\/\s*p|assessment\s*(?:\/|&|and)\s*plan)\b/i.test(t)||carry||sec==='general'&&/\b(?:here\s+for|presents?\s+for|referred\s+for|scheduled|planned|planning|needs?)\b/i.test(t);
+  if(past||!inPlan){carry=false;continue;}
+  const toks=[];let had=false;
+  const bare=carry&&t.match(/^(?:and\s+|&\s*)?(\d{1,2}(?:\s*(?:-|and|&)\s*\d{1,2})?)(?=$|\s+(?:with|under|and)\b)/i);
+  if(bare)toks.push({k:'teeth',v:bare[1],i:0,e:bare[0].length});
+  for(const m of t.matchAll(PLAN_TOKEN_RE)){
+   if(bare&&m.index<bare[0].length)continue;
+   const k=Object.keys(m.groups).find(g=>m.groups[g]!==undefined);
+   toks.push({k,v:m[0].replace(/\s+/g,' ').trim(),i:m.index,e:m.index+m[0].length});
+  }
+  const ok=toks.filter(x=>x.k!=='teeth'||(x.v.match(/\d{1,2}/g)||[]).every(n=>+n>=1&&+n<=32));
+  had=ok.some(x=>x.k==='teeth');carry=had;
+  /* Join words stay only when they touch the next term; "no / not / without" always stay with what follows. */
+  const keep=ok.filter((x,i)=>{const n=ok.slice(i+1).find(y=>y.k!=='link');return x.k==='link'?i>0&&ok[i+1]&&ok[i+1].k!=='link'&&!t.slice(x.e,ok[i+1].i).trim():x.k==='neg'?!!n&&!t.slice(x.e,n.i).trim():true;});
+  /* A negation that is not right beside a term is flagged, never guessed. */
+  const loose=ok.some((x,i)=>x.k==='neg'&&!keep.includes(x)&&ok[i+1]);
+  if(!keep.some(x=>['proc','teeth','sed'].includes(x.k)))continue;
+  if(!groups.has(grp))groups.set(grp,[]);
+  groups.get(grp).push(keep.map(x=>x.v).join(' ')+(loose?' (the chart line also has a "no" or "not"; check the wording)':''));
+ }
+ const words=a=>new Set(a.join(' ').toLowerCase().replace(/\b(?:with|under|and)\b/g,' ').split(/[\s,]+/).filter(Boolean)),out=[];
+ for(const parts of groups.values()){const w=words(parts);if(out.length&&[...w].every(x=>words(out).has(x)))continue;parts.forEach(p=>{if(!out.includes(p))out.push(p)});}
+ return out;
+}
+
 function parse(raw,opts){
  const rawStr=String(raw||'').replace(/\r\n?/g,'\n');
  const rawTabs=rawStr.split(TAB_SEP_RE).filter(x=>x.trim());
@@ -823,12 +1063,12 @@ function parse(raw,opts){
 
  const lines=scrubLinesForParse(normRaw);
  let sec='general';
- const secEntries=[];
+ const secEntries=[],tabAt=[];
 
  for(const rawLine of lines){
   let line=rawLine.trim();
   if(!line)continue;
-  if(line==='__OMS_TAB_BREAK__'){sec='general';continue;}
+  if(line==='__OMS_TAB_BREAK__'){sec='general';tabAt.push(secEntries.length);continue;}
   line=line.replace(/^[-*+]\s+/,'').replace(/^\d+[.)]\s+/,'').trim();
   if(!line)continue;
   let m;
@@ -877,16 +1117,17 @@ function parse(raw,opts){
 
  const clinLines=[];
  /* Separate inline allergy clauses and propagate explicit colon-list negation ('Denies: warfarin, Eliquis'). */
- for(const entry of secEntries){
+ for(const [ei,entry] of secEntries.entries()){
+  const grp=tabAt.filter(n=>n<=ei).length;
   const negList=entry.text.match(/^(?:denies|negative\s+for|no\s+(?:hx|history)\s+of|ros\s+negative(?:\s+for)?)\s*:\s*(.+)$/i);
   if(negList){
    const segs=negList[1].split(/\b(?:but|except|positive\s+for)\b/i);
    segs[0].split(/(?<!\d),|,(?!\d)|[;\n]/).map(x=>x.trim()).filter(Boolean).forEach(part=>{
-    clinLines.push({sec:entry.sec,text:NEG_RE.test(part)?part:'no '+part});
+    clinLines.push({sec:entry.sec,grp,text:NEG_RE.test(part)?part:'no '+part});
    });
    segs.slice(1).forEach(pos=>{
     pos.split(/(?<!\d),|,(?!\d)|[;\n]|\s+\+\s+|\. /).map(x=>x.trim()).filter(Boolean).forEach(part=>{
-     clinLines.push({sec:entry.sec,text:part});
+     clinLines.push({sec:entry.sec,grp,text:part});
     });
    });
    continue;
@@ -897,7 +1138,7 @@ function parse(raw,opts){
     extractAllergies(part,allergies);
     continue;
    }
-   clinLines.push({sec:entry.sec,text:part});
+   clinLines.push({sec:entry.sec,grp,text:part});
   }
  }
 
@@ -1048,7 +1289,7 @@ function parse(raw,opts){
   });
  }
 
- const matchedWords=new Set();
+ const matchedWords=new Set(),famFacts=new Map();
  let genericBt=false;
  /* Match FIND synonyms directly against the clause (exact whole-word/phrase first; closest typo fallback only
     when a finding has no exact hit) so earlier prefix hits (e.g., 'severe' -> 'severe valve') never shadow
@@ -1098,6 +1339,12 @@ function parse(raw,opts){
    const idx=cl.low.indexOf(hLow);
    const isNeg=clauseNegated(cl.low,idx);
    const isFam=isFmhClause||clauseFamily(cl.low,idx);
+   /* 'MH in brother' reads as family too: this labels the handoff only and never changes what is ticked. */
+   const isRel=isFam||REL_AFTER_RE.test(cl.low.slice(Math.max(0,idx)));
+   if(isRel&&!isNeg){
+    const rel=(cl.low.match(REL_RE)||['relative not stated'])[0],fk=f.id+'|'+rel,had=famFacts.get(fk);
+    if(!had||hLow.length>had.hit.length)famFacts.set(fk,{hit:hLow,rel});
+   }
    if(isFam&&!FAM_OK.has(f.id))return;
    if(f.id==='cardiac'&&/^stents?$/.test(hLow)){
     const stMs=[...cl.low.matchAll(/\bstents?\b/g)];
@@ -1126,6 +1373,7 @@ function parse(raw,opts){
    const isPast=!isNeg&&(cl.sec==='past'||clausePast(cl.low,idx));
    const b=ensureBucket(f.id);
    if(!b.clauses)b.clauses=[];
+   if(!isNeg)b[isRel?'fam':'own']=true;
    if(isNeg)b.neg.push(hLow);
    else if(isPast)b.past.push(hLow);
    else{b.active.push(hLow);if(!b.clauses.includes(cl.low))b.clauses.push(cl.low);}
@@ -1531,7 +1779,7 @@ function parse(raw,opts){
   if(isNeg)notes.push('reads as negated — not selected');
   else if(isPast)notes.push(PAST_OK.has(fid)?'past exposure still counts':'discontinued / past — tick only if active');
 
-  items.push({key:'f:'+fid,kind:'f',id:fid,def,preset,hits:eff,label:f.t,note:notes.join('; ')});
+  items.push({key:'f:'+fid,kind:'f',id:fid,def,preset,hits:eff,label:f.t,note:notes.join('; '),...(b.fam&&!b.own?{fam:true}:{}),...(isNeg?{read:'neg'}:isPast?{read:'past'}:{})});
 
   /* Link active findings to Pre-op step triggers (never triggers step b for joint/murmur!). */
   if(isAct){
@@ -1674,14 +1922,15 @@ function parse(raw,opts){
   grf:!!(grfM&&!ctxUncertain(tPlan,grfM[0])),
   sin:!!(sinM&&!ctxUncertain(tPlan,sinM[0]))
  };
+ const facts={...vitalLabFacts(clinLines),doses:doseFacts(clinLines,matchedWords),planned:plannedFacts(clinLines),family:[...famFacts.values()].map(x=>`${x.hit} (${x.rel})`)};
  if(fromAi){
   items.forEach(it=>{
    it.ai=true;
    if(!/^On-device AI/i.test(it.note||''))it.note=['On-device AI — verify',it.note].filter(Boolean).join('; ');
   });
-  return{items,allergies,unrec,phi,hints,info,sbKeys,modules:[...modSet],source:'ai',tabCount,domains,v2Hint};
+  return{items,allergies,unrec,phi,hints,info,sbKeys,modules:[...modSet],source:'ai',tabCount,domains,v2Hint,facts};
  }
- return{items,allergies,unrec,phi,hints,info,sbKeys,modules:[...modSet],tabCount,domains,v2Hint};
+ return{items,allergies,unrec,phi,hints,info,sbKeys,modules:[...modSet],tabCount,domains,v2Hint,facts};
 }
 
 function apply(parsed,picks,ctxOv){
@@ -1828,8 +2077,8 @@ function preview(parsed,picks,ctxOv){
   modify:{tone:'mod',label:'Preview: Modify / confirm details'}
  };
  const m=META[d]||META.modify;
- return{d,tone:m.tone,label:m.label,act,reasons:[...new Set(reasons)].slice(0,4),miss:miss.slice(0,6),fCount:fids.length,sCount:steps.length};
+ return{d,tone:m.tone,label:m.label,act,reasons:[...new Set(reasons)].slice(0,4),miss:miss.slice(0,6),missAll:miss,fCount:fids.length,sCount:steps.length};
 }
 
-return{parse,apply,preview,detectPhi,stripPhi,extractLabRecency,extractLabValues,parseCt2,isCt2,isOnDeviceScan,isAiOutput,SIRI_PROMPT,CT2_PROMPT};
+return{parse,apply,preview,detectPhi,stripPhi,aiAllergies,aiTerms,extractLabRecency,extractLabValues,parseCt2,isCt2,isOnDeviceScan,isAiOutput,SIRI_PROMPT,CT2_PROMPT};
 })();
