@@ -484,7 +484,7 @@ test('6. Mobile 320/390 px, 4-theme contrast/overflow, >=44px targets, and Pre-o
  }
 });
 
-test('7. Version 3.75.0 synced across all release files and marked pending clinician review',async()=>{
+test('7. Version synced across all release files and 3.75.0 entry remains marked pending clinician review',async()=>{
  const idx=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
  const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
  const ho=fs.readFileSync(path.join(ROOT,'handouts','index.html'),'utf8');
@@ -494,12 +494,12 @@ test('7. Version 3.75.0 synced across all release files and marked pending clini
  const swV=(sw.match(/const VERSION\s*=\s*'([^']+)'/)||[])[1];
  const hoV=(ho.match(/const CONTENT_VERSION='([^']+)'/)||[])[1];
  const clH=(cl.match(/^## v([^\n]+)/m)||[])[1]||'';
- same(ver,'3.75.0','index.html VER');
- same(ch0,'3.75.0','CHANGES[0].v');
- must(swV&&swV.endsWith('-v3.75.0'),'sw.js VERSION: '+swV);
- same(hoV,'3.75.0','handouts/index.html CONTENT_VERSION');
- must(clH.startsWith('3.75.0'),'CHANGELOG top heading: '+clH);
- must(/pending/i.test(clH)&&!/approved by/i.test(clH),'CHANGELOG 3.75.0 must stay marked pending review, not approved: '+clH);
+ const cl375=(cl.match(/^## v(3\.75\.0[^\n]+)/m)||[])[1]||'';
+ must(!!ver&&ch0===ver,`CHANGES[0].v=${ch0} must match VER=${ver}`);
+ must(swV&&swV.endsWith('-v'+ver),'sw.js VERSION: '+swV);
+ same(hoV,ver,'handouts/index.html CONTENT_VERSION');
+ must(clH.startsWith(ver),'CHANGELOG top heading: '+clH);
+ must(cl375&&/pending/i.test(cl375)&&!/approved by/i.test(cl375),'CHANGELOG 3.75.0 must stay marked pending review, not approved: '+cl375);
 });
 
 (async()=>{

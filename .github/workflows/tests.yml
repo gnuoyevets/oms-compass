@@ -47,3 +47,5 @@ jobs:
         run: node tests/acceptance-multitab-deep-scan.cjs
       - name: Acceptance checks (Clinical category distinctions & AI handoff)
         run: node tests/acceptance-clinical-distinctions-ai.cjs
+      - name: Acceptance checks (Batch 18 SOS emergency cards)
+        run: node tests/acceptance-batch18-sos.cjs

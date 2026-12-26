@@ -344,7 +344,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  ok(/60 J/.test(sosTxt)&&/120 J/.test(sosTxt)&&/0\.3 mg IV\/IO/.test(sosTxt)&&/150 mg IV\/IO/.test(sosTxt),'Pediatric arrest: 2 J/kg = 60 J, 4 J/kg = 120 J, epinephrine 0.3 mg, amiodarone 150 mg at 30 kg');
  ok(/15:2/.test(sosTxt)&&/0\.5 mg IV\/IO|0\.5 mg\b/.test(sosTxt),'Pediatric CPR ratio and atropine capped at 0.5 mg (0.02 mg/kg = 0.6 → 0.5)');
  ok(/2 mg IV\/IO\/IM/.test(sosTxt)&&/flumazenil 0\.2 mg \(max\) IV over 15 s/.test(sosTxt),'Naloxone 2 mg (≥20 kg) and flumazenil 0.2 mg (cap) at 30 kg');
- ok(/1 mg IM/.test(sosTxt)&&/15–30 g/.test(sosTxt)&&/50 mg/.test(sosTxt),'Glucagon 1 mg (≥25 kg), dextrose 0.5–1 g/kg, hydrocortisone 50 mg (age 3–12)');
+ ok(/1 mg IM/.test(sosTxt)&&/15–25 g/.test(sosTxt)&&/50 mg/.test(sosTxt),'Glucagon 1 mg (≥25 kg), dextrose 0.5–1 g/kg (max 25 g), hydrocortisone 50 mg (age 3–12)');
  ok((sosTxt.match(/adult card suppressed/g)||[]).length===5,'Chest pain, stroke, hypertensive crisis, fast rhythm and low blood pressure suppressed with pediatric referral guidance');
  ok(await E(page,()=>['tachy','hypobp'].every(id=>{const d=document.getElementById('em-'+id);return d&&/adult card suppressed/.test(d.textContent)&&!/6 mg rapid|150 mg IV|5–10 mg IV|40–100 mcg|≥150|under 90/.test(d.textContent)})),'Fast rhythm and low BP show only referral guidance to a child (no adult doses or cutoffs)');
  ok(await E(page,()=>{S.pf.age='9';S.wt=null;rebody();return /Enter weight/.test(document.getElementById('peds-sos').textContent)&&/0\.01 mg\/kg/.test(PEDS.arrest.steps().join(' '))}),'Child, no weight: doses shown per kg with a prompt to enter weight');
@@ -457,7 +457,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  ok(/240–150|150 mg \(max\)|150 mg/.test(d.sux)&&!/320/.test(d.sux),'Adult IM succinylcholine capped at 150 mg (got '+d.sux+')');
  ok(/100 mL/.test(d.lip80)&&/250 mL over 15–20 min/.test(d.lip80)&&!/120 mL/.test(d.lip80),'LAST >70 kg: 100 mL bolus, 250 mL infusion');
  ok(/90 mL/.test(d.lip60)&&/15 mL\/min/.test(d.lip60),'LAST 60 kg: 1.5 mL/kg and 0.25 mL/kg/min');
- ok(/>70 kg/.test(d.lipNo),'LAST without weight shows both rules');
+ ok(/≥70 kg/.test(d.lipNo)&&/(&lt;|<)70 kg/.test(d.lipNo),'LAST without weight shows both rules');
  ok(/2 mg/.test(d.mz10)&&!/5 mg/.test(d.mz10),'IM midazolam 10 kg = 0.2 mg/kg (got '+d.mz10+')');
  ok(/5 mg IM/.test(d.mz30),'IM midazolam 30 kg = 5 mg');
  ok(d.la16['Lidocaine 2% + epi']===300&&d.la16['Mepivacaine 3% plain']===300&&d.la16['Articaine 4% + epi']===500,'Under 18: AAPD caps 300/300/500 mg');
@@ -2379,7 +2379,7 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  {const x58=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1}),p58=await x58.newPage();
   await p58.route(/^https?:\/\//,localOnly);await p58.goto(FILE);await p58.click('[data-ack-sos]');
   ok(await p58.evaluate(()=>{const c=[...document.querySelectorAll('#vbody details.em')];return c.length===EMS.length&&c.every(e=>e.getBoundingClientRect().height>=44&&getComputedStyle(e).visibility==='visible')}),'SOS-only view: every emergency card is on screen and visible');
-  ok(await p58.evaluate(()=>EMS.every(e=>{const l=document.querySelectorAll('#em-'+e.id+' .rvline'),d=Object.keys(SIGNED_EM).find(k=>SIGNED_EM[k].includes(e.id));return l.length===1&&l[0].textContent===(d?'Reviewed by S. Young, DDS · '+d:'No item-by-item review recorded')})&&Object.values(SIGNED_EM).flat().sort().join()==='aspir,fire,hypobp,tachy'),'SOS cards: only the four with a recorded review show a date');
+  ok(await p58.evaluate(()=>EMS.every(e=>{const l=document.querySelectorAll('#em-'+e.id+' .rvline'),d=Object.keys(SIGNED_EM).find(k=>SIGNED_EM[k].includes(e.id));return l.length===1&&l[0].textContent===(d?'Reviewed by S. Young, DDS · '+d:'No item-by-item review recorded')})&&Object.values(SIGNED_EM).flat().length===EMS.length),'SOS cards: every card with a recorded review shows its date (20/20 after Batch 18)');
   ok(await p58.evaluate(()=>{S.sosQ='zzz';view('about');home();return S.view==='emergency'&&!S.sosQ&&[...document.querySelectorAll('#vbody details.em')].every(e=>e.getBoundingClientRect().height>=44)}),'SOS-only view: returning from About clears an old filter, so no card stays hidden');
   await p58.evaluate(()=>{setStaff(null);home();view('calc')});await p58.goto(FILE+'#about');
   ok(await p58.evaluate(()=>S.view==='about'),'A tab link followed while Compass is open opens that screen');
