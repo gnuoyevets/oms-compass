@@ -2,6 +2,12 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.80.1 — Dec 26, 2026 (pure CSS modularization refactor; no clinical content changed — pending review) — Extract styles.css from index.html
+
+- **Modularization (`styles.css`, `index.html`):** extracted the 688-line (`74 KB`) main stylesheet from `index.html` into standalone `styles.css` loaded via `<link rel="stylesheet" href="styles.css">`, keeping the minimal inline safe-area/`[hidden]` bootstrap block and dropping `index.html` below 1 MB (`1.02 MB → 941 KB`). Zero visual, behavioral, or clinical changes.
+- **Offline cache (`sw.js`, `index.html`):** added `./styles.css` to `sw.js` `CORE` and `index.html` `SW_CORE` (`13` precached core files; fetched network-first with 2.5s timeout and cache fallback).
+- **Preflight & test hygiene (`tests/preflight.cjs`, `tests/run.cjs`, `tests/acceptance-batch22-ref-calc.cjs`):** added preflight checks ensuring `styles.css` is linked, precached in `sw.js`, and kept in sync with `SW_CORE`; updated the offline-readiness check to `13 of 13 core files cached`; aligned `tests/acceptance-batch22-ref-calc.cjs` test 7 with Batches 18–21 so version-sync checks stay valid on future releases.
+
 ## v3.80.0 — Dec 26, 2026 (Batch 22 — lock approved by Steven Dec 26, 2026) — Public primary-source audit of all 25 Ref cards, Calc, Intraop & undated SRC keys
 
 Audits all 25 `Ref` cards (removing all private Drive/Readwise refs so **25/25 cards are publicly readable in Colleague mode** with `chk: '2026-12-26'`), `Calc`, the Intraop checklist (`IO`), and the 8 formerly undated public `SRC` keys. **Automated software checks do not establish clinical validity; no independent external clinician peer review is recorded yet.**
