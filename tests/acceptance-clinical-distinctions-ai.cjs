@@ -499,7 +499,7 @@ test('7. Version synced across all release files and 3.75.0 entry remains marked
  must(swV&&swV.endsWith('-v'+ver),'sw.js VERSION: '+swV);
  same(hoV,ver,'handouts/index.html CONTENT_VERSION');
  must(clH.startsWith(ver),'CHANGELOG top heading: '+clH);
- must(cl375&&/pending/i.test(cl375)&&!/approved by/i.test(cl375),'CHANGELOG 3.75.0 must stay marked pending review, not approved: '+cl375);
+ must(cl375&&/Batch 19 review approved by Steven/i.test(cl375),'CHANGELOG 3.75.0 must reflect Batch 19 approval: '+cl375);
 });
 
 (async()=>{

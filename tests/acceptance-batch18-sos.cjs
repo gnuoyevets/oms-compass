@@ -325,7 +325,7 @@ test('6. Mobile 320/390 px, 4-theme contrast/overflow, and >=44 px targets on up
  }
 });
 
-test('7. Version 3.76.0 synced across release files with Batch 18 CHANGELOG entry',async()=>{
+test('7. Version synced across release files with Batch 18 CHANGELOG entry preserved',async()=>{
  const idx=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
  const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
  const ho=fs.readFileSync(path.join(ROOT,'handouts','index.html'),'utf8');
@@ -335,11 +335,12 @@ test('7. Version 3.76.0 synced across release files with Batch 18 CHANGELOG entr
  const swV=(sw.match(/const VERSION\s*=\s*'([^']+)'/)||[])[1];
  const hoV=(ho.match(/const CONTENT_VERSION='([^']+)'/)||[])[1];
  const clH=(cl.match(/^## v([^\n]+)/m)||[])[1]||'';
- same(ver,'3.76.0','index.html VER');
- same(ch0,'3.76.0','CHANGES[0].v');
- must(swV&&swV.endsWith('-v3.76.0'),'sw.js VERSION: '+swV);
- same(hoV,'3.76.0','handouts/index.html CONTENT_VERSION');
- must(clH.startsWith('3.76.0')&&/Batch 18/i.test(clH),'CHANGELOG top heading: '+clH);
+ const cl376=(cl.match(/^## v(3\.76\.0[^\n]+)/m)||[])[1]||'';
+ must(!!ver&&ch0===ver,`CHANGES[0].v=${ch0} must match VER=${ver}`);
+ must(swV&&swV.endsWith('-v'+ver),'sw.js VERSION: '+swV);
+ same(hoV,ver,'handouts/index.html CONTENT_VERSION');
+ must(clH.startsWith(ver),'CHANGELOG top heading: '+clH);
+ must(cl376&&/Batch 18/i.test(cl376),'CHANGELOG 3.76.0 Batch 18 heading missing: '+cl376);
 });
 
 (async()=>{

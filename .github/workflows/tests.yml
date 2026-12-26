@@ -49,3 +49,5 @@ jobs:
         run: node tests/acceptance-clinical-distinctions-ai.cjs
       - name: Acceptance checks (Batch 18 SOS emergency cards)
         run: node tests/acceptance-batch18-sos.cjs
+      - name: Acceptance checks (Batch 19 preop, sed & 36 FIND cards)
+        run: node tests/acceptance-batch19-preop-find.cjs
