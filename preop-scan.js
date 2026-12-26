@@ -16,7 +16,7 @@ const PAST_OK=new Set(typeof CASE_PASTOK!=='undefined'?CASE_PASTOK:['antires','r
 const FAM_OK=new Set(['mh','hae','bleeddx','scd']);
 const LAB_FID=typeof CASE_LABFID!=='undefined'?CASE_LABFID:{inr:['inr','warfarin'],plt:['plt'],a1c:['a1c'],egfr:['renal']};
 const NEG_RE=/\b(no|not|denies|denied|negative for|without|never|nil)\b/i;
-const PAST_RE=/\b(stopped|discontinued|held|holding|quit|former|formerly|previously|was on|d\/c|dc'd|prior)\b/i;
+const PAST_RE=/\b(stopped|stop\s+taking|discontinued|held|holding|quit|former|formerly|previously|was on|d\/c|dc'd|prior)\b/i;
 const FAM_RE=/\b(?:family\s+(?:hx|history)|fhx|mother|father|mom|dad|sister|brother|sibling|parent|grandmother|grandfather)\b/i;
 
 /* HIPAA Safe Harbor (18-identifier) detection & scrubbing (client-side only; raw text never leaves the textarea or enters S). */
@@ -31,11 +31,11 @@ const STREET_ADDR_RE=/\b\d{1,5}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,3}\s+(
 const CITY_ST_ZIP_RE=/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?\b/g;
 const ZIP4_RE=/\b\d{5}-\d{4}\b/g;
 const LABELED_ZIP_RE=/\bzip(?:\s*code)?\s*[:#-]?\s*\d{5}(?:-\d{4})?\b/gi;
-const DATE_LABEL_RE=new RegExp(`\\b(?:dob|d\\.o\\.b\\.?|date\\s+of\\s+birth|birth\\s*date|dos|date\\s+of\\s+service|visit\\s+date|admit(?:ted)?\\s+date|discharge\\s+date|encounter\\s+date|service\\s+date|collection\\s+date|result\\s+date)\\s*[:\\-]?\\s*(?:\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4}|(?:19|20)\\d{2}-\\d{2}-\\d{2}|${MONTH_SRC}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+(?:19|20)\\d{2})?|\\d{1,2}\\s+${MONTH_SRC}\\.?\\s+(?:19|20)\\d{2})?`,'gi');
+const DATE_LABEL_RE=new RegExp(`\\b(?:dob|d\\.o\\.b\\.?|date\\s+of\\s+birth|birth\\s*date|dos(?![a-z])|date\\s+of\\s+service|visit\\s+date|admit(?:ted)?\\s+date|discharge\\s+date|encounter\\s+date|service\\s+date|collection\\s+date|result\\s+date)\\s*[:\\-]?\\s*(?:\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4}|(?:19|20)\\d{2}-\\d{2}-\\d{2}|${MONTH_SRC}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+(?:19|20)\\d{2})?|\\d{1,2}\\s+${MONTH_SRC}\\.?\\s+(?:19|20)\\d{2})?`,'gi');
 const DATE_NUM_RE=/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b|\b(?:19|20)\d{2}-\d{2}-\d{2}\b|\b(?:0?[1-9]|1[0-2])[\/-](?:19|20)\d{2}\b/g;
 const DATE_MONTH_RE=new RegExp(`\\b${MONTH_SRC}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+(?:19|20)\\d{2})?\\b|\\b\\d{1,2}\\s+${MONTH_SRC}\\.?\\s+(?:19|20)\\d{2}\\b|\\b${MONTH_SRC}\\.?\\s+(?:19|20)\\d{2}\\b`,'gi');
 const AGE90_RE=/(?:\b(?:9[0-9]|1[01]\d)(?!\+)\s*(?:yo|y\/o|y\.o\.?|yrs?\s+old|years?\s+old|-year-old|year-old|m|f|male|female)\b|\bage[d]?\s*[:=]?\s*(?:9[0-9]|1[01]\d)(?!\+)\b|\b(?:m|f)\s*\/\s*(?:9[0-9]|1[01]\d)(?!\+)\b)/i;
-const ID_INLINE_RE=/(?<![a-z0-9])(?:mrn|mr#|fin|csn|har|acct|account|chart(?:\s*#|\s*no\.?)?|patient\s*id|id#|member\s*id|policy(?:\s*#|\s*no\.?)?|subscriber(?:\s*id)?|group\s*#|insurance(?:\s+id)?|medicaid|medicare|mbi|rx\s*#|claim(?:\s*#)?|npi|dea|license(?:\s*#)?|vin|serial(?:\s*#)?|device\s*id|udi)\s*[:\-#]?\s*[a-z0-9-]{4,}|\b\d{7,}\b/gi;
+const ID_INLINE_RE=/(?<![a-z0-9])(?:mrn|mr#|fin|csn|har|acct|account|chart(?:\s*#|\s*no\.?)?|patient\s*id|id#|member\s*id|policy(?:\s*#|\s*no\.?)?|subscriber(?:\s*id)?|group\s*#|insurance(?:\s+id)?|medicaid|medicare|mbi|rx\s*#|claim(?:\s*#)?|npi|dea|license(?:\s*#)?|vin|serial(?:\s*#)?|device\s*id|udi)(?:\s*[:\-#]\s*|\s+|(?<=#)|(?=[a-z-]*\d))[a-z0-9-]{4,}|\b\d{7,}\b/gi;
 const URL_IP_RE=/\bhttps?:\/\/\S+|\bwww\.\S+|(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/gi;
 const PHONE_FAX_RE=/\b(?:fax|phone|home\s+phone|work\s+phone|tel|telephone|cell|mobile)\s*[:\-]?\s*(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}\b|\b(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}\b/gi;
 const BANNER_RE=/^([A-Z][A-Za-z'-]{1,22}),\s+([A-Z][A-Za-z'-]{1,22})(?:\s+[A-Z]\.?)?(?=$|\s*(?:[|(]|\b(?:DOB|D\.O\.B|MRN|MR#|FIN|CSN|HAR|ACCT|SEX|AGE|\d{1,3}\s*(?:Y\/?O|YRS?|M|F))\b))/;
@@ -135,24 +135,30 @@ function scrubLinesForParse(raw){
 }
 
 const ALLERGY_MAP=[
- [/\b(penicillin|pcn|amoxicillin|ampicillin|augmentin|beta[- ]?lactam)\b/i,'Penicillin / beta-lactam'],
- [/\b(cephalosporin|cephalexin|keflex|cefazolin|ceftriaxone|cefuroxime)\b/i,'Cephalosporin'],
- [/\b(aspirin|asa|nsaid|ibuprofen|naproxen|ketorolac|meloxicam|celecoxib|diclofenac)\b/i,'Aspirin / NSAID'],
- [/\b(latex)\b/i,'Latex'],
- [/\b(chlorhexidine|chx|peridex)\b/i,'Chlorhexidine'],
- [/\b(lidocaine|articaine|mepivacaine|bupivacaine|prilocaine|local\s+anesthetic|novocain)\b/i,'Local anesthetic'],
- [/\b(codeine|morphine|oxycodone|hydrocodone|hydromorphone|tramadol|fentanyl|opioid)\b/i,'Codeine / opioid'],
- [/\b(sulfa|sulfonamide|bactrim|sulfamethoxazole)\b/i,'Sulfa'],
- [/\b(macrolide|azithromycin|clarithromycin|erythromycin|z-?pack)\b/i,'Macrolide'],
- [/\b(clindamycin)\b/i,'Clindamycin'],
- [/\b(vancomycin)\b/i,'Vancomycin'],
- [/\b(iodine|betadine|povidone|contrast)\b/i,'Iodine / contrast']
+ [/\b(penicillin|pcn|amoxicillin|ampicillin|augmentin|beta[- ]?lactam)s?\b/i,'Penicillin / beta-lactam'],
+ [/\b(cephalosporin|cephalexin|keflex|cefazolin|ceftriaxone|cefuroxime)s?\b/i,'Cephalosporin'],
+ [/\b(aspirin|asa|nsaid|ibuprofen|naproxen|ketorolac|meloxicam|celecoxib|diclofenac)s?\b/i,'Aspirin / NSAID'],
+ [/\b(latex)s?\b/i,'Latex'],
+ [/\b(chlorhexidine|chx|peridex)s?\b/i,'Chlorhexidine'],
+ [/\b(lidocaine|articaine|mepivacaine|bupivacaine|prilocaine|local\s+anesthetic|novocain)s?\b/i,'Local anesthetic'],
+ [/\b(codeine|morphine|oxycodone|hydrocodone|hydromorphone|tramadol|fentanyl|opioid)s?\b/i,'Codeine / opioid'],
+ [/\b(sulfa|sulfonamide|bactrim|sulfamethoxazole)s?\b/i,'Sulfa'],
+ [/\b(macrolide|azithromycin|clarithromycin|erythromycin|z-?pack)s?\b/i,'Macrolide'],
+ [/\b(clindamycin)s?\b/i,'Clindamycin'],
+ [/\b(vancomycin)s?\b/i,'Vancomycin'],
+ [/\b(iodine|betadine|povidone|contrast)s?\b/i,'Iodine / contrast']
 ];
 
+/* Reaction column of an allergy table. */
+const REACT_SRC='(?:hives|rash|itching|pruritus|urticaria|swelling|angioedema|anaphylaxis|anaphylactic shock|nausea|vomiting|diarrhea|gi upset|gi intolerance|headache|dizziness|syncope|hypotension|flushing|wheezing|bronchospasm|shortness of breath|unknown)';
+const ALLERGY_ROW_RE=new RegExp('^([^,;()]+?)\\s*[:\\s-]\\s*('+REACT_SRC+'(?:(?:\\s*[,\\/]\\s*|\\s+and\\s+|\\s+)'+REACT_SRC+')*)$','i');
+const REACT_ONLY_RE=new RegExp('^'+REACT_SRC+'$','i');
 function extractAllergies(text,out){
- const t=String(text||'').trim();
+ let t=String(text||'').trim();
  if(!t||/\b(?:nkda|nka|no\s+known\s+(?:drug\s+)?allergies|none)\b/i.test(t))return;
- t.split(/[,;]+|\band\b/i).map(x=>x.trim()).filter(Boolean).forEach(part=>{
+ const row=t.match(ALLERGY_ROW_RE);
+ if(row&&!/\b(?:and|to)\b/i.test(row[1]))t=`${row[1]} (${row[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
+ t.split(/[,;]+|\band\b/i).map(x=>x.trim()).filter(x=>x&&!REACT_ONLY_RE.test(x)).forEach(part=>{
   const clean=part.replace(/\([^)]*\)/g,' ').replace(/\b(?:allergy|allergies|allergic|to|intolerance|rash|hives|anaphylaxis|swelling|itching|gi\s+upset)\b/gi,' ').replace(/\s+/g,' ').trim();
   const rx=part.match(/\(([^)]{1,40})\)/);
   const hit=ALLERGY_MAP.find(([re])=>re.test(part));
@@ -261,6 +267,7 @@ const STEP_G_RE=[
 ];
 
 const BOILERPLATE_WORDS=new Set([
+ 'caries','carious','evening','evenings','morning','mornings',
  'active','current','home','outpatient','med','meds','medication','medications','medlist','list','rx','drug','drugs',
  'discontinued','inactive','stopped','prior','past','former','held','pmh','medical','history','hx','problem','problems',
  'diagnoses','diagnosis','vitals','vital','signs','labs','lab','laboratory','results','result','plan','procedure',
@@ -287,7 +294,39 @@ function normalizeText(raw){
   .replace(/(?:[☐□]|(?:^|[\s,;|])\[\s\])\s*/g,'\nno ')
   .replace(/(\b(?:bp|b\/p|blood\s+pressure|hr|heart\s*rate|pulse|spo2|sao2|o2\s*sat|temp(?:erature)?|wt|weight|ht|height|bmi|age|sex|gender|inr|pt\/inr|a1c|hba1c|hga1c|hgb|hb|anc|k\+?|potassium|glucose|bg|fsbg|egfr|gfr|platelets?|plt|allerg(?:y|ies)|pmh|pmhx|meds?|medications?|active\s+medications?|problem\s*list|problems|plan|vitals?|labs?|family\s+history|fhx)\b)\s*\|\s*/gi,'$1: ')
   .replace(/\s*\|\s*/g,', ')
+  .replace(/\(!\)/g,' ')
   .replace(/\t+/g,' ');
+}
+
+const LAB_UNIT='(%|mmol ?\\/ ?mol|g ?\\/ ?d?l|mg ?\\/ ?dl|meq ?\\/ ?l|[mµu]mol ?\\/ ?l|ng ?\\/ ?ml|ml ?\\/ ?min(?: ?\\/ ?1\\.73 ?m(?:2|²|\\^2))?|k ?\\/ ?[uµ]l|x ?10\\^?[39] ?\\/ ?[uµ]?l|cells ?\\/ ?[uµ]l|\\/ ?[uµ]l|[uµm]?iu ?\\/ ?m?l|u ?\\/ ?l|sec(?:onds)?)(?![a-z])';
+/* ===== Real chart layouts (v3.82.0) =====
+   Table column headings carry no patient fact. A label alone on its line takes the value on the next line only when one label meets one value;
+   a run of labels or a run of values is a column, and columns are never matched up. */
+const TABLE_HEAD_RE=/^(?:diagnosis|allergens?|reactions?|severity|component|dispense|refills?)(?:\s+(?:date(?:\s+noted)?|reactions?|severity|type|noted|comments?|latest|value|ref(?:erence)?(?:\s+range)?|range|units?|flag|status|and|&|\/|refills?))*$/i;
+const NEXT_BP_RE=/^\d{2,3}\s*\/\s*\d{2,3}(?:\s*mm\s*hg)?$/i;
+const NEXT_VAL_RE=new RegExp('^[<>≤≥]?\\s*\\d{1,4}(?:\\.\\d+)?\\s*(?:bpm|°?\\s*[fc]|'+LAB_UNIT+')?\\s*(?:\\(?(?:H|L|HH|LL|high|low)\\)?)?$','i');
+const NEXT_VITAL_RE=/^(?:heart\s*rate|hr|pulse(?:\s+rate)?|resp(?:iratory)?(?:\s*rate)?|resps|rr|sp\s?o2|sao2|o2\s*sat(?:uration)?|oxygen\s+saturation|temp(?:erature)?|bmi)$/i;
+const NEXT_LAB_RE=/^(?:h(?:a)?emoglobin(?:\s*a1c)?|hb\s?a1c|hgb(?:\s*a1c)?|a1c|hct|h(?:a)?ematocrit|inr|(?:pt\s*\/\s*)inr|platelets?(?:\s+count)?|plts?|wbc|white\s+(?:blood\s+)?cell\s+count|anc|creatinine|cr|bun|e\s?gfr|gfr|potassium|k|sodium|na|glucose|albumin|(?:total\s+)?bilirubin|alt|ast|tsh|a?ptt|cd4(?:\s+count)?|lvef|ef|ejection\s+fraction|chloride|co2|bicarbonate|calcium|magnesium)$/i;
+const BARE_DOSE_RE=/^\d[\d,]*(?:\.\d+)?\s*(?:mg|mcg|[µu]g|gm?|units?|iu|meq)$/i;
+/* "Hemoglobin 13.5 - 17.5 g/dL 11.2 (L)": the range comes first, the result after it. A range with no result after it is not a result. */
+const LAB_UNIT_NC=LAB_UNIT.replace(/^\(/,'(?:'),REF_RANGE_RE=new RegExp('(?<![a-z0-9])('+NEXT_LAB_RE.source.slice(1,-1).replace('|lvef|ef|ejection\\s+fraction','')+')\\s*[:=]?\\s*\\(?(?:\\d+(?:\\.\\d+)?\\s*(?:-|–|to)\\s*\\d+(?:\\.\\d+)?(?![\\d.\\/-])|(?:[<>≤≥]=?)\\s*(?:or\\s*=\\s*)?\\d+(?:\\.\\d+)?(?=\\s*(?:'+LAB_UNIT_NC+')?\\)?\\s+[<>]?\\d+(?:\\.\\d+)?(?![\\d.\\/-])))\\s*('+LAB_UNIT_NC+')?\\)?(?:\\s+([<>]?\\d+(?:\\.\\d+)?)(?![\\d.\\/-]))?','gi');
+function layoutLines(lines,flags={}){
+ const L=lines.map(x=>x.trim().replace(/^[-*+]\s+/,'')).filter(Boolean),out=[],lbl=x=>(x||'').replace(/\s*:$/,'').trim();
+ const isBP=x=>/^(?:bp|b\/p|blood\s+pressure)$/i.test(lbl(x)),isLabel=x=>isBP(x)||NEXT_VITAL_RE.test(lbl(x))||NEXT_LAB_RE.test(lbl(x)),isVal=x=>!!x&&(NEXT_BP_RE.test(x)||NEXT_VAL_RE.test(x));
+ for(let i=0;i<L.length;i++){
+  let x=L[i].replace(/(\bhistory)\s+diagnosis(?:\s+date)?$/i,'$1:');const v=L[i+1];
+  if(/^component\s+(?:latest\s+)?(?:value|ref|range|flag)/i.test(x)){out.push('Labs:');continue;}
+  if(TABLE_HEAD_RE.test(x)){if(/^allergen/i.test(x))out.push('Allergies:');continue;}
+  if(isLabel(x)&&!isLabel(L[i-1])&&!isVal(L[i+2])&&(isBP(x)?NEXT_BP_RE.test(v||''):NEXT_VAL_RE.test(v||''))){
+   out.push((NEXT_LAB_RE.test(lbl(x))?'\u0002labs\u0002':'\u0002vitals\u0002')+lbl(x)+': '+v);i++;continue;
+  }
+  if(isLabel(x)&&(isLabel(L[i-1])||isLabel(v)||isVal(L[i+2]))&&L.slice(i+1,i+13).some(isVal))flags.apart=true;
+  /* "Creatinine, Serum 1.62" */
+  x=x.replace(/([a-z]),?\s+(?:serum|plasma|random|fasting|whole\s+blood|poc)(?=\s*[:=]?\s*[<>]?\d)/gi,'$1');
+  x=x.replace(FLAG_UNIT_RE,'$1 $3 ($2)').replace(REF_RANGE_RE,(...a)=>{const[lab,unit,val]=[a[1],a[2],a[a.length-3]];return val?`${lab} ${val}${unit?' '+unit:''}`:`${lab} `;});
+  out.push(x);
+ }
+ return out;
 }
 
 function clauseNegated(cl,idx){
@@ -311,7 +350,7 @@ function isOldEvent(cl){
 }
 function clausePast(cl,idx){
  const pre=cl.slice(0,Math.max(0,idx)).split(/[,;\n]|\bbut\b/).pop()||'';
- return PAST_RE.test(pre)||/\b(?:prior|former|previously|stopped|discontinued|held|d\/c|dc'd)\b/i.test(cl);
+ return PAST_RE.test(pre)||/\bresolved\s*[:\-]?\s*$/i.test(pre)||/\b(?:prior|former|previously|stopped|discontinued|held|d\/c|dc'd)\b/i.test(cl);
 }
 const HIST_CTX=/\b(?:history\s+of|hx\s+of|s\/p|status\s+post|past|declined?|refused?|avoid)\b/i;
 /* Step a acute-only labels: a history-of / past / dated (≥2 y) mention routes to org, never to a default-selected Yes. */
@@ -781,14 +820,15 @@ const REL_AFTER_RE=new RegExp("^[^,;]*?(?:\\b(?:in|of)\\s+|[-(:]\\s*)(?:(?:his|h
 const FACT_VAL='([<>≤≥]?\\s*\\d+(?:[.,]\\d+)*(?:-\\d+(?:\\.\\d+)?)?)(?![\\d/]|\\.\\d)';
 const FACT_LINK='\\s*(?:[:=]|\\bis\\b|\\bwas\\b|\\bof\\b)?\\s*';
 const FACT_DATE='(?:\\s*\\(?\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?\\)?)?';
-const LAB_UNIT='(%|mmol ?\\/ ?mol|g ?\\/ ?d?l|mg ?\\/ ?dl|meq ?\\/ ?l|[mµu]mol ?\\/ ?l|ng ?\\/ ?ml|ml ?\\/ ?min(?: ?\\/ ?1\\.73 ?m(?:2|²|\\^2))?|k ?\\/ ?[uµ]l|x ?10\\^?[39] ?\\/ ?[uµ]?l|cells ?\\/ ?[uµ]l|\\/ ?[uµ]l|[uµm]?iu ?\\/ ?m?l|u ?\\/ ?l|sec(?:onds)?)(?![a-z])';
 /* [label, name pattern, flags]: s = needs its unit or a labs section (short name), n = has no unit, k = a bare "k" counts as the unit. */
 const LAB_FACTS=[
  ['INR','(?:pt ?\\/ ?)?inr','n'],['Plt','platelet count|platelets?|plts?','k'],['A1c','hba1c|hb a1c|hgb ?a1c|hga1c|hgba1c|a1c',''],
  ['eGFR','e ?gfr|gfr',''],['CrCl','crcl|cr cl|creatinine clearance',''],['Hgb','hgb|hb|h(?:a)?emoglobin',''],['Hct','hct|h(?:a)?ematocrit',''],
  ['WBC','wbc|white (?:blood )?(?:cell )?count','k'],['ANC','anc|absolute neutrophil(?: count)?','k'],['K','potassium|(?<!vitamin )k\\+?','s'],['Na','sodium|na\\+?','s'],
  ['Creatinine','creatinine|scr|cr','s'],['BUN','bun',''],['Glucose','blood glucose|glucose|fsbg|bg|fingerstick|accu-?chek',''],['PT','pt|prothrombin time','s'],['aPTT','a?ptt',''],
- ['Albumin','albumin','s'],['Bilirubin','(?:total )?bili(?:rubin)?',''],['ALT','alt','s'],['AST','ast','s'],['TSH','tsh',''],['CD4','cd4(?: count)?','n'],['LVEF','lvef|ef|ejection fraction','']
+ ['Albumin','albumin','s'],['Bilirubin','(?:total )?bili(?:rubin)?',''],['ALT','alt','s'],['AST','ast','s'],['TSH','tsh',''],['CD4','cd4(?: count)?','n'],['LVEF','lvef|ef|ejection fraction',''],
+ ['Chloride','chloride|(?<!cr\\s)cl','s'],['CO2','co2|bicarb(?:onate)?|hco3','s'],['Calcium','calcium','s'],['Magnesium','magnesium','s'],['Phosphorus','phosph(?:orus|ate)','s'],['Anion gap','anion gap','s'],
+ ['RBC','rbc','s'],['MCV','mcv','s'],['Alk phos','alk(?:aline)? phos(?:phatase)?|alp','s'],['Total protein','(?:total )?protein','s'],['Ferritin','ferritin','s'],['Fibrinogen','fibrinogen','s'],['BNP','(?:nt[- ]?pro ?)?bnp','s'],['Troponin','troponin(?: [it])?','s'],['CRP','crp','s'],['ESR','esr','s'],['Free T4','free t4','s']
 ].map(([l,n,f])=>[l,new RegExp('(?<![a-z0-9])(?:'+n+')(?![a-z0-9])'+FACT_DATE+FACT_LINK+FACT_VAL+'(?:\\s*'+LAB_UNIT+(f==='k'?'|\\s*(k)(?![a-z]|\\+|\\s*[:=]?\\s*\\d)':'')+')?','gi'),f]);
 const VITAL_FACTS=[
  ['HR',/(?<![a-z0-9])(?:hr|heart\s*rate|pulse(?:\s+rate)?)(?![a-z])\s*(?:[:=]|\bis\b|\bwas\b)?\s*(\d{2,3})(?![\d/.])|(?<![a-z0-9])p\s*[:=]\s*(\d{2,3})(?![\d/.])|(?<![a-z0-9])p\s+(\d{2,3})\s*bpm\b/gi],
@@ -802,16 +842,16 @@ const PLAN_TOKEN_RE=new RegExp('(?<sed>\\b(?:(?:iv|deep|moderate|minimal|oral|co
  +'|(?<proc>\\b'+PROC_WORDS+'\\b)'
  +'|(?<side>\\b(?:left|right|bilateral|upper|lower|maxilla(?:ry)?|mandib(?:le|ular)|anterior|posterior|quadrants?|quads?)\\b)'
  +'|(?<link>\\b(?:with|under|and|or|vs\\.?|versus|possible|then|plus)\\b)|(?<neg>\\b(?:no|not|without|declin(?:es|ed)|refus(?:es|ed))\\b)','gi');
-const DOSE_FORM=new Set('er xr sr cr xl la dr ec ir odt hcl hydrochloride chloride sodium potassium calcium succinate tartrate maleate besylate mesylate fumarate citrate acetate sulfate phosphate bisulfate gluconate carbonate medoxomil tab tabs tablet tablets cap caps capsule capsules oral po sc sq subq subcutaneous iv im sl pen kwikpen flextouch solostar inhaler injection patch solution weekly daily'.split(' '));
+const DOSE_FORM=new Set('hfa er xr sr cr xl la dr ec ir odt hcl hydrochloride chloride sodium potassium calcium succinate tartrate maleate besylate mesylate fumarate citrate acetate sulfate phosphate bisulfate gluconate carbonate medoxomil tab tabs tablet tablets cap caps capsule capsules oral po sc sq subq subcutaneous iv im sl pen kwikpen flextouch solostar inhaler injection patch solution weekly daily'.split(' '));
 const DOSE_SALT_DRUG=new Set(['potassium','calcium','sodium']);
 const DOSE_FILLER=new Set('dose dosed dosage at of to now currently increased decreased reduced tapered taper tapering burst is was been from by mouth total about approximately taking takes take started restarted continue continues continued on'.split(' '));
 const DOSE_BAD_CUE=new Set('patient pt nurse doctor per dr mr mrs ms miss rn md dds dmd np pa by with called told'.split(' '));
 const DOSE_NOT_DRUG=new Set('for and the then but nor daily ate drank radiation loss weight glucose hemoglobin creatinine albumin potency strength limit max maximum minimum goal target ordered given prescribed refill refills dispense qty quantity'.split(' '));
-const DOSE_RE=/(?<![\d.\/a-z#-])(\d[\d,]*(?:\.\d+)?(?:\s*[-\/]\s*\d[\d,]*(?:\.\d+)?)?)\s*(mg|mcg|[µu]g|grams?|gm|g|units?|iu|meq)(\s*\/\s*(?:\d+(?:\.\d+)?\s*)?(?:ml|kg|hr|hour|h|day|week|wk|actuation|puff|spray|tab(?:let)?|cap(?:sule)?|dose|m2|mg|mcg)\b)?(?![a-z])(?!\s*\/)/gi;
+const DOSE_RE=/(?<![\d.\/a-z#-])(\d[\d,]*(?:\.\d+)?(?:\s*[-\/]\s*\d[\d,]*(?:\.\d+)?)?)\s*(mg|mcg|[µu]g|grams?|gm|g|units?|iu|meq)(\s*\/\s*(?:\d+(?:\.\d+)?\s*)?(?:ml|kg|hr|hour|h|day|week|wk|actuation|act|puff|spray|tab(?:let)?|cap(?:sule)?|dose|m2|mg|mcg)\b)?(?![a-z])(?!\s*\/)/gi;
 const FREQ_SRC='(?:every\\s+other\\s+(?:day|week)|(?:once|twice|one\\s+time|two\\s+times|three\\s+times|four\\s+times|[1-6]\\s*(?:x|times))\\s*(?:a|per|each|every|\\/)?\\s*(?:day|daily|week|weekly|month|monthly|year|yearly|night|nightly)|every\\s+(?:\\d{1,2}(?:\\s*-\\s*\\d{1,2})?\\s*)?(?:hours?|hrs?|days?|weeks?|wks?|months?|mos?|years?|morning|evening|night|bedtime)|q\\s?\\d{1,2}(?:\\s?-\\s?\\d{1,2})?\\s?(?:hours?|hrs?|h|days?|d|weeks?|wks?|w|months?|mo|m)|b\\.?i\\.?d\\b\\.?|t\\.?i\\.?d\\b\\.?|q\\.?i\\.?d\\b\\.?|qod|qd|qhs|qam|qpm|qwk|qweek|qday|qac|qmonth|at\\s+(?:bedtime|night)|nightly|daily|weekly|monthly|yearly|annually|(?:in\\s+the\\s+)?(?:morning|evening)|once)';
 const FREQ_RE=new RegExp('(?<![a-z])'+FREQ_SRC+'(?![a-z])','i');
 const PRN_RE=/\b(?:prn|as\s+needed)\b/i;
-const QTY_RE=/\b((?:\d{1,2}(?:\.5)?|one|two|three|four|half|1\/2)(?:\s*-\s*\d)?\s*(?:tab(?:let)?s?|cap(?:sule)?s?|puffs?|sprays?|patch(?:es)?))\b/i;
+const QTY_RE=/(?<![\d.\/])\b((?:\d{1,2}(?:\.\d{1,2})?|\d\s+(?:and\s+)?1\/2|one|two|three|four|half|1\/2)(?:\s*-\s*\d)?\s*(?:tab(?:let)?s?|cap(?:sule)?s?|puffs?|sprays?|patch(?:es)?))\b/i;
 /* A comma-separated direction that belongs to the drug just before it: "metformin 500 mg, take 2 tablets twice daily". */
 const SIG_ONLY_RE=new RegExp('^(?:take|takes|taking|use|inject|apply)?\\s*(?:(?:\\d{1,2}(?:\\.5)?|one|two|three|four|half|1\\/2)\\s*(?:tab(?:let)?s?|cap(?:sule)?s?|puffs?|sprays?|patch(?:es)?|units?)?)?\\s*(?:by\\s+mouth|po|oral(?:ly)?|subcutaneous(?:ly)?|sc|sq|subq)?\\s*(?:'+FREQ_SRC+')?\\s*(?:with\\s+(?:food|meals?|breakfast|dinner))?\\s*(?:prn|as\\s+needed)?\\s*\\.?$','i');
 const STOP_ONLY_RE=/^(?:stopped|discontinued|held|on\s+hold|d\/c'?d?|dc'?d)\b(?:\s+(?:on|in|since|for|\d).*)?$/i;
@@ -820,7 +860,7 @@ const OTHER_PERSON_RE=new RegExp('\\b(?:wife|husband|spouse|partner|roommate|car
 /* 'per daughter' names who reported it, not whose it is. */
 const aboutOther=t=>OTHER_PERSON_RE.test(t.replace(new RegExp('\\b(?:per|by|with|from)\\s+(?:(?:his|her|the|their|pt\'?s|patient\'?s)\\s+)?'+OTHER_PERSON_RE.source,'gi'),' '));
 const START_RE=/\b(?:start(?:ed|s|ing)?|takes?|taking|now|currently|continues?|continued|switched\s+to|changed\s+to|resumed|restarted)\b/i;
-const FACT_STOP_RE=/\b(?:stopped|discontinued|held|holding|on\s+hold|quit|former|formerly|previously|was\s+on|d\/c'?d?|dc'd|prior|completed)\b/i;
+const FACT_STOP_RE=/\b(?:stopped|stop\s+taking|discontinued|held|holding|on\s+hold|quit|former|formerly|previously|was\s+on|d\/c'?d?|dc'd|prior|completed)\b/i;
 
 /* Words that may leave in the AI prompt. Zero PHI: a word read from the chart is sent only when it is one of these, never because it sits where a drug would.
    Names only, for recognition: nothing here carries a dose, a class or advice. A missing drug is withheld and flagged, not guessed. */
@@ -869,17 +909,21 @@ function aiTerms(list){
  return{ok,held:(list||[]).length-ok.length};
 }
 
+/* "11.2 (L) g/dL" */
+const FLAG_UNIT_RE=new RegExp('(\\d)\\s*\\(?(HH?|LL?)\\)?\\s+'+LAB_UNIT,'gi');
 function vitalLabFacts(lines){
  const vit=[],lab=[],o2=x=>x.trim().replace(/^on\s+/i,'').replace(/^ra$/i,'room air');
  const add=(arr,label,val,unit,text,extra='')=>{
   const same=arr.find(x=>x.label===label&&x.val===val&&(x.unit===unit||!x.unit||!unit)&&(x.extra===extra||!x.extra||!extra));
   if(!same)arr.push({label,val,unit,text,extra});
+  else if(typeof text==='function'){same.unit=same.unit||unit;same.extra=same.extra||extra;same.text=text;}
   else if(label==='SpO2'){same.unit=same.unit||unit;same.extra=same.extra||extra;same.text=`SpO2 ${val}${same.unit?'%':' (unit not stated)'}${same.extra?' on '+same.extra:''}`;}
   else if(unit&&!same.unit){same.unit=unit;same.text=text;}
  };
  const clean=v=>v.replace(/\s+/g,'');
- for(const {sec,text:t} of lines){
-  if(sec==='fhx'||aboutOther(t))continue;
+ for(const {sec,text} of lines){
+  if(sec==='fhx'||aboutOther(text))continue;
+  const t=text.replace(FLAG_UNIT_RE,'$1 $3 ($2)');
   let m;
   const bp=/(?:(?<![a-z0-9])(?:bp|b\/p|blood\s+pressure)[\s:=]*(?:(?:is|was|today|now)\s+)?(\d{2,3})\s*\/\s*(\d{2,3})(?![\d\/])|(?<![\d\/])(\d{2,3})\s*\/\s*(\d{2,3})(?![\d\/])(\s*mm\s*hg)?)/gi;
   while((m=bp.exec(t))){
@@ -903,11 +947,13 @@ function vitalLabFacts(lines){
     if(/\b(?:goal|target|range|vitamin)\s*$/i.test(t.slice(0,m.index)))continue;
     /* "glucose 5 mg" or "K 20 mEq" is a dose, not a result. */
     if(!unit&&/^\s*(?:mg|mcg|meq|units?|g|gm|tabs?|tablets?)\b/i.test(t.slice(re.lastIndex)))continue;
-    add(lab,label,val,fl==='n'?'':unit,`${label} ${val}${fl==='n'?'':unit?(unit==='%'?'%':' '+unit):' (unit not stated)'}`);
+    /* The lab's own high/low mark; never worked out here. */
+    const fm=t.slice(re.lastIndex).match(/^\s*\(?\s*(HH?|LL?|[Hh]igh|HIGH|[Ll]ow|LOW)\s*\)?(?![\w\/])/);
+    add(lab,label,val,fl==='n'?'':unit,(u,x)=>`${label} ${val}${u?(u==='%'?'%':' '+u):''}${x?' '+x:''}${fl==='n'||u?'':' (unit not stated)'}`,fm?(/^h/i.test(fm[1])?'high':'low'):'');
    }
   }
  }
- return{vitals:vit.map(x=>x.text),labs:lab.map(x=>x.text)};
+ return{vitals:vit.map(x=>x.text),labs:lab.map(x=>x.text(x.unit,x.extra))};
 }
 
 /* The drug a dose belongs to: walk back over salt/form and filler words; stop at anything that could introduce a person. */
@@ -930,10 +976,42 @@ function doseDrug(pre,known){
  if(!known.has(lw)&&(DOSE_BAD_CUE.has(prev)||/^(?:dr|mr|mrs|ms|miss|nurse|doctor|patient|pt)[.:]?$/i.test(toks[i-2]||'')&&!DOSE_FILLER.has(prev)))return null;
  return[/^(?:insulin|vitamin|ferrous|folic)$/.test(prev)?prev+' '+w:w,...form.filter(x=>!/^(?:daily|weekly)$/.test(x))].join(' ');
 }
-function doseFacts(lines,known){
+const SIG_VERB_SRC='(?:take|inject|inhale|use|apply|place|instill|chew|dissolve|administer|give)';
+/* EHR wording: "2 (two) times", "4 to 6 hours". */
+const sigNorm=t=>t.replace(/(\d)\s*\((?:one|two|three|four|five|six|seven|eight|nine|ten|twelve|half)\)/gi,'$1').replace(/(\d)\s+to\s+(\d+\s*(?:hours?|hrs?|days?|tab|cap|puff|spray|times))/gi,'$1-$2');
+/* A full EHR medication line: drug (BRAND) strength form, then "Take / Inject / Inhale ...". The strength and the directions are read apart,
+   so "24 hr tablet" is not a frequency and "Inject 22 Units" is the dose given. */
+const SIG_LINE_RE=new RegExp('^(.*?)\\b'+SIG_VERB_SRC+'\\b(.*)$','i');
+function sigDose(t,known){
+ const s=t.match(SIG_LINE_RE);if(!s)return null;
+ if(/^\s*(?!about\b|only\b|half\b|with\b|up\b)[a-z][a-z-]{3,}\s+\d/i.test(s[2])||FREQ_RE.test(s[1].replace(/\([^)]*\)/g,' ').replace(/\b\d+\s*-?\s*(?:hr|hour|h)\b/gi,' ')))return null; /* two drugs on one line */
+ const head=s[1].replace(/\([^)]*\)/g,' '),ds=[...head.matchAll(DOSE_RE)];
+ if(ds.length!==1)return null;
+ const drug=doseDrug(head.slice(0,ds[0].index),known);if(!drug)return null;
+ const fmt=m=>m[1].replace(/\s+/g,'')+' '+m[2].toLowerCase()+(m[3]||'').replace(/\s+/g,'');
+ const total=s[2].match(/\(([^)]*?)\s+total\)/i),tot=total&&[...total[1].matchAll(DOSE_RE)][0],sig=s[2].replace(/\([^)]*\)/g,' ');
+ const given=[...sig.matchAll(DOSE_RE)],qs=[...sig.matchAll(new RegExp(QTY_RE.source,'gi'))],fs=[...sig.matchAll(new RegExp('(?<![a-z])'+FREQ_SRC+'(?![a-z])','gi'))].map(x=>x[0].replace(/\s+/g,' ').trim());
+ const q=[qs[0]?qs[0][1].replace(/\s+/g,' '):'',given[0]?fmt(given[0]):''].filter(Boolean).join(' ')+(tot?` (${fmt(tot)} total)`:'');
+ return{drug,dose:fmt(ds[0]),q,f:[...new Set(fs),PRN_RE.test(sig)?'as needed':''].filter(Boolean).join(' '),many:given.length>1||qs.length>1};
+}
+/* Directions printed after a comma or on the line below belong to the drug line just above. */
+function joinSig(lines){
+ const out=[];
+ for(const x of lines){
+  const p=out[out.length-1],t=x.text.replace(/^sig\s*:\s*/i,'');
+  if(/^(?:commonly\s+known\s+as|generic\s+name|disp(?:ense)?|refills?|rfl)\s*:/i.test(t))continue;
+  if(p&&p.grp===x.grp&&p.sec===x.sec&&new RegExp('^'+SIG_VERB_SRC+'\\b(?!.*'+SIG_VERB_SRC+'\\b)','i').test(t)&&!SIG_LINE_RE.test(p.text)&&!FREQ_RE.test(p.text)&&[...p.text.replace(/\([^)]*\)/g,' ').matchAll(DOSE_RE)].length===1&&!new RegExp('^'+SIG_VERB_SRC+'\\s+[a-z-]{4,}\\s+\\d','i').test(t)){out[out.length-1]={...p,text:p.text+' '+t};continue;}
+  /* "Take 5 mg on Mondays" after full directions: the schedule has more than one part. */
+  if(p&&p.grp===x.grp&&p.sec===x.sec&&SIG_LINE_RE.test(p.text)&&new RegExp('^(?:then\\s+|and\\s+)?'+SIG_VERB_SRC+'\\s+[\\d.\\/-]+\\s*[a-z]','i').test(t)){p.more=true;continue;}
+  out.push({...x,text:t});
+ }
+ return out;
+}
+function doseFacts(rawLines,known){
+ const lines=joinSig(rawLines.map(x=>({...x,text:sigNorm(x.text)})));
  const out=[];let last=null;
  const freqOf=t=>{const f=t.match(FREQ_RE),q=t.match(QTY_RE),pr=PRN_RE.test(t);return{q:q?q[1].replace(/\s+/g,' '):'',f:[f?f[0].replace(/\s+/g,' ').trim():'',pr?'as needed':''].filter(Boolean).join(' ')}};
- for(const [li,{sec,text:t,grp}] of lines.entries()){
+ for(const [li,{sec,text:t,grp,more}] of lines.entries()){
   /* "Dr. Jane Smith" was split after the title. */
   const titled=li>0&&/\b(?:dr|mr|mrs|ms|prof)\.?$/i.test(lines[li-1].text.trim());
   if(['fhx','vitals','labs'].includes(sec)){last=null;continue;}
@@ -941,6 +1019,12 @@ function doseFacts(lines,known){
   if(last&&last.grp===grp&&last.sec===sec&&t.trim()){
    if(STOP_ONLY_RE.test(t)){last.stop=true;continue;}
    if(!last.f&&!last.q&&SIG_ONLY_RE.test(t.trim().replace(/\s+/g,' '))){const x=freqOf(t);last.f=x.f;last.q=x.q;if(x.f||x.q)continue;}
+  }
+  const sd=sigDose(t,known);
+  if(sd){
+   sd.many=sd.many||!!more;
+   const own=t.replace(/\bprior\s+to\b/gi,' '),neg=/\bnot\s+taking\b/i.test(t)||NEG_RE.test(t.match(SIG_LINE_RE)[1]);
+   out.push(last={...sd,stop:sec==='past'||!neg&&FACT_STOP_RE.test(own),neg,plan:sec==='plan',other,grp,sec});continue;
   }
   const ms=[...t.matchAll(DOSE_RE)];
   if(!ms.length){
@@ -979,7 +1063,50 @@ function doseFacts(lines,known){
   const same=kept.find(k=>key(k)===key(d)&&(nf(k.f)===nf(d.f)||!k.f||!d.f)&&(k.q===d.q||!k.q||!d.q));
   if(!same)kept.push({...d});else{same.f=same.f||d.f;same.q=same.q||d.q;}
  });
- return kept.map(d=>`${aiDrugName(d.drug)?d.drug:'[drug name withheld, check the chart]'} ${d.dose}${d.q?', '+d.q:''}${d.f?' '+d.f:''}${d.more||''}${d.neg?' (chart reads as not taking)':d.stop?' (stopped or held)':d.unsure?' (this line also says stopped or held; check which drug)':''}${d.plan?' (from the plan)':''}${d.other?' (this line names another person; check whose drug it is)':''}`);
+ return kept.map(d=>`${aiDrugName(d.drug)?d.drug:'[drug name withheld, check the chart]'} ${d.dose}${d.q?', '+d.q:''}${d.f?' '+d.f:''}${d.more||''}${d.many?' (more than one amount in the directions; check the chart)':''}${d.neg?' (chart reads as not taking)':d.stop?' (stopped or held)':d.unsure?' (this line also says stopped or held; check which drug)':''}${d.plan?' (from the plan)':''}${d.other?' (this line names another person; check whose drug it is)':''}`);
+}
+
+/* Timing, exercise tolerance, smoking, alcohol and airway history. Rebuilt from the fixed words below plus the chart's numbers; a date becomes "about N ago". */
+const HX_EVENT='nstemi|stemi|myocardial\\s+infarction|heart\\s+attack|mi|cardiac\\s+arrest|stroke|cva|tia|(?:drug[- ]eluting\\s+|bare[- ]metal\\s+|coronary\\s+|cardiac\\s+)?stents?|pci|cabg|(?:coronary\\s+)?bypass|dvt|pulmonary\\s+embol(?:ism|us)|pe(?!\\s*:)|blood\\s+clots?|seizures?|valve\\s+(?:replacement|repair)|tavr|pacemaker|icd|ablation|cardioversion|endocarditis|radiation|chemotherapy|transplant|heart\\s+failure|exacerbation|pneumonia|hospitali[sz](?:ed|ation)';
+const HX_AIRWAY='(?:difficult|failed)\\s+(?:intubation|airway|mask(?:\\s+ventilation)?)|awake\\s+(?:fiber-?optic\\s+)?intubation';
+const HX_NUM='(?:\\d{1,3}(?:\\.\\d{1,2})?(?:\\s*-\\s*\\d{1,3})?|1\\/2|half(?:\\s+a)?|an?|one|two|three|four|five|six)';
+const HX_TOKEN_RE=new RegExp('(?<![a-z0-9])(?:(?<air>'+HX_AIRWAY+')|(?<ev>'+HX_EVENT+')|(?<ago>'+HX_NUM+'\\s*(?:days?|weeks?|wks?|months?|mos?|years?|yrs?)\\s+ago|last\\s+(?:week|month|year)|yesterday)|(?<mdy>\\d{1,2}\\/(?:\\d{1,2}\\/)?(?:19|20)\\d{2})|(?<yr>(?:19|20)\\d{2})|(?<and>and|&|\\+))(?![a-z0-9])','gi');
+const HX_WALK_RE=new RegExp("(?<![a-z0-9.\\/])((?:cannot|can't|can\\s+not|unable\\s+to|not\\s+able\\s+to)\\s+(?:walk|climb)\\s+(?:even\\s+)?)?((?:less\\s+than|more\\s+than|at\\s+least|up\\s+to|only|[<>≥≤])\\s*)?("+HX_NUM+")\\s*(?:city\\s+)?(blocks?|flights?(?:\\s+of\\s+stairs)?)(?![a-z])(?:\\s+((?:before|without|with|due\\s+to|limited\\s+by)\\s+(?:any\\s+)?(?:dyspnea|sob|shortness\\s+of\\s+breath|chest\\s+pain|angina|stopping|resting|claudication|fatigue|symptoms|difficulty))(?![a-z]))?",'gi');
+const HX_PPD_RE=new RegExp('(?<![a-z0-9.\\/])('+HX_NUM+')\\s*(ppd|packs?\\s*(?:per|a|\\/)\\s*day)(?![a-z])(?:\\s*(?:x|for)?\\s*(\\d{1,2})\\s*(?:years?|yrs?)(?![a-z])(?!\\s+ago))?','i');
+const HX_DRINK_RE=new RegExp('(?<![a-z0-9.\\/])('+HX_NUM+')\\s*(beers?|drinks?|glass(?:es)?\\s+of\\s+wine|(?:shots?|pints?|bottles?|liters?|fifths?)\\s+of\\s+(?:vodka|wine|whiskey|liquor|beer|rum|gin|tequila))(?![a-z])\\s*((?:(?:per|a|each|every|\\/)\\s*(?:day|night|week|weekend|month))|'+FREQ_SRC+')?(?![a-z])','i');
+function agoFrom(y,mo){
+ const n=new Date();
+ if(mo){const k=(n.getFullYear()-y)*12+n.getMonth()+1-mo;return k<0||mo>12?'':k===0?'this month':k<24?`about ${k} month${k>1?'s':''} ago`:`about ${Math.floor(k/12)} years ago`;}
+ /* A bare year can be up to a year off, which matters for a recent stent, MI or stroke. */
+ const d=n.getFullYear()-y;return d<0?'':d===0?'this year (month not stated)':d===1?'last calendar year (month not stated)':`about ${d} years ago`;
+}
+function historyFacts(lines){
+ const out=[],sp=x=>x.replace(/\s+/g,' ').trim(),add=x=>{if(!out.includes(x))out.push(x)};let smoke=null;
+ for(const {sec,text:t,grp} of lines){
+  if(sec==='fhx'||sec==='allergy'||sec==='plan'||aboutOther(t)||FAM_RE.test(t)){smoke=null;continue;}
+  const low=t.toLowerCase(),toks=[...t.matchAll(HX_TOKEN_RE)].map(m=>{const g=m.groups,k=Object.keys(g).find(x=>g[x]!==undefined);let v=sp(m[0]);
+   if(k==='mdy'){const p=v.split('/');v=agoFrom(+p[p.length-1],+p[0])}else if(k==='yr')v=agoFrom(+v,0);
+   return{k,v,i:m.index}}).filter(x=>x.v&&!((x.k==='ev'||x.k==='air')&&clauseNegated(low,x.i)));
+  const isT=x=>/^(?:ago|mdy|yr)$/.test(x.k),isE=x=>x.k==='ev'||x.k==='air',times=toks.filter(isT);
+  const emit=(evs,time)=>{const e=evs.filter(isE);if(!e.length||!time&&!e.some(x=>x.k==='air'))return;
+   add((time?e:e.filter(x=>x.k==='air')).map(x=>x.v).join(', ')+(time?' '+time:'')+(time&&e.length>1&&evs.some(x=>x.k==='and')?' (listed together; check which one the time belongs to)':''))};
+  if(times.length===1&&/\b(?:quit|stopped)\b/.test(low))emit([],''); /* the time belongs to quitting */
+  else if(times.length===1)emit(toks.filter(x=>!isT(x)),times[0].v);
+  else{let buf=[];for(const x of toks){if(!isT(x))buf.push(x);else{if(buf.some(isE))emit(buf,x.v);buf=[]}}emit(buf,'')}
+  for(const m of t.matchAll(HX_WALK_RE))if(m[1]||m[5]||/stairs/i.test(m[4])||/\b(?:walks?|walking|climbs?|climbing|ambulat\w*|exercise|toleran\w*|city)\b/i.test(t))add('exercise tolerance: '+sp((m[1]||'')+(m[2]||'')+m[3]+' '+m[4]+' '+(m[5]||'')));
+  const met=t.match(/([<>≥≤]|less than|more than|greater than|at least)?\s*(?<![\d.])(\d{1,2}(?:\.\d)?)\s*(\+?)\s*(?:METs?|METS)\b/);
+  if(met)add('exercise tolerance: '+sp((met[1]||'')+' '+met[2]+met[3]+' METs'));
+  const ny=t.match(/\bnyha\s*(?:functional\s+)?(?:class|fc)?\s*(iv|iii|ii|i|[1-4])\b/i);if(ny)add('NYHA class '+ny[1].toUpperCase());
+  const quit=low.match(/\b(?:quit|stopped)\b(?!\s+(?:drinking|alcohol|etoh|drugs?))(?:\s+(?:smoking|tobacco))?/),qt=quit&&times.length===1?' '+times[0].v:'';
+  const past=quit||/\b(?:former|formerly|previously|used\s+to|ex-?smoker)\b/.test(low);
+  const pp=t.match(HX_PPD_RE),py=t.match(/(?<![\d.])(\d{1,3})\s*-?\s*pack[- ]?years?\b/i),st=low.match(/\b(current|former|never|ex|non)[- ]?\s*(?:every\s+day\s+)?smoker\b/);
+  const bits=[pp?sp(pp[1]+' '+pp[2])+(pp[3]?` x ${pp[3]} years`:''):'',py?py[1]+' pack-years':'',st?st[1]+' smoker':''].filter(Boolean);
+  if(bits.length){smoke={i:out.length,grp};out.push('smoking: '+bits.join(', ')+(quit?' (quit'+qt+')':past&&!/former|ex smoker/.test(bits.join())?' (past)':''));}
+  else if(quit&&smoke&&smoke.grp===grp&&!/quit|current|never/.test(out[smoke.i])&&/^\s*(?:quit|stopped)\b/.test(low)){out[smoke.i]+=' (quit'+qt+')';smoke=null;}
+  else if(quit&&/\b(?:smok|tobacco)/.test(low))add('smoking: quit'+qt);
+  const dr=t.match(HX_DRINK_RE);if(dr&&!clauseNegated(low,dr.index))add('alcohol: '+sp(dr[1]+' '+dr[2]+(dr[3]?' '+dr[3]:' (how often not stated)'))+(past&&!bits.length&&!/\bsmok|\btobacco/.test(low)?' (past)':''));
+ }
+ return[...new Set(out)];
 }
 
 function plannedFacts(lines){
@@ -1061,13 +1188,16 @@ function parse(raw,opts){
  const seenSecs=new Set();
  if(!normRaw.trim())return{items,allergies,unrec:[],phi,hints,info,sbKeys:[],modules:[],...(fromAi?{source:'ai'}:{}),tabCount,domains:{meds:false,pmh:false,vitalsLabs:false,allergies:false,plan:false}};
 
- const lines=scrubLinesForParse(normRaw);
+ const layoutFlags={};
+ const lines=layoutLines(scrubLinesForParse(normRaw),layoutFlags);
  let sec='general';
  const secEntries=[],tabAt=[];
 
  for(const rawLine of lines){
   let line=rawLine.trim();
   if(!line)continue;
+  const joined=line.match(/^\u0002(labs|vitals)\u0002(.*)$/);
+  if(joined){seenSecs.add(joined[1]);secEntries.push({sec:joined[1],text:joined[2]});continue;}
   if(line==='__OMS_TAB_BREAK__'){sec='general';tabAt.push(secEntries.length);continue;}
   line=line.replace(/^[-*+]\s+/,'').replace(/^\d+[.)]\s+/,'').trim();
   if(!line)continue;
@@ -1078,11 +1208,11 @@ function parse(raw,opts){
   if((m=line.match(/^(?:drug\s+|med(?:ication)?\s+|known\s+)?allerg(?:y|ies)(?:\s*[\/&]\s*(?:intolerances?|reactions?))?\s*$/i))){
    sec='allergy';seenSecs.add('allergy');continue;
   }
-  if((m=line.match(/^(?:discontinued|inactive|stopped|prior|past|former|held|historical|completed)\s+(?:med(?:ication)?s?|drugs?|rx)\s*[:\-]?\s*(.*)$/i))){
+  if((m=line.match(/^(?:discontinued|inactive|stopped|prior|past|former|held|historical|completed)\s+(?:med(?:ication)?s?|drugs?|rx)(?![a-z])\s*[:\-]?\s*(.*)$/i))){
    sec='past';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
   }
-  if((m=line.match(/^(?:active\s+|current\s+|home\s+|outpatient\s+|scheduled\s+|prescribed\s+|taking\s+|high[- ]?risk\s+)?(?:med(?:ication)?s?|med(?:ication)?\s*list|rx)\s*[:\-]?\s*(.*)$/i))){
-   sec='meds';seenSecs.add('meds');if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
+  if((m=line.match(/^(?:active\s+|current\s+|home\s+|outpatient\s+|scheduled\s+|prescribed\s+|taking\s+|high[- ]?risk\s+)*(?:med(?:ication)?\s*list|med(?:ication)?s?|rx)(?![a-z])\s*[:\-]?\s*(.*)$/i))){
+   sec='meds';seenSecs.add('meds');if(m[1].trim()&&!/^(?:on\s+file|prior\s+to|(?:sig|instructions|dose|dosage|dispense|refills?|frequency|route|start|end|date)\b\s*)+$/i.test(m[1]))secEntries.push({sec,text:m[1].trim()});continue;
   }
   if((m=line.match(/^(?:family\s+(?:medical\s+)?history|fhx|fh)\s*[:\-]\s*(.*)$/i))){
    sec='fhx';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
@@ -1090,16 +1220,16 @@ function parse(raw,opts){
   if((m=line.match(/^(?:family\s+(?:medical\s+)?history|fhx|fh)\s*$/i))){
    sec='fhx';continue;
   }
-  if((m=line.match(/^(?:pmhx?|past\s+medical\s+history|medical\s+history|health\s+history|medical\s+conditions?|active\s+problems?|problem\s*list|problems|diagnoses|dx|comorbidities|conditions?|airway|stop[- ]?bang|psh|past\s+surgical\s+history|surgical\s+history|social\s+history|shx?|history|hx)\s*[:\-]\s*(.*)$/i))){
+  if((m=line.match(/^(?:pmhx?|past\s+medical\s+(?:history|hx)|medical\s+history|health\s+history|medical\s+conditions?|active\s+problems?|problem\s*list|problems|diagnoses|dx|comorbidities|conditions?|airway|stop[- ]?bang|psh|past\s+surgical\s+history|surgical\s+history|social\s+history|shx?|history|hx)\s*[:\-]\s*(.*)$/i))){
    sec='pmh';seenSecs.add('pmh');if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
   }
-  if((m=line.match(/^(?:pmhx?|past\s+medical\s+history|medical\s+history|health\s+history|problem\s*list|problems|diagnoses|active\s+problems|psh|past\s+surgical\s+history|social\s+history|shx)\s*$/i))){
+  if((m=line.match(/^(?:pmhx?|past\s+medical\s+(?:history|hx)|medical\s+history|health\s+history|problem\s*list|problems|diagnoses|active\s+problems|psh|past\s+surgical\s+history|social\s+history|shx)\s*$/i))){
    sec='pmh';seenSecs.add('pmh');continue;
   }
-  if((m=line.match(/^(?:vitals?(?:\s*[\/&]\s*labs?)?|vital\s+signs?)\s*[:\-]?\s*(.*)$/i))){
+  if((m=line.match(/^(?:vitals?(?:\s*[\/&]\s*labs?)?|vital\s+signs?)(?![a-z])\s*[:\-]?\s*(.*)$/i))){
    sec='vitals';seenSecs.add('vitals');if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
   }
-  if((m=line.match(/^(?:labs?|laboratory|results?)\s*[:\-]?\s*(.*)$/i))){
+  if((m=line.match(/^(?:labs?|laboratory|results?)(?![a-z])\s*[:\-]?\s*(.*)$/i))){
    sec='labs';seenSecs.add('labs');if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
   }
   if((m=line.match(/^(?:age(?:\s*\/\s*sex)?|weight)\s*[:\-]\s*(.*)$/i))){
@@ -1183,16 +1313,21 @@ function parse(raw,opts){
 
  /* 2. Weight proposals (explicit kg/lb/# required; bare weight refused; multiple values conflict). */
  const wtMatches=[];
- const wtRe=/(?:\b(\d{1,3}(?:\.\d{1,2})?)\s*(kg|kgs|kilograms?|lb|lbs|pounds?)\b|\b(\d{2,3}(?:\.\d{1,2})?)\s*#(?=\s|[,;\n]|$))/gi;
+ const wtRe=/(?:\b(\d{1,3}(?:\.\d{1,2})?)\s*(kg|kgs|kilograms?|lb|lbs|pounds?)\b(?!\s*\/\s*m)|\b(\d{2,3}(?:\.\d{1,2})?)\s*#(?=\s|[,;\n]|$))/gi;
  let wm;while((wm=wtRe.exec(clinAll))){
   const rawStr=wm[1]||wm[3];
   const rawV=num(rawStr),u=wm[2]&&/^k/i.test(wm[2])?'kg':'lb';
   if(rawV==null)continue;
   const kg=u==='kg'?rawV:Math.round((rawV/LB)*10)/10;
   if(kg<1||kg>400)continue;
+  /* An amount lost or gained is not the patient's weight. */
+  if(/\b(?:lost|gained|loss|gain|down|up|losing|gaining)(?:\s+(?:of|about|approximately|approx|over|by|~))*\s*~?$/i.test(clinAll.slice(0,wm.index).split(/[,;\n]/).pop().trimEnd())||/^\s*(?:weight\s+)?(?:loss|gain|lighter|heavier)\b/i.test(clinAll.slice(wm.index+wm[0].length)))continue;
   const tail=clinAll.slice(wm.index,wm.index+wm[0].length+24).split(/[,;\n]/)[0].trim();
   wtMatches.push({rawVal:rawStr,unit:u,kg,ev:tail});
  }
+ /* One weight printed in kg and lb (or repeated) is one weight; keep the kg copy. Printed pounds may drop up to 16 oz. */
+ for(let i=wtMatches.length-1;i>=0;i--){const w=wtMatches[i];
+  if(wtMatches.some((o,j)=>j!==i&&(o.unit===w.unit?j<i&&o.kg===w.kg:o.unit==='kg'&&Math.abs(o.kg-w.kg)<=0.6)))wtMatches.splice(i,1);}
  /* Height extraction for optional BMI calculation when explicit BMI is absent. */
  let heightM=null;
  const htFt=clinAll.match(/\b([3-7])\s*(?:'|ft|feet)\s*(1[01]|[0-9])(?:\s*(?:"|in|inches))?\b/i);
@@ -1922,7 +2057,11 @@ function parse(raw,opts){
   grf:!!(grfM&&!ctxUncertain(tPlan,grfM[0])),
   sin:!!(sinM&&!ctxUncertain(tPlan,sinM[0]))
  };
- const facts={...vitalLabFacts(clinLines),doses:doseFacts(clinLines,matchedWords),planned:plannedFacts(clinLines),family:[...famFacts.values()].map(x=>`${x.hit} (${x.rel})`)};
+ if(secEntries.some(x=>['meds','general'].includes(x.sec)&&BARE_DOSE_RE.test(x.text)))hints.push('Some doses were scanned as a separate column or line, so Compass did not match them to a drug. Check the chart for each dose.');
+ if(layoutFlags.apart)hints.push('Some vital or lab names were scanned apart from their values, so Compass did not match them. Check the chart for each value.');
+ const odd=clinLines.filter(x=>x.sec==='labs'&&/^[a-z][a-z0-9 .()\/-]*\s[<>]?\d+(?:\.\d+)?(?![\d\/])/i.test(x.text)&&!vitalLabFacts([x]).labs.length&&!vitalLabFacts([x]).vitals.length).length;
+ if(odd)hints.push(`${odd} lab line${odd>1?'s have a name':' has a name'} Compass does not know. Check the chart.`);
+ const facts={...vitalLabFacts(clinLines),doses:doseFacts(clinLines,matchedWords),planned:plannedFacts(clinLines),history:historyFacts(clinLines),family:[...famFacts.values()].map(x=>`${x.hit} (${x.rel})`)};
  if(fromAi){
   items.forEach(it=>{
    it.ai=true;

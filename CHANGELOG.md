@@ -2,6 +2,18 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.82.0 — Dec 26, 2026 (pending Dr. Young's review) — Pre-op scan reads real chart layouts
+
+Fixes wrong and missing details in the Pre-op scan and its AI handoff when text comes from real EHR layouts. No clinical rule, dose or threshold changed, but some items are now ticked, or no longer ticked, because the chart is read correctly. **Automated software checks do not establish clinical validity.**
+
+- **Misreadings corrected (these change what the scan ticks):** BMI (kg/m²) is never a weight; one weight printed in kg and lb counts once, and two different weights tick neither; an amount lost or gained is not a weight; "caries" is not liver disease; "every evening" is not Evenity; conditions under a Past Medical History heading are current unless marked resolved, prior or former; "STOP taking" marks a drug stopped; a lab reference range printed before the result is not the result.
+- **AI handoff, medications and allergies:** full EHR lines send drug, dose and directions. Directions with more than one amount say to check the chart. Allergy tables send the allergen with its reaction, not column headings.
+- **AI handoff, labs and history:** every recognized lab table result is sent with the lab's own high/low flag, and lab names Compass does not know are counted in the notes. New **History details** line: event timing, exercise tolerance, smoking, alcohol, past difficult intubation. It is rebuilt from fixed words plus the chart's numbers; dates are sent only as time elapsed.
+- **Columns:** a single value under its label is read. Drugs and doses, or labels and values, scanned as separate columns are never paired; the prompt says to check the chart.
+- **Clipboard:** closing or applying the scan no longer erases the copied prompt. Pasted chart text is still cleared.
+- **Validate with AI** also appears when the scan found details but ticked nothing.
+- **Privacy:** "Steroid dose" and similar wording is no longer cut by the date-of-service filter. Names, record numbers, dates and phone numbers still never go out.
+
 ## v3.81.0 — Dec 26, 2026 (pending Dr. Young's review) — Complete scan-to-AI handoff
 
 Fixes the incomplete prompt sent when **Validate with AI** is opened from the Pre-op scan. No clinical rule, dose or threshold changed. **Automated software checks do not establish clinical validity.**
