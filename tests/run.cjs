@@ -2408,6 +2408,23 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(p59.url()==='about:blank','SOS-only view: after the Close button, one Back leaves the app');
   await x59.close()}
 
+ console.log('60a. v3.81.0: only recognized drug, allergy and condition words reach the AI prompt (Codex P1)');
+ {const x60a=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1}),p60a=await x60a.newPage();
+  await p60a.route(/^https?:\/\//,localOnly);await p60a.goto(FILE);await p60a.click('[data-ack]');await p60a.waitForSelector('#in-q');
+  const send=t=>p60a.evaluate(t=>{newPatient();scanOpen(null,{fromLink:true});const e=document.querySelector('#scan-in');e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}));const el=document.getElementById('scansheet'),o={scan:askPrompt('scan',''),unrec:el._parsed.unrec.join(' ')};
+   PREOP_SCAN.apply(el._parsed,el._picks,el._ctxOv);S.scanAI=scanKeep(el._parsed,el._picks||{},el._ctxOv||{});scanClose();o.asmt=askPrompt('asmt','');return o},t);
+  const bad=[];
+  for(const n of ['Smith','Petraitis','Theodosis','García',"O'Brien"])for(const t of [`Medications: ${n} 5 mg, apixaban 5 mg BID`,`Medications: ${n} daily, apixaban 5 mg BID`,`Medications: 5 mg ${n}, apixaban 5 mg BID`,`Medications: ${n} xr 20 mg daily, apixaban 5 mg BID`,`Medications: apixaban 5 mg BID\nAllergies: ${n}, penicillin (per ${n})`,`PMH: gout, ${n}\nMedications: apixaban 5 mg BID`]){
+   const r=await send(t),re=new RegExp(n.replace(/^O'/,''),'i');if(re.test(r.scan)||re.test(r.asmt))bad.push(t);if(!/apixaban 5 mg BID/.test(r.scan))bad.push('lost apixaban: '+t)}
+  ok(!bad.length,'A person name in the drug, allergy or unrecognized-term slot never reaches the prompt'+(bad.length?': '+bad.join(' | '):''));
+  ok(/withheld, check the chart\] 5 mg/.test((await send('Medications: Addison 5 mg, apixaban 5 mg BID')).scan),'A name that is also a disease name is not sent as a drug');
+  ok(/Allergies: .*PCN|Allergies: Penicillin/i.test((await send('Medications: apixaban 5 mg BID\nAllergies: PCN (anaphylaxis)')).scan),'PCN allergy is sent');
+  const r=await send('Medications: zorbafen 12 mg daily, lisinopril-HCTZ 20 mg daily, levothyroxine 50 mcg daily, hydrocodone/acetaminophen 5/325 mg q6h, MS Contin 15 mg BID, Toprol-XL 50 mg daily, potassium chloride 20 mEq daily, invokana 100 mg daily\nAllergies: zorbafen (hives), latex');
+  ok(/drug name withheld, check the chart\] 12 mg daily/.test(r.scan)&&!/zorbafen/i.test(r.scan)&&/zorbafen/i.test(r.unrec),'An unknown drug keeps its dose, is marked withheld and stays on the scan screen');
+  ok(/lisinopril-HCTZ 20 mg daily/.test(r.scan)&&/levothyroxine 50 mcg daily/.test(r.scan)&&/potassium chloride 20 meq daily/.test(r.scan)&&/invokana 100 mg daily/.test(r.scan)&&/hydrocodone\/acetaminophen 5\/325 mg q6h/.test(r.scan)&&/MS Contin 15 mg BID/.test(r.scan)&&/Toprol-XL 50 mg daily/.test(r.scan),'Listed drugs, combinations and salts keep their names');
+  ok(/Allergies:.*word withheld, check the chart\] \(hives\).*latex/i.test(r.scan),'An unknown allergy is marked withheld with its reaction, never dropped');
+  await x60a.close()}
+
  console.log('60. v3.68.0: Pre-op scan precision (Codex review fixes)');
  {const x60=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1}),p60=await x60.newPage();
   await p60.route(/^https?:\/\//,localOnly);await p60.goto(FILE);await p60.click('[data-ack]');await p60.waitForSelector('#in-q');
