@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.84.0 — Dec 27, 2026 (pending Dr. Young's review) — Medical consults: when to ask, and a fax page
+## v3.84.0 — Dec 27, 2026 (merge approved by Dr. Young, Dec 27, 2026) — Medical consults: when to ask, and a fax page
 
 Shows when a patient needs a letter to another doctor, and says so when the evidence is unclear. One rule covers every finding: ask only when a condition is unstable or its control is unknown, only that doctor has a needed fact, a drug they manage must change, or something must be set up before surgery. This rule is the app's own summary, not a published standard. **Automated software checks do not establish clinical validity.**
 
