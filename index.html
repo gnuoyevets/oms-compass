@@ -2198,6 +2198,7 @@ const VER='3.85.0';
 const CHANGES=[
  {v:'3.85.0',d:'Dec 27, 2026',i:['Two-minute huddle drill on Home, Staff view and SOS: one emergency, each person’s first step, then the SOS card’s own steps to check against. Nothing to type, and anyone can lead','Steps the team misses come back at the next huddle until they get them. A find-it round names one item from your own crash-cart list','Saved on this device and in the office backup without names. Huddles do not count toward the four full drills a year','Home now reminds you a week after the last huddle and 90 days after the last full drill (was 30)','No clinical content changed. Pending Dr. Young’s review']},
  {v:'3.84.0',d:'Dec 27, 2026',i:['Medical consults: each finding in Assessment now says No letter, Ask, Stop first, Unclear or Answer needed, with the reason and source. Missing answers are never “No letter”','Print a consult fax page for each office with tick-box questions. The name, birth date and fax number are written in by hand; no age, weight or name is printed','Fewer routine letters for simple extractions under local: stable heart disease with nothing stopped, stable kidney transplant, finished chemotherapy with normal counts, HIV when well, and at-risk steroid doses (usual daily dose; the card shows that guidelines disagree)','Severe aortic stenosis without symptoms now depends on an echo from the past year. INR 2.5 or higher with platelets 40 or lower goes to hepatology','Your practice has an office fax number, saved on this device and in backups','Pending Dr. Young’s review']},
+{v:'3.83.1',d:'Dec 27, 2026',i:['AI handoff privacy (Codex P1, approved by Dr. Young Dec 27, 2026): every scanned-details bucket now passes through PHI/name scrubbing; doseDrug() redacts unrecognized names immediately before a strength (e.g., “Smith 5 mg”) while preserving multi-word drugs like MS Contin; outbound Copy and Share handlers validate the full composed prompt and block or redact person names before strengths.','Scan history dates (Codex P2): quit/stopped smoking guards in historyFacts() are now scoped to the same sentence/clause as the time token so an event date like “Quit smoking. Had MI in 2020.” stays on the MI event and never attaches to smoking cessation. No clinical rules, doses or thresholds changed.']},
 {v:'3.83.0',d:'Dec 26, 2026',i:['Pre-op scan false findings fixed (reviewed and merge approved by Dr. Young, Dec 26, 2026). Ordinary words are no longer taken for misspelled conditions or drugs: “sites” is not ascites, and Fosamax is not Topamax. A lab that is only named or ordered is not a diagnosis. A condition listed in a differential, and a long “denies …” list, are not findings.','New check on the on-device AI: anything it writes that is not in the scanned text is shown but not selected. A bleeding disorder found only in family history is now shown but not selected (it used to be selected). The same lab result in the AI text and the scanned text counts once; different results still ask you to choose.','The Shortcut prompt was rewritten and both AI Shortcuts rebuilt, so download and add yours again. If you built it by hand, copy the new prompt and add the new Text step. No dose, threshold or clinical rule changed.']},
 {v:'3.82.0',d:'Dec 26, 2026',i:['Pre-op scan fixes for real chart layouts (reviewed and merge approved by Dr. Young, Dec 26, 2026). Corrected misreadings: a BMI is no longer read as a weight, a weight lost or gained is not the patient’s weight, dental caries is no longer read as liver disease, “every evening” is no longer read as Evenity, conditions under a Past Medical History heading count as current, and a lab reference range is no longer read as the result.','The AI handoff now carries full EHR medication lines (drug, dose, directions), every lab table result with its high/low flag, values printed on the line below their label, and history details: event timing, exercise tolerance, smoking, alcohol and past difficult intubation. When drugs and doses scan as separate columns, Compass does not guess the pairs and says to check the chart.','The copied AI prompt is no longer erased when the scan closes or is applied. Pasted chart text is still cleared. No clinical rule, dose or threshold changed.']},
 {v:'3.81.0',d:'Dec 26, 2026',i:['AI handoff from the Pre-op scan now carries the case details: vitals, lab values, drug doses and frequencies, planned procedure and tooth numbers, procedure/anesthesia choices, family history with the relative, unticked items, everything still to confirm, and the scan notes. Values are marked unverified, with \'unit not stated\' when the chart gave none.','Leaving the question blank now asks for a check of errors, missed risks and missing information. After Apply, the Assessment and Pre-op AI prompts keep the scan details in memory only; copied notes do not include them, and Clear or New patient removes them.','Privacy: a word read as a drug, allergy or unrecognized term is sent only if Compass recognizes it as one. Anything else, such as a stray surname or a rare or misspelled drug, is marked withheld; its dose still goes. No clinical rule, dose or threshold changed. Reviewed by Dr. Young, Dec 26, 2026.']},
@@ -4700,13 +4701,18 @@ function askBtn(k,cls){if(typeof staff==='function'&&staff())return'';const full
 /* v3.81.0: scan details for the AI prompt. Rebuilt values only (never the pasted text); S.scanAI is memory only and never reaches a note. */
 const SCAN_FACTS=[['vitals','Vitals'],['labs','Labs'],['doses','Drug doses'],['history','History details'],['planned','Planned procedure'],['chosen','Chosen on the scan screen'],['family','Family history (not the patient)'],['off','Not ticked by me'],['notes','Compass scan notes']];
 const scanIsOn=(it,picks)=>Object.prototype.hasOwnProperty.call(picks,it.key)?!!picks[it.key]:!!it.def;
-const scanScrub=t=>typeof PREOP_SCAN!=='undefined'&&typeof PREOP_SCAN.stripPhi==='function'?PREOP_SCAN.stripPhi(t):t;
+const scanScrub=t=>{
+ if(typeof PREOP_SCAN==='undefined')return t;
+ let s=typeof PREOP_SCAN.stripPhi==='function'?PREOP_SCAN.stripPhi(t):t;
+ if(typeof PREOP_SCAN.redactStrengthNames==='function')s=PREOP_SCAN.redactStrengthNames(s);
+ return s;
+};
 function scanFacts(p,picks,ov){const f=p.facts||{},why=it=>it.fam?' (family history, not the patient)':it.read==='neg'?' (chart reads as negated)':it.read==='past'?' (stopped or past)':it.read==='test'?' (named as a test, no result)':it.read==='ddx'?' (only in a differential or risk discussion)':it.read==='ai'?' (AI text only, not found in the scanned text)':it.conflict?' (conflicting values)':it.kind==='f'&&(S.asmt||[]).includes(it.id)?' (already in the assessment)':'';
  return{vitals:f.vitals||[],labs:f.labs||[],doses:f.doses||[],history:f.history||[],planned:f.planned||[],family:f.family||[],
   chosen:['proc','anes'].filter(k=>ov[k]).map(k=>`${CTXQ[k].q.toLowerCase()}: ${CTXL[k][ov[k]]||ov[k]}`),
   off:(p.items||[]).filter(it=>!scanIsOn(it,picks)).map(it=>it.label+why(it)),
   notes:[...(p.info||[]),...(p.hints||[])]}}
-function scanFactLines(f){const L=SCAN_FACTS.filter(([k])=>f[k]&&f[k].length).map(([k,l])=>{const t=f[k].join(k==='planned'||k==='vitals'||k==='labs'?', ':'; ');return l+': '+(k==='off'||k==='notes'?scanScrub(t):t)});
+function scanFactLines(f){const L=SCAN_FACTS.filter(([k])=>f[k]&&f[k].length).map(([k,l])=>l+': '+scanScrub(f[k].join(k==='planned'||k==='vitals'||k==='labs'?', ':'; ')));
  return L.length?['Scanned details (unverified, read from the chart text; result dates not included):',...L]:[]}
 /* Keep the details of an applied scan for later prompts. A second scan adds to the first. */
 function scanKeep(p,picks,ov){const n=scanFacts(p,picks,ov),o=S.scanAI||{},on=(p.items||[]).filter(it=>scanIsOn(it,picks)).map(it=>it.label);
@@ -4748,11 +4754,29 @@ function askPrompt(k,q){const c=askContext(k),a=ageNum(),facts=[a!=null?'age '+a
   'Where I am: '+c.t,facts?'Patient: '+facts:'',c.b?'\nWhat Compass shows:\n'+c.b:'','',
   'My question: '+((q||'').trim()||(c.b?'Check this case for errors, missed risks and missing information.':'[type your question here]')),'',
   'How to answer:','- Answer first, in 150 words or fewer. OMS level; skip fundamentals.','- Separate guideline-backed points from opinion. Cite primary sources with year.','- Say what finding would change the plan.','- Do not recalculate doses; Compass does the arithmetic. Flag any dose you think is wrong.','- If you disagree with what Compass shows, say so and why.'].filter(x=>x!=='').join('\n').replace(/\n(Where I am|My question|How to answer)/g,'\n\n$1')}
+function askPromptPhi(k,qVal,fullTxt){
+ if(typeof PREOP_SCAN==='undefined')return[];
+ const txt=fullTxt!=null?fullTxt:askPrompt(k,qVal);
+ const hits=new Set();
+ if(typeof PREOP_SCAN.detectPhi==='function'){
+  PREOP_SCAN.detectPhi(qVal||'').forEach(h=>hits.add(h));
+  const body=k&&k.startsWith('ref:')?(qVal||''):txt
+   .replace(/^Patient:\s*(?:age\s+\d{1,2}\+?|weight\s+[\d.]+\s*kg)(?:,\s*(?:age\s+\d{1,2}\+?|weight\s+[\d.]+\s*kg))*$/gm,'')
+   .replace(/^Still missing:.*$/gm,'')
+   .replace(/^Scanned details \(unverified, read from the chart text; result dates not included\):$/gm,'');
+  PREOP_SCAN.detectPhi(body).forEach(h=>hits.add(h));
+ }
+ if(typeof PREOP_SCAN.detectStrengthNames==='function'){
+  const checkTxt=k&&k.startsWith('ref:')?(qVal||''):txt;
+  PREOP_SCAN.detectStrengthNames(checkTxt).forEach(h=>hits.add(h));
+ }
+ return[...hits];
+}
 function askSheet(k){let el=document.getElementById('asksheet');if(!el){el=document.createElement('div');el.id='asksheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Validate with AI');document.body.appendChild(el)}
  S.askK=k||'';
  el.innerHTML=`<div class="sh"><div class="shx"><button class="x" data-ask-home aria-label="Home">⌂ Home</button><button class="x" data-ask-close>Close</button></div><h3>Validate with AI</h3><label class="small" for="askq">Your question (leave blank for a check of errors, missed risks and missing information). No names, dates of birth or record numbers.</label><textarea id="askq" placeholder="e.g. Confirm whether cancer therapy or transplant rules apply here." autocomplete="off"></textarea><div id="ask-phi" role="alert" hidden><span id="ask-phi-msg"></span><button type="button" data-ask-scrub>Scrub identifiers</button></div><div class="acts"><a class="p1" data-ask-go href="${ASK_URL}" target="_blank" rel="noopener">Copy &amp; open Claude</a><a class="p2" data-ask-go href="${ASK_ALT}" target="_blank" rel="noopener">Copy &amp; open ChatGPT</a><button type="button" class="p2 ask-share" data-ask-share>Share to installed AI app ↗</button></div><p class="small" id="askst" role="status">The prompt is copied; paste it in the chat. The link carries no clinical data.</p><details><summary class="small">What gets copied</summary><textarea id="askprev" readonly aria-label="Prompt preview"></textarea></details></div>`;
  el.hidden=false;const prev=el.querySelector('#askprev'),qi=el.querySelector('#askq'),phiBox=el.querySelector('#ask-phi'),phiMsg=el.querySelector('#ask-phi-msg');
- const upd=()=>{prev.value=askPrompt(S.askK,qi.value);const hits=typeof PREOP_SCAN!=='undefined'&&typeof PREOP_SCAN.detectPhi==='function'?PREOP_SCAN.detectPhi(qi.value):[];const blocked=hits.length>0;if(phiBox){phiBox.hidden=!blocked;if(phiMsg&&blocked)phiMsg.textContent=`Possible patient identifier${hits.length>1?'s':''}: ${hits.join(', ')}. Scrub before sending.`}const shb=el.querySelector('[data-ask-share]');if(shb)shb.disabled=blocked;el.querySelectorAll('[data-ask-go]').forEach(a=>{a.classList.toggle('ask-blocked',blocked);if(blocked)a.setAttribute('aria-disabled','true');else a.removeAttribute('aria-disabled')})};
+ const upd=()=>{const txt=askPrompt(S.askK,qi.value);prev.value=txt;const hits=askPromptPhi(S.askK,qi.value,txt);const blocked=hits.length>0;if(phiBox){phiBox.hidden=!blocked;if(phiMsg&&blocked)phiMsg.textContent=`Possible patient identifier${hits.length>1?'s':''}: ${hits.join(', ')}. Scrub before sending.`}const shb=el.querySelector('[data-ask-share]');if(shb)shb.disabled=blocked;el.querySelectorAll('[data-ask-go]').forEach(a=>{a.classList.toggle('ask-blocked',blocked);if(blocked)a.setAttribute('aria-disabled','true');else a.removeAttribute('aria-disabled')})};
  qi.addEventListener('input',upd);upd()}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  if(t.closest('[data-allno]')){e.preventDefault();e.stopImmediatePropagation();cwAllNo();return}
@@ -4760,20 +4784,21 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  const el=document.getElementById('asksheet');if(!el||el.hidden)return;
  if(t.closest('[data-ask-close]')||t===el){e.preventDefault();e.stopImmediatePropagation();el.hidden=true;return}
  if(t.closest('[data-ask-home]')){e.preventDefault();e.stopImmediatePropagation();el.hidden=true;if(typeof scanClose==='function')scanClose();home();return}
- if(t.closest('[data-ask-scrub]')){e.preventDefault();e.stopImmediatePropagation();const qi=el.querySelector('#askq');if(qi&&typeof PREOP_SCAN!=='undefined'&&typeof PREOP_SCAN.stripPhi==='function'){qi.value=PREOP_SCAN.stripPhi(qi.value);qi.dispatchEvent(new Event('input'))}return}
+ if(t.closest('[data-ask-scrub]')){e.preventDefault();e.stopImmediatePropagation();const qi=el.querySelector('#askq');if(S.scanAI)SCAN_FACTS.forEach(([k])=>{if(Array.isArray(S.scanAI[k]))S.scanAI[k]=S.scanAI[k].map(scanScrub).filter(Boolean)});if(qi){qi.value=scanScrub(qi.value);qi.dispatchEvent(new Event('input'))}return}
  if(t.closest('[data-ask-share]')){e.preventDefault();e.stopImmediatePropagation();const qVal=(el.querySelector('#askq')||{}).value||'';const st=el.querySelector('#askst');
-  const phiHits=typeof PREOP_SCAN!=='undefined'&&typeof PREOP_SCAN.detectPhi==='function'?PREOP_SCAN.detectPhi(qVal):[];
-  if(phiHits.length){if(st)st.textContent='Possible patient identifiers detected — tap “Scrub identifiers” before sharing or copying.';const sc=el.querySelector('[data-ask-scrub]');if(sc)sc.focus();return}
   const txt=askPrompt(S.askK,qVal);
+  const phiHits=askPromptPhi(S.askK,qVal,txt);
+  if(phiHits.length){if(st)st.textContent='Possible patient identifiers detected — tap “Scrub identifiers” before sharing or copying.';const sc=el.querySelector('[data-ask-scrub]');if(sc)sc.focus();return}
   const clipFail=()=>{const p=el.querySelector('#askprev');if(p){p.closest('details').open=true;p.value=txt;p.focus();p.select()}if(st)st.textContent='Share and copy did not work here. Select the text below and copy it.'};
   const clipFb=()=>{try{navigator.clipboard.writeText(txt).then(()=>{scanClipIsPrompt();if(st)st.textContent='Sharing unavailable here. Prompt copied — paste it into your AI app.'},clipFail)}catch(x){clipFail()}};
   if(navigator.share&&typeof navigator.share==='function'){navigator.share({title:'OMS Compass validation handoff',text:txt}).then(()=>{if(st)st.textContent='Shared.'},err=>{if(err&&err.name==='AbortError'){if(st)st.textContent='Share cancelled.'}else clipFb()})}
   else clipFb();
   return}
  if(t.closest('[data-ask-go]')){const qVal=(el.querySelector('#askq')||{}).value||'';const st=el.querySelector('#askst');
-  const phiHits=typeof PREOP_SCAN!=='undefined'&&typeof PREOP_SCAN.detectPhi==='function'?PREOP_SCAN.detectPhi(qVal):[];
+  const txt=askPrompt(S.askK,qVal);
+  const phiHits=askPromptPhi(S.askK,qVal,txt);
   if(phiHits.length){e.preventDefault();e.stopImmediatePropagation();if(st)st.textContent='Possible patient identifiers detected — tap “Scrub identifiers” before sharing or copying.';const sc=el.querySelector('[data-ask-scrub]');if(sc)sc.focus();return}
-  const txt=askPrompt(S.askK,qVal);const fail=()=>{const p=el.querySelector('#askprev');if(p){p.closest('details').open=true;p.value=txt;p.focus();p.select()}if(st)st.textContent='Copy did not work here. Select the text below and copy it.'};try{navigator.clipboard.writeText(txt).then(()=>{scanClipIsPrompt();if(st)st.textContent='Copied. Paste it in the chat.'},fail)}catch(x){fail()}e.stopImmediatePropagation()}},true);
+  const fail=()=>{const p=el.querySelector('#askprev');if(p){p.closest('details').open=true;p.value=txt;p.focus();p.select()}if(st)st.textContent='Copy did not work here. Select the text below and copy it.'};try{navigator.clipboard.writeText(txt).then(()=>{scanClipIsPrompt();if(st)st.textContent='Copied. Paste it in the chat.'},fail)}catch(x){fail()}e.stopImmediatePropagation()}},true);
 
 /* ===== v3.26.0 (Steven, Nov 12, 2026): Recent row, Staff view, SOS run mode with a saved log and 911 script, Ref card dates =====
    Saved on this device: recent module ids, the staff-view switch, the SOS event log and the typed office address (v3.57.0 adds the practice name, logo and drill team roles below). No patient identifiers. */

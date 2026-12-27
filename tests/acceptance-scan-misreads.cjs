@@ -23,6 +23,8 @@ const CASES=[
  ['Smoking and alcohol keep their own status',`Former smoker, quit ${Y-8}. Drinks 4 beers daily.\nQuit smoking ${Y-16}; recent NSTEMI`,[/alcohol: 4 beers daily(?! \(past)/],[/NSTEMI about 16/]],
  ['A current smoker is not marked as quit',`Current smoker 1 ppd; quit drinking 2 years ago`,[/current smoker/],[/current smoker \(quit/]],
  ['An event date is not taken as the quit date',`Quit smoking and had MI in ${Y-6}`,[/MI about 6 years ago/],[/quit about/]],
+ ['Sentence-separated event date is not taken as quit date',`Quit smoking. Had MI in 2020.`,[/MI about \d+ years ago/,/smoking: quit(?! about)/],[/quit about/]],
+ ['True smoking cessation date in its own clause is kept',`Quit smoking in 2020.`,[/smoking: quit about \d+ years ago/],[]],
  ['Quit and event dates stay apart',`Quit smoking ${Y-16} and had MI in ${Y-6}`,[/MI about 6 years ago/,/quit about 16 years ago/],[/MI about 16/]],
  ['An approximate quit date is not given to the next event',`Quit smoking approx. ${Y-16} with recent NSTEMI`,[/quit about 16 years ago/],[/NSTEMI about/]],
  ['A quit-drinking date is not the smoking date',`Quit drinking ${Y-6} and quit smoking`,[/smoking: quit/],[/about 6 years/]],
