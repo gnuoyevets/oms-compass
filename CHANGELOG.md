@@ -2,6 +2,12 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.83.1 — Dec 27, 2026 (approved by Steven Dec 27, 2026; scan privacy & history parsing fixes, no clinical rules or doses changed) — Codex PR #105 (P1) & PR #107 (P2) fixes
+
+- **AI handoff privacy (`index.html`, `preop-scan.js`):** `scanFactLines()` now passes every `SCAN_FACTS` bucket through `scanScrub()`; `doseDrug()` and `doseFacts()` redact unrecognized tokens before a strength via `aiDrugName()`; added `detectStrengthNames()` / `redactStrengthNames()` (preserving multi-word drugs such as `MS Contin 15 mg BID`); `upd()`, `[data-ask-share]`, and `[data-ask-go]` now validate the full composed prompt via `askPromptPhi()` and block or redact person names before strengths (e.g., `Smith 5 mg`).
+- **Smoking cessation vs. event date scoping (`preop-scan.js`):** scoped both the `quit`/`stopped` guard and smoking-cessation block in `historyFacts()` to the same sentence/clause as the time token (`sameClause()`), keeping `Quit smoking. Had MI in 2020.` separate from `Quit smoking in 2020.`.
+- **Tests (`tests/acceptance-codex-105-107.cjs`, `tests/run.cjs`, `tests/acceptance-scan-misreads.cjs`):** added locked acceptance tests and browser regression cases covering all 9 buckets, `Smith 5 mg` outbound Copy/Share blocking, 111-screen zero-false-positive validation, 25-surname sweep, and clause-scoped quit/event date parsing.
+
 ## v3.83.0 — Dec 26, 2026 (reviewed and merge approved by Dr. Young, Dec 26, 2026) — Pre-op scan false findings
 
 Fixes findings the Pre-op scan ticked that the chart did not support. No dose, threshold or clinical rule changed, but fewer items are ticked. **Automated software checks do not establish clinical validity.**

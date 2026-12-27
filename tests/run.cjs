@@ -2423,6 +2423,22 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
   ok(/drug name withheld, check the chart\] 12 mg daily/.test(r.scan)&&!/zorbafen/i.test(r.scan)&&/zorbafen/i.test(r.unrec),'An unknown drug keeps its dose, is marked withheld and stays on the scan screen');
   ok(/lisinopril-HCTZ 20 mg daily/.test(r.scan)&&/levothyroxine 50 mcg daily/.test(r.scan)&&/potassium chloride 20 meq daily/.test(r.scan)&&/invokana 100 mg daily/.test(r.scan)&&/hydrocodone\/acetaminophen 5\/325 mg q6h/.test(r.scan)&&/MS Contin 15 mg BID/.test(r.scan)&&/Toprol-XL 50 mg daily/.test(r.scan),'Listed drugs, combinations and salts keep their names');
   ok(/Allergies:.*word withheld, check the chart\] \(hives\).*latex/i.test(r.scan),'An unknown allergy is marked withheld with its reaction, never dropped');
+  const outBlock=await p60a.evaluate(()=>{
+   newPatient();S.pf.age='72';S.wt=80;
+   let copied=null,shared=null;
+   try{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{copied=t}}})}catch(e){}
+   try{Object.defineProperty(navigator,'share',{configurable:true,value:async o=>{shared=o}})}catch(e){}
+   askSheet('asmt');const qi=document.querySelector('#askq');qi.value='Check Smith 5 mg before extraction';qi.dispatchEvent(new Event('input',{bubbles:true}));
+   const shDisabled=!!document.querySelector('[data-ask-share]').disabled;
+   const goBlocked=document.querySelector('[data-ask-go]').classList.contains('ask-blocked');
+   document.querySelector('[data-ask-share]').click();
+   document.querySelector('[data-ask-go]').click();
+   document.querySelector('[data-ask-scrub]').click();
+   const scrubbed=qi.value;
+   const afterScrubBlocked=!!document.querySelector('[data-ask-share]').disabled;
+   return{shDisabled,goBlocked,copied,shared,scrubbed,afterScrubBlocked};
+  });
+  ok(outBlock.shDisabled&&outBlock.goBlocked&&outBlock.copied===null&&outBlock.shared===null&&!/\bSmith\b/i.test(outBlock.scrubbed)&&!outBlock.afterScrubBlocked,'Outbound Copy/Share blocks "Smith 5 mg" in composed prompt and Scrub redacts it cleanly '+JSON.stringify(outBlock));
   await x60a.close()}
 
  console.log('60. v3.68.0: Pre-op scan precision (Codex review fixes)');
