@@ -412,7 +412,15 @@ aaoms:{n:'AAOMS · MRONJ position paper (Ruggiero et al.)',v:'J Oral Maxillofac 
 stopbang:{n:'STOP-Bang questionnaire (Chung et al.)',v:'Chest 2016;149(3):631–638 · PMID 26378880 · Chung et al.',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/26378880/'},
 third:{n:'AAOMS · Management of third molar teeth',v:'2016 white paper',chk:'2026-12-26',u:'https://aaoms.org/wp-content/uploads/2024/03/management_third_molar_white_paper.pdf'},
 rood:{n:'Rood & Shehab · Radiological prediction of IAN injury',v:'Br J Oral Maxillofac Surg 1990;28(1):20–25 · PMID 2322523',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/2322523/'},
-nciOnc:{n:'NCI PDQ · Oral complications of cancer therapies (health professional)',v:'ANC/platelet dental extraction guidance; pretreatment dental clearance',chk:'2026-12-26',u:'https://www.cancer.gov/about-cancer/treatment/side-effects/mouth-and-throat/oral-complications-hp-pdq'},
+nciOnc:{n:'NCI PDQ · Oral complications of cancer therapies (health professional)',v:'Dental evaluation before treatment and oral care during chemotherapy and radiation',chk:'2026-12-26',u:'https://www.cancer.gov/about-cancer/treatment/side-effects/mouth-and-throat/oral-complications-hp-pdq'},
+aafpMed:{n:'AAFP · Medical Clearance for Common Dental Procedures',v:'Am Fam Physician 2021;104(5) · day-of-treatment ANC >1,000/µL and platelets >50 ×10⁹/L',chk:'2026-12-27',u:'https://www.aafp.org/pubs/afp/issues/2021/1100/p476.html'},
+acc14:{n:'ACC/AHA perioperative guideline 2014 (superseded)',v:'Circulation 2014 · source of the ≥60 days after MI wait',chk:'2026-12-27',u:'https://www.ahajournals.org/doi/10.1161/cir.0000000000000106'},
+sterRct:{n:'Steroid cover before minor oral surgery: randomized trial (Ramasamy & Madhan)',v:'JADA 2023;154(5):373–383 · PMID 36966086 · 270 patients · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/36966086/'},
+sasm:{n:'SASM · Sleep apnea screening and assessment before surgery',v:'Anesth Analg 2016 · PMC4956681 · weak recommendation, low evidence',chk:'2026-12-27',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4956681/'},
+kidTx18:{n:'Dental procedures in kidney transplant recipients: records review',v:'87 recipients, 190 simple extractions; antibiotic versus none · PMID 29626362 · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/29626362/'},
+ kidTx:{n:'Extractions after kidney transplant: pilot study',v:'38 recipients · PMID 34794682 · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/34794682/'},
+hivExt:{n:'Extraction complications in HIV by CD4 count',v:'Jpn J Infect Dis 2021;74(5):392–398 · PMID 33518617 · 231 patients, one hospital · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/33518617/'},
+lvExt:{n:'Extractions in chronic liver disease (Cocero et al.)',v:'J Oral Maxillofac Surg 2017;75(1):28–34 · PMID 27677683 · 318 patients · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/27677683/'},
 proctor05:{n:'Proctor et al. · Oral and dental aspects of chronic renal failure',v:'J Dent Res 2005;84(3):199–208 · PMID 15723858 · day-after dialysis, heparin clearance, AV fistula',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/15723858/'},
 yagiela99:{n:'Yagiela · Adverse drug interactions in dental practice: vasoconstrictors',v:'J Am Dent Assoc 1999;130(5):701–709 · PMID 10332135 · TCAs, nonselective β-blockers, cocaine',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/10332135/'},
 cochTxa:{n:'Engelen et al. · Antifibrinolytic therapy for oral bleeding on anticoagulants (Cochrane)',v:'Cochrane Database Syst Rev 2018;(7):CD012293 · PMID 29963686 · tranexamic acid',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/29963686/'},
@@ -516,10 +524,10 @@ const MODS=[
  oLocal:{out:'No exclusion found by this screen for local anesthesia in the office.',scr:'ASA class, labs, drug timing and procedure-specific risks beyond these steps. Search a finding for detail.',ex:'Confirm consent, alternatives (including no treatment), and after-hours contact.'},
  f:{q:'STOP-Bang ≥3 (intermediate or high OSA risk)?',auto:r=>r.sb==null?undefined:r.sb>=3,ah:r=>r.sb!=null?`STOP-Bang ${r.sb}/8 · ${r.sbCat} risk`:'',h:['Score it in the STOP-Bang box above to answer automatically'],yes:'oAir',no:'g'},
  g:{q:'Difficult-airway signs?',h:['Mallampati III–IV, limited opening or neck extension, short thyromental distance','Prior difficult airway or anesthesia complication'],yes:'oAir',no:'oSed'},
- oAir:{out:'Sedation needs a deliberate airway plan before booking.',tone:'action',src:'stopbang',go:'sed',ex:'Options: lighter sedation or local only, anesthesia or sleep consult, or a hospital setting. Confirm rescue airway equipment and capnography.'},
+ oAir:{out:'Sedation needs a deliberate airway plan before booking.',tone:'action',src:'stopbang',go:'sed',src2:'sasm',ex:'Options: lighter sedation or local only, anesthesia or sleep consult, or a hospital setting. A sleep referral can run alongside surgery planning; a pending sleep study alone is not a reason to delay, unless there is significant or uncontrolled systemic disease or trouble with ventilation or gas exchange (SASM 2016, weak recommendation). Confirm rescue airway equipment and capnography.'},
  oSed:{out:'No office-sedation exclusion found by this screen.',scr:'ASA class, fasting and GLP-1 timing — check them in Office sedation plan.',ex:'Confirm NPO, escort, monitoring with capnography, and rescue drugs and airway equipment.',go:'sed'}
  },
- look:[['Cardiovascular (2024 AHA/ACC)',['Deferral windows: balloon angioplasty ≥14 d; BMS ≥30 d; MI ≥60 d; DES elective ≥6 mo (CCD) or ≥12 mo (ACS; time-sensitive ≥3 mo); ischemic stroke/TIA ≥3 mo; acute VTE <3 mo high thrombotic risk','Severe aortic/mitral stenosis, severe PH, HCM (avoid LVOT triggers), decompensated HF, unstable angina, uncontrolled arrhythmia, BP ≥180/110','Exercise tolerance (<4 METs with symptoms); CIED card if monopolar cautery planned']],['Pulmonary & Airway',['Active/recent URI or pneumonia (defer elective airway cases until recovered, typically 2–4 wk), asthma/COPD flare, wheeze, home O₂, SpO₂ <92%','STOP-Bang, Mallampati III–IV, mouth opening, neck extension, thyromental distance, dentition, BMI, neck circumference, prior difficult airway']],['Endocrine & Metabolic',['Diabetes control (A1C context, arrival glucose), insulin/sulfonylurea/SGLT2/GLP-1 plans','Overt hyperthyroidism/thyrotoxicosis (thyroid storm), severe hypothyroidism (myxedema), pheochromocytoma (no epinephrine)','Chronic steroids (≥3–4 wk ≥15–25 mg/d HC-eq, recent burst/injection, CYP3A4 inhibitor) or primary adrenal insufficiency']],['Renal & Hepatic',['CKD stage, eGFR/CrCl (never interchange), potassium, hemodialysis day-after timing and fistula arm off-limits','Cirrhosis/hepatitis, decompensation signs (ascites, jaundice, encephalopathy, varices); max 2 g/d acetaminophen; avoid NSAIDs']],['Heme & Oncology',['Severe anemia (Hgb <7–8 g/dL), thrombocytopenia, inherited bleeding disorders (hemophilia/vWD), neutropenia (ANC <1,000/µL), marrow failure','Active chemotherapy vs immunotherapy/targeted therapy (CBC, irAEs), head/neck radiation field dose (ORN), antiresorptives/VEGF antiangiogenics (MRONJ; not all TKIs), solid-organ transplant vs autoimmune biologic/DMARD']],['Neuro, MH & Neuromuscular',['MH susceptibility (personal/family hx, RYR1, central core, Duchenne/Becker MD — no succinylcholine or volatiles)','Myasthenia gravis (avoid fluoroquinolones, macrolides, aminoglycosides; morning post-pyridostigmine); epilepsy (continue AEDs; seizure control)']],['Allergy & HAE',['Allergy phenotype: rash vs IgE/anaphylaxis (local anesthetic, latex, chlorhexidine, β-lactam, opioids)','Hereditary angioedema (C1-INH deficiency): arrange IV pdC1-INH short-term prophylaxis + on-demand rescue drug before oral surgery']],['High-risk Meds & Substances',['Anticoagulants (DOAC, warfarin, FXIa, parenteral LMWH/heparin), antiplatelets/DAPT','MAOI (14 d), lithium, methotrexate (no N₂O/NSAIDs), buprenorphine, chronic opioids/benzos/gabapentinoids, TCAs, nonselective β-blockers, Paxlovid','Acute intoxication (cannabis, alcohol, stimulants <24 h) — postpone elective care; heavy alcohol withdrawal risk']],['Pregnancy & Pediatrics',['Pregnancy: urgent care treat any trimester; defer elective major surgery/sedation; avoid N₂O; no NSAIDs ≥20 wk; left-lateral tilt 2nd/3rd trimester','Adult office sedation exclusion: age <13 y or weight <40 kg (use pediatric anesthesia plan)']],['Exam, Escort & Consent',['Resting BP, HR, SpO₂, Temp, weight (kg/lb); repeat abnormal values; ASA class','Responsible adult escort, NPO status, consent including alternatives (including no treatment), after-hours contact']]]},
+ look:[['Cardiovascular (2024 AHA/ACC)',['Deferral windows: balloon angioplasty ≥14 d; BMS ≥30 d; MI ≥60 d (2014 ACC/AHA); DES elective ≥6 mo (CCD) or ≥12 mo (ACS; time-sensitive ≥3 mo); ischemic stroke/TIA ≥3 mo; acute VTE <3 mo high thrombotic risk','Severe aortic/mitral stenosis, severe PH, HCM (avoid LVOT triggers), decompensated HF, unstable angina, uncontrolled arrhythmia, BP ≥180/110','Exercise tolerance (<4 METs with symptoms); CIED card if monopolar cautery planned']],['Pulmonary & Airway',['Active/recent URI or pneumonia (defer elective airway cases until recovered, typically 2–4 wk), asthma/COPD flare, wheeze, home O₂, SpO₂ <92%','STOP-Bang, Mallampati III–IV, mouth opening, neck extension, thyromental distance, dentition, BMI, neck circumference, prior difficult airway']],['Endocrine & Metabolic',['Diabetes control (A1C context, arrival glucose), insulin/sulfonylurea/SGLT2/GLP-1 plans','Overt hyperthyroidism/thyrotoxicosis (thyroid storm), severe hypothyroidism (myxedema), pheochromocytoma (no epinephrine)','Chronic steroids (≥3–4 wk ≥15–25 mg/d HC-eq, recent burst/injection, CYP3A4 inhibitor) or primary adrenal insufficiency']],['Renal & Hepatic',['CKD stage, eGFR/CrCl (never interchange), potassium, hemodialysis day-after timing and fistula arm off-limits','Cirrhosis/hepatitis, decompensation signs (ascites, jaundice, encephalopathy, varices); max 2 g/d acetaminophen; avoid NSAIDs']],['Heme & Oncology',['Severe anemia (Hgb <7–8 g/dL), thrombocytopenia, inherited bleeding disorders (hemophilia/vWD), neutropenia (ANC <1,000/µL), marrow failure','Active chemotherapy vs immunotherapy/targeted therapy (CBC, irAEs), head/neck radiation field dose (ORN), antiresorptives/VEGF antiangiogenics (MRONJ; not all TKIs), solid-organ transplant vs autoimmune biologic/DMARD']],['Neuro, MH & Neuromuscular',['MH susceptibility (personal/family hx, RYR1, central core, Duchenne/Becker MD — no succinylcholine or volatiles)','Myasthenia gravis (avoid fluoroquinolones, macrolides, aminoglycosides; morning post-pyridostigmine); epilepsy (continue AEDs; seizure control)']],['Allergy & HAE',['Allergy phenotype: rash vs IgE/anaphylaxis (local anesthetic, latex, chlorhexidine, β-lactam, opioids)','Hereditary angioedema (C1-INH deficiency): arrange IV pdC1-INH short-term prophylaxis + on-demand rescue drug before oral surgery']],['High-risk Meds & Substances',['Anticoagulants (DOAC, warfarin, FXIa, parenteral LMWH/heparin), antiplatelets/DAPT','MAOI (14 d), lithium, methotrexate (no N₂O/NSAIDs), buprenorphine, chronic opioids/benzos/gabapentinoids, TCAs, nonselective β-blockers, Paxlovid','Acute intoxication (cannabis, alcohol, stimulants <24 h) — postpone elective care; heavy alcohol withdrawal risk']],['Pregnancy & Pediatrics',['Pregnancy: urgent care treat any trimester; defer elective major surgery/sedation; avoid N₂O; no NSAIDs ≥20 wk; left-lateral tilt 2nd/3rd trimester','Adult office sedation exclusion: age <13 y or weight <40 kg (use pediatric anesthesia plan)']],['Exam, Escort & Consent',['Resting BP, HR, SpO₂, Temp, weight (kg/lb); repeat abnormal values; ASA class','Responsible adult escort, NPO status, consent including alternatives (including no treatment), after-hours contact']]]},
 
 {id:'sed',g:'Anesthesia & medical',title:'Office sedation plan',d:'Office vs hospital · airway · NPO · GLP-1 · monitoring',
  inputs:['stopbang'],start:'a',refs:['asaps','stopbang','fast','glp1','glp1k','asamon','aapdsed','mysed','parcare'],
@@ -528,7 +536,7 @@ const MODS=[
  a:{q:'ASA IV or higher?',h:['Constant threat to life: MI, stroke, TIA or stents <3 months; ongoing ischemia; severe valve disease; severely reduced EF; sepsis; ESRD not on dialysis','MH susceptibility (personal/family hx, central core, Duchenne/Becker MD) — strictly avoid succinylcholine and volatile anesthetics','ASA III examples: poorly controlled DM/HTN, COPD, BMI ≥40, ESRD on dialysis, pacemaker, MI/stroke >3 months'],yes:'oHosp',no:'b'},
  oHosp:{out:'Not an office sedation case. Local only for urgent care, or hospital setting with anesthesia.',tone:'urgent',src:'asaps',go:'preop'},
  b:{q:'ASA III?',yes:'n3',no:'c'},
- n3:{note:1,t:'ASA III',x:'Optimize with the physician first. Author’s card: Precedex 0.3–0.5 mcg/kg over 10–15 min; re-bolus 0.1–0.2 mcg/kg q45–60 min; small ketamine/propofol touches; BP q3 min; stay moderate–deep, never general (personal protocol; doses not label-verified).',src:'mysed',next:'c'},
+ n3:{note:1,t:'ASA III',x:'Optimize only a condition that is uncontrolled or unknown, with the physician who manages it. Author’s card: Precedex 0.3–0.5 mcg/kg over 10–15 min; re-bolus 0.1–0.2 mcg/kg q45–60 min; small ketamine/propofol touches; BP q3 min; stay moderate–deep, never general (personal protocol; doses not label-verified).',src:'mysed',next:'c'},
  c:{q:'STOP-Bang ≥3 or difficult-airway signs?',auto:r=>r.sb==null?undefined:(r.sb>=3?true:undefined),ah:r=>r.sb!=null?`STOP-Bang ${r.sb}/8 · ${r.sbCat} risk`:'',h:['Mallampati III–IV, limited opening or neck extension, short thyromental distance','Prior difficult airway; active URI/pneumonia or uncontrolled asthma/COPD flare'],yes:'oAir',no:'d'},
  oAir:{out:'Airway plan first: lighter sedation or local only, cut propofol first, or hospital setting.',tone:'action',src:'stopbang',ex:'Confirm rescue airway equipment, suction and capnography before booking.'},
  d:{q:'Fasting requirements met?',h:['Clear liquids, including carbohydrate drinks (water, black coffee, pulp-free juice): up to 2 h before (ASA 2023)','Solids: light meal 6 h, fatty meal 8 h (ASA 2017, unchanged in 2023)','Severe GERD, gastroparesis or bowel obstruction: higher aspiration risk; assess airway plan','No gum in the mouth before sedation; responsible adult escort required'],yes:'e',no:'oNPO'},
@@ -614,7 +622,7 @@ const MODS=[
  }},
 
 {id:'steroid',g:'Anesthesia & medical',title:'Chronic steroids',d:'Adrenal-risk assessment · stress dosing',
- start:'a',refs:['giai','spsdent'],
+ start:'a',refs:['giai','spsdent','sterRct'],
  caveat:'Never withhold the usual steroid dose. Stress-dose amounts are set by the prescriber or endocrinology; this flow decides who needs cover and by which route.',
  nodes:{
  a:{q:'Known adrenal insufficiency (Addison’s, pituitary disease, or on hydrocortisone replacement)?',yes:'oAI',no:'b'},
@@ -623,9 +631,11 @@ const MODS=[
  oNo:{out:'Low adrenal-suppression risk by dose and duration: continue the usual dose; no extra cover.',scr:'Relies on a complete steroid history (all routes, recent courses). Unknown history is not low risk.',src:'giai',ex:'Seek advice if the patient becomes unwell or the case becomes major.'},
  c:{q:'HPA-axis recovery documented since (e.g., morning cortisol >10 µg/dL / 300 nmol/L)?',yes:'oRec',no:'d'},
  oRec:{out:'Documented recovery: continue the usual dose; no stress cover needed.',src:'giai',ex:'Treat new instability as possible adrenal crisis regardless.'},
- d:{q:'GA, regional anesthesia, major or prolonged surgery, unable to take oral intake, vomiting/diarrhea or unstable?',h:['IV sedation is not named in the 2024 guideline; treat a long or deep sedation case as moderate stress'],yes:'oPar',no:'oOral'},
+ d:{q:'GA, regional anesthesia, major or prolonged surgery, unable to take oral intake, vomiting/diarrhea or unstable?',h:['IV sedation is not named in the 2024 guideline; treat a long or deep sedation case as moderate stress'],yes:'oPar',no:'e'},
+ e:{q:'Local anesthesia only (no IV sedation)?',yes:'oOral',no:'oSed'},
+ oSed:{out:'At risk, minor stress with IV sedation: oral stress-dose cover; dose per the prescriber.',tone:'action',src:'giai',ex:'Continue the usual dose. Untested patients exposed to stress get cover (ESE/Endocrine Society 2024, R3.1A). The 2023 trial covered local anesthesia only. Escalate to parenteral cover if the patient vomits or becomes unstable.'},
  oPar:{out:'At risk, moderate–major stress: parenteral stress-dose glucocorticoid (e.g., IV hydrocortisone at induction), per the prescriber or anesthesia.',tone:'action',src:'giai',ex:'Continue the usual dose. Not tested for adrenal insufficiency = give cover (R3.1). Hypotension, vomiting or collapse: SOS → Adrenal crisis.'},
- oOral:{out:'At risk, minor stress under local: oral stress-dose cover; dose per the prescriber.',tone:'action',src:'giai',ex:'Continue the usual dose. Untested patients exposed to stress get cover (ESE/Endocrine Society 2024, R3.1A). Escalate to parenteral cover if the patient vomits or becomes unstable.'}
+ oOral:{out:'At risk, well, non-major surgery under local: usual daily dose on the day; no extra dose.',tone:'action',src:'sterRct',src2:'giai',ex:'Sources disagree. A 2023 randomized trial (270 patients, minor oral surgery under local) found extra steroid appears unnecessary when medical conditions are optimized; it excluded primary adrenal insufficiency. ESE/Endocrine Society 2024 (R3.1) still gives cover to untested patients exposed to stress. If you follow the guideline: oral cover, dose per the prescriber. Give parenteral cover if the patient vomits or becomes unstable.'}
  }},
 
 {id:'pain',g:'Post-op & complications',title:'Post-op analgesia',d:'NSAID first · when an opioid is allowed',
@@ -2184,8 +2194,9 @@ function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK(
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.83.1';
+const VER='3.84.0';
 const CHANGES=[
+ {v:'3.84.0',d:'Dec 27, 2026',i:['Medical consults: each finding in Assessment now says No letter, Ask, Stop first, Unclear or Answer needed, with the reason and source. Missing answers are never “No letter”','Print a consult fax page for each office with tick-box questions. The name, birth date and fax number are written in by hand; no age, weight or name is printed','Fewer routine letters for simple extractions under local: stable heart disease with nothing stopped, stable kidney transplant, finished chemotherapy with normal counts, HIV when well, and at-risk steroid doses (usual daily dose; the card shows that guidelines disagree)','Severe aortic stenosis without symptoms now depends on an echo from the past year. INR 2.5 or higher with platelets 40 or lower goes to hepatology','Your practice has an office fax number, saved on this device and in backups','Pending Dr. Young’s review']},
 {v:'3.83.1',d:'Dec 27, 2026',i:['AI handoff privacy (Codex P1, approved by Dr. Young Dec 27, 2026): every scanned-details bucket now passes through PHI/name scrubbing; doseDrug() redacts unrecognized names immediately before a strength (e.g., “Smith 5 mg”) while preserving multi-word drugs like MS Contin; outbound Copy and Share handlers validate the full composed prompt and block or redact person names before strengths.','Scan history dates (Codex P2): quit/stopped smoking guards in historyFacts() are now scoped to the same sentence/clause as the time token so an event date like “Quit smoking. Had MI in 2020.” stays on the MI event and never attaches to smoking cessation. No clinical rules, doses or thresholds changed.']},
 {v:'3.83.0',d:'Dec 26, 2026',i:['Pre-op scan false findings fixed (reviewed and merge approved by Dr. Young, Dec 26, 2026). Ordinary words are no longer taken for misspelled conditions or drugs: “sites” is not ascites, and Fosamax is not Topamax. A lab that is only named or ordered is not a diagnosis. A condition listed in a differential, and a long “denies …” list, are not findings.','New check on the on-device AI: anything it writes that is not in the scanned text is shown but not selected. A bleeding disorder found only in family history is now shown but not selected (it used to be selected). The same lab result in the AI text and the scanned text counts once; different results still ask you to choose.','The Shortcut prompt was rewritten and both AI Shortcuts rebuilt, so download and add yours again. If you built it by hand, copy the new prompt and add the new Text step. No dose, threshold or clinical rule changed.']},
 {v:'3.82.0',d:'Dec 26, 2026',i:['Pre-op scan fixes for real chart layouts (reviewed and merge approved by Dr. Young, Dec 26, 2026). Corrected misreadings: a BMI is no longer read as a weight, a weight lost or gained is not the patient’s weight, dental caries is no longer read as liver disease, “every evening” is no longer read as Evenity, conditions under a Past Medical History heading count as current, and a lab reference range is no longer read as the result.','The AI handoff now carries full EHR medication lines (drug, dose, directions), every lab table result with its high/low flag, values printed on the line below their label, and history details: event timing, exercise tolerance, smoking, alcohol and past difficult intubation. When drugs and doses scan as separate columns, Compass does not guess the pairs and says to check the chart.','The copied AI prompt is no longer erased when the scan closes or is applied. Pasted chart text is still cleared. No clinical rule, dose or threshold changed.']},
@@ -2245,7 +2256,7 @@ function patientMedicationRisk(){const ids=new Set([...(S.asmt||[]),...(S.fid?[S
  const rxN=ids.has('rxint')&&(S.pf.rxLi!=='n'||S.pf.rxMtx!=='n');
  const organ=(Object.keys(S.ans.liver||{}).length>0&&!ids.has('liver'))||(ids.has('liver')&&!(S.pf.lvDec==='n'&&S.pf.lvAct==='n')),pregnancy=Object.keys(S.ans.preg||{}).length>0||ids.has('preg');
  const txNsaid=ids.has('tx')&&!['imid','oth'].includes(S.pf.txType);
- const hf=ids.has('cardiac')&&(S.pf.cvHf==='y'||S.pf.cvType==='unstable');
+ const hf=ids.has('cardiac')&&(S.pf.cvHf==='y'||['unstable','as'].includes(S.pf.cvType));
  const nsaid=pregnancy||organ||hf||txNsaid||['renal','bleeddx','doac','fxia','warfarin','antiplatelet'].some(id=>ids.has(id))||rxN||S.ans.preop?.c===true||S.ans.pain?.a===true;
  return{nsaid,organ,withhold:organ||nsaid||ids.has('bupe')||(a!=null&&a<18)||(S.wt!=null&&S.wt<50)}
 }
@@ -2459,7 +2470,7 @@ function searchHitsHTML(q){const terms=q.toLowerCase().split(/\s+/).filter(Boole
 /* ===== Basis labels (descriptive, not evidence grades) ===== */
 const BASIS={gl:'Guideline / label',ev:'Evidence-informed',au:'Author’s practice',un:'Unverified draft'};
 const BASIS_RANK={gl:0,ev:1,au:2,un:3};
-const SRC_GL=['aasldPal','escie','aaosAuc','adaPj','wfh3','provay','aes16','liLbl','infbao','anapp23','acc','chest','glp1','glp1k','aapdsed','aapdla','palsca','palsbr','flumaped','glucaped','bupilabel','giai','parcare','aha25','aha25s','anaph','brady','adahypo','asaps','fast','asamon','preg','nsaidpreg','orn','ada24','atls','dysp','aha','adaPro','sdcep','sdcepFull','sdcepDoac','aaoms','third','iti18','iti13','adaAbx','sdcepAbs','oralca','rcs','bmj','choke','aaem','aha26','efp','aapdav','iadtfx','aae26','dctmd','dcscore','asthma','apsf','nalox','fluma','d50','ntg','dant','epipen','sglt2','ada16','apapFDA','sunharboPI','fdaAsx','sux','wfhdent','kohan','tetcdc','idsa14','aha25t','ephlbl','phelbl','asafire','gcm2','gcm3','gcm4','efps3','ese23','rcscan','esmo22','tmjdx18','aaomsOrtho','aap24','aapd25','acp11','aapdOs','aapdAbx','hae21','mhausSafe','ashScd','mgfa20','aabb23','asraCan','asraLast','gina25','born16','accAcs25','ahaHbp25','esgeFb','ispad22','nciOnc','fdaOpBz','fdaGaba','mtxLbl','paxSpc','tramLbl','iadtPrim','schwarz','aoaap25','aaomsLes','botoxLbl','dysportLbl','xeominLbl','kybellaLbl','ketLbl','midazLbl','fentLbl','ondanLbl','lidoLbl','mepiLbl','priloLbl','artiLbl','bupiLbl','apiLbl','rivLbl','edoLbl','dabLbl','hyalgan','ketIM11','esaicPod24','ponv20','af23','neckmass17','asconeck19','ajcc8hn','efpsock19','iti23load','iti18g1','itizyg23','eantn','eulargca','eancl','aapih','ascosg'];
+const SRC_GL=['aasldPal','escie','aaosAuc','adaPj','wfh3','provay','aes16','liLbl','infbao','anapp23','acc','chest','glp1','glp1k','aapdsed','aapdla','palsca','palsbr','flumaped','glucaped','bupilabel','giai','parcare','aha25','aha25s','anaph','brady','adahypo','asaps','fast','asamon','preg','nsaidpreg','orn','ada24','atls','dysp','aha','adaPro','sdcep','sdcepFull','sdcepDoac','aaoms','third','iti18','iti13','adaAbx','sdcepAbs','oralca','rcs','bmj','choke','aaem','aha26','efp','aapdav','iadtfx','aae26','dctmd','dcscore','asthma','apsf','nalox','fluma','d50','ntg','dant','epipen','sglt2','ada16','apapFDA','sunharboPI','fdaAsx','sux','wfhdent','kohan','tetcdc','idsa14','aha25t','ephlbl','phelbl','asafire','gcm2','gcm3','gcm4','efps3','ese23','rcscan','esmo22','tmjdx18','aaomsOrtho','aap24','aapd25','acp11','aapdOs','aapdAbx','hae21','mhausSafe','ashScd','mgfa20','aabb23','asraCan','asraLast','gina25','born16','accAcs25','ahaHbp25','esgeFb','ispad22','nciOnc','fdaOpBz','fdaGaba','mtxLbl','paxSpc','tramLbl','iadtPrim','schwarz','aoaap25','aaomsLes','botoxLbl','dysportLbl','xeominLbl','kybellaLbl','ketLbl','midazLbl','fentLbl','ondanLbl','lidoLbl','mepiLbl','priloLbl','artiLbl','bupiLbl','apiLbl','rivLbl','edoLbl','dabLbl','hyalgan','ketIM11','esaicPod24','ponv20','af23','neckmass17','asconeck19','ajcc8hn','efpsock19','iti23load','iti18g1','itizyg23','eantn','eulargca','eancl','aapih','ascosg','aafpMed','acc14','sasm'];
 const SRC_AU=['syrev','yjnl','apnotes','pathimg','rwax','mysed','fa6','mynotes','lect','board','pathdeck','quickp'];
 const SRC_UN=['binder'];
 function basisOf(keys,text){
@@ -2546,9 +2557,13 @@ const BLEEDP=['low','high','major'];
 const sgHoldApplies=c=>['sed','ga'].includes(c.anes)||c.proc==='major'||c.sgFast==='y';
 const has=v=>v!==undefined&&v!==''&&v!=='u';
 const YN=[['y','Yes'],['n','No']];
+/* Asked on every blood-thinner and heart card; one answer serves them all. */
+const QSTOP={k:'atStop',q:'Will any anticoagulant or antiplatelet be stopped or have a dose skipped for this surgery?',opts:YN,optional:1};
 const pfNum=k=>{const v=String(S.pf[k]??'').trim();return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)&&Number.isFinite(+v)?+v:null};
 
 /* Shared rule helpers */
+/* The approved consult relief covers no-bleeding work and 1–3 simple extractions under local only. */
+const simpleLocal=c=>['none','low'].includes(c.proc)&&c.anes==='la';
 function needCtx(p,c,k,why){if(!has(c[k])){p.miss.push(`${CTXQ[k].q}${why?' — '+why:''}`);p.prov=true;return false}return true}
 /* eGFR is documentation on the kidney finding: it never relaxes NSAID avoidance and is never used as CrCl. */
 function egfrNote(p){const raw=S.pf.egfr;if(raw===undefined||raw===''||raw==='u')return;const v=pfNum('egfr');
@@ -2565,7 +2580,8 @@ const FIND=[
  ctx:['proc'],
  qs:[{k:'doacAg',q:'Which DOAC?',opts:[['api','Apixaban (Eliquis) · twice daily'],['dab','Dabigatran (Pradaxa) · twice daily'],['riv','Rivaroxaban (Xarelto) · once daily'],['edo','Edoxaban (Savaysa) · once daily']]},
   {k:'doacTime',q:'Once-daily dose taken…',opts:[['am','Morning'],['pm','Evening']],when:()=>colleague()&&['riv','edo'].includes(S.pf.doacAg)&&S.pf.proc==='high'},
-  {k:'ap',q:'Also on an antiplatelet (including OTC aspirin)?',opts:YN,when:()=>BLEEDP.includes(S.pf.proc)}],
+  {k:'ap',q:'Also on an antiplatelet (including OTC aspirin)?',opts:YN,when:()=>BLEEDP.includes(S.pf.proc)},
+  {...QSTOP,when:()=>BLEEDP.includes(S.pf.proc)}],
  link:[['preop','nBleed'],['bleed',null]],
  plan(c){const p=mk();p.src=['sdcepFull'];p.esc=[BLEED_ESC];
   if(!needCtx(p,c,'proc','major surgery is planned with the prescriber')){p.d='modify';p.act='Confirm the planned procedure before choosing a DOAC timing plan.';return p}
@@ -2609,7 +2625,8 @@ const FIND=[
  qs:[{k:'inr',q:'Most recent INR',type:'num',unit:'INR (ratio, no unit)',mode:'decimal',when:()=>S.pf.proc!=='none'},
   {k:'inrAge',q:'INR measured…',opts:[['d1','Within 24 h'],['d3','25–72 h ago'],['old','More than 72 h ago']],when:()=>S.pf.proc!=='none'},
   {k:'stable',q:'Stable? No weekly INR checks and no INR >4 in the last 2 months',opts:YN,when:()=>S.pf.inrAge==='d3'&&S.pf.proc!=='none'},
-  {k:'ap',q:'Also on an antiplatelet (including OTC aspirin)?',opts:YN,when:()=>BLEEDP.includes(S.pf.proc)}],
+  {k:'ap',q:'Also on an antiplatelet (including OTC aspirin)?',opts:YN,when:()=>BLEEDP.includes(S.pf.proc)},
+  {...QSTOP,when:()=>BLEEDP.includes(S.pf.proc)}],
  link:[['preop','nBleed'],['bleed',null]],
  plan(c){const p=mk();p.src=['sdcepFull'];p.esc=[BLEED_ESC];
   if(!needCtx(p,c,'proc','decides whether an INR is needed')){p.d='investigate';p.act='Continue warfarin. Get a recent INR before any procedure likely to bleed.';return p}
@@ -2640,7 +2657,8 @@ const FIND=[
  what:['Continue antiplatelets for dental surgery; bleeding is managed locally (SDCEP).','Single non-aspirin agents and dual therapy can bleed for up to an hour.','After a coronary stent, never stop dual antiplatelet therapy without cardiology.'],
  ctx:['proc'],
  qs:[{k:'apReg',q:'Regimen',opts:[['asp','Aspirin alone'],['one','One other antiplatelet'],['dual','Dual antiplatelet (DAPT)']]},
-  {k:'stent',q:'Coronary stent?',opts:YN,when:()=>S.pf.apReg==='dual'||S.pf.apReg==='one'}],
+  {k:'stent',q:'Coronary stent?',opts:YN,when:()=>S.pf.apReg==='dual'||S.pf.apReg==='one'},
+  {...QSTOP}],
  link:[['preop','nBleed'],['bleed',null]],
  plan(c){const p=mk();p.src=['sdcepFull'];p.esc=[BLEED_ESC];
   if(c.stent==='y')p.steps.push('Stent: never stop antiplatelet therapy without cardiology.');
@@ -2748,6 +2766,9 @@ const FIND=[
   const atRisk=c.stRisk==='y'&&c.stRec!=='y';
   if(c.stRisk==='n'&&c.stAI==='n'){p.act='Low adrenal-suppression risk by dose and duration: usual dose, no extra cover.';p.steps=['Seek advice if the patient becomes unwell.'];return p}
   if(c.stRisk==='y'&&c.stRec==='y'&&c.stAI==='n'){p.act='HPA-axis recovery documented: usual dose, no stress cover.';return p}
+  if(c.stAI==='n'&&c.stRisk==='y'&&c.stRec==='n'&&c.stUnwell==='n'&&c.anes==='la'&&['low','high'].includes(c.proc)){p.d='modify';p.basis='ev';p.src=['sterRct','giai'];
+   p.act='At-risk steroid dose, well today, non-major surgery under local: usual daily dose on the day; no extra dose and no letter.';
+   p.steps=['Sources disagree. A 2023 randomized trial (270 patients, minor oral surgery under local) found extra steroid appears unnecessary when medical conditions are optimized; it excluded primary adrenal insufficiency. ESE/Endocrine Society 2024 (R3.1) still gives cover to untested patients exposed to stress.','If you follow the guideline: oral cover, dose per the prescriber.','Vomiting or unstable: parenteral cover.'];return p}
   if(atRisk||!has(c.stRisk)||!has(c.stAI)){p.d='modify';
    if(!has(c.stAI))p.miss.push('Known adrenal insufficiency?');if(!has(c.stRisk))p.miss.push('Steroid dose, duration and route (unknown = at risk)');if(c.stRisk==='y'&&!has(c.stRec))p.miss.push('HPA-axis recovery documented?');
    if(!has(c.anes)||!has(c.proc))p.miss.push('Anesthesia and procedure (set oral vs parenteral cover)');if(!has(c.stUnwell))p.miss.push('Unwell today?');
@@ -2790,7 +2811,8 @@ const FIND=[
   {k:'stable',q:'Stable? No weekly INR checks and no INR >4 in the last 2 months',opts:YN,when:()=>S.pf.inrOn==='war'&&S.pf.inrAge==='d3'},
   {k:'inrRef',q:'Above the lab’s reference range?',opts:YN,when:()=>S.pf.inrOn==='none'},
   {k:'inrCurrent',q:'Result clinically current for this question, with no relevant interval change?',opts:YN,when:()=>S.pf.inrOn==='none'},
-  {k:'ap',q:'Also on an antiplatelet (including OTC aspirin)?',opts:YN,when:()=>S.pf.inrOn==='war'&&BLEEDP.includes(S.pf.proc)}],
+  {k:'ap',q:'Also on an antiplatelet (including OTC aspirin)?',opts:YN,when:()=>S.pf.inrOn==='war'&&BLEEDP.includes(S.pf.proc)},
+  {...QSTOP,when:()=>S.pf.inrOn==='war'&&BLEEDP.includes(S.pf.proc)}],
  link:[['liver',null],['bleed',null]],
  plan(c){
   if(c.inrOn==='war'){const p=FX.warfarin.plan(c);p.act='Warfarin rules: '+p.act;return p}
@@ -3043,13 +3065,19 @@ const FIND=[
   ...['organ transplant','kidney transplant','renal transplant','liver transplant','heart transplant','lung transplant','transplant recipient','tacrolimus','prograf','cyclosporine','ciclosporin','neoral','sandimmune','sirolimus','rapamune','zortress','belatacept','nulojix'].map(k=>[k,{txType:'sot'}]),
   ...['pembrolizumab','keytruda','nivolumab','opdivo','atezolizumab','tecentriq','durvalumab','imfinzi','ipilimumab','yervoy','avelumab','cemiplimab','carboplatin','cisplatin','oxaliplatin','pemetrexed','paclitaxel','docetaxel','gemcitabine','doxorubicin','fluorouracil','5-fu','capecitabine','irinotecan','temozolomide','osimertinib','tagrisso','erlotinib','gefitinib','alectinib','lorlatinib','crizotinib','imatinib','gleevec','dasatinib','nilotinib','ibrutinib','venetoclax','lenalidomide','revlimid','bortezomib','velcade','trastuzumab','herceptin','pertuzumab','cetuximab','erbitux','checkpoint inhibitor'].map(k=>[k,{txType:'onc'}]),
   ...['adalimumab','humira','infliximab','remicade','etanercept','enbrel','tocilizumab','actemra','abatacept','orencia','tofacitinib','xeljanz','upadacitinib','rinvoq','secukinumab','cosentyx','ustekinumab','stelara','skyrizi','risankizumab','dupixent','dupilumab','taltz','ixekizumab','tremfya','guselkumab','olumiant','baricitinib','cimzia','certolizumab','simponi','golimumab','kevzara','sarilumab','leflunomide','arava'].map(k=>[k,{txType:'imid'}]),
-  ...['hiv','aids'].map(k=>[k,{txType:'oth'}])
+  ...['hiv','aids'].map(k=>[k,{txType:'oth',txOth:'hiv'}])
  ]),
  what:['Risk, timing, drug interactions and specialist coordination depend on the cause: solid-organ transplant, cancer therapy, autoimmune biologic/DMARD, or other immunodeficiency.','Never assume organ transplant solely because a patient takes an immunosuppressant.','Check concurrent corticosteroids for adrenal stress-dose risk.'],
  ctx:[],
  qs:[{k:'txType',q:'Reason for immunosuppression',opts:[['sot','Solid-organ transplant'],['onc','Cancer therapy (chemo, immunotherapy, targeted)'],['imid','Autoimmune biologic / DMARD'],['oth','Other (e.g., HIV, primary immunodeficiency, HSCT/BMT)']]},
   {k:'txRecent',q:'Transplant within 6 months, recent rejection, or unstable?',opts:YN,when:()=>!has(S.pf.txType)||S.pf.txType==='sot'},
-  {k:'txOncTx',q:'Active cytotoxic chemotherapy or severe cytopenia expected (verify CBC / ANC / platelets)?',opts:YN,when:()=>S.pf.txType==='onc'},
+  {k:'txOrgan',q:'Which organ?',opts:[['kid','Kidney'],['oth','Other or combined']],optional:1,when:()=>S.pf.txType==='sot'},
+  {k:'txOncTx',q:'Active cytotoxic chemotherapy or severe cytopenia expected (verify CBC / ANC / platelets)?',opts:[...YN,['d','Finished']],when:()=>S.pf.txType==='onc'},
+  {k:'txLate',q:'Ever had jaw radiation, Zometa, Xgeva, Avastin or a marrow transplant?',opts:YN,optional:1,when:()=>S.pf.txType==='onc'&&S.pf.txOncTx==='d'},
+  {k:'txCbc',q:'Recent CBC normal?',opts:YN,optional:1,when:()=>S.pf.txType==='onc'&&S.pf.txOncTx==='d'},
+  {k:'txHold',q:'Do you want a dose held or timed around surgery?',opts:YN,optional:1,when:()=>S.pf.txType==='imid'},
+  {k:'txOth',q:'Which condition?',opts:[['hiv','HIV'],['pid','Primary immunodeficiency'],['bmt','Marrow or stem cell transplant'],['other','Other']],optional:1,when:()=>S.pf.txType==='oth'},
+  {k:'txHiv',q:'Unwell, or low neutrophils or platelets?',opts:YN,optional:1,when:()=>S.pf.txType==='oth'&&S.pf.txOth==='hiv'},
   {k:'txSteroid',q:'Also on corticosteroids?',opts:YN}],
  link:[['infection',null],['steroid',null]],
  plan(c){const p=mk();p.src=['cobo'];p.basis='ev';
@@ -3059,21 +3087,34 @@ const FIND=[
   if(c.txType==='sot'){
    if(c.txRecent==='y'){p.d='defer';p.act='Defer elective surgery; treat only urgent problems, with the transplant team (6-month window is common practice, not a guideline).';return p}
    if(!has(c.txRecent)){p.d='investigate';p.prov=true;p.miss.push('Time since transplant / rejection');p.act='Confirm stability with the transplant team before elective surgery.';return p}
-   p.d='modify';p.act='Proceed after confirming with the transplant team; current CBC, and renal or liver function as relevant.';
+   p.d='modify';
+   if(c.txOrgan==='kid'&&simpleLocal(c)&&has(c.txSteroid)){p.src.push('kidTx','kidTx18');p.act='Stable kidney transplant past 6 months, simple surgery under local: proceed; no routine letter to the transplant team.';p.steps.push('A small study of erupted-tooth extractions under local (38 kidney recipients, 57 controls) found no difference in complications. A records review of 87 kidney recipients counted 4 complications after 190 simple extractions. Neither covers other organs, implants or sedation.')}
+   else p.act='Proceed after confirming with the transplant team; current CBC, and renal or liver function as relevant.';
    p.steps.push('Antibiotic prophylaxis: per the transplant team.','Interactions: clarithromycin, erythromycin and azole antifungals raise tacrolimus, cyclosporine and sirolimus levels; NSAIDs add kidney injury with calcineurin inhibitors — prefer acetaminophen (check a drug-interaction reference).','Treat infection early; cyclosporine often causes gingival overgrowth.');
    return p}
   if(c.txType==='onc'){
    p.src=['nciOnc'];p.basis='gl';
-   if(c.txOncTx==='y'){p.d='defer';p.act='Active cancer therapy: defer elective oral surgery until counts recover; coordinate timing with oncology using a current CBC (ANC ≥1,000/µL and platelets ≥50 ×10⁹/L commonly cited — oncology sets patient-specific thresholds).';p.steps.push('Check for neutropenia/infection risk and concurrent jaw-risk drugs (antiresorptives, VEGF antiangiogenics) or head-and-neck radiation.');return p}
+   if(c.txOncTx==='y'){p.d='defer';p.act='Active cancer therapy: defer elective oral surgery until counts recover; coordinate timing with oncology using a current CBC (AAFP 2021: ANC above 1,000/µL and platelets above 50 ×10⁹/L on the day of treatment; oncology sets patient-specific thresholds).';p.src.push('aafpMed');p.steps.push('Check for neutropenia/infection risk and concurrent jaw-risk drugs (antiresorptives, VEGF antiangiogenics) or head-and-neck radiation.');return p}
    if(!has(c.txOncTx)){p.d='investigate';p.prov=true;p.miss.push('Active cytotoxic chemotherapy?');p.act='Confirm with oncology whether cytotoxic chemotherapy is active and obtain current CBC (ANC, platelets) before elective surgery.';return p}
+   if(c.txOncTx==='d'){
+    if(c.txLate==='n'&&c.txCbc==='y'){p.d='modify';p.basis='au';p.act='Chemotherapy finished, recent CBC normal, no jaw radiation, bone drug, Avastin or marrow transplant: proceed; no letter to oncology.';p.steps.push('There is no direct evidence for or against a letter after chemotherapy ends. This is Dr. Young’s default, not a guideline.');return p}
+    p.d='investigate';p.prov=true;
+    if(c.txLate!=='n')p.miss.push('Past jaw radiation, bone drugs, Avastin or marrow transplant');if(c.txCbc!=='y')p.miss.push('Recent normal CBC');
+    p.act=c.txLate==='y'?'Chemotherapy finished, but the treatment included jaw radiation, a jaw-risk drug or a marrow transplant: get the dose, drug and end date from oncology or radiation oncology first.':'Chemotherapy finished: confirm a recent normal CBC and whether treatment included jaw radiation, Zometa, Xgeva, Avastin or a marrow transplant.';
+    p.steps.push('Jaw radiation: add the Head and neck radiation finding. Zometa, Xgeva or Avastin: add the Antiresorptives finding.');return p}
    p.d='modify';p.act='Non-cytotoxic cancer therapy (e.g., immunotherapy / targeted agent): coordinate with oncology; confirm current CBC and systemic stability.';
    p.steps.push('Immune checkpoint inhibitors: screen for immune-related adverse events (irAEs) and high-dose steroid treatment.','Targeted agents: only VEGF/antiangiogenic agents carry MRONJ risk — do not assume all TKIs carry MRONJ risk.');
    return p}
   if(c.txType==='imid'){
-   p.d='modify';p.act='Autoimmune biologic / DMARD: coordinate timing with rheumatology or the prescriber; do not stop the agent yourself.';
+   p.d='modify';
+   if(c.txHold==='n'&&simpleLocal(c)&&c.txSteroid==='n'){p.act='Autoimmune biologic / DMARD, simple surgery under local, no dose change planned: proceed and do not stop the drug.';p.steps.push('Whether a letter to the prescriber helps is unclear: no dental guideline or study answers it. Ask if you want a dose held, or the disease is not controlled.')}
+   else p.act='Autoimmune biologic / DMARD: coordinate timing with rheumatology or the prescriber; do not stop the agent yourself.';
    p.steps.push('Higher infection and delayed-healing risk; antibiotic prophylaxis per prescriber if indicated (AAOS 2025 for prosthetic joints with severe immunosuppression).','No calcineurin-inhibitor NSAID ban applies solely for autoimmune biologics/DMARDs — check renal function and concurrent meds.');
    return p}
-  p.d='investigate';p.prov=true;p.act='Other immunosuppression (e.g., HIV, primary immunodeficiency, HSCT/BMT): confirm stability and relevant labs (CBC / ANC, CD4 count if HIV) with hematology, immunology, or infectious disease before elective surgery.';
+  if(c.txOth==='hiv'){p.src=['hivExt'];
+   if(c.txHiv==='n'){p.d='modify';p.act='HIV, well, no low neutrophils or platelets: proceed. Do not delay an extraction to wait for the CD4 count to improve.';p.steps.push('In 231 patients at one hospital, complications did not differ with a CD4 count under 200; surgical bone removal was the risk factor.','Check drug interactions: ritonavir or cobicistat with steroids, sedatives and some antibiotics.');return p}
+   p.d='investigate';p.prov=true;p.miss.push('HIV: unwell, or low neutrophils or platelets?');p.act=c.txHiv==='y'?'HIV and unwell, or low neutrophils or platelets: ask the HIV clinic before elective surgery.':'HIV: confirm the patient is well and that neutrophils and platelets are not low. A low CD4 count alone is not a reason to wait.';return p}
+  p.d='investigate';p.prov=true;p.act='Other immunosuppression (e.g., primary immunodeficiency, HSCT/BMT): confirm stability and relevant labs (CBC / ANC) with hematology, immunology, or infectious disease before elective surgery.';
   return p}},
 /* v3.15 Imaging AI bridge. Compass never reads images and integrates with no vendor; vendor names are search terms only.
    An AI flag is a prompt to look, not a finding: nothing changes the plan until the clinician's own read confirms it. */
@@ -3105,32 +3146,49 @@ const FIND=[
 /* ===== v3.69.0: 13 systemic, organ-disease & anesthesia-risk assessment cards (reviewed in Batch 19, Dec 26, 2026) ===== */
 {id:'cardiac',kind:'Medical history',t:'Cardiovascular disease (CAD, stent, MI, HF, valve, arrhythmia, stroke, VTE, PH, HCM)',cls:'Cardiovascular risk',
  syn:['myocardial infarction','recent mi','heart attack','acute coronary syndrome','coronary stent','drug eluting stent','bare metal stent','coronary angioplasty','cabg','coronary artery disease','cad','angina','unstable angina','heart failure','chf','hfref','hfpef','cardiomyopathy','hypertrophic cardiomyopathy','hcm','aortic stenosis','mitral stenosis','severe valve','valvular disease','pulmonary hypertension','phtn','pah','atrial fibrillation','afib','a-fib','arrhythmia','supraventricular tachycardia','ventricular tachycardia','av block','heart block','wpw','wolff parkinson white','stroke','cerebrovascular accident','cva','tia','transient ischemic attack','dvt','deep vein thrombosis','pulmonary embolism','venous thromboembolism','vte','hypertensive crisis','hypertensive urgency'],
- what:['2024 AHA/ACC deferral windows: balloon angioplasty ≥14 d; BMS ≥30 d; MI ≥60 d; DES elective ≥6 mo (CCD) or ≥12 mo (ACS; time-sensitive ≥3 mo); ischemic stroke/TIA ≥3 mo.','Severe AS/MS, severe PH, HCM (avoid LVOT triggers), decompensated HF, unstable angina, uncontrolled arrhythmia or BP ≥180/110 require optimization before elective surgery.','Heart failure: avoid systemic NSAIDs (fluid retention, renal injury, decompensation).'],
+ what:['2024 AHA/ACC deferral windows: balloon angioplasty ≥14 d; BMS ≥30 d; MI ≥60 d (2014 ACC/AHA); DES elective ≥6 mo (CCD) or ≥12 mo (ACS; time-sensitive ≥3 mo); ischemic stroke/TIA ≥3 mo.','Severe MS, severe AS with symptoms, severe PH, HCM (avoid LVOT triggers), decompensated HF, unstable angina, uncontrolled arrhythmia or BP ≥180/110 require optimization before elective surgery.','Severe AS without symptoms: simple surgery under local is reasonable with normal LV systolic function on an echo within the past year (2024 AHA/ACC, class 2a).','Heart failure: avoid systemic NSAIDs (fluid retention, renal injury, decompensation).'],
  ctx:['urg'],
- qs:[{k:'cvType',q:'Primary cardiovascular status',opts:[['recent','Recent MI, coronary stent/PCI, stroke/TIA, or acute VTE'],['unstable','Unstable angina, decompensated HF, severe AS/MS, severe PH, HCM, or uncontrolled arrhythmia'],['htn','Severe/uncontrolled BP ≥180/110 or hypertensive symptoms'],['stable','Stable, controlled CAD, heart failure, AFib, or valve disease']]},
+ qs:[{k:'cvType',q:'Primary cardiovascular status',opts:[['recent','Recent MI, coronary stent/PCI, stroke/TIA, or acute VTE'],['unstable','Unstable angina, decompensated HF, severe MS, severe AS with symptoms, severe PH, HCM, or uncontrolled arrhythmia'],['as','Severe aortic stenosis, no symptoms'],['htn','Severe/uncontrolled BP ≥180/110 or hypertensive symptoms'],['stable','Stable, controlled CAD, heart failure, AFib, or valve disease']]},
   {k:'cvWin',q:'Time since MI, stent/PCI, stroke/TIA or acute VTE',opts:[['d30','<30 days (or <14 days after balloon angioplasty)'],['m13','1–3 months'],['m3p','>3 months (3–12 mo / DES window not yet confirmed)'],['past','Past full window (≥6 mo CCD DES / ≥12 mo ACS DES; or ≥60 d MI / ≥3 mo stroke/VTE without DES)']],when:()=>S.pf.cvType==='recent'},
   {k:'cvSym',q:'Active cardiac symptoms, <4 METs with symptoms, or end-organ symptoms?',opts:YN},
-  {k:'cvHf',q:'History of heart failure (HFrEF or HFpEF)?',opts:YN}],
+  {k:'cvHf',q:'History of heart failure (HFrEF or HFpEF)?',opts:YN},
+  {k:'cvEcho',q:'Echo within the past year?',opts:[['y','Yes, normal LV systolic function'],['ab','Yes, reduced or abnormal LV function'],['n','No echo in the past year']],optional:1,when:()=>S.pf.cvType==='as'},
+  {...QSTOP,when:()=>['recent','stable'].includes(S.pf.cvType)}],
  link:[['preop','a'],['htn',null]],
- plan(c){const p=mk();p.src=['acc','allyn'];if(c.cvType==='recent')p.src.push('chest');p.esc=['Chest pain, syncope, acute dyspnea or neuro deficit → 911 (SOS → Chest pain / Stroke / Hypertensive crisis).'];
+ plan(c){const p=mk();p.src=['acc','allyn'];if(c.cvType==='recent')p.src.push('chest','acc14');p.esc=['Chest pain, syncope, acute dyspnea or neuro deficit → 911 (SOS → Chest pain / Stroke / Hypertensive crisis).'];
   if(c.cvHf==='y'){p.tags.push('nsaid');p.steps.push('Heart failure: avoid systemic NSAIDs (fluid retention, decompensation, renal injury); prefer acetaminophen.')}
   if(!has(c.cvType)){p.d='investigate';p.prov=true;p.miss.push('Primary cardiovascular status');p.act='Confirm cardiovascular diagnosis, timing and stability before elective surgery.';return p}
-  if(c.cvType==='unstable'||c.cvType==='htn'||c.cvSym==='y'){p.tags.push('unstable');p.d=c.urg==='urg'?'refer':'defer';
+  if(c.cvType==='unstable'||c.cvType==='htn'||c.cvSym==='y'||(c.cvType==='as'&&c.cvEcho==='ab')){p.tags.push('unstable');p.d=c.urg==='urg'?'refer':'defer';
    p.act=c.urg==='urg'?'Urgent need with unstable/high-risk cardiovascular disease: treat in a monitored or hospital setting with cardiology input.':'Defer elective surgery and optimize with cardiology / physician first (2024 AHA/ACC; Allyn 2024).';
    p.steps.push('Severe aortic/mitral stenosis: echo and valve-team evaluation before elective surgery.','Severe pulmonary hypertension: multidisciplinary PH/cardiology input.','HCM (Class 3 Harm): avoid triggers of dynamic LVOT obstruction — tachycardia, positive inotropes and reduced preload.','BP ≥180/110 after rest: defer elective care; emergency symptoms → ED/911.');return p}
+  const simple=simpleLocal(c);
+  if(c.cvType==='as'){
+   p.steps.push('Severe aortic stenosis: monitor BP, HR and SpO₂; avoid hypotension and tachycardia; minimize pain and stress.');
+   if(c.cvEcho!=='y'){p.d=c.urg==='urg'?'refer':'investigate';p.prov=true;p.miss.push('Echo within the past year');p.act='Severe aortic stenosis without symptoms: get an echo from the past year from cardiology before booking elective surgery.'+(c.urg==='urg'?' Urgent need: treat in a monitored or hospital setting with cardiology input.':'');return p}
+   if(!has(c.cvSym)||!has(c.proc)||!has(c.anes)){p.d='investigate';p.prov=true;if(!has(c.proc))p.miss.push('Planned procedure');if(!has(c.anes))p.miss.push('Anesthesia');p.act='Echo is current. Confirm symptoms, the procedure and the anesthesia before relying on it.';return p}
+   if(!simple){p.d='refer';p.act='Severe aortic stenosis and more than simple surgery under local: cardiology input before booking, even with a normal recent echo.';return p}
+   p.d='modify';p.act='Severe aortic stenosis, no symptoms, normal LV systolic function on an echo within the past year: reasonable to proceed with simple surgery under local (2024 AHA/ACC, class 2a). Keep the echo report in the chart.';return p}
+  const free=simple&&c.atStop==='n'&&c.cvSym==='n';
   if(c.cvType==='recent'){
    if(!has(c.cvWin)){p.d='investigate';p.prov=true;p.miss.push('Time since event/stent');p.act='Confirm exact date of MI, PCI/stent, stroke/TIA or VTE with cardiology before booking.';return p}
    if(c.cvWin==='d30'||c.cvWin==='m13'){
     p.tags.push('unstable');
     p.d=c.urg==='urg'?'refer':'defer';
     p.act=c.urg==='urg'?'Urgent need within high-risk window (<3 mo): coordinate with cardiology in a monitored/hospital setting; do not stop DAPT.':'Defer elective surgery until past the high-risk window and cleared by cardiology (2024 AHA/ACC).';
-    p.steps.push('2024 AHA/ACC windows: balloon angioplasty ≥14 d; BMS ≥30 d (Class 3 Harm ≤30 d if antiplatelet stopped); MI ≥60 d; DES elective ≥6 mo (CCD) or ≥12 mo (ACS; time-sensitive ≥3 mo); ischemic stroke/TIA ≥3 mo; acute VTE <3 mo = high thrombotic risk.','Never stop dual antiplatelet therapy after a stent without cardiology.');
+    p.steps.push('2024 AHA/ACC windows: balloon angioplasty ≥14 d; BMS ≥30 d (Class 3 Harm ≤30 d if antiplatelet stopped); MI ≥60 d (from the 2014 ACC/AHA guideline); DES elective ≥6 mo (CCD) or ≥12 mo (ACS; time-sensitive ≥3 mo); ischemic stroke/TIA ≥3 mo; acute VTE <3 mo = high thrombotic risk.','Never stop dual antiplatelet therapy after a stent without cardiology.');
     return p;
    }
    if(c.cvWin==='past'){
     p.d='modify';
+    if(free){p.act='Past the full deferral window, simple surgery under local, no antiplatelet or anticoagulant stopped: proceed and continue every usual cardiac medication.';p.steps.push('Monitor BP, HR and SpO₂; minimize pain and stress.');return p}
     p.act='Past full 2024 AHA/ACC deferral window: confirm antithrombotic plan with cardiology and continue usual cardiac medications.';
     p.steps.push('Monitor BP, HR and SpO₂; minimize pain and stress.');
+    return p;
+   }
+   if(free){
+    p.d='modify';
+    p.act='More than 3 months out, simple surgery under local, no antiplatelet or anticoagulant stopped: proceed with every dose continued. Do not stop an antiplatelet.';
+    p.steps.push('The 6- and 12-month stent waits are for surgery that interrupts an antiplatelet (2024 AHA/ACC). They do not clearly cover simple extractions with nothing stopped.','Expect more bleeding on dual antiplatelet therapy: use the local hemostatic bundle and limit the first area.','If any dose has to be stopped, the stent wait applies again: ask cardiology.','Monitor BP, HR and SpO₂; minimize pain and stress.');
     return p;
    }
    if(c.urg!=='urg'){
@@ -3175,7 +3233,8 @@ const FIND=[
  what:['INR off warfarin predicts dental bleeding poorly; rely on history, platelet count and local hemostasis (Mostoufi 2020).','Avoid systemic NSAIDs in cirrhosis (renal injury, GI bleeding, fluid retention).','AASLD 2022 prefers acetaminophen 500 mg q6h, maximum 2 g/day in cirrhosis.'],
  ctx:[],
  qs:[{k:'lvDec',q:'Decompensated signs (ascites, jaundice, encephalopathy, variceal bleed, or prior surgical bleeding)?',opts:YN},
-  {k:'lvAct',q:'Active hepatitis or known compensated cirrhosis?',opts:YN,when:()=>S.pf.lvDec==='n'}],
+  {k:'lvAct',q:'Active hepatitis or known compensated cirrhosis?',opts:YN,when:()=>S.pf.lvDec==='n'},
+  {k:'lvLab',q:'INR 2.5 or higher and platelets 40 ×10⁹/L or lower?',opts:YN,optional:1,when:()=>S.pf.lvDec==='n'&&S.pf.lvAct==='y'}],
  link:[['liver',null],['pain','a']],
  plan(c){const p=mk();p.src=['liver','aasldPal','asaps'];p.esc=['Uncontrolled socket bleed → Post-op bleeding pathway; altered mentation or GI bleed → ED/911.'];
   if(!has(c.lvDec)){p.tags.push('nsaid');p.d='investigate';p.prov=true;p.miss.push('Decompensation signs');p.act='Screen for ascites, jaundice, encephalopathy and prior surgical bleeding before elective surgery.';return p}
@@ -3184,6 +3243,9 @@ const FIND=[
   if(!has(c.lvAct)){p.tags.push('nsaid');p.d='investigate';p.prov=true;p.miss.push('Active hepatitis or compensated cirrhosis?');p.act='Confirm whether active hepatitis or known cirrhosis is present (distinguishes non-cirrhotic liver history from cirrhosis/ASA III).';return p}
   if(c.lvAct==='n'){p.d='modify';p.act='No decompensation, cirrhosis, or active hepatitis reported: routine local hemostasis; check CBC/LFTs as indicated by history.';
    p.steps.push('Confirm exact liver history and alcohol/medication use; cirrhosis-specific NSAID ban and 2 g/day acetaminophen ceiling apply only if cirrhosis or significant liver dysfunction is present.');return p}
+  if(c.lvLab==='y'){p.tags.push('nsaid','bleedrisk');p.d='refer';p.src.push('lvExt');p.act='INR 2.5 or higher with platelets 40 ×10⁹/L or lower: hepatology input and a hospital-level bleeding plan before elective surgery.';
+   p.steps.push('In 318 patients with chronic liver disease, all 3 with both values abnormal bled severely; 1 of 271 (0.4%) with platelets above 40 and INR below 2.5 needed surgical repair.','Avoid systemic NSAIDs in cirrhosis; acetaminophen max 2 g/day (AASLD 2022).');return p}
+  if(c.lvLab==='u'){p.prov=true;p.miss.push('INR and platelet count (liver disease)')}
   p.tags.push('nsaid');p.d='modify';p.act='Compensated liver disease / hepatitis: get CBC/LFT/coags for reference and use local hemostatic measures.';
   p.steps.push('Avoid systemic NSAIDs in cirrhosis; acetaminophen max 2 g/day (AASLD 2022).','Active hepatitis = ASA III; reduce hepatically cleared drugs.');return p}},
 
@@ -3407,7 +3469,7 @@ function disposition(m){return m.od?DISP[m.od][0]:'No findings selected'}
 function reconcilePlans(raw,A){
  const P=raw.map(({f,p})=>({f,p:{...p,steps:[...p.steps],miss:[...p.miss],src:[...p.src]}})),suppressed=[],miss=[],conf=[];
  const rxN=A.includes('rxint')&&(S.pf.rxLi==='y'||S.pf.rxMtx==='y');
- const hf=A.includes('cardiac')&&(S.pf.cvHf==='y'||S.pf.cvType==='unstable');
+ const hf=A.includes('cardiac')&&(S.pf.cvHf==='y'||['unstable','as'].includes(S.pf.cvType));
  const txN=A.includes('tx')&&!['imid','oth'].includes(S.pf.txType);
  const lvN=A.includes('liver')&&!(S.pf.lvDec==='n'&&S.pf.lvAct==='n');
  const nsaid=A.includes('renal')||txN||A.includes('bleeddx')||lvN||A.includes('preg')||hf||A.some(id=>ANTITHROMB.includes(id))||rxN;
@@ -3489,14 +3551,16 @@ const Q_ACT={proc:'plan',anes:'plan',urg:'plan',cdMono:'plan',
  stent:'rec',inrAge:'rec',stable:'rec',inrRef:'rec',arInd:'rec',stRec:'rec',pltAge:'rec',pltTrend:'rec',pltCause:'rec',a1cAge:'rec',esrd:'rec',bdType:'rec',ieHi:'rec',txType:'rec',
  inr:'lab',plt:'lab',a1c:'lab',egfr:'lab',exposed:'exam',
  rtDose:['doc','radiation oncology'],cdDep:['doc','cardiology / device clinic'],txRecent:['doc','transplant team'],txOncTx:['doc','oncology'],
- cvType:'rec',cvWin:'rec',cvSym:'ask',cvHf:'rec',puStatus:'ask',puSteroid:'ask',lvDec:'rec',lvAct:'rec',pgTri:'ask',thType:'rec',thCtrl:'rec',scCrisis:'ask',scGeno:'rec',anSev:'lab',anAnc:'lab',haeType:'rec',haeStp:['doc','allergy / immunology'],mhStat:'rec',mgBulbar:'ask',szCtrl:'rec',alType:'ask',alSev:'ask',suNow:'exam',suType:'ask'};
+ cvType:'rec',cvWin:'rec',cvSym:'ask',cvHf:'rec',puStatus:'ask',puSteroid:'ask',lvDec:'rec',lvAct:'rec',pgTri:'ask',thType:'rec',thCtrl:'rec',scCrisis:'ask',scGeno:'rec',anSev:'lab',anAnc:'lab',haeType:'rec',haeStp:['doc','allergy / immunology'],mhStat:'rec',mgBulbar:'ask',szCtrl:'rec',alType:'ask',alSev:'ask',suNow:'exam',suType:'ask',
+ atStop:'rec',cvEcho:['doc','cardiology'],txOrgan:'ask',txLate:['doc','oncology'],txCbc:'lab',txHold:'rec',txOth:'rec',txHiv:'ask',lvLab:'lab'};
 /* Plan-level "missing" text that restates a question; matched so it is listed once, under the question. */
 const MISS_Q=[[/^Planned procedure/,['proc']],[/^Anesthesia/,['anes']],[/^Urgency/,['urg']],[/^Which DOAC/,['doacAg']],[/^Morning vs evening/,['doacTime']],[/^Antiplatelet co-therapy/,['ap']],[/^Regimen/,['apReg']],
  [/^(INR value|Numeric INR|Valid INR)/,['inr']],[/^(Date of the INR|Current INR result date)/,['inrAge']],[/^INR stability/,['stable']],[/^Anticoagulant status/,['inrOn']],[/^Compare with the lab/,['inrRef']],
  [/^(Platelet count|Platelet unit|Valid platelet)/,['plt']],[/^Result date/,['pltAge']],[/^Trend/,['pltTrend']],[/^Cause of thrombocytopenia/,['pltCause']],[/^(HbA1c|Valid HbA1c)/,['a1c']],[/^Date of the HbA1c/,['a1cAge']],
  [/^Dialysis status/,['dial']],[/^ESRD without/,['esrd']],[/^Indication \/ dosing/,['arInd']],[/^Exposed bone/,['exposed']],[/^Corticosteroids\?/,['arSteroid','txSteroid']],[/^Current GI/,['glpGi']],[/^Dose escalation/,['glpEsc']],[/^Other higher-risk features/,['glpRisk']],
  [/^Agent \(sets/,['sgAg']],[/^Known adrenal/,['stAI']],[/^Steroid dose/,['stRisk']],[/^HPA-axis/,['stRec']],[/^Unwell today/,['stUnwell']],[/^Radiation planned/,['rtWhen']],[/^Dose to the surgical site/,['rtDose']],[/^Active chemotherapy/,['rtChemo']],
- [/^Which disorder/,['bdType']],[/^High-risk cardiac/,['ieHi']],[/^Device type/,['cdType']],[/^Pacing dependence/,['cdDep']],[/^Monopolar/,['cdMono']],[/^Which interacting drug/,['epAg']],[/^Last use/,['ep24']],[/^Time since transplant/,['txRecent']],[/^Reason for immunosuppression/,['txType']],[/^Active cytotoxic chemotherapy/,['txOncTx']]];
+ [/^Which disorder/,['bdType']],[/^High-risk cardiac/,['ieHi']],[/^Device type/,['cdType']],[/^Pacing dependence/,['cdDep']],[/^Monopolar/,['cdMono']],[/^Which interacting drug/,['epAg']],[/^Last use/,['ep24']],[/^Time since transplant/,['txRecent']],[/^Reason for immunosuppression/,['txType']],[/^Active cytotoxic chemotherapy/,['txOncTx']],
+ [/^Echo within/,['cvEcho']],[/^Past jaw radiation/,['txLate']],[/^Recent normal CBC/,['txCbc']],[/^HIV: unwell/,['txHiv']],[/^INR and platelet count \(liver/,['lvLab']]];
 function actOf(k,q){const a=Q_ACT[k]||(q&&q.type==='num'?'lab':'ask');return Array.isArray(a)?a:[a]}
 function missAct(t){if(/lookup conflict|medication list|which the patient takes/i.test(t))return['ask'];if(/screen/i.test(t))return['rec'];if(/CrCl|verification of INR/i.test(t))return['lab'];return['doc']}
 function openItems(ids,miss,ranked){ranked=ranked||rankQuestions(ids);const rk=new Map(ranked.map(r=>[r.q.k,r])),qs=new Map(),other=[];
@@ -3684,6 +3748,137 @@ function consultText(m){const facts=ctxSummary().join('; '),issues=[...new Set([
 }
 function decisionToolsHTMLCore(m,ranked){return changeConditionsHTML(m.A,ranked)+comparisonHTML(m)+`<details class="box decision-tools"><summary>Consultation draft · decision requested</summary><div class="inner"><p class="small">De-identified facts from the actual assessment only. No patient name, recipient, date or identifier fields. Nothing is sent.</p><textarea readonly aria-label="De-identified consultation draft">${esc(consultText(m))}</textarea><button class="go" data-consult-copy>Copy consultation draft</button></div></details>`}
 
+/* ===== v3.84.0: does this patient need a letter? =====
+   One general rule: ask another doctor only when a condition is unstable or its control is unknown, when only that doctor holds a needed fact,
+   when a drug they manage has to change, or when something must be set up before surgery. Otherwise the chart gets the reason and source.
+   A missing answer is never “No letter”. Fax pages hold no name, birth date, age or weight; those lines are filled in by hand. Memory only. */
+const CV_L={no:'No letter',ask:'Ask',stop:'Stop first',unclear:'Unclear',open:'Answer needed'};
+const CV_C={no:'ok',ask:'warn',stop:'stop',unclear:'mut',open:'warn'};
+/* First missing answer among the keys, as an “Answer needed” result. */
+const cvNeed=(c,...ks)=>{const n=ks.filter(k=>!has(c[k]));return n.length?['open','Answer this to get a result.',n]:null};
+const YN_Q='Yes|No';
+const cvWarf=c=>{if(!has(c.proc))return cvNeed(c,'proc');if(c.proc==='none')return['no','No bleeding expected; warfarin continues.'];
+ const v=has(c.inr)?pfNum('inr'):null;if(v===null||!Number.isFinite(v))return['open','A current INR is needed.',['inr']];
+ if(v>=inrMax())return['stop',`INR is at or above the ${inrMax()} limit.`];
+ if(c.proc==='major')return['ask','Major surgery: the plan for warfarin belongs with the prescriber.'];
+ if(c.ap==='y')return['ask','Warfarin plus an antiplatelet: ask about the combination.'];
+ if(c.atStop==='y')return['ask','A drug the prescriber manages would be stopped.'];
+ if(c.inrAge==='old')return['open','The INR is too old. Repeat it.',['inr','inrAge']];
+ if(c.inrAge==='d3'&&c.stable==='n')return['open','The INR has not been stable. Repeat it before surgery.',['inr','inrAge']];
+ if(c.inrAge==='d3'&&!has(c.stable))return cvNeed(c,'stable');
+ return cvNeed(c,'inrAge','ap','atStop')||['no','INR is in range and warfarin continues.']};
+const AT_OFFICE='Prescriber or anticoagulation clinic';
+const inrHigh=c=>has(c.inr)&&pfNum('inr')>=inrMax();
+/* The first question states a plan only when the answers give one, and reads the same for every blood thinner on the page. */
+const atOpen=c=>{const A=S.asmt||[];return c.proc==='major'||A.includes('fxia')||(A.includes('doac')&&c.proc==='high'&&colleague())||((A.includes('warfarin')||(A.includes('inr')&&c.inrOn==='war'))&&inrHigh(c))};
+const atQs=c=>[c.atStop==='y'?'We plan to stop a blood thinner or antiplatelet for this procedure. Do you agree?|'+YN_Q:c.atStop==='n'&&!atOpen(c)?'We plan to continue every dose. Do you agree?|'+YN_Q:'For this procedure, should each blood thinner be continued?|Continue|Change: __________','If a dose must be held or timed: drug, last dose and restart date?|____________________','Antiplatelet and anticoagulant together: are both still needed?|Yes|No, stop: __________'];
+const warfQs=c=>['Latest INR and date?|INR ______ on ______',...(inrHigh(c)?[`The INR must be below ${inrMax()} before this procedure. What change do you advise?|____________________`]:[]),...atQs(c)];
+const CONSULT={
+ cardiac:{src:['acc'],office:c=>c.cvType==='htn'?'Primary care or cardiology':'Cardiology',
+  qs:c=>c.cvType==='htn'?['Can this pressure be brought down before elective oral surgery?|Yes, change made: __________|No','Safe to rebook when?|Now|After: __________']
+   :c.cvType==='recent'?['Date and type of event or stent?|____________________','Can antiplatelet therapy continue unchanged for this procedure?|'+YN_Q,'If not, earliest safe date?|__________']
+   :c.cvType==='stable'&&c.cvSym!=='y'&&c.atStop==='y'?['We plan to stop a blood thinner or antiplatelet for this procedure. Do you agree?|'+YN_Q,'If yes, for how long?|Hold from ______ to ______','Any change in cardiac status we should know about?|No|Yes: __________']
+   :['Is the patient optimized for this procedure and anesthesia?|Yes|Not yet, recheck on: __________','Latest echo (please attach)|Attached|Date and LV function: __________','Limits for the visit?|None|____________________'],
+  rule:c=>{const simple=simpleLocal(c),m=cvNeed(c,'cvType');if(m)return m;
+   if(c.cvType==='htn')return['stop','Pressure is at or above 180/110: control it before elective surgery.'];
+   if(c.cvType==='unstable'||c.cvSym==='y'||(c.cvType==='as'&&c.cvEcho==='ab'))return['stop','The heart condition is unstable, symptomatic or has reduced function.'];
+   if(c.cvType==='recent'&&['d30','m13'].includes(c.cvWin))return['stop','Under 3 months since the event or stent.'];
+   if(!has(c.cvSym))return cvNeed(c,'cvSym');
+   if(c.cvType==='as'){if(c.cvEcho==='n')return['ask','Severe aortic stenosis needs an echo from the past year.'];
+    return cvNeed(c,'cvEcho','proc','anes')||(simple?['no','No symptoms and a normal echo within a year: simple surgery under local is reasonable (2024 AHA/ACC, class 2a).']:['ask','Severe aortic stenosis and more than simple surgery under local.'])}
+   if(c.cvType==='recent'&&!has(c.cvWin))return cvNeed(c,'cvWin');
+   if(c.atStop==='y')return['ask','A drug cardiology manages would be stopped.'];
+   const n=cvNeed(c,'atStop','proc','anes');if(n)return n;
+   if(c.cvType==='recent'&&c.cvWin==='m3p')return simple?['unclear','The stent waits are written for surgery that interrupts an antiplatelet. They do not clearly cover simple extractions with nothing stopped.']:['ask','Still inside the full waiting window and more than simple surgery under local.'];
+   return simple?['no','No symptoms, nothing stopped, simple surgery under local.']:['unclear',(c.cvType==='recent'?'Past the full waiting window':'Stable')+' and nothing stopped, but this is more than simple surgery under local. The guideline does not name a letter.']}},
+ doac:{src:['sdcepDoac','sdcepFull'],office:()=>AT_OFFICE,qs:atQs,rule:c=>{if(!has(c.proc))return cvNeed(c,'proc');if(c.proc==='none')return['no','No bleeding expected; the DOAC continues.'];
+  if(c.proc==='major')return['ask','Major surgery: the plan for the DOAC belongs with the prescriber.'];if(c.ap==='y')return['ask','DOAC plus an antiplatelet: ask about the combination.'];if(c.atStop==='y')return['ask','A drug the prescriber manages would be stopped.'];
+  return cvNeed(c,'ap','atStop')||(c.proc==='high'&&colleague()?['ask','Higher bleeding risk: the guideline misses or delays a dose, so agree the timing.']:['no','The DOAC continues.'])}},
+ warfarin:{src:['sdcepFull'],office:()=>AT_OFFICE,qs:warfQs,rule:cvWarf},
+ inr:{src:['sdcepFull'],office:()=>AT_OFFICE,qs:warfQs,rule:c=>cvNeed(c,'inrOn')||(c.inrOn==='war'?cvWarf(c):['unclear','An INR without warfarin has no consult rule; follow the card.'])},
+ antiplatelet:{src:['sdcepFull'],office:()=>AT_OFFICE,qs:atQs,rule:c=>{if(!has(c.proc))return cvNeed(c,'proc');if(c.proc==='none')return['no','No bleeding expected; the antiplatelet continues.'];if(c.proc==='major')return['ask','Major surgery: the antiplatelet plan belongs with the prescriber.'];if(c.atStop==='y')return['ask','A drug the prescriber manages would be stopped.'];
+  return cvNeed(c,'apReg','atStop')||['no','The antiplatelet continues; bleeding is controlled locally.']}},
+ fxia:{src:[],office:()=>AT_OFFICE,qs:atQs,rule:c=>cvNeed(c,'proc')||(c.proc==='none'?['no','No bleeding expected.']:['ask','Agree the plan with the prescriber first.'])},
+ bleeddx:{src:['wfh3','wfhdent'],office:()=>'Hemophilia treatment center',qs:()=>['Factor plan for this procedure?|Not needed|Drug, dose and timing: __________','Desmopressin or antifibrinolytic?|Neither|Drug, dose and timing: __________','Is a nerve block safe with that plan?|Yes|Infiltration only','Who do we call for a bleed?|____________________'],
+  rule:c=>cvNeed(c,'proc','bdType')||(c.proc==='none'?['unclear','No bleeding expected. A block or a change of plan needs the treatment center.']:['ask','Factor cover has to be set up before surgery.'])},
+ plt:{src:[],office:()=>'Hematology or oncology',qs:()=>['Current platelet count and trend?|Count ______ on ______|Falling|Steady','Are platelets needed before this procedure?|No|Yes, below a count of: ______'],
+  rule:c=>{const n=cvNeed(c,'proc','plt');if(n)return n;if(!has(c.pltU))return['open','Choose the unit for the platelet count.',['plt']];const n0=pfNum('plt'),v=n0===null?null:c.pltU==='raw'?n0/1000:n0;if(v===null||!(v>=0&&v<=2000))return['open','A valid current count is needed.',['plt']];const cut=['high','major'].includes(c.proc)?50:30;
+   if(v<=cut)return['ask',`The count is at or below ${cut} ×10⁹/L for this procedure.`];if(c.pltTrend==='fall')return['ask','The count is falling.'];if(['marrow','liver','oth'].includes(c.pltCause))return['ask','The cause needs a plan from the doctor who manages it.'];
+   if(c.pltAge==='old')return['open','The count is too old. Repeat it.',['plt','pltAge']];
+   return cvNeed(c,'pltAge','pltTrend','pltCause')||['unclear','The count is above the cutoff. No good evidence says whether a letter helps.']}},
+ tx:{src:c=>c.txType==='onc'?['aafpMed','nciOnc']:c.txType==='sot'?(c.txOrgan==='kid'?['kidTx','kidTx18']:[]):c.txOth==='hiv'?['hivExt']:[],
+  office:c=>({onc:'Oncology',sot:'Transplant team',imid:'Rheumatology, GI or dermatology'})[c.txType]||(c.txOth==='hiv'?'HIV clinic':'Doctor who manages the immune condition'),
+  qs:c=>c.txType==='onc'?['Treatment status?|Active|Finished on: ______|Next cycle: ______','Latest counts with date?|ANC (neutrophils): ______ on ______|Platelets: ______ on ______','When can we operate?|Between ______ and ______|Do not operate now, recheck on: ______','Ever received?|Zometa or Xgeva|Avastin|None','Head and neck radiation?|No|Yes, dose to the jaw: ______ Gy','Antibiotic cover needed?|No|Yes: __________','On steroids now?|No|Yes: __________']
+   :c.txType==='sot'?['Is graft function stable?|'+YN_Q,'Any rejection in the past 6 months?|'+YN_Q,'Any drug interaction with our antibiotic or pain medicine?|No|Yes: __________']
+   :c.txType==='imid'?['For this procedure, should the drug be continued?|Continue|Time around the dose: __________','Is the disease controlled?|'+YN_Q,'On steroids now?|No|Yes: __________']
+   :c.txOth==='hiv'?['Any low neutrophils or platelets?|No|Yes: __________','Any active opportunistic illness?|'+YN_Q]
+   :['Is the condition stable?|'+YN_Q,'Latest neutrophils and platelets?|____________________','Antibiotic cover needed?|No|Yes: __________'],
+  rule:c=>{const m=cvNeed(c,'txType');if(m)return m;const simple=simpleLocal(c);
+   if(c.txType==='onc'){if(c.txOncTx==='y')return['stop','Active chemotherapy: counts and timing come first.'];if(!has(c.txOncTx))return cvNeed(c,'txOncTx');
+    if(c.txOncTx==='n')return['ask','Only oncology knows which drug this is and whether it lowers counts or affects healing.'];
+    if(c.txLate===undefined)return cvNeed(c,'txLate');if(c.txLate!=='n')return['ask','Jaw radiation, a jaw-risk drug or a transplant is possible: get the dose, drug and dates.'];
+    if(c.txCbc===undefined)return cvNeed(c,'txCbc');return c.txCbc==='y'?cvNeed(c,'proc','anes','txSteroid')||['no','Chemotherapy finished, counts normal, no jaw-risk treatment. Office default; there is no direct evidence.']:['ask','No recent normal blood count.']}
+   if(c.txType==='sot'){if(c.txRecent==='y')return['stop','Transplant or rejection in the past 6 months.'];const n=cvNeed(c,'txRecent','txOrgan','proc','anes','txSteroid');if(n)return n;
+    return c.txOrgan==='kid'&&simple?['no','Stable kidney transplant, simple surgery under local. A small study found no added complications.']:['unclear','No good evidence for this organ or this size of surgery.']}
+   if(c.txType==='imid'){if(c.txHold==='y')return['ask','A dose of a drug they manage would change.'];if(c.txSteroid==='y')return['ask','Also on steroids.'];const n=cvNeed(c,'txHold','proc','anes','txSteroid');if(n)return n;
+    return simple?['unclear','No dental guideline or study says whether a letter helps when no dose changes.']:['ask','More than simple surgery under local.']}
+   if(!has(c.txOth))return cvNeed(c,'txOth');
+   if(c.txOth==='hiv')return cvNeed(c,'txHiv')||(c.txHiv==='n'?cvNeed(c,'proc','anes','txSteroid')||['no','Well, with no low neutrophils or platelets. A low CD4 count alone is not a reason to wait.']:['ask','Unwell, or low neutrophils or platelets.']);
+   return['ask','Stability and counts come from the doctor who manages it.']}},
+ liver:{src:['lvExt'],office:()=>'Hepatology',qs:()=>['Is the liver disease decompensated?|'+YN_Q,'Any bleeding with past procedures?|No|Yes: __________','Latest CBC and INR?|Platelets ______|INR ______|Date ______'],
+  rule:c=>{if(c.lvDec==='y')return['ask','Decompensated liver disease.'];if(!has(c.lvDec))return cvNeed(c,'lvDec');if(c.lvAct==='n')return['no','No active or decompensated liver disease.'];if(!has(c.lvAct))return cvNeed(c,'lvAct');
+   if(c.lvLab==='y')return['ask','INR 2.5 or higher with platelets 40 or lower: all 3 such patients in one study bled severely.'];return cvNeed(c,'lvLab','proc','anes')||['no','Compensated, and the INR and platelets are not both abnormal.']}},
+ steroid:{src:['sterRct','giai'],office:()=>'Endocrinology or the prescriber',qs:()=>['Does this patient have adrenal insufficiency?|Yes|No|Not tested','Steroid dose for this procedure and anesthesia?|Usual dose only|Extra: __________'],
+  rule:c=>{if(c.stAI==='y')return['ask','Known adrenal insufficiency: agree the steroid dose.'];if(c.stUnwell==='y')return['ask','Unwell today: agree the steroid dose.'];const m=cvNeed(c,'stAI','stRisk');if(m)return m;
+   if(c.stRisk==='n')return['no','The steroid history is below the at-risk level.'];if(!has(c.stRec))return cvNeed(c,'stRec');if(c.stRec==='y')return['no','Adrenal recovery is documented.'];
+   if(['sed','ga'].includes(c.anes)||c.proc==='major')return['ask','At risk, with sedation, general anesthesia or major surgery.'];
+   if(c.proc==='none')return['unclear','At risk with no surgery planned: the trial covered minor surgery only; follow the card.'];
+   return cvNeed(c,'stUnwell','proc','anes')||['no','Well today, non-major surgery under local: usual daily dose. Guidelines disagree; see the card.']}},
+ hae:{src:['hae21'],office:()=>'Allergy and immunology',qs:()=>['Please arrange short-term prevention for this procedure|Arranged: drug, dose, timing __________|Not needed','Rescue drug the patient will bring?|____________________','Who do we call for swelling?|____________________'],
+  rule:c=>{const m=cvNeed(c,'haeType');if(m)return m;if(c.haeType==='acei')return['unclear','This is a drug reaction, not HAE; follow the card.'];return cvNeed(c,'haeStp')||(c.haeStp==='y'?['no','Prevention and a rescue drug are already arranged.']:['ask','Prevention has to be arranged before surgery.'])}},
+ seizure:{src:['epil25'],office:()=>'Neurology',qs:()=>['Date of the last seizure?|______','Any medicine change planned?|No|Yes: __________','Is office sedation safe?|Yes|No|Local only'],
+  rule:c=>cvNeed(c,'szCtrl')||(c.szCtrl==='n'?['ask','Seizures are not controlled.']:['no',c.szCtrl==='y'?'Seizures are controlled.':'Taken for another reason, not epilepsy.'])},
+ preg:{src:['preg'],office:()=>'Obstetrics',qs:()=>['Any obstetric reason to change the timing?|No|Yes: __________','Any limit on position or drugs?|No|Yes: __________'],
+  rule:c=>{const m=cvNeed(c,'pgTri');if(m)return m;if(c.pgTri==='hi')return['ask','High-risk pregnancy.'];if(c.urg==='urg'&&c.anes==='la')return cvNeed(c,'proc')||['no','Uncomplicated pregnancy and urgent care under local: do not delay for a letter.'];
+   return cvNeed(c,'proc','anes','urg')||(simpleLocal(c)?['no','Uncomplicated pregnancy, simple surgery under local.']:['unclear','No clear rule for larger or sedated elective surgery in pregnancy.'])}},
+ dmrx:{src:['ada16'],office:()=>'Diabetes prescriber',qs:c=>[['sed','ga'].includes(c.anes)?'The patient will fast from ______ to ______. Dose for each diabetes drug that day?|____________________':'Any change to the diabetes drugs before this visit?|No|Yes: __________','Glucose limits for the visit?|Low ______|High ______'],
+  rule:c=>c.dmHypo==='y'?['ask','Recurrent or severe low blood sugar recently.']:cvNeed(c,'dmHypo','anes')||(c.anes==='la'?['no','Local only: no fasting for this visit.']:['ask','Fasting changes the diabetes drug doses.'])},
+ a1c:{src:['ada16'],office:()=>'Diabetes prescriber',qs:()=>['Latest A1c and date?|______ on ______','Any severe low or very high glucose lately?|No|Yes: __________'],
+  rule:c=>cvNeed(c,'a1c')||['no','An A1c number alone is not a reason for a letter.']},
+ pulm:{src:c=>c.puStatus==='osa'?['sasm']:['pulmPeriop'],office:()=>'Sleep medicine or pulmonology',qs:()=>['Is breathing as well controlled as it can be for this anesthesia?|Yes|Not yet: __________','CPAP settings and use?|Not on CPAP|____________________'],
+  rule:c=>{const m=cvNeed(c,'puStatus');if(m)return m;if(c.puStatus==='acute')return['stop','Acute breathing illness: treat it first.'];if(c.puStatus==='sev')return['ask','Severe or poorly controlled lung disease.'];
+   return cvNeed(c,'anes','puSteroid')||['no',c.puStatus==='osa'?'A sleep referral can run alongside surgery planning; it does not hold the case.':'Lung disease is stable.']}}
+};
+const CV_GENERIC={src:[],office:()=>'Doctor who manages this condition',qs:()=>['Is this condition as well controlled as it can be?|Yes|Not yet: __________','What would you change before this procedure and anesthesia?|Nothing|____________________'],rule:()=>['unclear','Not reviewed for consult rules; follow the card.']};
+/* The listed-pair checks apply here too: a blood thinner with a second bleeding risk goes to the prescriber (SDCEP), and an unclear drug list is settled first. */
+function cvCombo(id,m,c){const at=ANTITHROMB.includes(id)||(id==='inr'&&c.inrOn==='war');if(!at||!BLEEDP.includes(c.proc))return null;const A=m.A,warf=A.includes('warfarin')||(A.includes('inr')&&c.inrOn==='war'),ac=A.includes('doac')||A.includes('fxia')||warf;
+ if(A.includes('doac')&&warf)return['open','Both a DOAC and warfarin are listed. Confirm the medication list first.'];
+ if(ac&&A.includes('antiplatelet'))return['ask','An anticoagulant and an antiplatelet are both listed: ask about the combination.'];
+ return A.includes('renal')||m.P.some(x=>x.p.tags.includes('bleedrisk'))?['ask','A blood thinner plus another bleeding risk (kidney disease, low platelets, liver disease or a raised INR).']:null}
+function consultModel(){const m=asmtModel(),c={...S.pf},items=m.P.map(({f,p})=>{const r=CONSULT[f.id]||CV_GENERIC;let[v,why,need=[]]=r.rule(c);
+  const combo=v==='no'&&cvCombo(f.id,m,c);if(combo)[v,why]=combo;
+  if(v==='no'&&DRANK[p.d]>=DRANK.investigate){v='open';why='The card still says '+DISP[p.d][0].toLowerCase()+'. Clear that first.';need=fQs(f).filter(q=>!q.optional&&(!has(S.pf[q.k])||(q.type==='num'&&(pfNum(q.k)===null||(q.unitSel&&!has(S.pf[q.unitSel])))))).map(q=>q.k)}
+  return{id:f.id,t:f.t,v,why,need,office:r.office(c),qs:r.qs(c),src:typeof r.src==='function'?r.src(c):r.src}});
+ const pages=[];items.filter(i=>i.v==='ask'||i.v==='stop'||(S.consultAdd||[]).includes(i.id)).forEach(i=>{const g=pages.find(x=>x.office===i.office);if(g)g.items.push(i);else pages.push({office:i.office,items:[i]})});
+ return{items,pages}}
+function consultChart(m){return asciiT(m.items.filter(i=>i.v==='no').map(i=>`${i.t}: no consult letter needed. ${i.why}${i.src.length?' Source: '+i.src.map(k=>SRC[k].n).join('; ')+'.':''}`).join('\n'))}
+const cvQ=(i,k)=>{const q=FX[i.id].qs.find(q=>q.k===k)||(CTXQ[k]&&{k,...CTXQ[k]});return q?qHTML(q).replace(/ (id|for)="(question|pf)-/g,' $1="cq-'+i.id+'-$2-'):''};
+function consultPanelHTML(){const el=document.getElementById('consult-panel'),open=el&&el.open,m=consultModel(),asked=new Set();if(!m.items.length)return'';
+ const sum=Object.keys(CV_L).map(v=>[v,m.items.filter(i=>i.v===v).length]).filter(x=>x[1]).map(([v,n])=>`${n} ${CV_L[v].toLowerCase()}`).join(' · '),no=m.items.some(i=>i.v==='no');
+ return`<details class="box" id="consult-panel"${open?' open':''}><summary>Medical consults <em>${esc(sum)}</em></summary><div class="inner"><p class="small">Ask only when something is unstable or unknown, only that doctor has the fact, a drug they manage must change, or something must be set up first.</p>
+ ${m.items.map(i=>`<div class="cv"><div class="cv-h"><b>${esc(i.t)}</b><span class="cv-v cv-${CV_C[i.v]}">${CV_L[i.v]}</span></div><p class="small">${esc(i.why)}${i.v==='ask'||i.v==='stop'?` <b>To: ${esc(i.office)}.</b>`:''}</p>${i.src.length?`<p class="small">${i.src.map(srcLink).join(' · ')}</p>`:''}${i.need.filter(k=>!asked.has(k)&&asked.add(k)).map(k=>cvQ(i,k)).join('')}${['no','unclear','open'].includes(i.v)?(S.consultAdd||[]).includes(i.id)?`<p class="small">Added to the ${esc(i.office)} fax.</p>`:`<button class="go" data-cadd="${i.id}">Ask anyway: ${esc(i.office)}</button>`:''}</div>`).join('')}
+ ${m.pages.length?`<button class="go" data-cfax>Print fax page${m.pages.length>1?'s':''} (${m.pages.length})</button><p class="small">One page per office. Write the name, birth date and fax number by hand.${prData().fax?'':' Add your office fax number under Your practice in Readiness.'}</p>`:''}
+ ${no?`<button class="go" data-cchart>Copy chart lines for “No letter”</button><textarea id="cv-copy" class="copybox" hidden aria-label="Chart lines"></textarea>`:''}</div></details>`}
+function consultFaxHTML(m){const L=k=>has(S.pf[k])?esc((CTXQ[k].opts.find(o=>o[0]===S.pf[k])||[])[1]||''):'______________________',ph=officePh(),fx=prData().fax,ln='<span class="cfx-l"></span>';
+ return m.pages.map(g=>`<section class="cfx">${prHeadHTML()}<p>${ph?`Phone ${esc(ph)} · `:''}Fax ${fx?esc(phFmt(fx)):'______________________'}</p><h1>Medical consult request</h1>
+ <div class="cfx-g"><div>To: <b>${esc(g.office)}</b></div><div>Their fax: ${ln}</div><div>Patient: ${ln}</div><div>Date of birth: ${ln}</div><div>Doctor: ${ln}</div><div>Date: ${ln}</div></div>
+ <p><b>Planned procedure:</b> ${L('proc')}<br><b>Anesthesia:</b> ${L('anes')}<br><b>Urgency:</b> ${L('urg')}</p>
+ ${g.items.map(i=>`<h2>About: ${esc(i.t)}</h2>`).join('')}
+ <ol>${[...new Set(g.items.flatMap(i=>i.qs))].map(q=>{const[t,...a]=q.split('|');return`<li>${esc(t)}<div class="cfx-a">${a.map(x=>`<span>☐ ${esc(x)}</span>`).join(' ')}</div></li>`}).join('')}</ol>
+ <p>Other advice: ${ln}</p>
+ <div class="cfx-g"><div>Signature: ${ln}</div><div>Date: ${ln}</div></div>
+ <p><b>Please fax back by ______________ to ${fx?esc(phFmt(fx)):'______________________'}.</b></p></section>`).join('')}
+
 /* Finding view */
 function chipRow(q,val){const opts=[...q.opts,['u','Unknown']];
  return`<div class="fq" id="question-${q.k}"><div class="fql">${esc(q.q)}${q.ctx?' <small>shared</small>':''}</div>${q.help?`<div class="fqh">${esc(q.help)}</div>`:''}<div class="chips">${opts.map(([v,l])=>`<button class="tg${val===v?' on':''}${v==='u'?' unkb':''}" data-pf="${q.k}" data-pv="${v}" aria-pressed="${val===v}">${esc(l)}</button>`).join('')}</div></div>`}
@@ -3772,7 +3967,7 @@ function asmtCtxHTML(){const ctxQ=['proc','anes','urg'].map(k=>chipRow({k,...CTX
 function asmtRestHTML(){const m=asmtModel(),ranked=m.A.length?rankQuestions(m.A):[];return`${changeNoticeHTML()}${m.od?overallHTML(m):''}${m.A.length?`
   ${modeBarHTML(m.A)}${uncHTML(m.A,m.miss,'asmt',ranked)}
   <div class="fsec"><div class="lab">Conflicts · overlapping precautions</div>${m.conf.length?`<ul>${m.conf.map(c=>`<li>${esc(c.t)}${c.src?` ${srcLink(c.src)}`:''}</li>`).join('')}</ul>`:'<p class="small" style="margin:4px 0">None of the checked pairs apply.</p>'}<p class="small" style="margin:6px 0 0">Only listed pairs are checked. No listed conflict is not proof there is none.</p></div>
-  ${m.conf.some(c=>/screen/.test(c.t))?'<button class="go" data-open="preop">Reconcile pre-op screen ›</button>':''}${unifiedPlanHTML(m)}${decisionToolsHTML(m,ranked)}
+  ${m.conf.some(c=>/screen/.test(c.t))?'<button class="go" data-open="preop">Reconcile pre-op screen ›</button>':''}${unifiedPlanHTML(m)}${consultPanelHTML()}${decisionToolsHTML(m,ranked)}
   <details class="box"><summary>Individual findings · basis and details</summary><div class="inner"><div class="lab">Findings</div>${m.P.map(({f,p})=>`<div class="arow"><button class="alink" data-find="${f.id}"><b>${esc(f.t)}</b><span><span class="dtag sm d-${DISP[p.d][1]}">${esc(DISP[p.d][0])}</span>${p.prov?' provisional · ':' '}${escV(p.act)}</span></button><button class="icon-btn" data-rmf="${f.id}" aria-label="Remove ${esc(f.t)}">✕</button></div>${p.steps.length||p.esc.length||p.author?`<div class="asteps">${p.author?`<div class="small"><b>Author’s protocol:</b> ${esc(AUTHOR[p.author].rule)} — guidance: ${esc(AUTHOR[p.author].guide)}</div>`:''}${p.steps.length?`<ul>${p.steps.map(x=>`<li>${escV(x)}</li>`).join('')}</ul>`:''}${p.esc.length?`<div class="small"><b>Follow-up / escalate if:</b> ${p.esc.map(x=>escV(x)).join(' ')}</div>`:''}</div>`:''}`).join('')}</div></details>
 `
  :`${m.gd?`${m.miss.length?uncHTML([],m.miss,'asmt',[]):''}<button class="go" data-open="preop">Pre-op clearance ›</button>`:''}<p class="caveat">No findings yet. Search a medication, lab or prior treatment and tap “Add to assessment”.</p>`}
@@ -3828,7 +4023,7 @@ function asmtView(){S.mod=null;S.view='asmt';S.fid=null;
 function newPatient(){
  delete S.hoExport;
  S.changes=[];delete S.compare;delete S.compareEligible;document.body.classList.remove('kb');
- ['consult','autoOverrides'].forEach(k=>{delete S[k]});S.draftMode=false;
+ ['consult','consultAdd','autoOverrides'].forEach(k=>{delete S[k]});S.draftMode=false;
  ['pf','ans','inp','rcri','io','bx','cx'].forEach(k=>{S[k]={}});S.asmt=[];S.atab='find';
  ['tri','triErr','scan','scanAI','wt','wtIn','lkc','asa','today','q','refq','sosQ','fid','fhit','adultOK','fast','emOpen','hoOpen','mod','ioSig','ioReset','labPick','casePick','v2'].forEach(k=>{delete S[k]});
  home()}
@@ -4228,6 +4423,9 @@ app.addEventListener('click',e=>{
  if(b.dataset.ctxq){S.ctxOpen=true;S.atab='find';asmtView();const d=document.getElementById('actxd');if(d){d.open=true;document.getElementById('question-'+b.dataset.ctxq)?.scrollIntoView({block:'start',behavior:'smooth'})}return}
  if(b.dataset.qscroll){document.getElementById(b.dataset.qscroll==='fqs'?'fqs':'question-'+b.dataset.qscroll)?.scrollIntoView({block:'start',behavior:'smooth'});return}
  if(b.hasAttribute('data-question')){const fid=b.dataset.qfid,k=b.dataset.question;openFind(fid);document.getElementById('question-'+k)?.scrollIntoView({block:'start',behavior:'smooth'});return}
+ if(b.hasAttribute('data-cfax')){rdPrintRun(consultFaxHTML(consultModel()),pktDocTitle('Consult Requests'));return}
+ if(b.hasAttribute('data-cadd')){S.consultAdd=[...(S.consultAdd||[]),b.getAttribute('data-cadd')];return redraw()}
+ if(b.hasAttribute('data-cchart')){const t=consultChart(consultModel()),show=()=>{const x=document.getElementById('cv-copy');if(x){x.hidden=false;x.value=t;x.focus();x.select()}};try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},show)}catch(x){show()}return}
  if(b.hasAttribute('data-consult-copy')){const t=consultText(asmtModel());try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>showCopy(t))}catch(x){showCopy(t)}return}
 
  if(b.dataset.lkuse||b.dataset.lkkeep){const before=planBeforeEdit();const k=b.dataset.lkuse||b.dataset.lkkeep,x=(S.lkc||{})[k];if(x){if(b.dataset.lkuse)S.pf[k]=x.next;delete S.lkc[k];recordPlanEdit(before,k)}return redraw()}
@@ -4952,11 +5150,11 @@ function bkParse(text){const bad=m=>({err:m});if(typeof text!=='string'||!text.t
  const rv=D.sosReview||{by:'',r:{}};if(!only(rv,['by','r'])||!str(rv.by||'',40)||!only(rv.r||{},EMS.map(e=>e.id))||!Object.values(rv.r||{}).every(x=>only(x,['d','by','h'])&&num(x.d)&&str(x.by,40)&&str(x.h||'',20)))return bad('The SOS reviews in the file are not in Compass format. Nothing was restored.');
  const cr=D.contentReview||{by:'',r:{}};if(!only(cr,['by','r'])||!str(cr.by||'',40)||!cr.r||typeof cr.r!=='object'||Object.keys(cr.r).length>2000||!Object.entries(cr.r).every(([k,x])=>k.length<=80&&only(x,['s','d','by','h','n'])&&(x.s==='ok'||x.s==='edit')&&num(x.d)&&str(x.by,40)&&str(x.h||'',20)&&str(x.n||'',240)))return bad('The review decisions in the file are not in Compass format. Nothing was restored.');
  const of=D.office||{};if(!only(of,['phone','site','addr','ems'])||!only(of.ems||{},BK_SITES)||!Object.values(of.ems||{}).every(a=>str(a,80)&&a.trim())||!str(of.phone||'',20)||(of.phone&&!/^\d{10}$/.test(of.phone))||!['','young','bayside','own'].includes(of.site||'')||!only(of.addr||{},BK_SITES)||!Object.values(of.addr||{}).every(a=>str(a,160)))return bad('The office details in the file are not in Compass format. Nothing was restored.');
- const pr=D.practice||{n:'',logo:''};if(!only(pr,['n','logo'])||!str(pr.n||'',60)||(pr.logo&&!PR_LOGO_OK(pr.logo)))return bad('The practice details in the file are not in Compass format. Nothing was restored.');
+ const pr=D.practice||{n:'',logo:''};if(!only(pr,['n','logo','fax'])||!str(pr.n||'',60)||(pr.fax&&phNorm(pr.fax)!==pr.fax)||(pr.logo&&!PR_LOGO_OK(pr.logo)))return bad('The practice details in the file are not in Compass format. Nothing was restored.');
  const tm=D.team||{};if(!tmOk(tm))return bad('The team roles in the file are not in Compass format. Nothing was restored.');
  const eq=D.equip||{s:{},checks:[]};if(!only(eq,['s','checks'])||!only(eq.s||{},EQ_IDS)||!Object.values(eq.s||{}).every(x=>x==='ok'||x==='na')||!Array.isArray(eq.checks||[])||(eq.checks||[]).length>200||!(eq.checks||[]).every(num))return bad('The equipment checklist in the file is not in Compass format. Nothing was restored.');
  const ct=D.certs||{p:[],oae:'',sim:''},ym=x=>x==null||x===''||MO_OK(x);if(!only(ct,['p','oae','sim'])||!ym(ct.oae)||!ym(ct.sim)||!Array.isArray(ct.p||[])||(ct.p||[]).length>40||!(ct.p||[]).every(x=>only(x,['n','t','x'])&&str(x.n,40)&&x.n.trim()&&CT_TYPES.some(t=>t[0]===x.t)&&MO_OK(x.x)))return bad('The team certifications in the file are not in Compass format. Nothing was restored.');
- const d={equip:{s:eq.s||{},checks:eq.checks||[]},certs:{p:ct.p||[],oae:ct.oae||'',sim:ct.sim||''},practice:{n:(pr.n||'').trim(),logo:pr.logo||''},team:tmNorm(tm),drills:dr.map(r=>({...r,...(r.tm?{tm:tmNorm(r.tm)}:{}),...(r.db&&dbNorm(r.db)?{db:dbNorm(r.db)}:{})})),cart:{items:ca.items||[],checks:ca.checks||[],na:ca.na===true},sosReview:{by:rv.by||'',r:rv.r||{}},contentReview:{by:cr.by||'',r:cr.r||{}},office:{phone:of.phone||'',site:of.site||'',addr:of.addr||{},ems:of.ems||{}}};
+ const d={equip:{s:eq.s||{},checks:eq.checks||[]},certs:{p:ct.p||[],oae:ct.oae||'',sim:ct.sim||''},practice:{n:(pr.n||'').trim(),logo:pr.logo||'',fax:pr.fax||''},team:tmNorm(tm),drills:dr.map(r=>({...r,...(r.tm?{tm:tmNorm(r.tm)}:{}),...(r.db&&dbNorm(r.db)?{db:dbNorm(r.db)}:{})})),cart:{items:ca.items||[],checks:ca.checks||[],na:ca.na===true},sosReview:{by:rv.by||'',r:rv.r||{}},contentReview:{by:cr.by||'',r:cr.r||{}},office:{phone:of.phone||'',site:of.site||'',addr:of.addr||{},ems:of.ems||{}}};
  const phi=bkScreen(d);if(phi)return bad(`Blocked: ${phi}. Backups hold office records only. Nothing was restored.`);
  return{made:str(o.made,10)?o.made:'',ver:str(o.ver,12)?o.ver:'',d}}
 /* What a restore would add; the device keeps everything it already has. */
@@ -4965,7 +5163,7 @@ function bkPlan(d){const cur=bkCollect(),have=new Set(cur.drills.map(r=>r.t0)),k
  return{drills:d.drills.filter(r=>!have.has(r.t0)).length,items:d.cart.items.filter(i=>!items.has(key(i))).length,checks:d.cart.checks.filter(t=>!chk.has(t)).length,
   rv:newer(d.sosReview.r,cur.sosReview.r),rq:newer(d.contentReview.r,cur.contentReview.r),
   phone:!cur.office.phone&&!!d.office.phone,addr:Object.keys(d.office.addr).filter(k=>!cur.office.addr[k]).length,
-  pname:!cur.practice.n&&!!d.practice.n,logo:!cur.practice.logo&&!!d.practice.logo,team:!tmAny(cur.team)&&tmAny(d.team),
+  pname:!cur.practice.n&&!!d.practice.n,logo:!cur.practice.logo&&!!d.practice.logo,pfax:!cur.practice.fax&&!!d.practice.fax,team:!tmAny(cur.team)&&tmAny(d.team),
   equip:Object.keys(d.equip.s).filter(k=>!cur.equip.s[k]).length+d.equip.checks.filter(t=>!cur.equip.checks.includes(t)).length,
   cats:d.cart.items.filter(i=>i.k&&cur.cart.items.some(x=>key(x)===key(i)&&!x.k)).length,vials:d.cart.items.filter(i=>i.v&&cur.cart.items.some(x=>key(x)===key(i)&&!x.v)).length,
   certs:d.certs.p.filter(x=>!cur.certs.p.some(y=>ctKey(y)===ctKey(x))).length,ems:Object.keys(d.office.ems).filter(k=>!cur.office.ems[k]).length,
@@ -4978,16 +5176,16 @@ function bkApply(d){const cur=bkCollect();
  rvSave(mrg(cur.sosReview,d.sosReview));rqSave(mrg(cur.contentReview,d.contentReview));
  if(!cur.office.phone&&d.office.phone)setOwnPh(d.office.phone);Object.entries(d.office.addr).forEach(([k,a])=>{if(!cur.office.addr[k])LS.set(AD_KEY+k,a.trim().slice(0,160))});
  if(!LS.get(SITE_KEY)&&d.office.site)LS.set(SITE_KEY,d.office.site);
- prSave({n:cur.practice.n||d.practice.n,logo:cur.practice.logo||d.practice.logo});if(!tmAny(cur.team)&&tmAny(d.team))tmSave(d.team);
+ prSave({n:cur.practice.n||d.practice.n,logo:cur.practice.logo||d.practice.logo,fax:cur.practice.fax||d.practice.fax});if(!tmAny(cur.team)&&tmAny(d.team))tmSave(d.team);
  Object.entries(d.office.ems).forEach(([k,m])=>{if(!cur.office.ems[k])LS.set(EMS_KEY+k,m.trim().slice(0,80))});
  const eq=cur.equip;Object.entries(d.equip.s).forEach(([k,v])=>{if(!eq.s[k])eq.s[k]=v});eq.checks=[...new Set([...eq.checks,...d.equip.checks])].sort((a,b)=>b-a);eqSave(eq);
  const cc=cur.certs;d.certs.p.forEach(x=>{if(!cc.p.some(y=>ctKey(y)===ctKey(x)))cc.p.push({n:x.n.trim().slice(0,40),t:x.t,x:x.x})});cc.oae=cc.oae||d.certs.oae;cc.sim=cc.sim||d.certs.sim;ctSave(cc)}
 function bkHTML(){const p=S.bkPend;
- return`<h3>Backup · this office’s records</h3><p class="small">One file with the drill logbook, crash-cart list and checks, SOS protocol reviews, clinical review decisions, the office’s 911 address, EMS entry and phone, the practice name, logo and drill team roles, drill debriefs, the equipment checklist and team certifications. Keep it with the office binder or move it to a new phone. No patient data; the SOS event log is not included.</p>
+ return`<h3>Backup · this office’s records</h3><p class="small">One file with the drill logbook, crash-cart list and checks, SOS protocol reviews, clinical review decisions, the office’s 911 address, EMS entry and phone, the practice name, logo, fax number and drill team roles, drill debriefs, the equipment checklist and team certifications. Keep it with the office binder or move it to a new phone. No patient data; the SOS event log is not included.</p>
  <div class="sr-row"><button class="sr-btn" data-bk="save">Save backup file</button><label class="sr-btn bk-pick" for="bk-file">Restore from file</label></div>
  <p class="small" id="bk-msg" role="status">${S.bkMsg?esc(S.bkMsg):''}</p>
  ${p?`<div class="cw-card" id="bk-preview"><b>Restore from a backup made ${esc(p.made||'on an unknown date')}${p.ver?' (Compass v'+esc(p.ver)+')':''}</b><p class="small">Adds to this device; nothing here is erased. ${esc(bkPlanText(bkPlan(p.d)))}</p><div class="sr-row"><button class="sr-btn pri" data-bk="apply">Restore these records</button><button class="sr-btn" data-bk="cancel">Cancel</button></div></div>`:''}`}
-function bkPlanText(x){const a=[];if(x.drills)a.push(x.drills+' drill'+(x.drills===1?'':'s'));if(x.items)a.push(x.items+' cart item'+(x.items===1?'':'s'));if(x.checks)a.push(x.checks+' cart check'+(x.checks===1?'':'s'));if(x.rv)a.push(x.rv+' SOS review'+(x.rv===1?'':'s'));if(x.rq)a.push(x.rq+' review decision'+(x.rq===1?'':'s'));if(x.phone)a.push('the office phone');if(x.addr)a.push(x.addr+' office address'+(x.addr===1?'':'es'));if(x.pname)a.push('the practice name');if(x.logo)a.push('the practice logo');if(x.team)a.push('the drill team roles');if(x.equip)a.push(x.equip+' equipment entr'+(x.equip===1?'y':'ies'));if(x.cats)a.push(x.cats+' drug categor'+(x.cats===1?'y':'ies'));if(x.vials)a.push(x.vials+' vial strength'+(x.vials===1?'':'s'));if(x.certs)a.push(x.certs+' certification'+(x.certs===1?'':'s'));if(x.ems)a.push(x.ems+' EMS entr'+(x.ems===1?'y':'ies'));if(x.dbs)a.push(x.dbs+' drill debrief'+(x.dbs===1?'':'s'));if(x.na)a.push('the dantrolene N/A mark');if(x.oae)a.push('the OAE or simulation-training date');
+function bkPlanText(x){const a=[];if(x.drills)a.push(x.drills+' drill'+(x.drills===1?'':'s'));if(x.items)a.push(x.items+' cart item'+(x.items===1?'':'s'));if(x.checks)a.push(x.checks+' cart check'+(x.checks===1?'':'s'));if(x.rv)a.push(x.rv+' SOS review'+(x.rv===1?'':'s'));if(x.rq)a.push(x.rq+' review decision'+(x.rq===1?'':'s'));if(x.phone)a.push('the office phone');if(x.addr)a.push(x.addr+' office address'+(x.addr===1?'':'es'));if(x.pname)a.push('the practice name');if(x.logo)a.push('the practice logo');if(x.pfax)a.push('the office fax number');if(x.team)a.push('the drill team roles');if(x.equip)a.push(x.equip+' equipment entr'+(x.equip===1?'y':'ies'));if(x.cats)a.push(x.cats+' drug categor'+(x.cats===1?'y':'ies'));if(x.vials)a.push(x.vials+' vial strength'+(x.vials===1?'':'s'));if(x.certs)a.push(x.certs+' certification'+(x.certs===1?'':'s'));if(x.ems)a.push(x.ems+' EMS entr'+(x.ems===1?'y':'ies'));if(x.dbs)a.push(x.dbs+' drill debrief'+(x.dbs===1?'':'s'));if(x.na)a.push('the dantrolene N/A mark');if(x.oae)a.push('the OAE or simulation-training date');
  return a.length?'New from the file: '+a.join(', ')+'.':'Everything in the file is already on this device.'}
 function bkSave(){const f=bkFile(),phi=bkScreen(f.data);if(phi){S.bkMsg=`Not saved: ${phi}. Edit or remove it first; backups hold office records only.`;return}
  const txt=JSON.stringify(f,null,1),name=`oms-compass-office-backup-${f.made}.json`;
@@ -5025,12 +5223,12 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  if(b.getAttribute('data-due')==='hide'){S.dueHide=true;const d=document.getElementById('due');if(d)d.remove();return}
  S.rdOpen=true;view('emergency');const r=document.getElementById('ready');if(r){r.open=true;try{r.scrollIntoView({block:'start'})}catch(x){}}},true);
 /* ===== v3.57.0 (Steven chose this slice Dec 19, 2026; pending his review): practice setup, drill team roles, SOS wall posters =====
-   Saved on this device: the practice name and logo, and the drill team roles (name or role as typed). No patient data.
+   Saved on this device: the practice name, logo and office fax number, and the drill team roles (name or role as typed). No patient data.
    Office data only. The posters reprint the SOS cards unchanged, with adult doses per kg because no patient weight is used. */
 const PR_KEY='oms_compass_practice',TM_KEY='oms_compass_team',TM_ROLES=[['a','Airway'],['d','Drugs and IV'],['c','911 and door'],['r','Recorder']];
 const PR_LOGO_OK=s=>typeof s==='string'&&s.length<=120000&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/]+=*$/.test(s);
-function prData(){const v=jget(PR_KEY,{})||{};return{n:typeof v.n==='string'?v.n.trim().slice(0,60):'',logo:PR_LOGO_OK(v.logo)?v.logo:''}}
-function prSave(p){const n=String(p.n||'').trim().slice(0,60),logo=PR_LOGO_OK(p.logo)?p.logo:'';LS.set(PR_KEY,(n||logo)?JSON.stringify({n,logo}):null)}
+function prData(){const v=jget(PR_KEY,{})||{};return{n:typeof v.n==='string'?v.n.trim().slice(0,60):'',logo:PR_LOGO_OK(v.logo)?v.logo:'',fax:phNorm(v.fax)}}
+function prSave(p){const n=String(p.n||'').trim().slice(0,60),logo=PR_LOGO_OK(p.logo)?p.logo:'',fax=phNorm(p.fax);LS.set(PR_KEY,(n||logo||fax)?JSON.stringify({n,logo,...(fax?{fax}:{})}):null)}
 function tmNorm(v){const o={};TM_ROLES.forEach(([k])=>{o[k]=v&&typeof v[k]==='string'?v[k].trim().slice(0,40):''});return o}
 function tmData(){return tmNorm(jget(TM_KEY,{})||{})}
 function tmSave(t){t=tmNorm(t);LS.set(TM_KEY,tmAny(t)?JSON.stringify(t):null)}
@@ -5041,9 +5239,10 @@ function prName(){const n=prData().n;if(n||colleague())return n;return(HO_SITES[
 function prHeadHTML(){const p=prData(),n=prName();if(!n&&!p.logo)return'';return`<div class="pr-head">${p.logo?`<img src="${p.logo}" alt="">`:''}<b>${esc(n)}</b></div>`}
 function prSignup(typed){let n=typed!=null?String(typed).trim().slice(0,60):prData().n;if(bkPhi(n))n='';return`mailto:${FEEDBACK}?subject=${encodeURIComponent('OMS Compass practice sign-up')}&body=${encodeURIComponent(`Practice: ${n}\nContact email: \n\nNo patient information.`)}`}
 function prHTML(){const p=prData(),t=tmData(),col=colleague(),op=ownPh();
- return`<h3>Your practice</h3><p class="small">Printed on the wall posters and the binder record. Saved on this device only.</p>
+ return`<h3>Your practice</h3><p class="small">Printed on the wall posters, the binder record and consult faxes. Saved on this device only.</p>
  <label class="small" for="pr-name">Practice name</label><input class="rv-by" id="pr-name" maxlength="60" autocomplete="organization" value="${esc(p.n)}"${col?'':` placeholder="${esc(prName())}"`}>
  ${col?`<label class="small" for="pr-ph">Office phone (911 call-back)</label><input class="rv-by" id="pr-ph" inputmode="tel" autocomplete="tel" maxlength="20" value="${op?esc(phFmt(op)):''}">`:''}
+ <label class="small" for="pr-fax">Office fax (consult requests)</label><input class="rv-by" id="pr-fax" inputmode="tel" autocomplete="off" maxlength="20" value="${p.fax?esc(phFmt(p.fax)):''}">
  <label class="small" for="pr-addr">Office address for 911</label><input class="rv-by" id="pr-addr" maxlength="160" autocomplete="street-address" value="${esc(sosAddr())}">
  <label class="small" for="pr-ems">EMS entry (which door or elevator)</label><input class="rv-by" id="pr-ems" maxlength="80" autocomplete="off" value="${esc(emsEntry())}">
  <div class="pr-logo">${p.logo?`<img src="${p.logo}" alt="Practice logo">`:''}<button class="sr-btn" data-pr="logo">${p.logo?'Change logo':'Add logo'}</button>${p.logo?'<button class="sr-btn" data-pr="nologo">Remove logo</button>':''}</div>
@@ -5056,6 +5255,7 @@ function prMsg(m){S.prMsg=m;const el=document.getElementById('pr-msg');if(el)el.
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.matches)return;
  if(t.id==='pr-name'){const v=t.value.trim().slice(0,60),why=bkPhi(v);if(why){prMsg(`Not saved: the name ${why}.`);return}const p=prData();p.n=v;prSave(p);prMsg(v?'Practice name saved.':'Practice name removed.');const a=document.getElementById('pr-signup');if(a)a.href=prSignup();return}
  if(t.id==='pr-ph'){const v=t.value,d=setOwnPh(v);prMsg(!d&&v.trim()?'Phone not saved: enter 10 digits.':d?'Office phone saved.':'Office phone removed.');if(d)t.value=phFmt(d);return}
+ if(t.id==='pr-fax'){const v=t.value,d=phNorm(v);if(!d&&v.trim()){prMsg('Fax not saved: enter 10 digits.');return}prSave({...prData(),fax:d});prMsg(d?'Office fax saved.':'Office fax removed.');if(d)t.value=phFmt(d);return}
  if(t.id==='pr-ems'){const v=t.value.trim().slice(0,80);if(!BK_ADDR_OK(v)||bkPhi(v)){prMsg('Not saved: the EMS entry looks like it holds a patient detail.');return}LS.set(EMS_KEY+sosSite(),v||null);prMsg(v?'EMS entry saved.':'EMS entry removed.');return}
  if(t.id==='pr-addr'){const v=t.value.trim().slice(0,160);if(!BK_ADDR_OK(v)){prMsg('Not saved: the address looks like it holds a patient detail.');return}LS.set(AD_KEY+sosSite(),v||null);prMsg(v?'911 address saved.':'911 address removed.');return}
  if(t.matches('[data-tm]')){const k=t.getAttribute('data-tm'),v=t.value.trim().slice(0,40),why=bkPhi(v);if(why){tmMsg(`Not saved: that entry ${why}.`);return}const m=tmData();m[k]=v;tmSave(m);tmMsg('Team roles saved.');tmLive();return}},true);
