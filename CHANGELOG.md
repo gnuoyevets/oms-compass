@@ -2,7 +2,7 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.83.0 — Dec 26, 2026 (pending Dr. Young's review) — Pre-op scan false findings
+## v3.83.0 — Dec 26, 2026 (reviewed and merge approved by Dr. Young, Dec 26, 2026) — Pre-op scan false findings
 
 Fixes findings the Pre-op scan ticked that the chart did not support. No dose, threshold or clinical rule changed, but fewer items are ticked. **Automated software checks do not establish clinical validity.**
 
