@@ -1063,6 +1063,31 @@ function vitalLabFacts(lines){
  return{vitals:vit.map(x=>x.text),labs:lab.map(x=>x.text(x.unit,x.extra))};
 }
 
+/* Detect or redact any unrecognized capitalized person-name token immediately preceding a numeric strength (e.g. "Smith 5 mg"). */
+const STRENGTH_NAME_RE=/(?<![a-zA-Z0-9\/-])([A-Z][a-zA-Z'-]{1,29})(\s+\d+(?:\.\d+)?(?:\s*[-–]\s*\d+(?:\.\d+)?)?\s*(?:mg|mcg|ug|µg|g|gm|mEq|meq|units?|iu|IU|mL|ml)\b(?!\s*\/))/g;
+const STRENGTH_SAFE_WORD=new Set(('take give start stop hold keep use add max maximum min minimum total ceiling limit cap load loading bolus infusion dose dosing single repeat initial oral iv im sc sq po subq intranasal nasal rectal buccal topical sublingual inhaled nebulized adult adults pediatric child children adolescent infant elderly renal hepatic liver cirrhosis normal usual standard typical routine daily weekly monthly fixed about around approx approximately under over below above less more than up to at least or and plus with without then after before if when for from per every each by as of in on via into near within first second third continue resume reduce increase consider discuss confirm check verify prophylaxis regimen rescue saline fluid fluids oxygen glucose carb carbs sugar water blood plasma platelet platelets hemoglobin creatinine steroid steroids antibiotic antibiotics opioid opioids analgesic analgesics sedative sedatives anesthetic anesthetics vasoconstrictor local systemic day days week weeks month months year years hour hours minute minutes stage step class type grade level score risk note notes warning caution alert plan option options avoid recommend target goal range give-up loading-dose single-dose adult-dose').split(' '));
+function isStrengthPersonName(w,prev){
+ const lw=String(w||'').toLowerCase().replace(/[.,]+$/,'');
+ if(!lw||STRENGTH_SAFE_WORD.has(lw)||BOILERPLATE_WORDS.has(lw)||DOSE_NOT_DRUG.has(lw)||DOSE_FORM.has(lw)||DOSE_FILLER.has(lw))return false;
+ if(aiDrugName(w))return false;
+ if(prev&&aiDrugName(prev+' '+w))return false;
+ return true;
+}
+function prevWordAt(s,idx){const m=s.slice(0,idx).match(/([a-zA-Z][a-zA-Z'-]{0,29})\s+$/);return m?m[1]:'';}
+function detectStrengthNames(raw){
+ const s=String(raw||''),found=[];
+ STRENGTH_NAME_RE.lastIndex=0;
+ let m;
+ while((m=STRENGTH_NAME_RE.exec(s))){
+  if(isStrengthPersonName(m[1],prevWordAt(s,m.index)))found.push('Possible name before dose');
+ }
+ return[...new Set(found)];
+}
+function redactStrengthNames(raw){
+ const s=String(raw||'');
+ return s.replace(STRENGTH_NAME_RE,(all,w,rest,offset)=>isStrengthPersonName(w,prevWordAt(s,offset))?'[drug name withheld, check the chart]'+rest:all);
+}
+
 /* The drug a dose belongs to: walk back over salt/form and filler words; stop at anything that could introduce a person. */
 function doseDrug(pre,known){
  const toks=pre.replace(/\([^)]*\)/g,' ').replace(/[:=]|\s-\s|-\s*$/g,' ').trim().split(/\s+/).filter(Boolean);
@@ -1081,7 +1106,8 @@ function doseDrug(pre,known){
  if(lw==='contin'&&prev==='ms')return'MS Contin';
  if(!/^[a-z][a-z-]{2,29}\d{0,2}(?:\/[a-z][a-z-]{2,29}){0,2}$/i.test(w)||BOILERPLATE_WORDS.has(lw)||DOSE_NOT_DRUG.has(lw)||DOSE_BAD_CUE.has(lw)||FREQ_RE.test(lw))return salt();
  if(!known.has(lw)&&(DOSE_BAD_CUE.has(prev)||/^(?:dr|mr|mrs|ms|miss|nurse|doctor|patient|pt)[.:]?$/i.test(toks[i-2]||'')&&!DOSE_FILLER.has(prev)))return null;
- return[/^(?:insulin|vitamin|ferrous|folic)$/.test(prev)?prev+' '+w:w,...form.filter(x=>!/^(?:daily|weekly)$/.test(x))].join(' ');
+ const name=[/^(?:insulin|vitamin|ferrous|folic)$/.test(prev)?prev+' '+w:w,...form.filter(x=>!/^(?:daily|weekly)$/.test(x))].join(' ');
+ return aiDrugName(name)?name:'[drug name withheld, check the chart]';
 }
 const SIG_VERB_SRC='(?:take|inject|inhale|use|apply|place|instill|chew|dissolve|administer|give)';
 /* EHR wording: "2 (two) times", "4 to 6 hours". */
@@ -1137,7 +1163,7 @@ function doseFacts(rawLines,known){
   if(!ms.length){
    /* Known pattern without a strength, medication sections only: "aspirin daily". */
    const nf=['meds','past'].includes(sec)&&t.match(new RegExp('^([a-z][a-z-]{2,29})\\s+('+FREQ_SRC+')(?:\\s+(?:stopped|discontinued|held))?$','i'));
-   if(nf&&(!titled||known.has(nf[1].toLowerCase()))&&!BOILERPLATE_WORDS.has(nf[1].toLowerCase())&&!DOSE_BAD_CUE.has(nf[1].toLowerCase())&&!DOSE_FILLER.has(nf[1].toLowerCase()))out.push(last={drug:nf[1],dose:'dose not stated',q:'',f:nf[2],stop:sec==='past'||FACT_STOP_RE.test(t),neg:false,plan:false,other,grp,sec});
+   if(nf&&(!titled||known.has(nf[1].toLowerCase()))&&!BOILERPLATE_WORDS.has(nf[1].toLowerCase())&&!DOSE_BAD_CUE.has(nf[1].toLowerCase())&&!DOSE_FILLER.has(nf[1].toLowerCase()))out.push(last={drug:aiDrugName(nf[1])?nf[1]:'[drug name withheld, check the chart]',dose:'dose not stated',q:'',f:nf[2],stop:sec==='past'||FACT_STOP_RE.test(t),neg:false,plan:false,other,grp,sec});
    else last=null;
    continue;
   }
@@ -1150,7 +1176,7 @@ function doseFacts(rawLines,known){
    if(cur&&/^(?:to|then|and|-|alternating with|and then)$/.test(link)){cur.more=(cur.more||'')+` ${link==='-'?'to':link} ${dose}${x.f?' '+x.f:''}`;return;}
    let drug=doseDrug(gap,known);
    if(!drug&&i===0&&!gap.trim()&&last&&last.grp===grp&&last.sec===sec)drug=last.drug;
-   if(!drug&&!DOSE_BAD_CUE.has((gap.trim().split(/\s+/).pop()||'').toLowerCase())){const nx=tail.match(/^\s+(?:of\s+)?([a-z][a-z-]{2,29})\b/i);if(nx&&!BOILERPLATE_WORDS.has(nx[1].toLowerCase())&&!DOSE_NOT_DRUG.has(nx[1].toLowerCase())&&!DOSE_BAD_CUE.has(nx[1].toLowerCase())&&!DOSE_FILLER.has(nx[1].toLowerCase())&&!DOSE_FORM.has(nx[1].toLowerCase())&&!FREQ_RE.test(nx[1])&&!FACT_STOP_RE.test(nx[1]))drug=nx[1];}
+   if(!drug&&!DOSE_BAD_CUE.has((gap.trim().split(/\s+/).pop()||'').toLowerCase())){const nx=tail.match(/^\s+(?:of\s+)?([a-z][a-z-]{2,29})\b/i);if(nx&&!BOILERPLATE_WORDS.has(nx[1].toLowerCase())&&!DOSE_NOT_DRUG.has(nx[1].toLowerCase())&&!DOSE_BAD_CUE.has(nx[1].toLowerCase())&&!DOSE_FILLER.has(nx[1].toLowerCase())&&!DOSE_FORM.has(nx[1].toLowerCase())&&!FREQ_RE.test(nx[1])&&!FACT_STOP_RE.test(nx[1]))drug=aiDrugName(nx[1])?nx[1]:'[drug name withheld, check the chart]';}
    /* Outside a medication list an unknown word needs a direction beside it, so stray words are not read as drugs. */
    if(drug&&!['meds','past'].includes(sec)&&!x.f&&!x.q&&!known.has(drug.toLowerCase().split(' ')[0]))drug=null;
    if(drug&&titled&&i===0&&!known.has(drug.toLowerCase().split(' ')[0]))drug=null;
@@ -1195,11 +1221,19 @@ function historyFacts(lines){
    if(k==='mdy'){const p=v.split('/');v=agoFrom(+p[p.length-1],+p[0])}else if(k==='yr')v=agoFrom(+v,0);
    return{k,v,i:m.index}}).filter(x=>x.v&&!((x.k==='ev'||x.k==='air')&&clauseNegated(low,x.i)));
   const isT=x=>/^(?:ago|mdy|yr)$/.test(x.k),isE=x=>x.k==='ev'||x.k==='air';
-  /* "Quit smoking 2010 and had MI in 2020": a time right after "quit" belongs to quitting; any other time belongs to the event. */
+  /* Scope quit/stopped guards to the same sentence/clause as the time token (never across '.', ';', '—', '–', ' - ', '\n', or ' and '). */
+  const sameClause=(a,b)=>{const lo=Math.min(a,b),hi=Math.max(a,b);return !/[.;\n—–]|\s+-\s+|,\s+|\band\b/.test(low.slice(lo,hi).replace(/\bapprox\./g,'approx '));};
+  /* "Quit smoking 2010 and had MI in 2020": a time right after "quit" (or in the same clause with no event) belongs to quitting; any other time belongs to the event. */
   let qTok=null;
   for(const q of low.matchAll(/\b(?:quit|stopped)\b(?:\s+(?:(smoking|tobacco|cigarettes?)|(drinking|alcohol|etoh|drugs?)))?(?:\s+(?:in|about|around|approximately|approx\.?|since|on)(?![a-z])|\s*[,:~(-])*\s*/g)){
-   const qi=toks.findIndex(x=>isT(x)&&x.i===q.index+q[0].length);
+   const qi=toks.findIndex(x=>isT(x)&&x.i===q.index+q[0].length&&!/[.;\n—–]|\s+-\s+/.test(low.slice(q.index,x.i).replace(/\bapprox\./g,'approx ')));
    if(qi>=0){const x=toks.splice(qi,1)[0];if(!q[2]&&(!qTok||q[1]))qTok=x;}
+  }
+  const quit=low.match(/\b(?:quit|stopped)\b(?!\s+(?:drinking|alcohol|etoh|drugs?))(?:\s+(?:smoking|tobacco|cigarettes?))?/);
+  if(!qTok&&quit){
+   const qSame=toks.filter(x=>isT(x)&&sameClause(quit.index,x.i));
+   const qEv=toks.some(x=>isE(x)&&sameClause(quit.index,x.i));
+   if(qSame.length===1&&!qEv){qTok=qSame[0];toks.splice(toks.indexOf(qTok),1);}
   }
   const times=toks.filter(isT);
   const emit=(evs,time)=>{const e=evs.filter(isE);if(!e.length||!time&&!e.some(x=>x.k==='air'))return;
@@ -1210,7 +1244,9 @@ function historyFacts(lines){
   const met=t.match(/([<>≥≤]|less than|more than|greater than|at least)?\s*(?<![\d.])(\d{1,2}(?:\.\d)?)\s*(\+?)\s*(?:METs?|METS)\b/);
   if(met)add('exercise tolerance: '+sp((met[1]||'')+' '+met[2]+met[3]+' METs'));
   const ny=t.match(/\bnyha\s*(?:functional\s+)?(?:class|fc)?\s*(iv|iii|ii|i|[1-4])\b/i);if(ny)add('NYHA class '+ny[1].toUpperCase());
-  const quit=low.match(/\b(?:quit|stopped)\b(?!\s+(?:drinking|alcohol|etoh|drugs?))(?:\s+(?:smoking|tobacco))?/),qTime=qTok||(times.length===1&&!toks.some(isE)?times[0]:null),qt=quit&&qTime?' '+qTime.v:'';
+  const qClauseTimes=quit?times.filter(x=>sameClause(quit.index,x.i)):[];
+  const qClauseHasEv=quit?toks.some(x=>isE(x)&&sameClause(quit.index,x.i)):false;
+  const qTime=qTok||(qClauseTimes.length===1&&!qClauseHasEv?qClauseTimes[0]:null),qt=quit&&qTime?' '+qTime.v:'';
   const past=quit||/\b(?:former|formerly|previously|used\s+to|ex-?smoker)\b/.test(low);
   const pp=t.match(HX_PPD_RE),py=t.match(/(?<![\d.])(\d{1,3})\s*-?\s*pack[- ]?years?\b/i),st=low.match(/\b(current|former|never|ex|non)[- ]?\s*(?:every\s+day\s+)?smoker\b/);
   const bits=[pp?sp(pp[1]+' '+pp[2])+(pp[3]?` x ${pp[3]} years`:''):'',py?py[1]+' pack-years':'',st?st[1]+' smoker':''].filter(Boolean);
@@ -2393,5 +2429,5 @@ function preview(parsed,picks,ctxOv){
  return{d,tone:m.tone,label:m.label,act,reasons:[...new Set(reasons)].slice(0,4),miss:miss.slice(0,6),missAll:miss,fCount:fids.length,sCount:steps.length};
 }
 
-return{parse,apply,preview,detectPhi,stripPhi,aiAllergies,aiTerms,extractLabRecency,extractLabValues,parseCt2,isCt2,isOnDeviceScan,isAiOutput,SIRI_PROMPT,CT2_PROMPT};
+return{parse,apply,preview,detectPhi,stripPhi,detectStrengthNames,redactStrengthNames,aiAllergies,aiTerms,extractLabRecency,extractLabValues,parseCt2,isCt2,isOnDeviceScan,isAiOutput,SIRI_PROMPT,CT2_PROMPT};
 })();
