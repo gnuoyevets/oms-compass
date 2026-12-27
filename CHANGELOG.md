@@ -2,6 +2,18 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.85.0 — Dec 27, 2026 (merge approved by Dr. Young, Dec 27, 2026) — Two-minute huddle drill
+
+Emergencies are rare, so practice fades. This is short practice for the morning huddle that anyone can lead. It reuses the SOS cards word for word; no clinical content changed. **Automated software checks do not establish clinical validity.** No trial in oral surgery offices was found, so the weekly interval is a working default, not a standard.
+
+- **Huddle drill.** One tap on Home, Staff view or SOS. It shows the scenario, what you see and the four roles, then the card's own steps as adult doses. Nothing to type. All 20 cards come up before one repeats.
+- **Misses come back.** A step marked missed returns at the next huddle until the team gets it. If that SOS card changes, its old misses are dropped.
+- **Find it.** Names one item from the office's own crash-cart list, with a timer.
+- **Records.** Saves times, card, missed step numbers and whether the item was found. No names. Included in the office backup, and can be cleared in Readiness.
+- **Reminders (changed behavior).** Home reminds a week after the last huddle, and 90 days after the last full drill (was 30). Huddles never count toward the AAOMS four a year.
+- **Safety.** Every screen says DRILL and has a Real emergency button. A huddle does not start while a real emergency timer is running.
+- **Tests.** `tests/acceptance-huddle.cjs`.
+
 ## v3.84.0 — Dec 27, 2026 (merge approved by Dr. Young, Dec 27, 2026) — Medical consults: when to ask, and a fax page
 
 Shows when a patient needs a letter to another doctor, and says so when the evidence is unclear. One rule covers every finding: ask only when a condition is unstable or its control is unknown, only that doctor has a needed fact, a drug they manage must change, or something must be set up before surgery. This rule is the app's own summary, not a published standard. **Automated software checks do not establish clinical validity.**

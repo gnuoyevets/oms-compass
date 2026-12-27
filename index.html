@@ -2194,8 +2194,9 @@ function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK(
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.84.0';
+const VER='3.85.0';
 const CHANGES=[
+ {v:'3.85.0',d:'Dec 27, 2026',i:['Two-minute huddle drill on Home, Staff view and SOS: one emergency, each person’s first step, then the SOS card’s own steps to check against. Nothing to type, and anyone can lead','Steps the team misses come back at the next huddle until they get them. A find-it round names one item from your own crash-cart list','Saved on this device and in the office backup without names. Huddles do not count toward the four full drills a year','Home now reminds you a week after the last huddle and 90 days after the last full drill (was 30)','No clinical content changed. Pending Dr. Young’s review']},
  {v:'3.84.0',d:'Dec 27, 2026',i:['Medical consults: each finding in Assessment now says No letter, Ask, Stop first, Unclear or Answer needed, with the reason and source. Missing answers are never “No letter”','Print a consult fax page for each office with tick-box questions. The name, birth date and fax number are written in by hand; no age, weight or name is printed','Fewer routine letters for simple extractions under local: stable heart disease with nothing stopped, stable kidney transplant, finished chemotherapy with normal counts, HIV when well, and at-risk steroid doses (usual daily dose; the card shows that guidelines disagree)','Severe aortic stenosis without symptoms now depends on an echo from the past year. INR 2.5 or higher with platelets 40 or lower goes to hepatology','Your practice has an office fax number, saved on this device and in backups','Pending Dr. Young’s review']},
 {v:'3.83.1',d:'Dec 27, 2026',i:['AI handoff privacy (Codex P1, approved by Dr. Young Dec 27, 2026): every scanned-details bucket now passes through PHI/name scrubbing; doseDrug() redacts unrecognized names immediately before a strength (e.g., “Smith 5 mg”) while preserving multi-word drugs like MS Contin; outbound Copy and Share handlers validate the full composed prompt and block or redact person names before strengths.','Scan history dates (Codex P2): quit/stopped smoking guards in historyFacts() are now scoped to the same sentence/clause as the time token so an event date like “Quit smoking. Had MI in 2020.” stays on the MI event and never attaches to smoking cessation. No clinical rules, doses or thresholds changed.']},
 {v:'3.83.0',d:'Dec 26, 2026',i:['Pre-op scan false findings fixed (reviewed and merge approved by Dr. Young, Dec 26, 2026). Ordinary words are no longer taken for misspelled conditions or drugs: “sites” is not ascites, and Fosamax is not Topamax. A lab that is only named or ordered is not a diagnosis. A condition listed in a differential, and a long “denies …” list, are not findings.','New check on the on-device AI: anything it writes that is not in the scanned text is shown but not selected. A bleeding disorder found only in family history is now shown but not selected (it used to be selected). The same lab result in the AI text and the scanned text counts once; different results still ask you to choose.','The Shortcut prompt was rewritten and both AI Shortcuts rebuilt, so download and add yours again. If you built it by hand, copy the new prompt and add the new Text step. No dose, threshold or clinical rule changed.']},
@@ -4354,7 +4355,7 @@ try{if(history.state===null)history.replaceState({cs:0},'',location.href)}catch(
 function navKey(){const v=S.view;return v==='emergency'&&sosOnly()?'h':v==='mod'&&S.mod?'m:'+S.mod:v==='find'&&S.fid?'f:'+S.fid:v==='asmt'?'a':!v||v==='decide'?'h':'v:'+v}
 /* The URL pushed is the visible screen's own (a module or tab hash), never whatever entry popstate just restored. */
 function navUrl(){const k=navKey();return k[0]==='m'||k[0]==='v'?location.pathname+location.search+'#'+k.slice(2):location.pathname+location.search}
-function navArm(){if(NAV.armed||(navKey()==='h'&&!NAV.st.length&&!dgEl()&&!scanEl()))return;try{history.pushState({cs:1},'',navUrl());NAV.armed=true}catch(e){}}
+function navArm(){if(NAV.armed||(navKey()==='h'&&!NAV.st.length&&!dgEl()&&!scanEl()&&!hdEl()))return;try{history.pushState({cs:1},'',navUrl());NAV.armed=true}catch(e){}}
 function navTrack(){if(!NAV)return;const k=navKey();
  if(k!==NAV.cur){if(k==='h')NAV.st=[];else{NAV.st=NAV.st.filter(x=>x!==k);if(NAV.cur&&!NAV.back){NAV.st.push(NAV.cur);if(NAV.st.length>20)NAV.st.shift()}}NAV.cur=k}
  navArm();
@@ -4505,7 +4506,7 @@ let fxT=null;
 const navSA=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
 /* A touch that starts in something that scrolls sideways (tables, chip rows) belongs to that element, not to back. */
 const hScroll=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return true}return false};
-document.addEventListener('touchstart',e=>{if(dgEl()||scanEl()||(S.view!=='mod'&&!NAV.st.length)||e.touches.length!==1)return;const t=e.touches[0];
+document.addEventListener('touchstart',e=>{if(dgEl()||scanEl()||hdEl()||(S.view!=='mod'&&!NAV.st.length)||e.touches.length!==1)return;const t=e.touches[0];
  fxT={x:t.clientX,y:t.clientY,t:Date.now(),h:!!e.target.closest('.fx-handle'),sheet:!!e.target.closest('.fx-sheet'),field:!!e.target.closest('input,select,textarea,.fx-chips')||(S.view!=='mod'&&hScroll(e.target))}},{passive:true});
 document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0)return;
  if(S.view!=='mod'){const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y;if(!s0.field&&NAV.st.length&&(s0.x>=16||navSA())&&dx>70&&Math.abs(dy)<dx*.6&&Date.now()-s0.t<800)navBack();return}const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y,dt=Date.now()-s0.t;
@@ -4526,9 +4527,10 @@ function openScanLink(){
 addEventListener('popstate',()=>{NAV.armed=false;
  const lk=(location.hash||'').slice(1),isSc=isScanHash(lk);
  if(history.state===null&&isSc){if(acked())openScanLink();else try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(x){}navArm();return}
- /* Back closes an open scan sheet or picture first. A followed tab link closes it too, then goes on to that tab. */
+ /* Back closes an open scan sheet, picture or huddle drill first. A followed tab link closes it too, then goes on to that tab. */
  if(scanClose()&&!(history.state===null&&TAB_LINKS.includes(lk)&&navKey()!=='v:'+lk)){navArm();return}
  if(dgClose()&&!(history.state===null&&TAB_LINKS.includes(lk)&&navKey()!=='v:'+lk)){navArm();return}
+ if(hdClose()&&!(history.state===null&&TAB_LINKS.includes(lk)&&navKey()!=='v:'+lk)){navArm();return}
  if(history.state===null){if(acked()&&TAB_LINKS.includes(lk)){view(lk);navArm()}return}
  if(S.view==='mod'&&S.mod){if(S.drOpen)setDrawer(false);else backStep()}
  else if(navKey()!=='h'||NAV.st.length)navBack();
@@ -4813,7 +4815,7 @@ const STAFF_VIEWS=['emergency','handouts','about'];
 function setStaff(v){LS.set(ST_KEY,v==='1'||v==='sos'?v:null);document.body.classList.toggle('staff',staff())}
 function homeCoreSos(){S.mod=null;S.retMod=null;S.fid=null;return view('emergency')}
 function staffHome(){S.mod=null;S.retMod=null;S.view='decide';S.fid=null;try{if(location.hash)history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}
- app.innerHTML=topHTML(0)+tabsHTML('decide')+`<div class="lab group">Staff view</div>${dueHTML()}<div class="mods staffhome"><button class="mod" data-open="calltri"><div><b>Post-op phone call triage</b><span>Phone script · 911, come in now, same day, or reassure</span></div><i aria-hidden="true">›</i></button><button class="mod" data-view="handouts"><div><b>Patient handouts and QR</b><span>Post-op instructions and FAQs · English, Español, Kriolu, 中文</span></div><i aria-hidden="true">›</i></button><button class="mod" data-view="emergency"><div><b>SOS</b><span>Emergency cards · timer and event log · Call 911</span></div><i aria-hidden="true">›</i></button></div><p class="foot">Staff view shows call triage, handouts and SOS only. Clinical decisions stay with the surgeon. No patient identifiers.</p><p><button class="go" data-staff="0">Clinician view</button></p>`+fbHTML('Staff home');
+ app.innerHTML=topHTML(0)+tabsHTML('decide')+`<div class="lab group">Staff view</div>${dueHTML()}<div class="mods staffhome"><button class="mod" data-open="calltri"><div><b>Post-op phone call triage</b><span>Phone script · 911, come in now, same day, or reassure</span></div><i aria-hidden="true">›</i></button><button class="mod" data-view="handouts"><div><b>Patient handouts and QR</b><span>Post-op instructions and FAQs · English, Español, Kriolu, 中文</span></div><i aria-hidden="true">›</i></button><button class="mod" data-view="emergency"><div><b>SOS</b><span>Emergency cards · timer and event log · Call 911</span></div><i aria-hidden="true">›</i></button></div>${hdBoxHTML()}<p class="foot">Staff view shows call triage, handouts, SOS and the huddle drill only. Clinical decisions stay with the surgeon. No patient identifiers.</p><p><button class="go" data-staff="0">Clinician view</button></p>`+fbHTML('Staff home');
  window.scrollTo(0,0);updBar()}
 function tabsHTML(v){if(!staff())return tabsHTMLCore(v);if(sosOnly())return`<div class="tabs" role="navigation" aria-label="Sections"><button class="em${v==='emergency'?' on':''}" aria-current="${v==='emergency'?'page':'false'}" data-view="emergency">SOS</button><button data-staff="0">Open full Compass</button></div>`;return`<div class="tabs" role="navigation" aria-label="Sections"><button class="${v==='decide'?'on':''}" aria-current="${v==='decide'?'page':'false'}" data-view="decide">Home</button><button class="em${v==='emergency'?' on':''}" aria-current="${v==='emergency'?'page':'false'}" data-view="emergency">SOS</button><button class="${v==='handouts'?'on':''}" aria-current="${v==='handouts'?'page':'false'}" data-view="handouts">Patient</button></div>`}
 function home(){return sosOnly()?homeCoreSos():staff()?staffHome():homeCore()}
@@ -4916,7 +4918,7 @@ function rdPrintHTMLCore(){const d=drills(),c=cart();
  return`${prHeadHTML()}<h2>Readiness record</h2><p>OMS Compass v${esc(VER)} · printed ${ymd(Date.now())} · no patient identifiers</p><h3>Drill logbook</h3><p>${esc(drillFreq())}</p>${d.length?`<table><tr><th>Date</th><th>Duration</th><th>Entries</th><th>911</th><th>Cards opened</th><th>Team</th><th>Debrief / initials</th></tr>${d.map(r=>{const s=drillSum(r);return`<tr><td>${ymd(r.t0)} ${hm(r.t0)}</td><td>${s.dur}</td><td>${s.n}</td><td>${s.t911?'+'+s.t911:''}</td><td>${esc(s.c.join(', '))}</td><td>${esc(s.tm)}</td><td>${r.db?esc(dbLines(r.db).join('; ')):''}</td></tr>`}).join('')}</table>`:'<p>No drills logged.</p>'}<h3>Crash cart (office list)</h3>${c.items.length?`<table><tr><th>Item</th><th>Status</th></tr>${c.items.map(i=>`<tr><td>${esc(i.n)}${i.v?'<br><small>'+esc(VIALS[i.v].l)+'</small>':''}</td><td>${esc(expSt(i.x)[1])}</td></tr>`).join('')}</table>`:'<p>No items entered.</p>'}<h3>Cart checks</h3><p>${c.checks.length?c.checks.map(t=>ymd(t)+' '+hm(t)).join(' · '):'None logged.'}</p><p>Times are from this device's clock.</p>`}
 function rdRenderCore(){const el=document.getElementById('ready');if(!el)return;S.rdOpen=!!el.open;const keep=['rd-name','rd-exp','rd-cat','rd-vial','ct-name','ct-type','ct-exp','db-sc','db-loc','db-a','db-d','db-c','db-r','db-cr','db-im'].map(id=>[id,(document.getElementById(id)||{}).value]);el.outerHTML=rdHTML();keep.forEach(([id,v])=>{const i=document.getElementById(id);if(i&&v)i.value=v})}
 function rdAdd(){const i=document.getElementById('rd-name'),x=document.getElementById('rd-exp');const n=(i&&i.value||'').trim().slice(0,60);if(!n){i&&i.focus();return false}const v=x&&/^\d{4}-\d{2}$/.test(x.value)?x.value:'';const kc=document.getElementById('rd-cat'),kv=kc&&DC_IDS.includes(kc.value)?kc.value:'';if(kc)kc.value='';const vc=document.getElementById('rd-vial'),vv=vc&&VIAL_IDS.includes(vc.value)?vc.value:'';if(vc)vc.value='';const c=cart();c.items.push({n,x:v,...(kv?{k:kv}:{}),...(vv?{v:vv}:{})});c.items.sort((a,b)=>(a.x||'0000')<(b.x||'0000')?-1:(a.x||'0000')>(b.x||'0000')?1:0);cartSave(c);i.value='';if(x)x.value='';return true}
-function emHTML(){return sosRunHTML()+emHTMLCore()+rdHTML()+(staff()?'':resSosCardHTML())}
+function emHTML(){return sosRunHTML()+emHTMLCore()+hdBoxHTML()+rdHTML()+(staff()?'':resSosCardHTML())}
 function srRender(){const r=sosRun();if(r&&r.drill&&r.end)drillArchive(r);srRenderCore();rdRender();srDockSync()}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-rd]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-rd'),vb=cart().items.map(i=>i.v||'').join();
  if(k!=='cdel')S.rdDel=null;if(k!=='dclear')S.rdClr=false;if(k!=='cclear')S.rdCclr=false;
@@ -5124,7 +5126,7 @@ function bkPhi(t){t=String(t||'').replace(/\b(PMID|PMCID)\s*:?\s*(PMC)?\d+\b(?![
  if(/\d{7,}/.test(t.replace(/[\s()-]/g,'')))return'contains a long number (record or account number?)';
  return''}
 const BK_ADDR_OK=t=>!/\b(patient|pt|dob|mrn|chart|ssn)\b/i.test(t)&&!/[^\s@]+@[^\s@]+\./.test(t);
-function bkCollect(){const v={drills:drills(),cart:cart(),sosReview:rvData(),contentReview:rqData(),office:{phone:ownPh()||'',site:LS.get(SITE_KEY)||'',addr:{},ems:{}},practice:prData(),team:tmData(),equip:eqData(),certs:ctData()};
+function bkCollect(){const v={drills:drills(),huddles:hdLog(),cart:cart(),sosReview:rvData(),contentReview:rqData(),office:{phone:ownPh()||'',site:LS.get(SITE_KEY)||'',addr:{},ems:{}},practice:prData(),team:tmData(),equip:eqData(),certs:ctData()};
  BK_SITES.forEach(k=>{const m=LS.get(EMS_KEY+k);if(m)v.office.ems[k]=m});
  BK_SITES.forEach(k=>{const a=LS.get(AD_KEY+k);if(a)v.office.addr[k]=a});return v}
 /* Every typed field with where it came from, for the patient-detail screen. */
@@ -5143,9 +5145,10 @@ function bkParse(text){const bad=m=>({err:m});if(typeof text!=='string'||!text.t
  if(!o||typeof o!=='object'||o.kind!==BK_KIND||o.v!==1||!o.data||typeof o.data!=='object')return bad('This is not a Compass office backup file.');
  const only=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>keys.includes(k));
  if(!only(o,['app','kind','v','ver','made','note','data']))return bad('The file has fields a Compass backup never has. Nothing was restored.');
- const D=o.data;if(!only(D,['drills','cart','sosReview','contentReview','office','practice','team','equip','certs']))return bad('The file has fields a Compass backup never has. Nothing was restored.');
+ const D=o.data;if(!only(D,['drills','huddles','cart','sosReview','contentReview','office','practice','team','equip','certs']))return bad('The file has fields a Compass backup never has. Nothing was restored.');
  const num=x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<4102444800000,str=(x,n)=>typeof x==='string'&&x.length<=n,tmOk=t=>only(t,TM_ROLES.map(([k])=>k))&&Object.values(t).every(x=>str(x,40));
  const dr=D.drills||[];if(!Array.isArray(dr)||dr.length>200||!dr.every(r=>only(r,['t0','end','n','t911','c','tm','db'])&&(r.tm==null||tmOk(r.tm))&&(r.db==null||dbOk(r.db))&&num(r.t0)&&num(r.end)&&r.end>=r.t0&&Number.isInteger(r.n)&&r.n>=0&&r.n<=1000&&(r.t911==null||num(r.t911))&&Array.isArray(r.c)&&r.c.length<=40&&r.c.every(x=>EMS.some(e=>e.t===x))))return bad('The drill logbook in the file is not in Compass format. Nothing was restored.');
+ const hu=D.huddles===undefined?[]:D.huddles;if(!Array.isArray(hu)||hu.length>HD_MAX||!hu.every(hdOk))return bad('The huddle drills in the file are not in Compass format. Nothing was restored.');
  const ca=D.cart||{items:[],checks:[]};if(!only(ca,['items','checks','na'])||(ca.na!=null&&typeof ca.na!=='boolean')||!Array.isArray(ca.items||[])||!Array.isArray(ca.checks||[])||(ca.items||[]).length>200||(ca.checks||[]).length>200||!(ca.items||[]).every(i=>only(i,['n','x','k','v'])&&(i.k==null||DC_IDS.includes(i.k))&&(i.v==null||VIAL_IDS.includes(i.v))&&str(i.n,60)&&i.n.trim()&&(!i.x||/^\d{4}-\d{2}$/.test(i.x)))||!(ca.checks||[]).every(num))return bad('The crash-cart list in the file is not in Compass format. Nothing was restored.');
  const rv=D.sosReview||{by:'',r:{}};if(!only(rv,['by','r'])||!str(rv.by||'',40)||!only(rv.r||{},EMS.map(e=>e.id))||!Object.values(rv.r||{}).every(x=>only(x,['d','by','h'])&&num(x.d)&&str(x.by,40)&&str(x.h||'',20)))return bad('The SOS reviews in the file are not in Compass format. Nothing was restored.');
  const cr=D.contentReview||{by:'',r:{}};if(!only(cr,['by','r'])||!str(cr.by||'',40)||!cr.r||typeof cr.r!=='object'||Object.keys(cr.r).length>2000||!Object.entries(cr.r).every(([k,x])=>k.length<=80&&only(x,['s','d','by','h','n'])&&(x.s==='ok'||x.s==='edit')&&num(x.d)&&str(x.by,40)&&str(x.h||'',20)&&str(x.n||'',240)))return bad('The review decisions in the file are not in Compass format. Nothing was restored.');
@@ -5154,13 +5157,13 @@ function bkParse(text){const bad=m=>({err:m});if(typeof text!=='string'||!text.t
  const tm=D.team||{};if(!tmOk(tm))return bad('The team roles in the file are not in Compass format. Nothing was restored.');
  const eq=D.equip||{s:{},checks:[]};if(!only(eq,['s','checks'])||!only(eq.s||{},EQ_IDS)||!Object.values(eq.s||{}).every(x=>x==='ok'||x==='na')||!Array.isArray(eq.checks||[])||(eq.checks||[]).length>200||!(eq.checks||[]).every(num))return bad('The equipment checklist in the file is not in Compass format. Nothing was restored.');
  const ct=D.certs||{p:[],oae:'',sim:''},ym=x=>x==null||x===''||MO_OK(x);if(!only(ct,['p','oae','sim'])||!ym(ct.oae)||!ym(ct.sim)||!Array.isArray(ct.p||[])||(ct.p||[]).length>40||!(ct.p||[]).every(x=>only(x,['n','t','x'])&&str(x.n,40)&&x.n.trim()&&CT_TYPES.some(t=>t[0]===x.t)&&MO_OK(x.x)))return bad('The team certifications in the file are not in Compass format. Nothing was restored.');
- const d={equip:{s:eq.s||{},checks:eq.checks||[]},certs:{p:ct.p||[],oae:ct.oae||'',sim:ct.sim||''},practice:{n:(pr.n||'').trim(),logo:pr.logo||'',fax:pr.fax||''},team:tmNorm(tm),drills:dr.map(r=>({...r,...(r.tm?{tm:tmNorm(r.tm)}:{}),...(r.db&&dbNorm(r.db)?{db:dbNorm(r.db)}:{})})),cart:{items:ca.items||[],checks:ca.checks||[],na:ca.na===true},sosReview:{by:rv.by||'',r:rv.r||{}},contentReview:{by:cr.by||'',r:cr.r||{}},office:{phone:of.phone||'',site:of.site||'',addr:of.addr||{},ems:of.ems||{}}};
+ const d={equip:{s:eq.s||{},checks:eq.checks||[]},certs:{p:ct.p||[],oae:ct.oae||'',sim:ct.sim||''},practice:{n:(pr.n||'').trim(),logo:pr.logo||'',fax:pr.fax||''},team:tmNorm(tm),huddles:hu,drills:dr.map(r=>({...r,...(r.tm?{tm:tmNorm(r.tm)}:{}),...(r.db&&dbNorm(r.db)?{db:dbNorm(r.db)}:{})})),cart:{items:ca.items||[],checks:ca.checks||[],na:ca.na===true},sosReview:{by:rv.by||'',r:rv.r||{}},contentReview:{by:cr.by||'',r:cr.r||{}},office:{phone:of.phone||'',site:of.site||'',addr:of.addr||{},ems:of.ems||{}}};
  const phi=bkScreen(d);if(phi)return bad(`Blocked: ${phi}. Backups hold office records only. Nothing was restored.`);
  return{made:str(o.made,10)?o.made:'',ver:str(o.ver,12)?o.ver:'',d}}
 /* What a restore would add; the device keeps everything it already has. */
 function bkPlan(d){const cur=bkCollect(),have=new Set(cur.drills.map(r=>r.t0)),key=i=>i.n.trim().toLowerCase()+'|'+(i.x||''),items=new Set(cur.cart.items.map(key)),chk=new Set(cur.cart.checks);
  const newer=(a,b)=>Object.entries(a).filter(([k,x])=>!b[k]||b[k].d<x.d).length;
- return{drills:d.drills.filter(r=>!have.has(r.t0)).length,items:d.cart.items.filter(i=>!items.has(key(i))).length,checks:d.cart.checks.filter(t=>!chk.has(t)).length,
+ return{drills:d.drills.filter(r=>!have.has(r.t0)).length,huddles:d.huddles.filter(r=>!cur.huddles.some(x=>x.t0===r.t0)).length,items:d.cart.items.filter(i=>!items.has(key(i))).length,checks:d.cart.checks.filter(t=>!chk.has(t)).length,
   rv:newer(d.sosReview.r,cur.sosReview.r),rq:newer(d.contentReview.r,cur.contentReview.r),
   phone:!cur.office.phone&&!!d.office.phone,addr:Object.keys(d.office.addr).filter(k=>!cur.office.addr[k]).length,
   pname:!cur.practice.n&&!!d.practice.n,logo:!cur.practice.logo&&!!d.practice.logo,pfax:!cur.practice.fax&&!!d.practice.fax,team:!tmAny(cur.team)&&tmAny(d.team),
@@ -5170,6 +5173,7 @@ function bkPlan(d){const cur=bkCollect(),have=new Set(cur.drills.map(r=>r.t0)),k
   dbs:d.drills.filter(r=>r.db&&cur.drills.some(x=>x.t0===r.t0&&!x.db)).length,na:!cur.cart.na&&d.cart.na,oae:(!cur.certs.oae&&!!d.certs.oae)||(!cur.certs.sim&&!!d.certs.sim)}}
 function bkApply(d){const cur=bkCollect();
  const dl=[...cur.drills];d.drills.forEach(r=>{const h=dl.find(x=>x.t0===r.t0);if(!h)dl.push(r);else if(!h.db&&r.db)h.db=r.db});dl.sort((a,b)=>b.t0-a.t0);LS.set(DL_KEY,dl.length?JSON.stringify(dl.slice(0,60)):null);
+ hdSave([...cur.huddles,...d.huddles.filter(r=>!cur.huddles.some(x=>x.t0===r.t0))]);
  const key=i=>i.n.trim().toLowerCase()+'|'+(i.x||''),c=cur.cart;d.cart.items.forEach(i=>{const h=c.items.find(x=>key(x)===key(i));if(h&&!h.k&&i.k)h.k=i.k;if(h&&!h.v&&i.v)h.v=i.v;if(!h)c.items.push({n:i.n.trim().slice(0,60),x:i.x||'',...(i.k?{k:i.k}:{}),...(i.v?{v:i.v}:{})})});if(!c.na&&d.cart.na)c.na=true;
  c.items.sort((a,b)=>(a.x||'0000')<(b.x||'0000')?-1:(a.x||'0000')>(b.x||'0000')?1:0);c.checks=[...new Set([...c.checks,...d.cart.checks])].sort((a,b)=>b-a);cartSave(c);
  const mrg=(a,b)=>{const r={...a.r};Object.entries(b.r).forEach(([k,x])=>{if(!r[k]||r[k].d<x.d)r[k]=x});return{by:a.by||b.by,r}};
@@ -5181,18 +5185,18 @@ function bkApply(d){const cur=bkCollect();
  const eq=cur.equip;Object.entries(d.equip.s).forEach(([k,v])=>{if(!eq.s[k])eq.s[k]=v});eq.checks=[...new Set([...eq.checks,...d.equip.checks])].sort((a,b)=>b-a);eqSave(eq);
  const cc=cur.certs;d.certs.p.forEach(x=>{if(!cc.p.some(y=>ctKey(y)===ctKey(x)))cc.p.push({n:x.n.trim().slice(0,40),t:x.t,x:x.x})});cc.oae=cc.oae||d.certs.oae;cc.sim=cc.sim||d.certs.sim;ctSave(cc)}
 function bkHTML(){const p=S.bkPend;
- return`<h3>Backup · this office’s records</h3><p class="small">One file with the drill logbook, crash-cart list and checks, SOS protocol reviews, clinical review decisions, the office’s 911 address, EMS entry and phone, the practice name, logo, fax number and drill team roles, drill debriefs, the equipment checklist and team certifications. Keep it with the office binder or move it to a new phone. No patient data; the SOS event log is not included.</p>
+ return`<h3>Backup · this office’s records</h3><p class="small">One file with the drill logbook, huddle drills, crash-cart list and checks, SOS protocol reviews, clinical review decisions, the office’s 911 address, EMS entry and phone, the practice name, logo, fax number and drill team roles, drill debriefs, the equipment checklist and team certifications. Keep it with the office binder or move it to a new phone. No patient data; the SOS event log is not included.</p>
  <div class="sr-row"><button class="sr-btn" data-bk="save">Save backup file</button><label class="sr-btn bk-pick" for="bk-file">Restore from file</label></div>
  <p class="small" id="bk-msg" role="status">${S.bkMsg?esc(S.bkMsg):''}</p>
  ${p?`<div class="cw-card" id="bk-preview"><b>Restore from a backup made ${esc(p.made||'on an unknown date')}${p.ver?' (Compass v'+esc(p.ver)+')':''}</b><p class="small">Adds to this device; nothing here is erased. ${esc(bkPlanText(bkPlan(p.d)))}</p><div class="sr-row"><button class="sr-btn pri" data-bk="apply">Restore these records</button><button class="sr-btn" data-bk="cancel">Cancel</button></div></div>`:''}`}
-function bkPlanText(x){const a=[];if(x.drills)a.push(x.drills+' drill'+(x.drills===1?'':'s'));if(x.items)a.push(x.items+' cart item'+(x.items===1?'':'s'));if(x.checks)a.push(x.checks+' cart check'+(x.checks===1?'':'s'));if(x.rv)a.push(x.rv+' SOS review'+(x.rv===1?'':'s'));if(x.rq)a.push(x.rq+' review decision'+(x.rq===1?'':'s'));if(x.phone)a.push('the office phone');if(x.addr)a.push(x.addr+' office address'+(x.addr===1?'':'es'));if(x.pname)a.push('the practice name');if(x.logo)a.push('the practice logo');if(x.pfax)a.push('the office fax number');if(x.team)a.push('the drill team roles');if(x.equip)a.push(x.equip+' equipment entr'+(x.equip===1?'y':'ies'));if(x.cats)a.push(x.cats+' drug categor'+(x.cats===1?'y':'ies'));if(x.vials)a.push(x.vials+' vial strength'+(x.vials===1?'':'s'));if(x.certs)a.push(x.certs+' certification'+(x.certs===1?'':'s'));if(x.ems)a.push(x.ems+' EMS entr'+(x.ems===1?'y':'ies'));if(x.dbs)a.push(x.dbs+' drill debrief'+(x.dbs===1?'':'s'));if(x.na)a.push('the dantrolene N/A mark');if(x.oae)a.push('the OAE or simulation-training date');
+function bkPlanText(x){const a=[];if(x.drills)a.push(x.drills+' drill'+(x.drills===1?'':'s'));if(x.huddles)a.push(x.huddles+' huddle drill'+(x.huddles===1?'':'s'));if(x.items)a.push(x.items+' cart item'+(x.items===1?'':'s'));if(x.checks)a.push(x.checks+' cart check'+(x.checks===1?'':'s'));if(x.rv)a.push(x.rv+' SOS review'+(x.rv===1?'':'s'));if(x.rq)a.push(x.rq+' review decision'+(x.rq===1?'':'s'));if(x.phone)a.push('the office phone');if(x.addr)a.push(x.addr+' office address'+(x.addr===1?'':'es'));if(x.pname)a.push('the practice name');if(x.logo)a.push('the practice logo');if(x.pfax)a.push('the office fax number');if(x.team)a.push('the drill team roles');if(x.equip)a.push(x.equip+' equipment entr'+(x.equip===1?'y':'ies'));if(x.cats)a.push(x.cats+' drug categor'+(x.cats===1?'y':'ies'));if(x.vials)a.push(x.vials+' vial strength'+(x.vials===1?'':'s'));if(x.certs)a.push(x.certs+' certification'+(x.certs===1?'':'s'));if(x.ems)a.push(x.ems+' EMS entr'+(x.ems===1?'y':'ies'));if(x.dbs)a.push(x.dbs+' drill debrief'+(x.dbs===1?'':'s'));if(x.na)a.push('the dantrolene N/A mark');if(x.oae)a.push('the OAE or simulation-training date');
  return a.length?'New from the file: '+a.join(', ')+'.':'Everything in the file is already on this device.'}
 function bkSave(){const f=bkFile(),phi=bkScreen(f.data);if(phi){S.bkMsg=`Not saved: ${phi}. Edit or remove it first; backups hold office records only.`;return}
  const txt=JSON.stringify(f,null,1),name=`oms-compass-office-backup-${f.made}.json`;
  try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);S.bkMsg=`Saved ${name}.`}catch(e){S.bkMsg='This browser could not save the file.'}}
 /* The file picker lives outside the Readiness panel so redraws never drop a chosen file; the label opens it. */
 try{if(!document.getElementById('bk-file')){const i=document.createElement('input');i.type='file';i.id='bk-file';i.accept='.json,application/json';i.hidden=true;i.setAttribute('aria-label','Backup file');document.body.appendChild(i)}}catch(e){}
-function rdHTML(){return rdHTMLCore().replace('<h3>Drill logbook</h3>',suHTML()+prHTML()+'<h3>Drill logbook</h3>').replace('<h3>For the binder</h3>',eqHTML()+ctHTML()+rvHTML()+icsHTML()+bkHTML()+'<h3>Inspection packet · for the binder</h3>')}
+function rdHTML(){return rdHTMLCore().replace('<h3>Drill logbook</h3>',suHTML()+prHTML()+'<h3>Drill logbook</h3>').replace('<h3>Crash cart and drug expiry</h3>',hdLogHTML()+'<h3>Crash cart and drug expiry</h3>').replace('<h3>For the binder</h3>',eqHTML()+ctHTML()+rvHTML()+icsHTML()+bkHTML()+'<h3>Inspection packet · for the binder</h3>')}
 /* view, composed (v3.38.1 fold): clear transient backup, review-queue and SOS-review state; Staff view limits. */
 function view(v){S.prMsg='';S.icsMsg='';S.pktMsg='';S.drMsg='';S.sosQ='';S.pktPosters=false;S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(sosOnly()&&v!=='emergency'&&v!=='about')return homeCoreSos();if(v==='review'){if(staff())return home();return rqView()}if(v==='resident'){if(staff())return home();return resView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-bk]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-bk');S.bkMsg='';
@@ -5205,20 +5209,21 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk-file')
  const r=new FileReader();r.onload=()=>{const p=bkParse(String(r.result||''));if(p.err){S.bkPend=null;S.bkMsg=p.err}else{S.bkPend=p;S.bkMsg=''}rdRender()};r.onerror=()=>{S.bkMsg='The file could not be read.';rdRender()};r.readAsText(f)},true);
 /* ===== v3.36.0 (Steven approved building it Dec 13, 2026): Readiness "due" line on Home =====
    One line, shown only when something the office already tracks is due: a cart item expired or expiring this month, the last
-   logged drill more than 30 days ago, or an SOS protocol review overdue or reset by a card update. Nothing shows for an office that
+   logged full drill more than 90 days ago, the last huddle drill a week or more ago (v3.85.0), or an SOS protocol review overdue or reset by a card update. Nothing shows for an office that
    has not started a list. Reads device records only (no clinical data); the SOS review check runs only when reviews exist.
    "Not now" hides it until the app is reopened (memory only). Tapping it opens SOS with Readiness open. */
-const DUE_DRILL_DAYS=30;
+const DUE_DRILL_DAYS=90;
 function dueItems(now){now=now||Date.now();const out=[];
  const c=cart(),ex=c.items.filter(i=>i.x&&expSt(i.x)[0]==='x').length,mo=c.items.filter(i=>i.x&&i.x===ymNow(0)).length;
  if(ex)out.push(`${ex} cart item${ex===1?'':'s'} expired`);if(mo)out.push(`${mo} expiring this month`);
- const d=drills();if(d.length){const days=Math.floor((now-d[0].t0)/864e5);if(days>DUE_DRILL_DAYS)out.push(`last drill ${days} days ago`)}
+ const d=drills();if(d.length){const days=Math.floor((now-d[0].t0)/864e5);if(days>DUE_DRILL_DAYS)out.push(`last full drill ${days} days ago`)}
+ const hl=hdLog();if(hl.length){const days=Math.floor((now-hl[0].t0)/864e5);if(days>=HD_DAYS)out.push(`last huddle drill ${days} days ago`)}
  const rv=rvData();if(Object.keys(rv.r).length){let o=0,ch=0;EMS.forEach(e=>{const r=rv.r[e.id];if(!r)return;const s=rvSt(r,now,e)[0];if(s==='x')o++;else if(s==='chg')ch++});
   if(o)out.push(`${o} SOS review${o===1?'':'s'} overdue`);if(ch)out.push(`${ch} SOS card${ch===1?'':'s'} updated · review again`)}
  out.push(...ctAlerts(now));return out}
 function dueHTML(){if(S.dueHide)return'';const it=dueItems();if(!it.length)return'';
  return`<div class="due" id="due" role="status"><button class="due-go" data-due="go"><b>Readiness due</b><span>${esc(it.join(' · '))}</span><i aria-hidden="true">›</i></button><button class="due-x" data-due="hide" aria-label="Hide until the app is reopened">Not now</button></div>`}
-function pinsHTML(){return recentsHTML()+pinsHTMLCore()+dueHTML()+suHomeHTML()}
+function pinsHTML(){return recentsHTML()+hdPins(pinsHTMLCore())+dueHTML()+suHomeHTML()}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-due]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
  if(b.getAttribute('data-due')==='hide'){S.dueHide=true;const d=document.getElementById('due');if(d)d.remove();return}
  S.rdOpen=true;view('emergency');const r=document.getElementById('ready');if(r){r.open=true;try{r.scrollIntoView({block:'start'})}catch(x){}}},true);
@@ -5795,6 +5800,72 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  if(k==='setup'){S.rdOpen=true;view('emergency');const r=document.getElementById('ready');if(r)r.open=true;const s=document.getElementById('su');if(s)try{s.scrollIntoView({block:'start'})}catch(x){}}},true);
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='res-sc'){resState().drId=t.value;S.drMsg='';resRender()}},true);
 /* ===== end v3.63.0 ===== */
+/* ===== v3.85.0 (Steven approved the checklist Dec 27, 2026; pending his review): two-minute huddle drill =====
+   One tap, nothing to type, anyone can lead: a scenario, the SOS card's own adult steps, one item to find from the office's cart list.
+   Saved on this device when finished (HD_KEY): start and end time, SOS card ID and fingerprint, missed step numbers (this card and earlier
+   ones still missed), a hash of the item's name and whether it was found. No names, no item text, no patient data.
+   Huddles are kept apart from the drill logbook, so they never count toward the four full drills a year. */
+const HD_KEY='oms_compass_huddle',HD_MAX=104,HD_DAYS=7;let HD=null;
+const hdH=x=>typeof x==='string'&&/^[a-z0-9]{1,8}$/.test(x),hdI=x=>Number.isInteger(x)&&x>=0&&x<40,hdT=x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<4102444800000;
+const hdOk=r=>!!r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).every(k=>['t0','end','id','h','miss','rec','item','found'].includes(k))&&hdT(r.t0)&&hdT(r.end)&&r.end>=r.t0&&EMS.some(e=>e.id===r.id)&&hdH(r.h)
+ &&Array.isArray(r.miss)&&r.miss.length<=40&&r.miss.every(hdI)&&Array.isArray(r.rec)&&r.rec.length<=200&&r.rec.every(x=>Array.isArray(x)&&x.length===3&&EMS.some(e=>e.id===x[0])&&hdH(x[1])&&hdI(x[2]))&&(r.item===''||hdH(r.item))&&(r.item===''?r.found===null:typeof r.found==='boolean');
+function hdLog(){const a=jget(HD_KEY,[]);return Array.isArray(a)?a.filter(hdOk).sort((x,y)=>y.t0-x.t0):[]}
+function hdSave(a){LS.set(HD_KEY,a.length?JSON.stringify(a.sort((x,y)=>y.t0-x.t0).slice(0,HD_MAX)):null)}
+/* The card as an adult with no weight entered, whatever patient is open. */
+const hdAdult=fn=>resWithPreset(RES_PRESETS[0],fn),hdSteps=e=>hdAdult(()=>e.steps()),hdHash=e=>hdAdult(()=>rvHash(e));
+/* Never used first, in card order, then the longest ago. */
+function hdRank(l){return EMS.map((e,i)=>{const r=l.find(x=>x.id===e.id);return{e,i,t:r?r.t0:-1}}).sort((a,b)=>a.t-b.t||a.i-b.i).map(x=>x.e)}
+/* Steps still missed after the last huddle. A card whose text has changed since is dropped: its step numbers may no longer match. */
+function hdRecall(l){const r=l[0];if(!r)return[];const seen=new Set();return[...r.miss.map(i=>[r.id,r.h,i]),...r.rec].filter(([id,h,i])=>{const e=EMS.find(x=>x.id===id),k=id+'|'+i;if(!e||seen.has(k)||h!==hdHash(e)||i>=hdSteps(e).length)return false;seen.add(k);return true})}
+function hdItem(l){const m=new Map();cart().items.forEach(i=>{const n=i.n.trim(),k=rqHash(n.toLowerCase());if(n&&!m.has(k))m.set(k,n)});
+ return[...m].map(([k,n],i)=>{const r=l.find(x=>x.item===k);return{k,n,i,t:r?r.t0:-1}}).sort((a,b)=>a.t-b.t||a.i-b.i)[0]||null}
+const hdEl=()=>document.getElementById('huddle');
+/* Home has no room for another row above the first module, so the huddle button shares the scan button's row. */
+function hdPins(h){const i=h.indexOf('<button type="button" class="scan-home"'),b='<button type="button" class="scan-home hd-pin" data-hd="start"><b>Huddle drill</b><span aria-hidden="true">›</span></button>',m='<p class="small" data-hd-msg role="status"></p>';
+ return i<0?h+`<div class="hd-row">${b}${m}</div>`:h.slice(0,i)+`<div class="hd-row">${h.slice(i).replace('<span>Scan Text ›</span>','<span aria-hidden="true">›</span>')}${b}${m}</div>`}
+function hdBoxHTML(){return`<div class="hd-box"><button class="hd-go" data-hd="start"><b>Two-minute huddle drill</b><span>One emergency, first steps, find one item. Anyone can lead.</span><i aria-hidden="true">›</i></button><p class="small" data-hd-msg role="status"></p></div>`}
+function hdStart(from){if(hdEl())return;const r=sosRun();
+ if(r&&!r.end&&!r.drill){const m=from.parentElement.querySelector('[data-hd-msg]');if(m)m.textContent='An emergency timer is running. End it at the top of SOS before starting a huddle drill.';return}
+ document.querySelectorAll('[data-hd-msg]').forEach(m=>{m.textContent=''});
+ const l=hdLog();HD={t0:Date.now(),l,rank:hdRank(l),n:0,all:hdRecall(l),stage:'ready',miss:new Set(),still:new Set(),item:hdItem(l),found:null,ft:0};
+ const el=document.createElement('div');el.id='huddle';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','hd-h');document.body.appendChild(el);el._from=from;hdDraw();navArm()}
+function hdClose(){const el=hdEl();if(!el)return false;const f=el._from,done=HD&&HD.stage==='done';el.remove();HD=null;
+ if(done){rdRender();const d=document.getElementById('due');if(d)d.outerHTML=dueHTML()}
+ const b=f&&f.isConnected?f:document.querySelector('[data-hd="start"]');if(b)b.focus({preventScroll:true});return true}
+const hdCard=()=>HD.rank[HD.n%HD.rank.length];
+/* An old miss on the card being drilled now is marked in that card's own list, not twice. */
+const hdRec=()=>HD.all.filter(x=>x[0]!==hdCard().id);
+const hdBtns=a=>`<div class="hd-acts">${a.map(([k,l,p])=>`<button class="sr-btn${p?' pri':''}" data-hd="${k}">${l}</button>`).join('')}</div>`;
+function hdBody(){const e=hdCard(),rec=hdRec(),name=id=>EMS.find(x=>x.id===id).t;
+ if(HD.stage==='ready'){const tm=tmData(),old=[...new Set(rec.map(x=>name(x[0])))];
+  return`<h2 id="hd-h" tabindex="-1"><span id="hd-title">${esc(e.t)}</span></h2><p class="hd-see">${esc(e.s)}</p><p>Read this aloud. Each person says or does their first step.</p><ul class="hd-roles">${TM_ROLES.map(([k,t])=>`<li><b>${esc(t)}</b>${tm[k]?`<span>${esc(tm[k])}</span>`:''}</li>`).join('')}</ul>${old.length?`<p class="small">Also say the steps missed last time: ${esc(old.join(', '))}.</p>`:''}${hdBtns([['show','Show the steps',1],['other','Different scenario']])}`}
+ if(HD.stage==='check'){const btn=(at,on,x)=>`<li><button ${at} aria-pressed="${on}">${x}</button></li>`;
+  return`<h2 id="hd-h" tabindex="-1">${esc(e.t)}</h2><p>Tap any step the team missed. Leave the rest.</p><ol class="hd-list" id="hd-steps">${hdSteps(e).map((x,i)=>btn(`data-hd-miss="${i}"`,HD.miss.has(i),x)).join('')}</ol><p class="small">Adult doses, for practice. In an emergency use the SOS card.</p>${rec.length?`<h3>Missed last time</h3><p>Tap any the team still missed.</p><ul class="hd-list">${rec.map(([id,,i])=>btn(`data-hd-recall="${id}|${i}"`,HD.still.has(id+'|'+i),`<b>${esc(name(id))}:</b> ${hdSteps(EMS.find(x=>x.id===id))[i]}`)).join('')}</ul>`:''}${hdBtns([['next','Next',1]])}`}
+ if(HD.stage==='find')return`<h2 id="hd-h" tabindex="-1">Find it</h2><p>Someone go and touch this item:</p><p class="hd-item" id="hd-item">${esc(HD.item.n)}</p><p class="hd-clk" id="hd-clk" role="timer" aria-live="off" aria-label="Elapsed time">00:00</p>${hdBtns([['found','Found it',1],['notfound','Not found']])}`;
+ const n=HD.miss.size+HD.still.size;
+ return`<h2 id="hd-h" tabindex="-1">Huddle done</h2><p>${esc(e.t)}. ${n?`${n} step${n===1?'':'s'} to repeat at the next huddle.`:'No steps missed.'}</p>${HD.item?`<p>${HD.found?`Found in ${mmss(HD.ft)}:`:'<b>Not found:</b>'} ${esc(HD.item.n)}${HD.found?'':'. Find or replace it today.'}</p>`:'<p>To add a find-it round, enter your crash-cart list in SOS › Readiness.</p>'}<p class="small">Saved on this device without names. A huddle does not count toward the four full drills a year.</p>${hdBtns([['close','Done',1]])}`}
+function hdDraw(){const el=hdEl();if(!el)return;el.setAttribute('data-stage',HD.stage);
+ el.innerHTML=`<header class="hd-top"><b>DRILL</b><button class="sr-btn sr-911" data-hd="sos">Real emergency</button>${HD.stage==='done'?'':'<button class="sr-btn" data-hd="close">Close</button>'}</header><div class="hd-body">${hdBody()}</div>`;
+ el.scrollTop=0;const h=document.getElementById('hd-h');if(h)h.focus({preventScroll:true})}
+function hdFinish(){const e=hdCard();HD.stage='done';
+ hdSave([{t0:HD.t0,end:Math.max(HD.t0,Date.now()),id:e.id,h:hdHash(e),miss:[...HD.miss].sort((a,b)=>a-b),rec:hdRec().filter(x=>HD.still.has(x[0]+'|'+x[2])),item:HD.item?HD.item.k:'',found:HD.item?HD.found:null},...HD.l]);hdDraw()}
+function hdLogHTML(){const l=hdLog();return`<h3>Huddle drills</h3><p class="small" id="hd-sum">${l.length?`${l.length} saved · last ${ymd(l[0].t0)}, ${esc(EMS.find(e=>e.id===l[0].id).t)}`:'None yet. Start one above Readiness.'} · not counted in the four full drills a year</p>${l.length?`<div class="sr-row"><button class="sr-btn" data-hd="clear" style="grid-column:1/-1">Clear huddle drills</button></div>`:''}`}
+try{if(typeof setInterval==='function')setInterval(()=>{if(HD&&HD.stage==='find'){const c=document.getElementById('hd-clk');if(c)c.textContent=mmss(Date.now()-HD.f0)}},500)}catch(e){}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+ const m=t.closest('[data-hd-miss],[data-hd-recall]');if(m&&HD){e.preventDefault();e.stopImmediatePropagation();const r=m.hasAttribute('data-hd-recall'),set=r?HD.still:HD.miss,k=r?m.getAttribute('data-hd-recall'):+m.getAttribute('data-hd-miss');if(!set.delete(k))set.add(k);m.setAttribute('aria-pressed',String(set.has(k)));return}
+ const b=t.closest('[data-hd]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-hd');
+ if(k==='start'){hdStart(b);return}
+ if(k==='clear'){if(b.dataset.arm){hdSave([]);rdRender()}else{b.dataset.arm='1';b.textContent='Tap again to erase huddle drills'}return}
+ if(!HD)return;
+ if(k==='close')hdClose();
+ else if(k==='sos'){hdClose();view('emergency');window.scrollTo(0,0)}
+ else if(k==='other'){HD.n++;hdDraw()}
+ else if(k==='show'){HD.stage='check';hdDraw()}
+ else if(k==='next'){if(HD.item){HD.stage='find';HD.f0=Date.now();hdDraw()}else hdFinish()}
+ else if((k==='found'||k==='notfound')&&HD.stage==='find'){HD.found=k==='found';HD.ft=Date.now()-HD.f0;hdFinish()}},true);
+document.addEventListener('keydown',e=>{const el=hdEl();if(!el)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();hdClose();return}
+ if(e.key!=='Tab')return;const f=[...el.querySelectorAll('button')],i=f.indexOf(document.activeElement);if(i<0||(e.shiftKey?i===0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}},true);
+/* ===== end v3.85.0 ===== */
 /* Start: every section above has loaded, so the first screen is drawn once with all features. */
 try{if(staff())document.body.classList.add('staff')}catch(e){}
 acked()?go():gate(go);
