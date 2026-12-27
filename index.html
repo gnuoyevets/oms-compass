@@ -417,7 +417,8 @@ aafpMed:{n:'AAFP · Medical Clearance for Common Dental Procedures',v:'Am Fam Ph
 acc14:{n:'ACC/AHA perioperative guideline 2014 (superseded)',v:'Circulation 2014 · source of the ≥60 days after MI wait',chk:'2026-12-27',u:'https://www.ahajournals.org/doi/10.1161/cir.0000000000000106'},
 sterRct:{n:'Steroid cover before minor oral surgery: randomized trial (Ramasamy & Madhan)',v:'JADA 2023;154(5):373–383 · PMID 36966086 · 270 patients · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/36966086/'},
 sasm:{n:'SASM · Sleep apnea screening and assessment before surgery',v:'Anesth Analg 2016 · PMC4956681 · weak recommendation, low evidence',chk:'2026-12-27',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4956681/'},
-kidTx:{n:'Extractions after kidney transplant: pilot study',v:'38 recipients · PMID 34794682 · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/34794682/'},
+kidTx18:{n:'Dental procedures in kidney transplant recipients: records review',v:'87 recipients, 190 simple extractions; antibiotic versus none · PMID 29626362 · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/29626362/'},
+ kidTx:{n:'Extractions after kidney transplant: pilot study',v:'38 recipients · PMID 34794682 · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/34794682/'},
 hivExt:{n:'Extraction complications in HIV by CD4 count',v:'Jpn J Infect Dis 2021;74(5):392–398 · PMID 33518617 · 231 patients, one hospital · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/33518617/'},
 lvExt:{n:'Extractions in chronic liver disease (Cocero et al.)',v:'J Oral Maxillofac Surg 2017;75(1):28–34 · PMID 27677683 · 318 patients · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/27677683/'},
 proctor05:{n:'Proctor et al. · Oral and dental aspects of chronic renal failure',v:'J Dent Res 2005;84(3):199–208 · PMID 15723858 · day-after dialysis, heparin clearance, AV fistula',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/15723858/'},
@@ -630,9 +631,11 @@ const MODS=[
  oNo:{out:'Low adrenal-suppression risk by dose and duration: continue the usual dose; no extra cover.',scr:'Relies on a complete steroid history (all routes, recent courses). Unknown history is not low risk.',src:'giai',ex:'Seek advice if the patient becomes unwell or the case becomes major.'},
  c:{q:'HPA-axis recovery documented since (e.g., morning cortisol >10 µg/dL / 300 nmol/L)?',yes:'oRec',no:'d'},
  oRec:{out:'Documented recovery: continue the usual dose; no stress cover needed.',src:'giai',ex:'Treat new instability as possible adrenal crisis regardless.'},
- d:{q:'GA, regional anesthesia, major or prolonged surgery, unable to take oral intake, vomiting/diarrhea or unstable?',h:['IV sedation is not named in the 2024 guideline; treat a long or deep sedation case as moderate stress'],yes:'oPar',no:'oOral'},
+ d:{q:'GA, regional anesthesia, major or prolonged surgery, unable to take oral intake, vomiting/diarrhea or unstable?',h:['IV sedation is not named in the 2024 guideline; treat a long or deep sedation case as moderate stress'],yes:'oPar',no:'e'},
+ e:{q:'Local anesthesia only (no IV sedation)?',yes:'oOral',no:'oSed'},
+ oSed:{out:'At risk, minor stress with IV sedation: oral stress-dose cover; dose per the prescriber.',tone:'action',src:'giai',ex:'Continue the usual dose. Untested patients exposed to stress get cover (ESE/Endocrine Society 2024, R3.1A). The 2023 trial covered local anesthesia only. Escalate to parenteral cover if the patient vomits or becomes unstable.'},
  oPar:{out:'At risk, moderate–major stress: parenteral stress-dose glucocorticoid (e.g., IV hydrocortisone at induction), per the prescriber or anesthesia.',tone:'action',src:'giai',ex:'Continue the usual dose. Not tested for adrenal insufficiency = give cover (R3.1). Hypotension, vomiting or collapse: SOS → Adrenal crisis.'},
- oOral:{out:'At risk, well, non-major surgery under local: usual daily dose on the day; no extra dose.',tone:'action',src:'sterRct',src2:'giai',ex:'Sources disagree. A 2023 randomized trial (270 patients, minor oral surgery under local) found extra steroid appears unnecessary when medical conditions are optimized; it excluded primary adrenal insufficiency. ESE/Endocrine Society 2024 (R3.1A) still gives cover to untested patients exposed to stress. If you follow the guideline: oral cover, dose per the prescriber. Give parenteral cover if the patient vomits or becomes unstable.'}
+ oOral:{out:'At risk, well, non-major surgery under local: usual daily dose on the day; no extra dose.',tone:'action',src:'sterRct',src2:'giai',ex:'Sources disagree. A 2023 randomized trial (270 patients, minor oral surgery under local) found extra steroid appears unnecessary when medical conditions are optimized; it excluded primary adrenal insufficiency. ESE/Endocrine Society 2024 (R3.1) still gives cover to untested patients exposed to stress. If you follow the guideline: oral cover, dose per the prescriber. Give parenteral cover if the patient vomits or becomes unstable.'}
  }},
 
 {id:'pain',g:'Post-op & complications',title:'Post-op analgesia',d:'NSAID first · when an opioid is allowed',
@@ -2764,7 +2767,7 @@ const FIND=[
   if(c.stRisk==='y'&&c.stRec==='y'&&c.stAI==='n'){p.act='HPA-axis recovery documented: usual dose, no stress cover.';return p}
   if(c.stAI==='n'&&c.stRisk==='y'&&c.stRec==='n'&&c.stUnwell==='n'&&c.anes==='la'&&['low','high'].includes(c.proc)){p.d='modify';p.basis='ev';p.src=['sterRct','giai'];
    p.act='At-risk steroid dose, well today, non-major surgery under local: usual daily dose on the day; no extra dose and no letter.';
-   p.steps=['Sources disagree. A 2023 randomized trial (270 patients, minor oral surgery under local) found extra steroid appears unnecessary when medical conditions are optimized; it excluded primary adrenal insufficiency. ESE/Endocrine Society 2024 (R3.1A) still gives cover to untested patients exposed to stress.','If you follow the guideline: oral cover, dose per the prescriber.','Vomiting or unstable: parenteral cover.'];return p}
+   p.steps=['Sources disagree. A 2023 randomized trial (270 patients, minor oral surgery under local) found extra steroid appears unnecessary when medical conditions are optimized; it excluded primary adrenal insufficiency. ESE/Endocrine Society 2024 (R3.1) still gives cover to untested patients exposed to stress.','If you follow the guideline: oral cover, dose per the prescriber.','Vomiting or unstable: parenteral cover.'];return p}
   if(atRisk||!has(c.stRisk)||!has(c.stAI)){p.d='modify';
    if(!has(c.stAI))p.miss.push('Known adrenal insufficiency?');if(!has(c.stRisk))p.miss.push('Steroid dose, duration and route (unknown = at risk)');if(c.stRisk==='y'&&!has(c.stRec))p.miss.push('HPA-axis recovery documented?');
    if(!has(c.anes)||!has(c.proc))p.miss.push('Anesthesia and procedure (set oral vs parenteral cover)');if(!has(c.stUnwell))p.miss.push('Unwell today?');
@@ -3084,7 +3087,7 @@ const FIND=[
    if(c.txRecent==='y'){p.d='defer';p.act='Defer elective surgery; treat only urgent problems, with the transplant team (6-month window is common practice, not a guideline).';return p}
    if(!has(c.txRecent)){p.d='investigate';p.prov=true;p.miss.push('Time since transplant / rejection');p.act='Confirm stability with the transplant team before elective surgery.';return p}
    p.d='modify';
-   if(c.txOrgan==='kid'&&simpleLocal(c)&&c.txSteroid!=='u'){p.src.push('kidTx');p.act='Stable kidney transplant past 6 months, simple surgery under local: proceed; no routine letter to the transplant team.';p.steps.push('Two small studies of extractions in kidney recipients found no difference in complications. They did not cover other organs, surgical extractions, implants or sedation.')}
+   if(c.txOrgan==='kid'&&simpleLocal(c)&&has(c.txSteroid)){p.src.push('kidTx','kidTx18');p.act='Stable kidney transplant past 6 months, simple surgery under local: proceed; no routine letter to the transplant team.';p.steps.push('A small study of erupted-tooth extractions under local (38 kidney recipients, 57 controls) found no difference in complications. A records review of 87 kidney recipients counted 4 complications after 190 simple extractions. Neither covers other organs, implants or sedation.')}
    else p.act='Proceed after confirming with the transplant team; current CBC, and renal or liver function as relevant.';
    p.steps.push('Antibiotic prophylaxis: per the transplant team.','Interactions: clarithromycin, erythromycin and azole antifungals raise tacrolimus, cyclosporine and sirolimus levels; NSAIDs add kidney injury with calcineurin inhibitors — prefer acetaminophen (check a drug-interaction reference).','Treat infection early; cyclosporine often causes gingival overgrowth.');
    return p}
@@ -3093,7 +3096,7 @@ const FIND=[
    if(c.txOncTx==='y'){p.d='defer';p.act='Active cancer therapy: defer elective oral surgery until counts recover; coordinate timing with oncology using a current CBC (AAFP 2021: ANC above 1,000/µL and platelets above 50 ×10⁹/L on the day of treatment; oncology sets patient-specific thresholds).';p.src.push('aafpMed');p.steps.push('Check for neutropenia/infection risk and concurrent jaw-risk drugs (antiresorptives, VEGF antiangiogenics) or head-and-neck radiation.');return p}
    if(!has(c.txOncTx)){p.d='investigate';p.prov=true;p.miss.push('Active cytotoxic chemotherapy?');p.act='Confirm with oncology whether cytotoxic chemotherapy is active and obtain current CBC (ANC, platelets) before elective surgery.';return p}
    if(c.txOncTx==='d'){
-    if(c.txLate==='n'&&c.txCbc==='y'){p.d='modify';p.act='Chemotherapy finished, recent CBC normal, no jaw radiation, bone drug, Avastin or marrow transplant: proceed; no letter to oncology.';p.steps.push('There is no direct evidence for or against a letter after chemotherapy ends. This is Dr. Young’s default, not a guideline.');return p}
+    if(c.txLate==='n'&&c.txCbc==='y'){p.d='modify';p.basis='au';p.act='Chemotherapy finished, recent CBC normal, no jaw radiation, bone drug, Avastin or marrow transplant: proceed; no letter to oncology.';p.steps.push('There is no direct evidence for or against a letter after chemotherapy ends. This is Dr. Young’s default, not a guideline.');return p}
     p.d='investigate';p.prov=true;
     if(c.txLate!=='n')p.miss.push('Past jaw radiation, bone drugs, Avastin or marrow transplant');if(c.txCbc!=='y')p.miss.push('Recent normal CBC');
     p.act=c.txLate==='y'?'Chemotherapy finished, but the treatment included jaw radiation, a jaw-risk drug or a marrow transplant: get the dose, drug and end date from oncology or radiation oncology first.':'Chemotherapy finished: confirm a recent normal CBC and whether treatment included jaw radiation, Zometa, Xgeva, Avastin or a marrow transplant.';
@@ -3764,41 +3767,45 @@ const cvWarf=c=>{if(!has(c.proc))return cvNeed(c,'proc');if(c.proc==='none')retu
  if(c.inrAge==='d3'&&!has(c.stable))return cvNeed(c,'stable');
  return cvNeed(c,'inrAge','ap','atStop')||['no','INR is in range and warfarin continues.']};
 const AT_OFFICE='Prescriber or anticoagulation clinic';
-const AT_QS=['We plan to continue every dose. Do you agree?|'+YN_Q,'If a dose must be held or timed: drug, last dose and restart date?|____________________','Antiplatelet and anticoagulant together: are both still needed?|Yes|No, stop: __________'];
+const inrHigh=c=>has(c.inr)&&pfNum('inr')>=inrMax();
+/* The first question states a plan only when the answers give one, and reads the same for every blood thinner on the page. */
+const atOpen=c=>{const A=S.asmt||[];return c.proc==='major'||A.includes('fxia')||(A.includes('doac')&&c.proc==='high'&&colleague())||((A.includes('warfarin')||(A.includes('inr')&&c.inrOn==='war'))&&inrHigh(c))};
+const atQs=c=>[c.atStop==='y'?'We plan to stop a blood thinner or antiplatelet for this procedure. Do you agree?|'+YN_Q:c.atStop==='n'&&!atOpen(c)?'We plan to continue every dose. Do you agree?|'+YN_Q:'For this procedure, should each blood thinner be continued?|Continue|Change: __________','If a dose must be held or timed: drug, last dose and restart date?|____________________','Antiplatelet and anticoagulant together: are both still needed?|Yes|No, stop: __________'];
+const warfQs=c=>['Latest INR and date?|INR ______ on ______',...(inrHigh(c)?[`The INR must be below ${inrMax()} before this procedure. What change do you advise?|____________________`]:[]),...atQs(c)];
 const CONSULT={
  cardiac:{src:['acc'],office:c=>c.cvType==='htn'?'Primary care or cardiology':'Cardiology',
   qs:c=>c.cvType==='htn'?['Can this pressure be brought down before elective oral surgery?|Yes, change made: __________|No','Safe to rebook when?|Now|After: __________']
    :c.cvType==='recent'?['Date and type of event or stent?|____________________','Can antiplatelet therapy continue unchanged for this procedure?|'+YN_Q,'If not, earliest safe date?|__________']
-   :c.cvType==='stable'?['We plan to stop a blood thinner or antiplatelet for this procedure. Do you agree?|Yes|No|Not planned','If yes, for how long?|Hold from ______ to ______','Any change in cardiac status we should know about?|No|Yes: __________']
+   :c.cvType==='stable'&&c.cvSym!=='y'&&c.atStop==='y'?['We plan to stop a blood thinner or antiplatelet for this procedure. Do you agree?|'+YN_Q,'If yes, for how long?|Hold from ______ to ______','Any change in cardiac status we should know about?|No|Yes: __________']
    :['Is the patient optimized for this procedure and anesthesia?|Yes|Not yet, recheck on: __________','Latest echo (please attach)|Attached|Date and LV function: __________','Limits for the visit?|None|____________________'],
   rule:c=>{const simple=simpleLocal(c),m=cvNeed(c,'cvType');if(m)return m;
    if(c.cvType==='htn')return['stop','Pressure is at or above 180/110: control it before elective surgery.'];
    if(c.cvType==='unstable'||c.cvSym==='y'||(c.cvType==='as'&&c.cvEcho==='ab'))return['stop','The heart condition is unstable, symptomatic or has reduced function.'];
+   if(c.cvType==='recent'&&['d30','m13'].includes(c.cvWin))return['stop','Under 3 months since the event or stent.'];
    if(!has(c.cvSym))return cvNeed(c,'cvSym');
    if(c.cvType==='as'){if(c.cvEcho==='n')return['ask','Severe aortic stenosis needs an echo from the past year.'];
     return cvNeed(c,'cvEcho','proc','anes')||(simple?['no','No symptoms and a normal echo within a year: simple surgery under local is reasonable (2024 AHA/ACC, class 2a).']:['ask','Severe aortic stenosis and more than simple surgery under local.'])}
-   if(c.cvType==='recent'){if(!has(c.cvWin))return cvNeed(c,'cvWin');
-    if(['d30','m13'].includes(c.cvWin))return['stop','Under 3 months since the event or stent.']}
+   if(c.cvType==='recent'&&!has(c.cvWin))return cvNeed(c,'cvWin');
    if(c.atStop==='y')return['ask','A drug cardiology manages would be stopped.'];
    const n=cvNeed(c,'atStop','proc','anes');if(n)return n;
    if(c.cvType==='recent'&&c.cvWin==='m3p')return simple?['unclear','The stent waits are written for surgery that interrupts an antiplatelet. They do not clearly cover simple extractions with nothing stopped.']:['ask','Still inside the full waiting window and more than simple surgery under local.'];
-   return simple?['no','No symptoms, nothing stopped, simple surgery under local.']:['unclear','Stable and nothing stopped, but this is more than simple surgery under local. The guideline does not name a letter.']}},
- doac:{src:['sdcepDoac','sdcepFull'],office:()=>AT_OFFICE,qs:()=>AT_QS,rule:c=>{if(!has(c.proc))return cvNeed(c,'proc');if(c.proc==='none')return['no','No bleeding expected; the DOAC continues.'];
+   return simple?['no','No symptoms, nothing stopped, simple surgery under local.']:['unclear',(c.cvType==='recent'?'Past the full waiting window':'Stable')+' and nothing stopped, but this is more than simple surgery under local. The guideline does not name a letter.']}},
+ doac:{src:['sdcepDoac','sdcepFull'],office:()=>AT_OFFICE,qs:atQs,rule:c=>{if(!has(c.proc))return cvNeed(c,'proc');if(c.proc==='none')return['no','No bleeding expected; the DOAC continues.'];
   if(c.proc==='major')return['ask','Major surgery: the plan for the DOAC belongs with the prescriber.'];if(c.ap==='y')return['ask','DOAC plus an antiplatelet: ask about the combination.'];if(c.atStop==='y')return['ask','A drug the prescriber manages would be stopped.'];
   return cvNeed(c,'ap','atStop')||(c.proc==='high'&&colleague()?['ask','Higher bleeding risk: the guideline misses or delays a dose, so agree the timing.']:['no','The DOAC continues.'])}},
- warfarin:{src:['sdcepFull'],office:()=>AT_OFFICE,qs:()=>['Latest INR and date?|INR ______ on ______',...AT_QS],rule:cvWarf},
- inr:{src:['sdcepFull'],office:()=>AT_OFFICE,qs:()=>['Latest INR and date?|INR ______ on ______',...AT_QS],rule:c=>cvNeed(c,'inrOn')||(c.inrOn==='war'?cvWarf(c):['unclear','An INR without warfarin has no consult rule; follow the card.'])},
- antiplatelet:{src:['sdcepFull'],office:()=>AT_OFFICE,qs:()=>AT_QS,rule:c=>{if(!has(c.proc))return cvNeed(c,'proc');if(c.proc==='none')return['no','No bleeding expected; the antiplatelet continues.'];if(c.proc==='major')return['ask','Major surgery: the antiplatelet plan belongs with the prescriber.'];if(c.atStop==='y')return['ask','A drug the prescriber manages would be stopped.'];
+ warfarin:{src:['sdcepFull'],office:()=>AT_OFFICE,qs:warfQs,rule:cvWarf},
+ inr:{src:['sdcepFull'],office:()=>AT_OFFICE,qs:warfQs,rule:c=>cvNeed(c,'inrOn')||(c.inrOn==='war'?cvWarf(c):['unclear','An INR without warfarin has no consult rule; follow the card.'])},
+ antiplatelet:{src:['sdcepFull'],office:()=>AT_OFFICE,qs:atQs,rule:c=>{if(!has(c.proc))return cvNeed(c,'proc');if(c.proc==='none')return['no','No bleeding expected; the antiplatelet continues.'];if(c.proc==='major')return['ask','Major surgery: the antiplatelet plan belongs with the prescriber.'];if(c.atStop==='y')return['ask','A drug the prescriber manages would be stopped.'];
   return cvNeed(c,'apReg','atStop')||['no','The antiplatelet continues; bleeding is controlled locally.']}},
- fxia:{src:[],office:()=>AT_OFFICE,qs:()=>AT_QS,rule:c=>cvNeed(c,'proc')||(c.proc==='none'?['no','No bleeding expected.']:['ask','Agree the plan with the prescriber first.'])},
+ fxia:{src:[],office:()=>AT_OFFICE,qs:atQs,rule:c=>cvNeed(c,'proc')||(c.proc==='none'?['no','No bleeding expected.']:['ask','Agree the plan with the prescriber first.'])},
  bleeddx:{src:['wfh3','wfhdent'],office:()=>'Hemophilia treatment center',qs:()=>['Factor plan for this procedure?|Not needed|Drug, dose and timing: __________','Desmopressin or antifibrinolytic?|Neither|Drug, dose and timing: __________','Is a nerve block safe with that plan?|Yes|Infiltration only','Who do we call for a bleed?|____________________'],
   rule:c=>cvNeed(c,'proc','bdType')||(c.proc==='none'?['unclear','No bleeding expected. A block or a change of plan needs the treatment center.']:['ask','Factor cover has to be set up before surgery.'])},
  plt:{src:[],office:()=>'Hematology or oncology',qs:()=>['Current platelet count and trend?|Count ______ on ______|Falling|Steady','Are platelets needed before this procedure?|No|Yes, below a count of: ______'],
-  rule:c=>{const n=cvNeed(c,'proc','plt');if(n)return n;const v=pfNum('plt');if(v===null||!Number.isFinite(v))return['open','A current count is needed.',['plt']];const cut=['high','major'].includes(c.proc)?50:30;
+  rule:c=>{const n=cvNeed(c,'proc','plt');if(n)return n;if(!has(c.pltU))return['open','Choose the unit for the platelet count.',['plt']];const n0=pfNum('plt'),v=n0===null?null:c.pltU==='raw'?n0/1000:n0;if(v===null||!(v>=0&&v<=2000))return['open','A valid current count is needed.',['plt']];const cut=['high','major'].includes(c.proc)?50:30;
    if(v<=cut)return['ask',`The count is at or below ${cut} ×10⁹/L for this procedure.`];if(c.pltTrend==='fall')return['ask','The count is falling.'];if(['marrow','liver','oth'].includes(c.pltCause))return['ask','The cause needs a plan from the doctor who manages it.'];
    if(c.pltAge==='old')return['open','The count is too old. Repeat it.',['plt','pltAge']];
    return cvNeed(c,'pltAge','pltTrend','pltCause')||['unclear','The count is above the cutoff. No good evidence says whether a letter helps.']}},
- tx:{src:c=>c.txType==='onc'?['aafpMed','nciOnc']:c.txType==='sot'?['kidTx']:c.txOth==='hiv'?['hivExt']:[],
+ tx:{src:c=>c.txType==='onc'?['aafpMed','nciOnc']:c.txType==='sot'?(c.txOrgan==='kid'?['kidTx','kidTx18']:[]):c.txOth==='hiv'?['hivExt']:[],
   office:c=>({onc:'Oncology',sot:'Transplant team',imid:'Rheumatology, GI or dermatology'})[c.txType]||(c.txOth==='hiv'?'HIV clinic':'Doctor who manages the immune condition'),
   qs:c=>c.txType==='onc'?['Treatment status?|Active|Finished on: ______|Next cycle: ______','Latest counts with date?|ANC (neutrophils): ______ on ______|Platelets: ______ on ______','When can we operate?|Between ______ and ______|Do not operate now, recheck on: ______','Ever received?|Zometa or Xgeva|Avastin|None','Head and neck radiation?|No|Yes, dose to the jaw: ______ Gy','Antibiotic cover needed?|No|Yes: __________','On steroids now?|No|Yes: __________']
    :c.txType==='sot'?['Is graft function stable?|'+YN_Q,'Any rejection in the past 6 months?|'+YN_Q,'Any drug interaction with our antibiotic or pain medicine?|No|Yes: __________']
@@ -3809,46 +3816,47 @@ const CONSULT={
    if(c.txType==='onc'){if(c.txOncTx==='y')return['stop','Active chemotherapy: counts and timing come first.'];if(!has(c.txOncTx))return cvNeed(c,'txOncTx');
     if(c.txOncTx==='n')return['ask','Only oncology knows which drug this is and whether it lowers counts or affects healing.'];
     if(c.txLate===undefined)return cvNeed(c,'txLate');if(c.txLate!=='n')return['ask','Jaw radiation, a jaw-risk drug or a transplant is possible: get the dose, drug and dates.'];
-    if(c.txCbc===undefined)return cvNeed(c,'txCbc');return c.txCbc==='y'?['no','Chemotherapy finished, counts normal, no jaw-risk treatment. Office default; there is no direct evidence.']:['ask','No recent normal blood count.']}
-   if(c.txType==='sot'){if(c.txRecent==='y')return['stop','Transplant or rejection in the past 6 months.'];const n=cvNeed(c,'txRecent','txOrgan','proc','anes');if(n)return n;
-    return c.txOrgan==='kid'&&simple?['no','Stable kidney transplant, simple surgery under local. Two small studies found no added complications.']:['unclear','No good evidence for this organ or this size of surgery.']}
+    if(c.txCbc===undefined)return cvNeed(c,'txCbc');return c.txCbc==='y'?cvNeed(c,'proc','anes','txSteroid')||['no','Chemotherapy finished, counts normal, no jaw-risk treatment. Office default; there is no direct evidence.']:['ask','No recent normal blood count.']}
+   if(c.txType==='sot'){if(c.txRecent==='y')return['stop','Transplant or rejection in the past 6 months.'];const n=cvNeed(c,'txRecent','txOrgan','proc','anes','txSteroid');if(n)return n;
+    return c.txOrgan==='kid'&&simple?['no','Stable kidney transplant, simple surgery under local. A small study found no added complications.']:['unclear','No good evidence for this organ or this size of surgery.']}
    if(c.txType==='imid'){if(c.txHold==='y')return['ask','A dose of a drug they manage would change.'];if(c.txSteroid==='y')return['ask','Also on steroids.'];const n=cvNeed(c,'txHold','proc','anes','txSteroid');if(n)return n;
     return simple?['unclear','No dental guideline or study says whether a letter helps when no dose changes.']:['ask','More than simple surgery under local.']}
    if(!has(c.txOth))return cvNeed(c,'txOth');
-   if(c.txOth==='hiv')return cvNeed(c,'txHiv')||(c.txHiv==='n'?['no','Well, with no low neutrophils or platelets. A low CD4 count alone is not a reason to wait.']:['ask','Unwell, or low neutrophils or platelets.']);
+   if(c.txOth==='hiv')return cvNeed(c,'txHiv')||(c.txHiv==='n'?cvNeed(c,'proc','anes','txSteroid')||['no','Well, with no low neutrophils or platelets. A low CD4 count alone is not a reason to wait.']:['ask','Unwell, or low neutrophils or platelets.']);
    return['ask','Stability and counts come from the doctor who manages it.']}},
  liver:{src:['lvExt'],office:()=>'Hepatology',qs:()=>['Is the liver disease decompensated?|'+YN_Q,'Any bleeding with past procedures?|No|Yes: __________','Latest CBC and INR?|Platelets ______|INR ______|Date ______'],
   rule:c=>{if(c.lvDec==='y')return['ask','Decompensated liver disease.'];if(!has(c.lvDec))return cvNeed(c,'lvDec');if(c.lvAct==='n')return['no','No active or decompensated liver disease.'];if(!has(c.lvAct))return cvNeed(c,'lvAct');
-   if(c.lvLab==='y')return['ask','INR 2.5 or higher with platelets 40 or lower: all 3 such patients in one study bled severely.'];return cvNeed(c,'lvLab')||['no','Compensated, and the INR and platelets are not both abnormal.']}},
+   if(c.lvLab==='y')return['ask','INR 2.5 or higher with platelets 40 or lower: all 3 such patients in one study bled severely.'];return cvNeed(c,'lvLab','proc','anes')||['no','Compensated, and the INR and platelets are not both abnormal.']}},
  steroid:{src:['sterRct','giai'],office:()=>'Endocrinology or the prescriber',qs:()=>['Does this patient have adrenal insufficiency?|Yes|No|Not tested','Steroid dose for this procedure and anesthesia?|Usual dose only|Extra: __________'],
   rule:c=>{if(c.stAI==='y')return['ask','Known adrenal insufficiency: agree the steroid dose.'];if(c.stUnwell==='y')return['ask','Unwell today: agree the steroid dose.'];const m=cvNeed(c,'stAI','stRisk');if(m)return m;
    if(c.stRisk==='n')return['no','The steroid history is below the at-risk level.'];if(!has(c.stRec))return cvNeed(c,'stRec');if(c.stRec==='y')return['no','Adrenal recovery is documented.'];
    if(['sed','ga'].includes(c.anes)||c.proc==='major')return['ask','At risk, with sedation, general anesthesia or major surgery.'];
+   if(c.proc==='none')return['unclear','At risk with no surgery planned: the trial covered minor surgery only; follow the card.'];
    return cvNeed(c,'stUnwell','proc','anes')||['no','Well today, non-major surgery under local: usual daily dose. Guidelines disagree; see the card.']}},
  hae:{src:['hae21'],office:()=>'Allergy and immunology',qs:()=>['Please arrange short-term prevention for this procedure|Arranged: drug, dose, timing __________|Not needed','Rescue drug the patient will bring?|____________________','Who do we call for swelling?|____________________'],
   rule:c=>{const m=cvNeed(c,'haeType');if(m)return m;if(c.haeType==='acei')return['unclear','This is a drug reaction, not HAE; follow the card.'];return cvNeed(c,'haeStp')||(c.haeStp==='y'?['no','Prevention and a rescue drug are already arranged.']:['ask','Prevention has to be arranged before surgery.'])}},
  seizure:{src:['epil25'],office:()=>'Neurology',qs:()=>['Date of the last seizure?|______','Any medicine change planned?|No|Yes: __________','Is office sedation safe?|Yes|No|Local only'],
   rule:c=>cvNeed(c,'szCtrl')||(c.szCtrl==='n'?['ask','Seizures are not controlled.']:['no',c.szCtrl==='y'?'Seizures are controlled.':'Taken for another reason, not epilepsy.'])},
  preg:{src:['preg'],office:()=>'Obstetrics',qs:()=>['Any obstetric reason to change the timing?|No|Yes: __________','Any limit on position or drugs?|No|Yes: __________'],
-  rule:c=>{const m=cvNeed(c,'pgTri');if(m)return m;if(c.pgTri==='hi')return['ask','High-risk pregnancy.'];if(c.urg==='urg'&&c.anes==='la')return['no','Uncomplicated pregnancy and urgent care under local: do not delay for a letter.'];
+  rule:c=>{const m=cvNeed(c,'pgTri');if(m)return m;if(c.pgTri==='hi')return['ask','High-risk pregnancy.'];if(c.urg==='urg'&&c.anes==='la')return cvNeed(c,'proc')||['no','Uncomplicated pregnancy and urgent care under local: do not delay for a letter.'];
    return cvNeed(c,'proc','anes','urg')||(simpleLocal(c)?['no','Uncomplicated pregnancy, simple surgery under local.']:['unclear','No clear rule for larger or sedated elective surgery in pregnancy.'])}},
- dmrx:{src:['ada16'],office:()=>'Diabetes prescriber',qs:()=>['The patient will fast from ______ to ______. Dose for each diabetes drug that day?|____________________','Glucose limits for the visit?|Low ______|High ______'],
+ dmrx:{src:['ada16'],office:()=>'Diabetes prescriber',qs:c=>[['sed','ga'].includes(c.anes)?'The patient will fast from ______ to ______. Dose for each diabetes drug that day?|____________________':'Any change to the diabetes drugs before this visit?|No|Yes: __________','Glucose limits for the visit?|Low ______|High ______'],
   rule:c=>c.dmHypo==='y'?['ask','Recurrent or severe low blood sugar recently.']:cvNeed(c,'dmHypo','anes')||(c.anes==='la'?['no','Local only: no fasting for this visit.']:['ask','Fasting changes the diabetes drug doses.'])},
  a1c:{src:['ada16'],office:()=>'Diabetes prescriber',qs:()=>['Latest A1c and date?|______ on ______','Any severe low or very high glucose lately?|No|Yes: __________'],
   rule:c=>cvNeed(c,'a1c')||['no','An A1c number alone is not a reason for a letter.']},
  pulm:{src:c=>c.puStatus==='osa'?['sasm']:['pulmPeriop'],office:()=>'Sleep medicine or pulmonology',qs:()=>['Is breathing as well controlled as it can be for this anesthesia?|Yes|Not yet: __________','CPAP settings and use?|Not on CPAP|____________________'],
   rule:c=>{const m=cvNeed(c,'puStatus');if(m)return m;if(c.puStatus==='acute')return['stop','Acute breathing illness: treat it first.'];if(c.puStatus==='sev')return['ask','Severe or poorly controlled lung disease.'];
-   return cvNeed(c,'anes')||['no',c.puStatus==='osa'?'A sleep referral can run alongside surgery planning; it does not hold the case.':'Lung disease is stable.']}}
+   return cvNeed(c,'anes','puSteroid')||['no',c.puStatus==='osa'?'A sleep referral can run alongside surgery planning; it does not hold the case.':'Lung disease is stable.']}}
 };
 const CV_GENERIC={src:[],office:()=>'Doctor who manages this condition',qs:()=>['Is this condition as well controlled as it can be?|Yes|Not yet: __________','What would you change before this procedure and anesthesia?|Nothing|____________________'],rule:()=>['unclear','Not reviewed for consult rules; follow the card.']};
 /* The listed-pair checks apply here too: a blood thinner with a second bleeding risk goes to the prescriber (SDCEP), and an unclear drug list is settled first. */
-function cvCombo(id,m,c){const at=ANTITHROMB.includes(id)||(id==='inr'&&c.inrOn==='war');if(!at||!BLEEDP.includes(c.proc))return null;const A=m.A,ac=A.includes('doac')||A.includes('warfarin');
- if(A.includes('doac')&&A.includes('warfarin'))return['open','Both a DOAC and warfarin are listed. Confirm the medication list first.'];
+function cvCombo(id,m,c){const at=ANTITHROMB.includes(id)||(id==='inr'&&c.inrOn==='war');if(!at||!BLEEDP.includes(c.proc))return null;const A=m.A,warf=A.includes('warfarin')||(A.includes('inr')&&c.inrOn==='war'),ac=A.includes('doac')||A.includes('fxia')||warf;
+ if(A.includes('doac')&&warf)return['open','Both a DOAC and warfarin are listed. Confirm the medication list first.'];
  if(ac&&A.includes('antiplatelet'))return['ask','An anticoagulant and an antiplatelet are both listed: ask about the combination.'];
  return A.includes('renal')||m.P.some(x=>x.p.tags.includes('bleedrisk'))?['ask','A blood thinner plus another bleeding risk (kidney disease, low platelets, liver disease or a raised INR).']:null}
 function consultModel(){const m=asmtModel(),c={...S.pf},items=m.P.map(({f,p})=>{const r=CONSULT[f.id]||CV_GENERIC;let[v,why,need=[]]=r.rule(c);
   const combo=v==='no'&&cvCombo(f.id,m,c);if(combo)[v,why]=combo;
-  if(v==='no'&&DRANK[p.d]>=DRANK.investigate){v='open';why='The card still says '+DISP[p.d][0].toLowerCase()+'. Clear that first.'}
+  if(v==='no'&&DRANK[p.d]>=DRANK.investigate){v='open';why='The card still says '+DISP[p.d][0].toLowerCase()+'. Clear that first.';need=fQs(f).filter(q=>!q.optional&&(!has(S.pf[q.k])||(q.type==='num'&&(pfNum(q.k)===null||(q.unitSel&&!has(S.pf[q.unitSel])))))).map(q=>q.k)}
   return{id:f.id,t:f.t,v,why,need,office:r.office(c),qs:r.qs(c),src:typeof r.src==='function'?r.src(c):r.src}});
  const pages=[];items.filter(i=>i.v==='ask'||i.v==='stop'||(S.consultAdd||[]).includes(i.id)).forEach(i=>{const g=pages.find(x=>x.office===i.office);if(g)g.items.push(i);else pages.push({office:i.office,items:[i]})});
  return{items,pages}}
