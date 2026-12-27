@@ -329,6 +329,116 @@ function layoutLines(lines,flags={}){
  return out;
 }
 
+/* ===== v3.83.0: a finding is selected only when the chart supports it ===== */
+/* Misspelling match. Look-alike scan letters are folded first; a swapped pair counts as one edit. */
+const ocrFold=w=>w.replace(/rn/g,'m').replace(/[il1|]/g,'l').replace(/0/g,'o').replace(/vv/g,'w').replace(/cl/g,'d');
+function typoDist(a,b){
+ const d=[];
+ for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?0:j}
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){
+  d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+ }
+ return d[a.length][b.length];
+}
+/* Distance as typed or after folding, whichever is closer; 99 when the first letters differ. */
+function typoGap(w,s,max){
+ const one=(a,b)=>a[0]===b[0]&&Math.abs(a.length-b.length)<=max?typoDist(a,b):99;
+ return Math.min(one(w,s),one(ocrFold(w),ocrFold(s)));
+}
+const typoWithin=(w,s,max)=>typoGap(w,s,max)<=max;
+/* Real words that sit one or two letters from a drug or disease name. They are never read as a misspelling of it. */
+const NOT_A_TYPO=new Set(('apart betta grave latus lyric petal relax silos ultra aspiring bronchial bronchiole bronchioles bronchiolitis buffering burans copulation congelation cortex cortes cortez creatine creating crestline '
+ +'edible effluent efficient efficiency empyema endocardial endocardium evenly eventide fluent glyceride graces grades graders grapes grates gravel graven graver groves greaves '
+ +'hematites hemophilus haemophilus hyperemesis inulin irrelated lyrical lyrics macrocytosis marian mariana martian metacone methane morphing neural neuronal neurogenic neurotic nicotinic '
+ +'obstetrics obstetrical obstetrician orbital overset palate palates palatal palmate papermaker peacemaker pentobarbital phenazine placeless placemaker plantlets poignancy predication '
+ +'premeditation prenasal program programs prolix radiating radiate radiates radiator radiative recast recitation reclasp reclass reclination redact reflation relation relations repast '
+ +'restoral singular singularly sterol sterols strike strode stroker strove symbiont synthol triadic trickster tricycle tridental trimeter triplicity tristan ultras valerate vasoconstriction vellum wheeling').split(' '));
+let findWordsFor=null,findWords=new Set();
+function knownWords(){
+ if(findWordsFor!==FIND){findWordsFor=FIND;findWords=new Set();for(const f of FIND)for(const x of f.syn)norm(x).split(/[ /]+/).forEach(w=>{if(w.length>4)findWords.add(w)});}
+ return findWords;
+}
+
+/* A test that is only named or ordered ("Labs: renal fxn, HbA1c") is not a result or a diagnosis. */
+const TEST_NAME_RE=/^(?:inr|pt[\/ ]inr|prothrombin time|international normalized ratio|coags|coagulation|platelets?|plts?|platelet count|(?:hb|hemoglobin |haemoglobin )?a1c|hb a1c|glycated hemoglobin|glycosylated|renal|e?gfr|creatinine|hemoglobin|absolute neutrophil count)$/;
+const ORDER_RE=/\b(?:check|order(?:ed|s|ing)?|obtain|repeat|pending|recheck|draw|request(?:ed)?|await(?:ing)?|send(?:\s+for)?|need(?:s|ed)?|labs?)\b/i;
+const TEST_FUNC_RE=/^[a-z0-9\/ ]*?\s*\b(?:function|fxn|panel|profile|tests?|labs?)\b/i;
+const ABNORMAL_RE=/\b(?:low|high|elevated|abnormal|decreas\w*|reduc\w*|impair\w*|poor|worsen\w*|declin\w*|critical|severe|mild|moderate|chronic|acute|end[- ]stage|disease|failure|insufficiency|dysfunction|impairment|stage|supratherapeutic|subtherapeutic|uncontrolled)\b/i;
+function testNameOnly(cl,hit,idx){
+ if(!TEST_NAME_RE.test(hit)||/\d/.test(cl.low.replace(/\b(?:hb|hg|hgb)?a1c\b|\b25[- ]?\(?oh\)?/g,' '))||ABNORMAL_RE.test(cl.low))return false;
+ return cl.sec==='labs'||!!cl.order||ORDER_RE.test(cl.low)||TEST_FUNC_RE.test(cl.low.slice(Math.max(0,idx)+hit.length));
+}
+
+const DDX_RE=/\b(?:ddx|d\/dx|differential(?:\s+(?:diagnos[ie]s|dx))?(?!\s*(?:count|blood|wbc|:?\s*\d)))\b/i;
+/* A new statement about the patient ends the differential. */
+const DDX_END_RE=/^(?:and\s+|but\s+)?(?:(?:the\s+)?(?:patient|pt|he|she|they)\b|also\b|has\b|(?:known|pmhx?|history|hx|s\/p)\b)/i;
+const MRONJ_TALK_RE=/\b(?:risks?|discuss(?:ed|ion)?|counsel(?:l?ed|l?ing)?|inform(?:ed)?|educat(?:ed|ion)|warn(?:ed|ing)?|rule\s+out|r\/o|vs|versus|prevent(?:ion)?|avoid)\b/i;
+/* A stage or "known" makes it a finding even beside a risk talk. */
+const MRONJ_SURE_RE=/\bstage\s*(?:[0-3]|i{1,3})\b|\b(?:known|confirmed|established)\s+mronj\b/i;
+const MRONJ_UNSURE_RE=/\b(?:possible|possibly|probable|suspect(?:ed)?|suspicious|concern(?:s|ing)?|consider|likely|evaluat(?:e|ion)|questionable)\b|\?/i;
+
+/* "Denies a, b, or c" covers the whole list. It ends at a dose, a positive statement or a new sentence. */
+const DENY_LEAD_RE=/^(?:[a-z][a-z \/]{1,30}:\s*)?(?:(?:the\s+)?(?:patient|pt|he|she|they)\.?\s+)?(?:also\s+|currently\s+)?(?:denies|denied|denying|negative\s+for|(?:has\s+)?no\s+(?:known\s+|prior\s+|personal\s+|previous\s+|past\s+)*(?:medical\s+)?(?:hx|history)\s+of)\b|^[^:]*:?[^:]*?\b(?:denies|denying)\b/i;
+/* Digits that belong to a name, not a value: SGLT2, GLP-1, type 2, stage 3, factor VIII/8. */
+const NAME_NUM_RE=/\b(?:sglt|glp|cox|covid|p2y|cyp|t|ckd|h|b|hep(?:atitis)?|omega|vitamin\s+[a-z])[- ]?\d+[a-z]{0,2}\b|\b(?:type|stage|class|grade|factor)\s*\d+[a-z]?\b/gi;
+/* "Denies history of …", "denies taking …": these words belong to the denial. */
+const DENY_OBJ_RE=/^(?:(?:any|a|current|currently|known|prior|previous|past|personal|recent|(?:medical\s+)?(?:history|hx)(?:\s+of)?|taking|using|use\s+of|having|being\s+on)\s+)+/i;
+const POSITIVE_RE=/\b(?:has|have|had|takes?|taking|on|uses?|using|reports?|endorses?|admits?|states?|but|except|currently|current|positive|history|hx|s\/p|status|yes|known|diagnosed|started|prescribed)\b|\d\s*(?:mg|mcg|g|units?|iu|ml|%|meq|k)\b|\b(?:bid|tid|qid|daily|weekly|prn|qhs)\b/i;
+const HAS_NUM_RE=/\d/,WITHIN_RE=/\b(?:last|past|within|in|previous)\s+(?:the\s+)?(?:last\s+|past\s+)?\d+\b|\bcovid-?19\b/gi;
+function denyPart(part){
+ const bare=part.replace(/^(?:and|or|nor)\s+/i,'');
+ const cut=bare.search(/\s+(?:and|but)\s+(?=(?:has|have|takes?|taking|on|uses?|using|is|reports?|currently|admits?)\b)/i);
+ const head=cut>0?bare.slice(0,cut):bare,tail=cut>0?bare.slice(cut).replace(/^\s+(?:and|but)\s+/i,''):'';
+ if(POSITIVE_RE.test(head)||HAS_NUM_RE.test(head.replace(WITHIN_RE,' ').replace(NAME_NUM_RE,' ')))return{out:[bare],stop:true};
+ return{out:[NEG_RE.test(head)?head:'no '+head,...(tail?[tail]:[])],stop:!!tail};
+}
+
+/* ===== AI text beside the scanned text: the AI only saw the scanned text, so anything it adds is unsupported ===== */
+const AI_HEAD_RE=/^\s*(?:[-*•]\s*)?((?:age(?:\s*\/\s*sex)?|sex|weight|height|plan(?:ned)?(?:\s+procedure)?|procedure|anesthesia|urgency|(?:current\s+|home\s+|active\s+)?med(?:ication)?s?(?:\s+list)?|(?:medical\s+)?conditions?|vitals?(?:\s+signs)?|labs?|results?|(?:drug\s+)?allerg(?:y|ies)|airway|stop[- ]?bang|pmhx?|psh|(?:past\s+)?(?:medical|surgical|social|family)\s+history|fhx?|history|hx|problems?(?:\s+list)?|diagnos[ei]s|dx|assessment|exam|notes?|(?:stopped|past|discontinued)\s+med(?:ication)?s?)\s*(?::|$))\s*/i;
+const AI_FILLER=new Set('and or of with the an in on for to is are was not no per at by from pt patient yo yr yrs year years old mg mcg gm kg lb lbs ml units unit tab tabs tablet tablets cap caps capsule capsules daily once twice every day days week weeks weekly month months monthly bid tid qid qd prn po iv qhs qam qpm hs am pm none stated known has have takes taking'.split(' '));
+function aiSupported(clause,raw){
+ const low=clause.toLowerCase();
+ for(const m of low.matchAll(/(?<![\w.])(\d+(?:[.\/]\d+)*)\s*(kg|lbs?|mcg|mg|gm?|ml|%|units?|k\b|mmol|meq)?/g)){
+  const re=new RegExp('(?<![\\d.\\/])'+m[1].replace(/[.\/]/g,'\\$&')+(m[2]?'\\s*'+m[2].replace(/s$/,''):'(?!\\.?\\d)'));
+  if(!re.test(raw.text))return false;
+ }
+ const known=knownWords();
+ return(low.match(/[a-z][a-z0-9]+/g)||[]).filter(w=>!AI_FILLER.has(w)).every(w=>{
+  if(raw.words.has(w)||w.length>=7&&raw.joined.includes(w))return true;
+  const max=w.length>=9?3:w.length>=6?2:w.length===5?1:0;
+  return max>0&&[...raw.words].some(r=>r.length>=4&&!(known.has(r)&&r!==w&&r.replace(/s$/,'')!==w.replace(/s$/,''))&&typoWithin(r,w,max));
+ });
+}
+const matchedNames=i=>[...String(i.note||'').matchAll(/matched “([^”]+)”/g)].flatMap(m=>m[1].toLowerCase().split(/,\s*/));
+function rawIndex(t){const text=t.toLowerCase().replace(/(\d\s*)rn(?=g|cg|l\b|eq)/g,'$1m');return{text,joined:text.replace(/\s+/g,''),words:new Set(text.match(/[a-z][a-z0-9]+/g)||[])}}
+/* Split the AI text into what the scanned text supports and what only the AI wrote. Headings stay in both. */
+/* `blocked`: finding id -> the names the scanned text denies, stopped or only considers; null when it is family history. */
+function splitAiBody(body,raw,blocked){
+ const keep=[],extra=[];
+ for(const line of body.split('\n')){
+  const h=(line.match(AI_HEAD_RE)||[''])[0],rest=line.slice(h.length).trim();
+  if(!rest){if(line.trim()){keep.push(line);extra.push(line);}continue;}
+  const ok=t=>aiSupported(t,raw)&&!(blocked.size&&parse(h+t,{inner:true}).items.some(i=>i.kind==='f'&&i.def&&blocked.has(i.id)&&(!blocked.get(i.id)||matchedNames(i).some(n=>blocked.get(i.id).has(n)))));
+  /* A line that says "denies", "stopped" or "family" is judged whole, so a part never loses that word. */
+  const parts=NEG_RE.test(line)||PAST_RE.test(line)||FAM_RE.test(line)||DDX_RE.test(line)?[rest]:rest.split(/(?<!\d),|,(?!\d)|;|\. /).map(x=>x.trim()).filter(Boolean);
+  const good=parts.filter(ok),bad=parts.filter(x=>!good.includes(x));
+  if(good.length)keep.push(h+good.join(', '));
+  if(bad.length)extra.push(h+bad.join(', '));
+ }
+ return{keep:keep.join('\n'),extra:extra.some(l=>l.replace(AI_HEAD_RE,'').trim())?extra.join('\n'):''};
+}
+
+function offTerms(buckets,fam){
+ const off=new Map();
+ for(const [id,b] of buckets){
+  const on=new Set(b.active),t=[...b.neg,...b.past,...(b.soft||[]).map(x=>x[1])].filter(x=>!on.has(x));
+  if(t.length)off.set(id,new Set(t));
+ }
+ for(const k of fam.keys()){const id=k.split('|')[0],b=buckets.get(id);if(!(b&&b.own&&b.active.length))off.set(id,null);}
+ return off;
+}
+
 function clauseNegated(cl,idx){
  const pre=cl.slice(0,Math.max(0,idx)).split(/[,;\n]|\bbut\b/).pop()||'';
  const post=cl.slice(Math.max(0,idx)).split(/[,;\n]|\bbut\b/)[0]||'';
@@ -376,19 +486,16 @@ function ctxUncertain(t,ev){
 
 /* ===== iPhone On-Device Apple Intelligence / Siri prompt (OMS-SCAN) & backwards-compatible CT2 parser ===== */
 const SIRI_PROMPT=[
- 'Extract ONLY OMS pre-op facts from the chart text below. Start with a line reading OMS-SCAN (or output OMS-SCAN: none if nothing relevant).',
- 'De-identify: remove all names, DOBs, calendar dates, addresses, ZIP codes, phones, emails, MRNs, account/ID numbers, doctors, providers, and clinics. Cap any age >89 as 90+.',
- 'Rules: copy ONLY explicitly stated facts; omit blank/unseen lines and never guess or assume unseen items are negative or normal. Keep explicit units on weight (kg/lb), platelets (k/uL or /uL), HbA1c (%), Hgb (g/dL), ANC (/uL), K (mEq/L), glucose (mg/dL). Ignore family history except malignant hyperthermia, HAE, bleeding disorders, or sickle cell. Ignore stopped/discontinued meds except bisphosphonates/denosumab or head & neck radiation.',
- 'Age/Sex:',
- 'Weight:',
- 'Plan: procedure, extractions count, anesthesia (local/IV sedation/GA), urgency',
- 'Meds: anticoagulants (warfarin, Eliquis, Xarelto, DOAC), antiplatelets (aspirin, Plavix), antiresorptives (bisphosphonate, Prolia/denosumab, VEGF antiangiogenics only), GLP-1, SGLT2, insulin/sulfonylurea, steroids, opioids/benzos/gabapentinoids, transplant immunosuppressants vs cancer chemo/immunotherapy/targeted therapy vs autoimmune biologics/DMARDs (state indication!), antithyroid (methimazole, PTU), seizure meds',
- 'Conditions: cardiac/MI/stent/HF/valve/TAVR (specify stent site), HTN, asthma/COPD/home O2/OSA, diabetes, CKD/dialysis, liver/cirrhosis, pregnancy, thyroid/pheo, bleeding disorder, sickle cell, anemia/neutropenia, HAE, MH, myasthenia gravis, seizures, jaw/H&N radiation (state site — never assume distant radiation hits the jaw), CIED/pacemaker/ICD, substance/alcohol/stimulant use',
- 'Vitals: BP, HR, SpO2, Temp, BMI/height',
- 'Labs: INR, platelets, HbA1c, eGFR, Hgb, ANC, K, glucose',
- 'Allergies: drug/material + reaction',
- 'Airway: Mallampati, opening/trismus, neck extension, difficult airway',
- 'STOP-Bang: snoring, tired, observed apnea, HTN, BMI >35, age >50, large neck, male'
+ 'Fix the spelling in this scanned chart text. Drug names and disease names may be misread.',
+ '',
+ 'Rules:',
+ '1. Start with the line OMS-SCAN.',
+ '2. Copy every medical line, in order. Change only misspelled words. Never change a number or unit.',
+ '3. Keep "no", "denies", "stopped", "family history" and all headings.',
+ '4. Delete patient names, doctor names, birth dates, phone numbers, addresses, ID numbers and insurance lines.',
+ '5. Add nothing. If no line is medical, write only OMS-SCAN: none.',
+ '',
+ 'CHART TEXT:'
 ].join('\n');
 
 const CT2_PROMPT=[
@@ -1169,7 +1276,20 @@ function parse(raw,opts){
  const labRecMap={...cachedRec,...curRec};
  const phi=detectPhi(rawStr);
  let fromAi=false;
- const bodies=[];
+ const bodies=[],aiExtra=[],aiGrps=new Set();
+ /* Everything the camera read, across all tabs: the text the AI worked from. */
+ const scannedText=(rawTabs.length?rawTabs:[rawStr]).map(c=>{const L=c.split('\n'),i=L.findIndex(l=>RAW_SEP_RE.test(l));return i>=0?L.slice(i+1).join('\n'):extractOnDeviceScan(c)?'':c}).join('\n');
+ let scanned=null;
+ const addAi=body=>{
+  if(!scannedText.trim()){bodies.push(body);return;}
+  if(!scanned){
+   const r=parse(scannedText,{inner:true});
+   scanned={idx:rawIndex(scannedText),blocked:r.offTerms};
+  }
+  const x=splitAiBody(body,scanned.idx,scanned.blocked);
+  if(x.keep.trim()){aiGrps.add(bodies.length);bodies.push(x.keep);}
+  if(x.extra)aiExtra.push(x.extra);
+ };
  for(const chunk of (rawTabs.length?rawTabs:[rawStr])){
   const cLines=chunk.split('\n');
   const rawIdx=cLines.findIndex(l=>RAW_SEP_RE.test(l));
@@ -1177,8 +1297,8 @@ function parse(raw,opts){
    const aiPart=cLines.slice(0,rawIdx).join('\n');
    const rawPart=cLines.slice(rawIdx+1).join('\n').trim();
    const aiScan=extractOnDeviceScan(aiPart);
-   if(aiScan){fromAi=true;if(!aiScan.none&&aiScan.body.trim())bodies.push(aiScan.body);}
-   else if(aiPart.trim())bodies.push(aiPart);
+   if(aiScan){fromAi=true;if(!aiScan.none&&aiScan.body.trim())addAi(aiScan.body);}
+   else if(aiPart.trim())addAi(aiPart);
    if(rawPart)bodies.push(rawPart);
   }else{
    const aiScan=extractOnDeviceScan(chunk);
@@ -1251,7 +1371,7 @@ function parse(raw,opts){
   secEntries.push({sec,text:line});
  }
 
- const clinLines=[];
+ const clinLines=[];let open=null;
  /* Separate inline allergy clauses and propagate explicit colon-list negation ('Denies: warfarin, Eliquis'). */
  for(const [ei,entry] of secEntries.entries()){
   const grp=tabAt.filter(n=>n<=ei).length;
@@ -1268,17 +1388,33 @@ function parse(raw,opts){
    });
    continue;
   }
-  const parts=entry.text.split(/(?<!\d),|,(?!\d)|[;\n]|\s+\+\s+|\. /).map(x=>x.trim()).filter(Boolean);
-  for(const part of parts){
-   if(/\b(?:allerg(?:y|ic)\s+to|penicillin\s+allergy|latex\s+allergy|aspirin\s+allergy|sulfa\s+allergy)\b/i.test(part)){
-    extractAllergies(part,allergies);
-    continue;
+  /* "Denies", a differential and a lab order each cover the rest of their sentence, and the next line when the list is cut at a comma. */
+  const text=entry.text.replace(/\b(vs)\.(?=\s)/gi,'$1');
+  if(!(open&&open.sec===entry.sec&&open.grp===grp))open=null;
+  const sentences=text.split(/[;\n]|\. /);
+  for(const [si,sentence] of sentences.entries()){
+   let st=si===0&&open?open:{deny:false,ddx:false,order:false};open=null;
+   for(const raw0 of sentence.split(/(?<!\d),|,(?!\d)|\s+\+\s+/).map(x=>x.trim()).filter(Boolean)){
+    let out=[raw0];
+    if(DENY_LEAD_RE.test(raw0)){const lead=raw0.match(DENY_LEAD_RE)[0],d=denyPart(raw0.slice(lead.length).trim().replace(DENY_OBJ_RE,''));st={...st,deny:!d.stop};if(d.out.length>1)out=[lead+' '+d.out[0].replace(/^no\s+/i,''),...d.out.slice(1)];}
+    else if(st.deny){const d=denyPart(raw0);out=d.out;st={...st,deny:!d.stop};}
+    if(DDX_RE.test(raw0))st={...st,ddx:true};
+    else if(st.ddx&&DDX_END_RE.test(raw0))st={...st,ddx:false};
+    if(/^(?:please\s+)?(?:check|order(?:ed)?|obtain|repeat|recheck|draw|request(?:ed)?|pending)\b/i.test(raw0))st={...st,order:true};
+    for(const part of out){
+     if(/\b(?:allerg(?:y|ic)\s+to|penicillin\s+allergy|latex\s+allergy|aspirin\s+allergy|sulfa\s+allergy)\b/i.test(part)){
+      extractAllergies(part,allergies);
+      continue;
+     }
+     clinLines.push({sec:entry.sec,grp,text:part,...(st.ddx?{ddx:true}:{}),...(st.order?{order:true}:{})});
+    }
    }
-   clinLines.push({sec:entry.sec,grp,text:part});
+   if(si===sentences.length-1&&/(?:,|\b(?:or|and|vs))\s*$/i.test(sentence)&&(st.deny||st.ddx||st.order))open={...st,sec:entry.sec,grp};
   }
  }
 
- const clinAll=clinLines.filter(x=>x.sec!=='fhx').map(x=>x.text).join('\n');
+ const clinUse=clinLines.filter(x=>x.sec!=='fhx');
+ const clinAll=clinUse.map(x=>x.text).join('\n');
  const tAll=clinAll.toLowerCase();
 
  /* 1. Context proposals (age, proc, anes, urg) — never overwrite existing S.pf unless user ticks. */
@@ -1362,9 +1498,11 @@ function parse(raw,opts){
 
  /* 3. Labs (reuse parseLab + labState rules verbatim; comma decimals & missing units never auto-selected). */
  const labK=new Set(),missingUnitFindings=new Map();
- const labRe=/\b(pt ?\/ ?inr|inr|platelet count|platelets?|plts?|hba1c|hb a1c|hgb ?a1c|hga1c|hgba1c|a1c|e ?gfr|crcl|cr cl)\s*(?:[:=]|of|was|is)?\s*(\d[\d.,]*\d|\d|\.\d+)(\s*(?:k ?\/ ?[uµ]l|x ?10\^?3 ?\/ ?[uµ]l|x ?10\^?9 ?\/ ?l|k|\/ ?[uµ]l|%|mmol ?\/ ?mol|ml ?\/ ?min(?: ?\/ ?1\.73 ?m(?:2|²|\^2))?)(?![a-z]))?/gi;
+ const labRe=/\b(pt ?\/ ?inr|inr|platelet count|platelets?|plts?|hba1c|hb a1c|hgb ?a1c|hga1c|hgba1c|a1c|e ?gfr|crcl|cr cl)[^\S\n]*(?:[:=]|of|was|is)?[^\S\n]*(\d[\d.,]*\d|\d|\.\d+)(\s*(?:k ?\/ ?[uµ]l|x ?10\^?3 ?\/ ?[uµ]l|x ?10\^?9 ?\/ ?l|k|\/ ?[uµ]l|%|mmol ?\/ ?mol|ml ?\/ ?min(?: ?\/ ?1\.73 ?m(?:2|²|\^2))?)(?![a-z]))?/gi;
  const labHits=[];
  let lm;while((lm=labRe.exec(clinAll))){
+  /* "HbA1c 25-OH vit D" names two tests; 25 is not a result. */
+  if(/^[- ]?\(?oh\b/i.test(clinAll.slice(lm.index+lm[0].length)))continue;
   if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(lm[2])){
    info.push(`${lm[1].toUpperCase()} “${lm[2]}” not recorded: unclear decimal (type without commas, e.g., 3.8).`);
    continue;
@@ -1383,8 +1521,11 @@ function parse(raw,opts){
   labK.add(L.k);
   const st=labState(r);
   const tail=clinAll.slice(lm.index,lm.index+lm[0].length+24).split(/[,;\n]/)[0].trim();
-  labHits.push({k:L.k,r,L,st,ev:tail});
+  labHits.push({k:L.k,r,L,st,ev:tail,ai:aiGrps.has(clinUse[clinAll.slice(0,lm.index).split('\n').length-1].grp)});
  }
+ /* The AI text repeats the scanned text: the same result in both is one result. */
+ for(let i=labHits.length-1;i>=0;i--){const h=labHits[i];
+  if(h.ai&&labHits.some(o=>!o.ai&&o.k===h.k&&o.r.v===h.r.v&&(!h.r.unit||!o.r.unit||o.r.unit===h.r.unit)))labHits.splice(i,1);}
  const labGroups=new Map();
  labHits.forEach(h=>{if(!labGroups.has(h.k))labGroups.set(h.k,[]);labGroups.get(h.k).push(h)});
  for(const [k,grp] of labGroups.entries()){
@@ -1426,18 +1567,18 @@ function parse(raw,opts){
   const leadNeg=subs.length>1&&/^(?:no|not|denies|denied|negative\s+for|without)\b/i.test(subs[0]);
   subs.forEach((sub,si)=>{
    const eff=leadNeg&&si>0&&!NEG_RE.test(sub)&&!/^(?:has|have|takes?|taking|on|prior|past|history|hx|s\/p|yes|active|current|planned|needs?|positive)\b/i.test(sub)?'no '+sub:sub;
-   clauses.push({sec:entry.sec,text:eff,low:eff.toLowerCase()});
+   clauses.push({sec:entry.sec,text:eff,low:eff.toLowerCase(),ddx:!!entry.ddx,order:!!entry.order});
   });
  }
 
  const matchedWords=new Set(),famFacts=new Map();
  let genericBt=false;
  /* Match FIND synonyms directly against the clause (exact whole-word/phrase first; closest typo fallback only
-    when a finding has no exact hit) so earlier prefix hits (e.g., 'severe' -> 'severe valve') never shadow
+    when a finding has no exact hit, and only for a word that is not itself a known term or a real word) so earlier prefix hits (e.g., 'severe' -> 'severe valve') never shadow
     real matches (e.g., 'pulmonary hypertension') and fuzzy matching never pairs 'hyperthyroidism' with 'hypothyroidism'. */
  const scanFindHits=clLow=>{
   const nCl=' '+norm(clLow)+' ',nClSp=nCl.replace(/\//g,' ');
-  const words=nClSp.trim()?nClSp.trim().split(' ').filter(w=>w.length>=5&&!BOILERPLATE_WORDS.has(w)):[];
+  const words=nClSp.trim()?nClSp.trim().split(' ').filter(w=>w.length>=5&&!BOILERPLATE_WORDS.has(w)&&!NOT_A_TYPO.has(w)&&!knownWords().has(w)):[];
   const out=[];
   for(const f of FIND){
    const exact=[];
@@ -1450,17 +1591,17 @@ function parse(raw,opts){
     continue;
    }
    if(!words.length)continue;
-   let best=null,bestD=99;
+   let best=null,bestD=99,from='';
    for(const s of f.syn){
     const ns=norm(s);if(!ns||ns.includes(' ')||ns.length<6)continue;
-    const max=ns.length>=7?2:1;
+    const max=ns.length>=9?2:1;
     for(const w of words){
-     if(Math.abs(w.length-ns.length)>max)continue;
-     const d=lev(w,ns,max);
-     if(d<=max&&d<bestD){bestD=d;best=s;}
+     /* A 5-letter word can only be a 6-letter name with one letter dropped. */
+     const d=w.length===5?(ns.length===6&&w[0]===ns[0]?typoDist(w,ns):99):typoGap(w,ns,max);
+     if(d<=max&&d<bestD){bestD=d;best=s;from=w;}
     }
    }
-   if(best)out.push({f,hit:best});
+   if(best)out.push({f,hit:best,from});
   }
   return out;
  };
@@ -1475,9 +1616,11 @@ function parse(raw,opts){
   }
   const allClauseHits=[...cHits,...extraHits];
   const isFmhClause=cl.sec==='fhx';
-  allClauseHits.forEach(({f,hit})=>{
+  allClauseHits.forEach(({f,hit,from})=>{
    const hLow=String(hit).toLowerCase();
-   const idx=cl.low.indexOf(hLow);
+   /* A misspelled or differently punctuated hit ("astma", "GLP-1") sits where the chart wrote it, so "no" before it still counts. */
+   let idx=cl.low.indexOf(from||hLow);
+   if(idx<0)idx=cl.low.search(new RegExp('(?<![a-z0-9])'+norm(from||hLow).split(/[^a-z0-9]+/).filter(Boolean).join('[^a-z0-9]*')+'(?![a-z0-9])'));
    const isNeg=clauseNegated(cl.low,idx);
    const isFam=isFmhClause||clauseFamily(cl.low,idx);
    /* 'MH in brother' reads as family too: this labels the handoff only and never changes what is ticked. */
@@ -1514,6 +1657,9 @@ function parse(raw,opts){
    const isPast=!isNeg&&(cl.sec==='past'||clausePast(cl.low,idx));
    const b=ensureBucket(f.id);
    if(!b.clauses)b.clauses=[];
+   /* Named as a test, or only in a differential or a risk talk: shown, never selected. Drugs there still count. */
+   const soft=isNeg?'':testNameOnly(cl,hLow,idx)?'test':(hLow==='mronj'?cl.ddx||MRONJ_TALK_RE.test(cl.low)&&!MRONJ_SURE_RE.test(cl.low):cl.ddx&&f.kind!=='Medication')?'ddx':'';
+   if(soft){(b.soft=b.soft||[]).push([soft,hLow]);hLow.split(/[^a-z0-9]+/).filter(Boolean).forEach(w=>matchedWords.add(w));return;}
    if(!isNeg)b[isRel?'fam':'own']=true;
    if(isNeg)b.neg.push(hLow);
    else if(isPast)b.past.push(hLow);
@@ -1533,7 +1679,7 @@ function parse(raw,opts){
   }
 
   /* Step a: explicit unstable history (non-negated; skip discontinued med section/past drugs/family history/old MI-stroke) */
-  if(!isFmhClause){
+  if(!isFmhClause&&!cl.ddx){
    for(const [re,lbl] of STEP_A_RE){
     if(A_ACUTE_ONLY.has(lbl)){
      if(cl.sec==='past'||!aLive(cl.low,re))continue;
@@ -1573,11 +1719,12 @@ function parse(raw,opts){
     if(gm&&!clauseNegated(cl.low,gm.index)&&!clauseFamily(cl.low,gm.index))addStep('g',true,lbl);
    }
    /* Related Decide modules (never diagnoses; routing helpers only) */
-   if(/\b(diabetes|diabetic|dm|t1dm|t2dm|a1c|hba1c|hga1c|insulin|metformin|glp-?1|sglt2)\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('dm');
+   const testOnly=allClauseHits.length>0&&allClauseHits.every(({hit})=>{const h=String(hit).toLowerCase();return testNameOnly(cl,h,cl.low.indexOf(h))});
+   if(/\b(diabetes|diabetic|dm|t1dm|t2dm|a1c|hba1c|hga1c|insulin|metformin|glp-?1|sglt2)\b/.test(cl.low)&&!testOnly&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('dm');
    if(/\b(htn|hypertension|high\s+blood\s+pressure)\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('htn');
    if(/\b(cirrhosis|liver\s+disease|hepatitis|esld)\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('liver');
    if(/\b(pregnant|pregnancy|expecting\s+(?:a\s+baby|twins|a\s+child|triplets))\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('preg');
-   if(/\b(ckd|kidney\s+disease|renal|dialysis|esrd|eskd)\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('renal');
+   if(/\b(ckd|kidney\s+disease|renal|dialysis|esrd|eskd)\b/.test(cl.low)&&!testOnly&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('renal');
    if(/\b(steroid|prednisone|adrenal\s+insufficiency|addison)\b/.test(cl.low)&&!clauseNegated(cl.low,0)&&!clauseFamily(cl.low,0))modSet.add('steroid');
   }
 
@@ -1588,7 +1735,7 @@ function parse(raw,opts){
     .replace(/\b\d+\s*\/\s*\d+\b/g,' ')
     .replace(/[()[\]:=\/.,;+]/g,' ')
     .split(/\s+/)
-    .filter(w=>w.length>=3&&!/^\d+$/.test(w)&&!BOILERPLATE_WORDS.has(w)&&!matchedWords.has(w)&&!matchedWords.has(w.replace(/s$/,''))&&!findHits(w).length);
+    .filter(w=>w.length>=3&&!/^\d+$/.test(w)&&!BOILERPLATE_WORDS.has(w)&&!matchedWords.has(w)&&!matchedWords.has(w.replace(/s$/,''))&&!(cl.sec==='meds'?scanFindHits(w):findHits(w)).length);
    /* Avoid adding leftover tokens from lines that already matched a known FIND entry, unless the token is a plausible separate drug (like metoprolol beside eliquis). */
    if(toks.length){
     toks.forEach(w=>{
@@ -1697,14 +1844,22 @@ function parse(raw,opts){
   if(k==='plt'){const pk=h.r.unit==='raw'?nv/1000:nv;if(pk<50)addStep('a',true,`platelets ${pk} ×10⁹/L (<50)`);}
  }
 
+ /* "Exposed bone" often stands apart from the drug or MRONJ, after a comma. */
+ const EXPOSED_RE=/\b(?:exposed\s+bone|fistula\s+(?:to|probing)\s+bone)\b/;
+ const exposedStated=c=>{const i=c.low.search(EXPOSED_RE);return i>=0&&!c.ddx&&c.sec!=='past'&&c.sec!=='fhx'&&!clauseNegated(c.low,i)&&!clausePast(c.low,i)&&!clauseFamily(c.low,i)&&!MRONJ_TALK_RE.test(c.low.slice(0,i))&&!/^[a-z ]*?\bbone\s+(?:risks?|discuss|counsel|vs|versus)/.test(c.low.slice(i))&&!MRONJ_UNSURE_RE.test(c.low)};
+
  /* Build finding proposals with safe precedence & multi-drug preset aggregation. */
  for(const [fid,b] of fBuckets.entries()){
   const f=FX[fid];if(!f)continue;
   const active=[...new Set(b.active)],past=[...new Set(b.past)],neg=[...new Set(b.neg)];
   const isAct=active.length>0,isPast=!isAct&&past.length>0,isNeg=!isAct&&!isPast&&neg.length>0;
+  const soft=!isAct&&!isPast&&!isNeg&&b.soft&&b.soft.length?b.soft[0][0]:'';
+  if(!isAct&&!isPast&&!isNeg&&!soft)continue;
   const eff=isAct?active:(isPast&&PAST_OK.has(fid)?past:[]);
   const inA=(S.asmt||[]).includes(fid);
-  const def=inA?false:isAct?true:isPast?PAST_OK.has(fid):false;
+  /* A relative's bleeding disorder is shown but not selected as the patient's own. */
+  const famBleed=fid==='bleeddx'&&b.fam&&!b.own;
+  const def=inA||famBleed?false:isAct?true:isPast?PAST_OK.has(fid):false;
   const preset={};
   const notes=[];
 
@@ -1777,7 +1932,7 @@ function parse(raw,opts){
    }else if(fid==='antires'){
     if(/\b(?:zometa|xgeva|myeloma|bone\s+mets?|metasta(?:tic|ses)|oncolog(?:y|ic|ical)|monthly\s+(?:zoledronic|denosumab)|q\s*4\s*w(?:ks?|eeks?)?)\b/i.test(jAll))setP('arInd','onc');
     else if(/\b(?:prolia|fosamax|alendronate|actonel|risedronate|boniva|ibandronate|reclast|evenity|romosozumab|osteoporosis|osteoporotic|osteopenia|osteopenic|q\s*6\s*mo)\b/i.test(jAll))setP('arInd','osteo');
-    if(/\b(?:exposed\s+bone|mronj|fistula\s+(?:to|probing)\s+bone)\b/i.test(jAll))setP('exposed','y');
+    if((b.clauses||[]).some(c=>/\bmronj\b/i.test(c)&&(!MRONJ_TALK_RE.test(c)||MRONJ_SURE_RE.test(c))&&!MRONJ_UNSURE_RE.test(c))||clauses.some(exposedStated))setP('exposed','y');
     if(hasAct('steroid'))setP('arSteroid','y');
    }else if(fid==='rad'){
     if(HN_SITE.test(srcCl)||STEP_D_ORN.test(srcCl)){
@@ -1913,20 +2068,22 @@ function parse(raw,opts){
    }
   }
 
-  const hitsShown=(isAct?active:isPast?past:neg).slice(0,3).join(', ');
+  const hitsShown=(isAct?active:isPast?past:soft?[...new Set(b.soft.map(x=>x[1]))]:neg).slice(0,3).join(', ');
   if(b.extraNote)notes.push(b.extraNote);
   notes.push(`matched “${hitsShown}”`);
   if(inA)notes.push('already in assessment');
+  if(famBleed)notes.push('family history, not the patient — not selected');
   if(isNeg)notes.push('reads as negated — not selected');
+  else if(soft)notes.push(soft==='test'?'named as a test, no result — not selected':'only in a differential diagnosis or risk discussion — not selected');
   else if(isPast)notes.push(PAST_OK.has(fid)?'past exposure still counts':'discontinued / past — tick only if active');
 
-  items.push({key:'f:'+fid,kind:'f',id:fid,def,preset,hits:eff,label:f.t,note:notes.join('; '),...(b.fam&&!b.own?{fam:true}:{}),...(isNeg?{read:'neg'}:isPast?{read:'past'}:{})});
+  items.push({key:'f:'+fid,kind:'f',id:fid,def,preset,hits:eff,label:f.t,note:notes.join('; '),...(b.fam&&!b.own?{fam:true}:{}),...(isNeg?{read:'neg'}:isPast?{read:'past'}:soft?{read:soft}:{})});
 
   /* Link active findings to Pre-op step triggers (never triggers step b for joint/murmur!). */
   if(isAct){
    const joined=active.join(' ');
    const srcCl=(b.clauses&&b.clauses.length?b.clauses:active);
-   if(fid==='bleeddx')addStep('a',true,'bleeding disorder');
+   if(fid==='bleeddx'&&!famBleed)addStep('a',true,'bleeding disorder');
    if(['doac','fxia','warfarin','antiplatelet'].includes(fid))addStep('c',true,hitsShown);
    if(fid==='antires')addStep('d',true,hitsShown);
    if(['sglt2','glp1'].includes(fid))addStep('d2',true,hitsShown);
@@ -2068,6 +2225,17 @@ function parse(raw,opts){
  const odd=clinLines.filter(x=>x.sec==='labs'&&/^[a-z][a-z0-9 .()\/-]*\s[<>]?\d+(?:\.\d+)?(?![\d\/])/i.test(x.text)&&!vitalLabFacts([x]).labs.length&&!vitalLabFacts([x]).vitals.length).length;
  if(odd)hints.push(`${odd} lab line${odd>1?'s have a name':' has a name'} Compass does not know. Check the chart.`);
  const facts={...vitalLabFacts(clinLines),doses:doseFacts(clinLines,matchedWords),planned:plannedFacts(clinLines),history:historyFacts(clinLines),family:[...famFacts.values()].map(x=>`${x.hit} (${x.rel})`)};
+ /* What only the AI wrote is offered unticked, unless the scanned text already gave that item. */
+ if(aiExtra.length){
+  const x=parse(aiExtra.join('\n'),{inner:true}),slot=i=>i.kind==='lab'?'lab:'+i.k:i.kind==='wt'?'wt':i.key;
+  const have=new Set(items.map(slot));
+  x.items.filter(i=>['f','lab','wt','ctx'].includes(i.kind)&&!have.has(slot(i))).forEach(i=>items.push({...i,def:false,read:i.read||'ai',note:['not found in the scanned text — not selected',i.note].filter(Boolean).join('; ')}));
+  /* Same category, but a name the scanned text does not show: say so, never hide it. */
+  const lost=x.items.filter(i=>i.kind==='f'&&have.has(slot(i))).flatMap(i=>{const cur=items.find(o=>o.key===i.key&&!o.def);return cur?matchedNames(i).filter(n=>!matchedNames(cur).includes(n)):[]});
+  if(lost.length)hints.push(`The AI text also names ${[...new Set(lost)].map(n=>`“${n}”`).join(', ')}, which Compass could not confirm in the scanned text. Check the chart.`);
+  const alg=x.allergies.filter(a=>!allergies.includes(a));
+  if(alg.length)hints.push('The AI text names an allergy that is not in the scanned text. Check the chart.');
+ }
  if(fromAi){
   items.forEach(it=>{
    it.ai=true;
@@ -2075,7 +2243,7 @@ function parse(raw,opts){
   });
   return{items,allergies,unrec,phi,hints,info,sbKeys,modules:[...modSet],source:'ai',tabCount,domains,v2Hint,facts};
  }
- return{items,allergies,unrec,phi,hints,info,sbKeys,modules:[...modSet],tabCount,domains,v2Hint,facts};
+ return{items,allergies,unrec,phi,hints,info,sbKeys,modules:[...modSet],tabCount,domains,v2Hint,facts,...(opts&&opts.inner?{offTerms:offTerms(fBuckets,famFacts)}:{})};
 }
 
 function apply(parsed,picks,ctxOv){

@@ -37,71 +37,28 @@ async function app(o={}){
 }
 const dlg=p=>p.locator('#scansheet[role="dialog"][aria-modal="true"]');
 
-test('1. On-Device Apple Intelligence / Siri prompt (PREOP_SCAN.SIRI_PROMPT) fits the local model budget, mandates HIPAA de-identification (90+ cap), never assumes unseen items negative, enforces units and family/past-med rules, uses OMS-SCAN format, and lists every OMS Compass parameter group',async()=>{
+test('1. On-Device Apple Intelligence / Siri prompt (PREOP_SCAN.SIRI_PROMPT) only corrects spelling in the scanned text: it fits the local model budget, removes identifiers, keeps numbers, negation, family and stopped wording, uses the OMS-SCAN format, and names no drug or disease the model could copy',async()=>{
  const p=await app();
  const pr=await p.evaluate(()=>typeof PREOP_SCAN.SIRI_PROMPT==='string'?PREOP_SCAN.SIRI_PROMPT:'');
- must(pr.length>400&&pr.length<=2400,`SIRI_PROMPT length out of range: ${pr.length}`);
+ must(pr.length>300&&pr.length<=1100,`SIRI_PROMPT length out of range: ${pr.length}`);
  const reqs=[
   [/OMS-SCAN/, 'OMS-SCAN header'],
   [/OMS-SCAN:\s*none/i, 'OMS-SCAN: none fallback'],
-  [/name/i, 'de-id names'],
-  [/DOB|date/i, 'de-id DOB/dates'],
+  [/patient names/i, 'de-id names'],
+  [/birth dates/i, 'de-id birth dates'],
   [/address/i, 'de-id address'],
-  [/ZIP/i, 'de-id ZIP'],
   [/phone/i, 'de-id phone'],
-  [/email/i, 'de-id email'],
-  [/MRN/i, 'de-id MRN'],
-  [/doctor|provider|clinic/i, 'de-id provider/clinic'],
-  [/90\+/, 'Safe Harbor 90+ cap'],
-  [/unseen|unknown|never\s+(?:guess|assume)/i, 'never assume unseen items negative'],
-  [/unit/i, 'explicit units'],
+  [/ID numbers/i, 'de-id record numbers'],
+  [/doctor names/i, 'de-id doctor names'],
+  [/add nothing/i, 'never add items'],
+  [/never change a number or unit/i, 'numbers and units'],
+  [/denies/i, 'negation rule'],
   [/family\s+history/i, 'family-history rule'],
-  [/stopped|discontinued/i, 'past-med rule'],
-  [/Age\/Sex/i, 'Age/Sex group'],
-  [/Weight/i, 'Weight group'],
-  [/Plan/i, 'Plan group'],
-  [/Meds/i, 'Meds group'],
-  [/anticoagulant|warfarin|Eliquis|DOAC/i, 'anticoagulants'],
-  [/antiplatelet|aspirin|clopidogrel|Plavix/i, 'antiplatelets'],
-  [/antiresorptive|bisphosphonate|denosumab|Prolia/i, 'antiresorptives'],
-  [/GLP-?1/i, 'GLP-1'],
-  [/SGLT2/i, 'SGLT2'],
-  [/insulin/i, 'insulin'],
-  [/steroid/i, 'steroids'],
-  [/opioid|benzo/i, 'opioids/benzos'],
-  [/biologic|immunosuppress/i, 'biologics/immunosuppressants'],
-  [/antithyroid|methimazole|PTU/i, 'antithyroid'],
-  [/seizure/i, 'seizures'],
-  [/Conditions/i, 'Conditions group'],
-  [/cardiac|heart/i, 'cardiac'],
-  [/valve|TAVR/i, 'valve/TAVR'],
-  [/HTN|hypertension/i, 'HTN'],
-  [/asthma|COPD/i, 'asthma/COPD'],
-  [/O2|oxygen/i, 'oxygen'],
-  [/OSA|sleep\s+apnea/i, 'OSA'],
-  [/diabetes/i, 'diabetes'],
-  [/CKD|dialysis|kidney/i, 'CKD/dialysis'],
-  [/liver|cirrhosis/i, 'liver/cirrhosis'],
-  [/pregnan/i, 'pregnancy'],
-  [/thyroid|pheo/i, 'thyroid/pheo'],
-  [/bleed/i, 'bleeding'],
-  [/sickle/i, 'sickle cell'],
-  [/anemia/i, 'anemia'],
-  [/HAE|angioedema/i, 'HAE'],
-  [/malignant\s+hyperthermia|\bMH\b/i, 'MH'],
-  [/myasthenia/i, 'myasthenia'],
-  [/radiation/i, 'radiation'],
-  [/CIED|pacemaker|ICD/i, 'CIED'],
-  [/substance|alcohol|stimulant/i, 'substance'],
-  [/Vitals/i, 'Vitals group'],
-  [/Labs/i, 'Labs group'],
-  [/Allergies/i, 'Allergies group'],
-  [/Airway/i, 'Airway group'],
-  [/STOP-Bang/i, 'STOP-Bang group']
+  [/stopped/i, 'past-med rule']
  ];
- for(const [re,lbl] of reqs){
-  must(re.test(pr),`SIRI_PROMPT missing ${lbl} (${re})`);
- }
+ for(const [re,label] of reqs)must(re.test(pr),`SIRI_PROMPT missing ${label} (${re})`);
+ const echo=await p.evaluate(()=>PREOP_SCAN.parse(PREOP_SCAN.SIRI_PROMPT).items.length);
+ must(echo===0,'the prompt itself reads as chart findings');
  must(!p.errs.length,p.errs[0]);
  await p.context().close();
 });

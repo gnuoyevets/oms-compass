@@ -320,9 +320,11 @@ test('6. General case (40 seeded 2–3 tab desktop EHR captures with Hybrid AI+O
    const fn=`ZQXMTAB${tag}`,ln=`LASTTAB${tag}`,doc=`Qxdoc${tag.toLowerCase()}`,mrn=`${9300000+i}`,phone=`(401) 555-${String(4000+i).slice(-4)}`;
    const age=i%4===0?92+(i%8):35+(i%50);
    const expF=new Set();
-   const mPair=pick(medPool);expF.add(mPair[1]);
+   const mPair=pick(medPool);
    const mPair2=pick(medPool);expF.add(mPair2[1]);
    const cPair=pick(condPool);expF.add(cPair[1]);
+   /* v3.83.0: a drug only the AI wrote, missing from the scanned text beside it, is shown but not selected. */
+   const aiOnly=expF.has(mPair[1])?'':mPair[1];
    const tab1=`${ln}, ${fn} | DOB: 04/12/1940 | MRN: ${mrn}\nDr. ${doc} Lee\nPhone: ${phone}\nOMS-SCAN\nAge/Sex: ${age>89?'90+':age}M\nMeds: ${mPair[0]}\n---RAW---\nActive Medications:\n- ${mPair2[0]}`;
    const tab2=`OMS-SCAN\nConditions: ${cPair[0]}\nAllergies: Latex`;expF.add('allergy');
    const tab3=`Labs: INR 2.4 (12/24/2026), Platelets 92 k/uL (12/22/2026), HbA1c 7.9% (11/10/2026)`;
@@ -351,6 +353,7 @@ test('6. General case (40 seeded 2–3 tab desktop EHR captures with Hybrid AI+O
    const pv=PREOP_SCAN.preview(parsed,{},{});
    if(!pv||pv.d==='proceed'){errs.push(`case ${i}: preview resolved to proceed/null`);break}
    for(const fid of expF){if(!parsed.items.some(it=>it.kind==='f'&&it.id===fid&&it.def===true)){errs.push(`case ${i}: missing finding ${fid}`);break}}
+   if(aiOnly&&!parsed.items.some(it=>it.kind==='f'&&it.id===aiOnly&&it.def===false&&/not found in the scanned text/.test(it.note))){errs.push(`case ${i}: AI-only ${aiOnly} not shown unselected`);break}
    const labNotes=parsed.items.filter(it=>it.kind==='lab').map(it=>it.note||'').join(' ');
    if(/12\/24\/2026|12\/22\/2026|11\/10\/2026/.test(labNotes)){errs.push(`case ${i}: raw lab date leaked in note`);break}
    if(errs.length)break;

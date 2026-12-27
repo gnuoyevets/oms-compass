@@ -2,6 +2,17 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.83.0 — Dec 26, 2026 (pending Dr. Young's review) — Pre-op scan false findings
+
+Fixes findings the Pre-op scan ticked that the chart did not support. No dose, threshold or clinical rule changed, but fewer items are ticked. **Automated software checks do not establish clinical validity.**
+
+- **Look-alike words:** an ordinary word or a known drug is no longer read as a misspelling of something else ("sites" as ascites, "Fosamax" as Topamax). Real misspellings and camera errors are still matched.
+- **Tests, differentials and denials:** a lab that is only named or ordered, a condition listed in a differential, and exposed bone that is only being considered are shown but not selected. A "denies" list covers the whole sentence, also when it wraps to the next line. It also covers misspelled and hyphenated names ("denies astma", "no GLP-1") and "denies history of …" lists.
+- **Check on the on-device AI:** when the scanned text is present, anything only the AI wrote is shown, not selected, and marked "not found in the scanned text".
+- **Family bleeding disorder (changed behavior):** a bleeding disorder found only in family history is now shown but not selected. Family malignant hyperthermia, hereditary angioedema and sickle cell disease are still selected.
+- **Labs:** the same result in the AI text and the scanned text counts once. Different results still ask which one is current.
+- **Shortcuts:** the on-device prompt is rewritten and both AI Shortcuts are rebuilt and signed, so they must be downloaded and added again. The manual setup now adds a Text step that passes the scanned text along with the AI answer. The Instant Shortcut is unchanged.
+
 ## v3.82.0 — Dec 26, 2026 (reviewed and merge approved by Dr. Young, Dec 26, 2026) — Pre-op scan reads real chart layouts
 
 Fixes wrong and missing details in the Pre-op scan and its AI handoff when text comes from real EHR layouts. No clinical rule, dose or threshold changed, but some items are now ticked, or no longer ticked, because the chart is read correctly. **Automated software checks do not establish clinical validity.**
@@ -14,7 +25,7 @@ Fixes wrong and missing details in the Pre-op scan and its AI handoff when text 
 - **Validate with AI** also appears when the scan found details but ticked nothing.
 - **Privacy:** "Steroid dose" and similar wording is no longer cut by the date-of-service filter. Names, record numbers, dates and phone numbers still never go out.
 
-## v3.81.0 — Dec 26, 2026 (pending Dr. Young's review) — Complete scan-to-AI handoff
+## v3.81.0 — Dec 26, 2026 (reviewed by Dr. Young, Dec 26, 2026) — Complete scan-to-AI handoff
 
 Fixes the incomplete prompt sent when **Validate with AI** is opened from the Pre-op scan. No clinical rule, dose or threshold changed. **Automated software checks do not establish clinical validity.**
 
