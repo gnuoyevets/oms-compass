@@ -691,6 +691,9 @@ html:has(#scansheet){overflow:hidden}
 /* v3.85.0 two-minute huddle drill */
 .hd-box{margin:10px 0}.hd-box .small{margin:6px 0 0}.hd-box .small:empty{display:none}
 .hd-go{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;min-height:56px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-align:left}
+/* Home: scan and huddle buttons share one row */
+.hd-row{display:flex;flex-wrap:wrap;gap:0 8px}.hd-row .scan-home{flex:1 1 0;width:auto;min-width:0;padding-inline:10px}.hd-row .scan-home:not(.hd-pin){flex-grow:1.25}.hd-row .hd-pin{border-color:var(--line)}
+.hd-row .small{flex:1 0 100%;margin:6px 0 0}.hd-row .small:empty{display:none}
 .hd-go b{font:800 15.5px/1.25 var(--display)}.hd-go span{grid-column:1;font-size:13px;line-height:1.35;color:var(--muted)}.hd-go i{grid-column:2;grid-row:1/3;font-style:normal;font-size:20px;color:var(--muted)}
 html:has(#huddle){overflow:hidden}
 #huddle{position:fixed;inset:0;z-index:95;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink)}

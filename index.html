@@ -5190,7 +5190,7 @@ function dueItems(now){now=now||Date.now();const out=[];
  out.push(...ctAlerts(now));return out}
 function dueHTML(){if(S.dueHide)return'';const it=dueItems();if(!it.length)return'';
  return`<div class="due" id="due" role="status"><button class="due-go" data-due="go"><b>Readiness due</b><span>${esc(it.join(' · '))}</span><i aria-hidden="true">›</i></button><button class="due-x" data-due="hide" aria-label="Hide until the app is reopened">Not now</button></div>`}
-function pinsHTML(){return recentsHTML()+pinsHTMLCore()+dueHTML()+hdBoxHTML()+suHomeHTML()}
+function pinsHTML(){return recentsHTML()+hdPins(pinsHTMLCore())+dueHTML()+suHomeHTML()}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-due]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
  if(b.getAttribute('data-due')==='hide'){S.dueHide=true;const d=document.getElementById('due');if(d)d.remove();return}
  S.rdOpen=true;view('emergency');const r=document.getElementById('ready');if(r){r.open=true;try{r.scrollIntoView({block:'start'})}catch(x){}}},true);
@@ -5787,6 +5787,9 @@ function hdRecall(l){const r=l[0];if(!r)return[];const seen=new Set();return[...
 function hdItem(l){const m=new Map();cart().items.forEach(i=>{const n=i.n.trim(),k=rqHash(n.toLowerCase());if(n&&!m.has(k))m.set(k,n)});
  return[...m].map(([k,n],i)=>{const r=l.find(x=>x.item===k);return{k,n,i,t:r?r.t0:-1}}).sort((a,b)=>a.t-b.t||a.i-b.i)[0]||null}
 const hdEl=()=>document.getElementById('huddle');
+/* Home has no room for another row above the first module, so the huddle button shares the scan button's row. */
+function hdPins(h){const i=h.indexOf('<button type="button" class="scan-home"'),b='<button type="button" class="scan-home hd-pin" data-hd="start"><b>Huddle drill</b><span aria-hidden="true">›</span></button>',m='<p class="small" data-hd-msg role="status"></p>';
+ return i<0?h+`<div class="hd-row">${b}${m}</div>`:h.slice(0,i)+`<div class="hd-row">${h.slice(i).replace('<span>Scan Text ›</span>','<span aria-hidden="true">›</span>')}${b}${m}</div>`}
 function hdBoxHTML(){return`<div class="hd-box"><button class="hd-go" data-hd="start"><b>Two-minute huddle drill</b><span>One emergency, first steps, find one item. Anyone can lead.</span><i aria-hidden="true">›</i></button><p class="small" data-hd-msg role="status"></p></div>`}
 function hdStart(from){if(hdEl())return;const r=sosRun();
  if(r&&!r.end&&!r.drill){const m=from.parentElement.querySelector('[data-hd-msg]');if(m)m.textContent='An emergency timer is running. End it at the top of SOS before starting a huddle drill.';return}
