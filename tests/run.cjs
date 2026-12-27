@@ -1652,9 +1652,9 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  {const c45=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});await c45.addInitScript(()=>{try{localStorage.setItem('omsCompassAck','1');localStorage.setItem('oms_compass_practice_mode','colleague')}catch(e){}});
   const p=await c45.newPage();p.on('pageerror',e=>{fail++;fails.push('v3.36 pageerror: '+e.message)});await p.route(/^https?:\/\//,localOnly);await p.goto(await persistURL());await p.waitForSelector('#in-q');const X=(f,a)=>p.evaluate(f,a);
   ok(await p.locator('#due').count()===0,'No due line for an office with no readiness records');
-  await X(()=>{cartSave({items:[{n:'Epinephrine',x:'2000-01'}],checks:[]});LS.set(DL_KEY,JSON.stringify([{t0:Date.now()-45*864e5,end:Date.now()-45*864e5+60000,n:3,c:[]}]))});
+  await X(()=>{cartSave({items:[{n:'Epinephrine',x:'2000-01'}],checks:[]});LS.set(DL_KEY,JSON.stringify([{t0:Date.now()-95*864e5,end:Date.now()-95*864e5+60000,n:3,c:[]}]))});
   await p.reload();await p.waitForSelector('#in-q');
-  ok(await p.locator('#due').count()===1&&/1 cart item expired · last drill 45 days ago/.test(await p.locator('#due').innerText()),'Due line shows at launch with what is due');
+  ok(await p.locator('#due').count()===1&&/1 cart item expired · last full drill 95 days ago/.test(await p.locator('#due').innerText()),'Due line shows at launch with what is due');
   ok(await X(()=>{const d=document.getElementById('due'),q=document.querySelector('.srch'),pins=document.querySelector('.pins');return !!(q.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(pins.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING)}),'Due line sits below search and the pinned row (not in the fast path)');
   await p.fill('#in-q','INR');ok(!(await p.locator('#due').isVisible()),'Due line hides while searching');await p.fill('#in-q','');
   await X(()=>home());await p.click('[data-due="go"]');
