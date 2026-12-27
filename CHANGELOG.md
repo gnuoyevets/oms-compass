@@ -2,6 +2,20 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.84.0 — Dec 27, 2026 (pending Dr. Young's review) — Medical consults: when to ask, and a fax page
+
+Shows when a patient needs a letter to another doctor, and says so when the evidence is unclear. One rule covers every finding: ask only when a condition is unstable or its control is unknown, only that doctor has a needed fact, a drug they manage must change, or something must be set up before surgery. This rule is the app's own summary, not a published standard. **Automated software checks do not establish clinical validity.**
+
+- **Consult panel in Assessment.** Each finding gets No letter, Ask, Stop first, Unclear or Answer needed, with a reason and source. A missing answer never becomes No letter, and neither does a card that still says verify, refer or defer. Findings without a reviewed rule say so.
+- **Fax pages.** One page per office with the plan and tick-box questions. The patient's name, birth date and the other office's fax number are written in by hand. Nothing about the patient is stored.
+- **Heart.** The 6- and 12-month stent waits apply when an antiplatelet or anticoagulant will be stopped, or the work is more than simple surgery under local. Under 3 months still defers. Severe aortic stenosis without symptoms depends on an echo from the past year (2024 AHA/ACC, class 2a). The 60 days after MI is credited to the 2014 guideline. 180/110 is unchanged.
+- **Cancer and immune drugs.** Finished chemotherapy is its own choice. Stable kidney transplant and simple surgery under local needs no routine letter. Biologics: ask only for a dose change, steroids or larger work. HIV: CD4 count alone is not a reason to wait. The neutrophil and platelet numbers are credited to AAFP 2021.
+- **Steroids.** At-risk dose, well, non-major surgery under local: usual daily dose. The card shows that a 2023 trial and the 2024 ESE/Endocrine Society guideline disagree. Sedation, general anesthesia, major surgery or being unwell keep steroid cover.
+- **Liver.** INR 2.5 or higher together with platelets 40 or lower goes to hepatology.
+- **Pathways.** ASA III: optimize only what is uncontrolled or unknown. A sleep referral can run alongside surgery planning.
+- **Your practice.** Office fax number, saved on this device and included in backups.
+- **Tests.** `tests/acceptance-consult.cjs`.
+
 ## v3.83.0 — Dec 26, 2026 (reviewed and merge approved by Dr. Young, Dec 26, 2026) — Pre-op scan false findings
 
 Fixes findings the Pre-op scan ticked that the chart did not support. No dose, threshold or clinical rule changed, but fewer items are ticked. **Automated software checks do not establish clinical validity.**

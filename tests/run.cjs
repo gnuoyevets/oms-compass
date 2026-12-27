@@ -369,7 +369,10 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
  ok(cl.a1cNoU.d==='investigate'&&cl.a1cNoU.prov,'A1C without a unit is not interpreted');
  ok(cl.a1cU.d==='investigate'&&/not assumed normal/.test(cl.a1cU.act),'A1C Unknown is not assumed normal');
  ok(cl.dmStart==='nA1c'&&cl.dmNoA1cGate,'Diabetes module: A1C is context, not a yes/no gate');
- ok(cl.stLow.d==='proceed'&&cl.stRisk.d==='modify'&&/oral/.test(cl.stRisk.act)&&/parenteral/.test(cl.stGA.act),'Steroids: low risk → usual dose; at risk under local → oral cover; GA → parenteral');
+ ok(cl.stLow.d==='proceed'&&cl.stRisk.d==='modify'&&/usual daily dose/.test(cl.stRisk.act)&&/parenteral/.test(cl.stGA.act),'Steroids: low risk → usual dose; at risk, well, under local → usual daily dose; GA → parenteral');
+ const cv=await E(page,()=>{const run=(ids,pf)=>{newPatient();S.asmt=ids;Object.assign(S.pf,{proc:'low',anes:'la',urg:'el',...pf});return consultModel().items.map(i=>i.v).join()},D={doacAg:'api',ap:'n',atStop:'n'},W={inr:'2.5',inrAge:'d3',ap:'n',atStop:'n'};
+  const r=[run(['doac','antiplatelet'],{...D,apReg:'asp'}),run(['doac','renal'],{...D,dial:'no',esrd:'n'}),run(['doac','warfarin'],{...D,...W,stable:'y'}),run(['warfarin'],{...W,stable:'y'}),run(['warfarin'],{...W,stable:'n'}),run(['warfarin'],W),run(['plt'],{plt:'90',pltAge:'old',pltTrend:'st',pltCause:'itp'})];newPatient();return r});
+ ok(cv[0]==='ask,ask'&&cv[1].startsWith('ask')&&cv[2]==='open,open'&&cv[3]==='no'&&cv[4]==='open'&&cv[5]==='open'&&cv[6]==='open','Consults: listed drug pairs, an unstable INR and an old platelet count never give “No letter” ('+cv.join(' | ')+')');
  ok(cl.stUnk.d==='modify'&&/treat as at risk/.test(cl.stUnk.act)&&cl.stUnk.prov,'Steroids: unknown history treated as at risk, provisional');
  ok(/Adrenal insufficiency/.test(cl.stAI.act)&&cl.stRec.d==='proceed','Known AI → cover; documented recovery → usual dose');
  ok(await E(page,()=>{newPatient();S.draftMode=true;S.ans.steroid={a:false,b:'u'};const w=walk(M('steroid'));newPatient();S.draftMode=true;return !!w.unk&&!w.out}),'Steroid module: Unknown risk halts (never “no cover”)');
