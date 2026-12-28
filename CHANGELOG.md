@@ -2,6 +2,18 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.86.0 — Dec 27, 2026 (pending Dr. Young's review) — Post-op call note and call-back reminder
+
+After-hours calls were triaged on the card but written up from memory. No clinical content changed. **Automated software checks do not establish clinical validity.**
+
+- **Call note.** Every result of Post-op phone call triage has a Call note button: each question asked with its answer, and the card's own result and advice word for word. It replaces the generic Copy note on this card.
+- **One-tap facts.** Procedure, days since surgery, sedation, who took the call, whether the surgeon or attending was told, and follow-up. Anything skipped prints "not recorded".
+- **Unfinished calls.** An Unknown answer gives "Triage not finished" with the open question, never a result.
+- **Text to surgeon.** A short copy with the result, procedure, day, sedation and "yes" answers. No name, birth date or call time.
+- **Call-back reminder.** A calendar file for the time the user picks, titled "Post-op call-back due", with no call details. The app suggests no time.
+- **Privacy.** Held in memory only; New patient or a reload clears it. The name and birth date are blanks to fill in on the chart.
+- **Tests.** `tests/acceptance-callnote.cjs`.
+
 ## v3.85.0 — Dec 27, 2026 (merge approved by Dr. Young, Dec 27, 2026) — Two-minute huddle drill
 
 Emergencies are rare, so practice fades. This is short practice for the morning huddle that anyone can lead. It reuses the SOS cards word for word; no clinical content changed. **Automated software checks do not establish clinical validity.** No trial in oral surgery offices was found, so the weekly interval is a working default, not a standard.
