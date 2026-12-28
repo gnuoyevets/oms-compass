@@ -381,6 +381,8 @@ body.iodock .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}bo
 .kw mark{background:var(--soft);color:inherit;font-weight:700;padding:0 1px;border-radius:3px}
 .kw .mod span{white-space:normal}
 .bx{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.bx select,.bx input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.cn{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}.cn h3,.cn p{margin:0}.cn .chips{display:flex;flex-wrap:wrap;gap:6px}.cn #cn-note{margin:4px 0 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.cn #cn-when{font:inherit;font-size:16px;min-height:48px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}.cn .cn2{background:var(--surface);color:var(--ink);border:2px solid var(--ink)}
+.fx-flow .plan.cnon{flex:none}
 .gtq summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .gtq{margin:8px 0;padding:4px 10px;border-radius:10px;background:var(--surface,transparent);color:var(--ink,inherit);border:1px solid var(--line)}
 .mgate{border-radius:12px;padding:10px 14px;margin-bottom:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
