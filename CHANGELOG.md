@@ -2,6 +2,18 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.87.0 — Dec 27, 2026 (pending Dr. Young's review) — Call your attending
+
+Residents alone on call had a plan on the card but no prompt for when to call or what to say. No card's clinical content changed. **Automated software checks do not establish clinical validity.**
+
+- **Where.** Facial trauma, laceration, mandible fracture, dentoalveolar trauma, odontogenic infection and deep neck cards, only while the Hospital on-call switch is on.
+- **When to call.** Every result shows one line. Urgent: "Call now. Don't delay emergency care to make the call." Permanent tooth to replant, dry under 60 minutes: "Replant first, then call." Everything else: "Call before you treat, admit or discharge." Tapping an airway concern changes any result to "Call now".
+- **Open or Unknown questions.** "Can't answer this? Call now". The script names the question and gives no plan.
+- **Call script.** What I need, the result, the findings, the card's plan, what I've done and what I'm unsure about, in the card's own words. One-tap facts; anything skipped prints "not recorded".
+- **After the call.** Reached, No answer and Plan changed add a timed line naming the result. No answer says to use the program's backup call list.
+- **Also call for any of these.** A published list quoted word for word from AHRQ PSNet, labeled as written for patients admitted to surgical services.
+- **Privacy.** Held in memory only; New patient or a reload clears it. No name in the script.
+
 ## v3.86.0 — Dec 27, 2026 (pending Dr. Young's review) — Post-op call note and call-back reminder
 
 After-hours calls were triaged on the card but written up from memory. No clinical content changed. **Automated software checks do not establish clinical validity.**

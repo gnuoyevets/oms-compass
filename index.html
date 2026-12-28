@@ -2194,8 +2194,9 @@ function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK(
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.86.0';
+const VER='3.87.0';
 const CHANGES=[
+ {v:'3.87.0',d:'Dec 27, 2026',i:['With Hospital on-call on, the trauma, laceration, mandible fracture, dental trauma, infection and deep neck cards say when to call your attending and give a call script: what you need, the result, the findings, the card’s plan, what you’ve done and what you’re unsure about','Any open or Unknown question offers “Can’t answer this? Call now”. Tapping an airway concern changes any result to “Call now”','Reached, No answer and Plan changed add the time to the script. “Also call for any of these” quotes a published list of when to call the attending','Nothing is saved in Compass; New patient or a reload clears it. No card’s clinical content changed. Pending Dr. Young’s review']},
  {v:'3.86.0',d:'Dec 27, 2026',i:['Post-op phone call triage now ends in a Call note: every question asked, the answers, and the card’s own result and advice, ready to copy into the chart. Procedure, day, sedation, who took the call, who was told and follow-up are single taps','Copy text to surgeon makes a short version with no name. Call-back reminder adds “Post-op call-back due” to your calendar at the time you pick, with no call details','Call note replaces Copy note on this card. Nothing is saved in Compass; New patient or a reload clears it','No clinical content changed. Pending Dr. Young’s review']},
  {v:'3.85.0',d:'Dec 27, 2026',i:['Two-minute huddle drill on Home, Staff view and SOS: one emergency, each person’s first step, then the SOS card’s own steps to check against. Nothing to type, and anyone can lead','Steps the team misses come back at the next huddle until they get them. A find-it round names one item from your own crash-cart list','Saved on this device and in the office backup without names. Huddles do not count toward the four full drills a year','Home now reminds you a week after the last huddle and 90 days after the last full drill (was 30)','No clinical content changed. Pending Dr. Young’s review']},
  {v:'3.84.0',d:'Dec 27, 2026',i:['Medical consults: each finding in Assessment now says No letter, Ask, Stop first, Unclear or Answer needed, with the reason and source. Missing answers are never “No letter”','Print a consult fax page for each office with tick-box questions. The name, birth date and fax number are written in by hand; no age, weight or name is printed','Fewer routine letters for simple extractions under local: stable heart disease with nothing stopped, stable kidney transplant, finished chemotherapy with normal counts, HIV when well, and at-risk steroid doses (usual daily dose; the card shows that guidelines disagree)','Severe aortic stenosis without symptoms now depends on an echo from the past year. INR 2.5 or higher with platelets 40 or lower goes to hepatology','Your practice has an office fax number, saved on this device and in backups','Pending Dr. Young’s review']},
@@ -4027,10 +4028,10 @@ function newPatient(){
  S.changes=[];delete S.compare;delete S.compareEligible;document.body.classList.remove('kb');
  ['consult','consultAdd','autoOverrides'].forEach(k=>{delete S[k]});S.draftMode=false;
  ['pf','ans','inp','rcri','io','bx','cx'].forEach(k=>{S[k]={}});S.asmt=[];S.atab='find';
- ['tri','triErr','scan','scanAI','wt','wtIn','lkc','asa','today','q','refq','sosQ','fid','fhit','adultOK','fast','emOpen','hoOpen','mod','ioSig','ioReset','labPick','casePick','v2','cn'].forEach(k=>{delete S[k]});
+ ['tri','triErr','scan','scanAI','wt','wtIn','lkc','asa','today','q','refq','sosQ','fid','fhit','adultOK','fast','emOpen','hoOpen','mod','ioSig','ioReset','labPick','casePick','v2','cn','ca'].forEach(k=>{delete S[k]});
  home()}
 const hpFilled=o=>Object.values(o||{}).some(v=>v&&typeof v==='object'?Object.values(v).some(Boolean):v!==''&&v!=null&&v!==false);
-function hasPatient(){return!!((S.asmt&&S.asmt.length)||Object.keys(S.lkc||{}).length||Object.keys(S.pf||{}).length||Object.values(S.ans||{}).some(o=>o&&Object.keys(o).length)||Object.values(S.inp||{}).some(o=>o&&Object.keys(o).length)||S.tri||S.scan||S.scanAI||S.wt||Object.values(S.rcri||{}).some(Boolean)||Object.values(S.io||{}).some(Boolean)||hpFilled(S.cx)||hpFilled(S.bx)||!!(S.v2&&((S.v2.mods||[]).length||S.v2.proc!=='ext3'||S.v2.stage!=='r')))}
+function hasPatient(){return!!((S.asmt&&S.asmt.length)||Object.keys(S.lkc||{}).length||Object.keys(S.pf||{}).length||Object.values(S.ans||{}).some(o=>o&&Object.keys(o).length)||Object.values(S.inp||{}).some(o=>o&&Object.keys(o).length)||S.tri||S.scan||S.scanAI||S.wt||Object.values(S.rcri||{}).some(Boolean)||Object.values(S.io||{}).some(Boolean)||hpFilled(S.cx)||!!(S.ca&&((S.ca.log||[]).length||CA.some(([k])=>S.ca[k])))||hpFilled(S.bx)||!!(S.v2&&((S.v2.mods||[]).length||S.v2.proc!=='ext3'||S.v2.stage!=='r')))}
 let npArm=0;
 /* v3.29 docked intraop bar: once any checklist item is set, a slim bar stays on every screen until reset. Memory only. */
 function ioActive(){return Object.keys(S.io||{}).length>0}
@@ -4331,6 +4332,57 @@ function cnClick(b){const k=b.dataset.cn,c=S.cn=S.cn||{};
  if(k==='remind'){c.msg=cnRemind();document.getElementById('cn-msg').textContent=c.msg;return}
  const t=k==='text'?cnShort():cnText(),x=document.getElementById('cn-box'),fb=()=>{x.hidden=false;x.value=t;x.focus();x.setSelectionRange(0,t.length)};
  try{navigator.clipboard.writeText(t).then(()=>{x.hidden=true;b.textContent='Copied';setTimeout(()=>{b.textContent=k==='text'?'Copy text to surgeon':'Copy note for the chart'},1500)},fb)}catch(e){fb()}}
+/* v3.87.0 Call your attending (six on-call cards, only with the Hospital on-call switch on): when to call, and a call script in the card's own words.
+   Memory only (S.ca). The call lines are Steven's wording (Dec 27, 2026) and CA_TRIG is quoted word for word: any change needs Steven's review. Never say a call is not needed. */
+const CA_MODS=['trauma','lac','mandfx','dentotrauma','infection','dns'];
+const CA_NOW='Call now. Don’t delay emergency care to make the call.',CA_BEFORE='Call before you treat, admit or discharge.',CA_TOOTH='Replant first, then call.',CA_ASK='Can’t answer this? Call now';
+const CA=[['need','What I need from you',[['in','Come in'],['ok','Approve the plan'],['adv','Advice']]],
+ ['where','Where the patient is',[['er','ER'],['floor','Floor'],['icu','ICU'],['or','OR or PACU'],['cl','Clinic']]],
+ ['air','Airway',[['n','No concern'],['c','Concern']]],
+ ['img','Imaging',[['no','Not done'],['ord','Ordered'],['done','Done']]],
+ ['npo','NPO',[['y','Yes'],['n','No']]]];
+const CA_LOG={reached:'Reached',noans:'No answer',changed:'Plan changed'};
+const CA_SRC='https://psnet.ahrq.gov/perspective/conversation-withgeri-amori-phd';
+const CA_TRIG=[['For all critical changes in a patient’s condition, the attending will be notified promptly (generally within 1 hour following evaluation). These include:',['Admission to the hospital','Transfer to the intensive care unit (ICU)','Unplanned intubation or ventilatory support','Cardiac arrest','Hemodynamic instability (including arrhythmias)','Code','Development of significant neurological changes (suspected cerebrovascular accident/seizure/new onset paralysis)','Development of major wound complications (dehiscence, evisceration)','Medication or treatment errors requiring clinical intervention (invasive procedure(s), increased monitoring, new medications except Narcan)','First blood transfusion without prior attending knowledge or instruction (before or after operation)','Development of any clinical problem requiring an invasive procedure or operation for treatment']],
+ ['The following will be discussed with and approved by the attending before they occur:',['Discharge from the hospital or from the Emergency Department','Transfer out of ICU']],
+ ['The attending should also be contacted if:',['Any trainee feels that a situation is more complicated than he or she can manage','Nursing or physician staff, or the patient request that the attending surgeon be contacted']]];
+const caVal=k=>(CA.find(x=>x[0]===k)[2].find(x=>x[0]===(S.ca||{})[k])||[])[1]||'not recorded',caRes=w=>w.out?w.out.out:`Not finished. Can’t answer: ${cnOpen(w)}`;
+function caLine(m,w){if((S.ca||{}).air==='c'||(w.out&&w.out.tone==='urgent'))return CA_NOW;if(!w.out)return CA_ASK+'.';return m.id==='dentotrauma'&&w.out===m.nodes.oRep?CA_TOOTH:CA_BEFORE}
+/* The plan is what the card's Copy note prints, so its author-content notice comes along. */
+function caPlan(m,w){if(!w.out)return['No plan yet: the questions are not finished.'];const L=planText(m,w).split('\n'),i=L.findIndex(x=>/^(Departure|Plan:)/.test(x)),p=i<0?[]:L.slice(i).filter(x=>x!==`Plan: ${w.out.out}`&&!/^Decision support only/.test(x));
+ return p.length?p:['As the result above.']}
+function caText(m){const w=walk(m),g=(S.ca||{}).log||[],L=[`What I need from you: ${caVal('need')}`,'',`Result: ${w.out?w.out.out:'Not finished'}`,'','Findings:'];
+ w.steps.filter(s=>s.val===true||s.val===false).forEach(s=>L.push(`- ${s.n.q} ${s.val?'Yes':'No'}`));CA.slice(1).forEach(([k,l])=>L.push(`- ${l}: ${caVal(k)}`));
+ L.push('','Plan on the card:',...caPlan(m,w),'','What I’ve done: ____________________','',`What I’m unsure about: ${w.out?'____________________':cnOpen(w)}`);
+ if(g.length){L.push('','Calls:',...g.map(x=>`- ${cnTime(x.t)} ${CA_LOG[x.k]} · about: ${x.res}`));if(g.some(x=>x.k==='changed'))L.push('New plan: ____________________')}
+ L.push('',`OMS Compass v${VER} · ${m.title} · decision support only`);return L.join('\n')}
+const caMsg=()=>{const g=(S.ca||{}).log||[],x=g[g.length-1];return!x?'':x.k==='noans'?'Use your program’s backup call list.':x.k==='changed'?'Write the new plan in the chart.':'Call time added to the script.'};
+function caHTML(m){const c=S.ca;return`<section class="box inner cn" id="callatt" aria-labelledby="ca-h"><h3 id="ca-h" tabindex="-1">Call script</h3><p class="small">Read it top to bottom. It has no name; say who it is about when you speak.</p>
+ ${CA.map(([k,l,o])=>`<div class="lab" id="ca-l-${k}">${esc(l)}</div><div class="chips" role="group" aria-labelledby="ca-l-${k}">${o.map(([v,t])=>`<button class="tg${c[k]===v?' on':''}" data-caf="${k}" data-cav="${v}" aria-pressed="${c[k]===v}">${esc(t)}</button>`).join('')}</div>`).join('')}
+ <pre id="ca-note">${esc(caText(m))}</pre>
+ <button class="gobtn" data-ca="copy">Copy call script</button><textarea id="ca-box" class="copybox" readonly hidden aria-label="Call script text"></textarea>
+ <div class="lab" id="ca-l-log">After the call</div><div class="chips" role="group" aria-labelledby="ca-l-log">${Object.entries(CA_LOG).map(([k,l])=>`<button class="tg" data-ca="${k}">${l}</button>`).join('')}<button class="tg" data-ca="undo"${(c.log||[]).length?'':' hidden'}>Undo last</button></div><p class="small" id="ca-msg" role="status">${esc(caMsg())}</p>
+ <details class="box" id="ca-trig"><summary>Also call for any of these</summary><div class="inner">${CA_TRIG.map(([h,l])=>`<p class="small"><b data-trig>${esc(h)}</b></p><ul>${l.map(x=>`<li data-trig>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="small">Quoted from <a href="${CA_SRC}" target="_blank" rel="noopener">AHRQ PSNet: expected communication practices</a>. Written for patients admitted to surgical services; your program’s rules come first.</p></div></details>
+ <p class="small">Nothing here is saved in Compass; New patient clears it.</p></section>`}
+/* The script belongs to the card and answers it was opened on. It closes when either changes, so the new instruction stands alone; the taps stay. */
+const caKey=m=>JSON.stringify([m.id,S.ans[m.id]||{}]);
+function caAdd(h,m,w){const c=S.ca;if(c&&c.open&&c.open!==caKey(m))c.open='';
+ const on=!!(c&&c.open),b=(k,l)=>`<button class="${k}" data-ca="open" aria-expanded="${on}">${on?'Close call script':l}</button>`;
+ if(w.cur)h=h.replace(/<button class="fx-u unk"[^>]*>[^<]*<\/button>/,x=>x+b('ca-q',CA_ASK));
+ else if(w.out||w.unk)h=h.replace(/<div class="pact">(.*?)<\/div>/s,(x,i)=>`<p class="ca-line" id="ca-line">${esc(caLine(m,w))}</p><div class="pact">${i}${b('p2','Call your attending')}</div>`);
+ /* As with the call note, an open script gives the card its own height. */
+ return on?h.replace(/<div class="(plan|cur)(?=[ "])/,'<div class="$1 cnon')+caHTML(m):h}
+function caClick(b){const m=M(S.mod),k=b.dataset.ca,f=b.dataset.caf,c=S.ca=S.ca||{};
+ if(k==='open'){c.open=c.open?'':caKey(m);refresh();const t=document.querySelector(c.open?'#ca-h':'[data-ca="open"]');if(t)t.focus({preventScroll:true});return}
+ const x=document.getElementById('ca-box');
+ if(k==='copy'){const t=caText(m),fb=()=>{x.hidden=false;x.value=t;x.focus();x.setSelectionRange(0,t.length)};
+  try{navigator.clipboard.writeText(t).then(()=>{x.hidden=true;b.textContent='Copied';setTimeout(()=>{b.textContent='Copy call script'},1500)},fb)}catch(e){fb()}return}
+ if(f){if(c[f]===b.dataset.cav)delete c[f];else c[f]=b.dataset.cav;
+  document.querySelectorAll(`#callatt [data-caf="${f}"]`).forEach(x=>{const on=c[f]===x.dataset.cav;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+  const l=document.getElementById('ca-line');if(l)l.textContent=caLine(m,walk(m))}
+ else{c.log=c.log||[];if(k==='undo')c.log.pop();else c.log.push({k,t:Date.now(),res:caRes(walk(m))});
+  document.querySelector('[data-ca="undo"]').hidden=!c.log.length;document.getElementById('ca-msg').textContent=caMsg()}
+ document.getElementById('ca-note').textContent=caText(m);x.hidden=true}
 /* Step counter: answered steps + shortest/longest remaining question count from the current node. */
 const FXR={};
 function fxRemain(m,id){const k=m.id+'.'+id;if(FXR[k])return FXR[k];
@@ -4499,6 +4551,7 @@ app.addEventListener('click',e=>{
  if(b.dataset.addf){const before=planBeforeEdit();if(!S.asmt.includes(b.dataset.addf))S.asmt.push(b.dataset.addf);recordPlanEdit(before,'finding:'+b.dataset.addf);b.textContent='✓ In assessment';b.disabled=true;return updBar()}
  if(b.dataset.rmf){const before=planBeforeEdit();S.asmt=S.asmt.filter(x=>x!==b.dataset.rmf);recordPlanEdit(before,'finding:'+b.dataset.rmf);return redraw()}
  if(b.dataset.cn||b.dataset.cnf)return cnClick(b);
+ if(b.dataset.ca||b.dataset.caf)return caClick(b);
  if(b.hasAttribute('data-bxcopy')){const t=bxText();const box=document.getElementById('bxbox');try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>{if(box){box.hidden=false;box.value=t;box.select()}})}catch(x){if(box){box.hidden=false;box.value=t;box.select()}}return}
  if(b.hasAttribute('data-acopy')){const t=asmtText();try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>showCopy(t))}catch(x){showCopy(t)}return}
  if(b.dataset.em){const eid=b.dataset.em;
@@ -4737,6 +4790,7 @@ function flowHTML(m){if(m.id==='preop')cwFastSync();let h=flowDraftHTML(m);const
  /* v3.38.0: one Copy button. With more than one decision used it copies the whole-encounter SOAP note. */
  if((w.unk||w.out)&&soapMods().length>1)h=h.replace(/<button class="(p[12])" data-copy>Copy note<\/button>/,'<button class="$1" data-soap>Copy SOAP note</button>');
  if(m.id==='calltri')h=cnAdd(h,w);
+ if(CA_MODS.includes(m.id)&&onCall())h=caAdd(h,m,w);
  if(m.id!=='preop'||!cwAllNoEligible(m,w))return h;
  const btn='<button class="fx-all" data-allno>Healthy adult 18+ · No to all 7<span>No unstable condition · no IE risk · no blood thinner · no bone drug/jaw RT · no SGLT2/GLP-1 · no organ/steroid/allergy/preg risk · local only</span></button>';
  return h.replace('</div><div class="fx-act">',btn+'</div><div class="fx-act">')}
