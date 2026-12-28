@@ -2103,7 +2103,8 @@ const openSet=async page=>{if(!(await page.evaluate(()=>{const d=document.getEle
    const r1=st.drilledCount===2&&st.ranked[0].e.id==='angio'&&st.roomsMissing.join(',')==='Recovery,Waiting room,Hallway,Restroom'&&st.rolesMissing.map(x=>x[1]).join(',')==='911 and door,Recorder'&&/Drill rotation: 2 of 20 SOS scenarios drilled · next suggested: Angioedema · rooms not yet drilled: Recovery, Waiting room, Hallway, Restroom · roles not yet logged: 911 and door, Recorder\./.test(pkt);
    const all=EMS.map((e,i)=>({t0:now-(i===3?200:i+5)*864e5,end:now-(i===3?200:i+5)*864e5+300000,n:4,t911:null,c:[e.t]}));
    LS.set(DL_KEY,JSON.stringify(all));const stAll=drStats(now);
-   LS.set(DL_KEY,JSON.stringify(dl));
+   /* Step 7 reads this log with the real clock, so move it to today; the "future" drill must stay in the future. */
+   LS.set(DL_KEY,JSON.stringify(dl.map(r=>({...r,t0:r.t0+Date.now()-now,end:r.end+Date.now()-now}))));
    return r1&&stAll.drilledCount===20&&stAll.ranked[0].e.id===EMS[3].id}),'Rotation excludes future drills, tracks missing rooms/roles, updates packet Section 4 and ranks longest-ago first when all 20 are drilled');
   /* 4. Resident mode entry points, Staff view block and empty review queue */
   ok(await X(()=>rqAll().length===0),'Review queue stays empty (zero [verify tags added)');
