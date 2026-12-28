@@ -463,6 +463,9 @@ jenyon20:{n:'Jenyon, Panthagani & Green · Transient facial nerve palsy followin
 tzermp12:{n:'Tzermpos et al. · Transient delayed facial nerve palsy after IAN block anesthesia',v:'Anesth Prog 2012;59(1):22–27 · PMID 22428971',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/22428971/'},
 oep:{n:'IADT 2020 study summary (splint times, intrusion, Cvek pulpotomy)',v:'Secondary summary · open-exam-prep',u:'https://open-exam-prep.com/study-guides/au-adc-written/dental-emergencies/trauma-emergency-management'},
 aae26:{n:'AAE · Guidelines for the treatment of traumatic dental injuries',v:'J Endod, Apr 2026 · newsroom notice checked; full guideline text not yet reviewed',chk:'2026-12-26',u:'https://newsroom.aae.org/featured-stories/american-association-of-endodontists-releases-updated-guidelines-for-the-treatment-of-traumatic-dental-injuries/'},
+ipass14:{n:'Starmer et al. · Changes in medical errors after implementation of a handoff program (I-PASS)',v:'N Engl J Med 2014;371(19):1803–1812 · PMID 25372088 · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/25372088/'},
+ipass12:{n:'Starmer et al. · I-PASS, a mnemonic to standardize verbal handoffs',v:'Pediatrics 2012;129(2):201–204 · PMID 22232313',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/22232313/'},
+fivecs12:{n:'Kessler et al. · The 5 Cs of consultation (prospective RCT)',v:'Acad Emerg Med 2012;19(8):968–974 · PMID 22905961 · abstract read',chk:'2026-12-27',u:'https://pubmed.ncbi.nlm.nih.gov/22905961/'},
 efp:{n:'EFP S3 guideline · Prevention and treatment of peri-implant diseases (Herrera et al.)',v:'J Clin Periodontol 2023;50 Suppl 26:4–76 · PMID 37271498',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/37271498/'},
 usc:{n:'Al-Eryani · How to perform an oral biopsy (USC Ostrow)',v:'2020, updated 2024',chk:'2026-12-26',u:'https://ostrowonline.usc.edu/oral-biopsy/'},
 needle:{n:'Kim & Moon · Removal of a broken needle using 3D CT',v:'J Korean Assoc Oral Maxillofac Surg 2013;39:251 · PMID 24471054',chk:'2026-12-26',u:'https://pubmed.ncbi.nlm.nih.gov/24471054/'},
@@ -2080,7 +2083,7 @@ function rebody(){const b=document.getElementById('vbody');if(!b)return;
  const open=[...b.querySelectorAll('details[open]')].map(d=>d.id||d.querySelector('summary').textContent);
  const shown=[...b.querySelectorAll('.audisc[aria-expanded="true"]')].length;
  const a=document.activeElement,fid=a&&a.id&&b.contains(a)&&a.matches('input')?a.id:null,pos=fid?a.selectionStart:null;
- const html=S.view==='emergency'?emHTML():S.view==='ref'?refHTML():S.view==='new'?newHTML():S.view==='about'?aboutHTML():S.view==='handouts'?hoHTML():S.view==='resident'?resHTML():calcHTML();
+ const html=S.view==='emergency'?emHTML():S.view==='ref'?refHTML():S.view==='new'?newHTML():S.view==='about'?aboutHTML():S.view==='handouts'?hoHTML():S.view==='resident'?resHTML():S.view==='handoff'?hfHTML(null):calcHTML();
  /* Never replace the block holding the field being typed in: on phones that closes the keyboard after one character.
     Swap every other top-level block; fall back to a full redraw only if the layout changed. */
  const live=fid?[...b.children].find(c=>c.contains(a)):null;let morphed=false;
@@ -2194,8 +2197,9 @@ function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK(
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.87.0';
+const VER='3.88.0';
 const CHANGES=[
+ {v:'3.88.0',d:'Dec 27, 2026',i:['ED / hospital transfer summary (#3): appears on every result and Unknown of infection, deep neck, pediatric infection, salivary swelling and bleeding cards, and on urgent results of 9 acute cards (on-call off or on). Copies answered questions, result and plan word for word with blank name/DOB and saved office phone/fax, plus a printable transfer sheet','Shift handoff (I-PASS) & 5 Cs consult presentation (#4, Hospital on-call on): adds a 3-mode switcher strictly on the 9 on-call cards (urgent-only non-on-call cards stay transfer-only) and a Handoff button in Home’s On-call quick row. Pulls active cards (withholding gated pediatric sedation results and preserving Screen result limits), Assessment findings, red-flag boxes and Call your attending taps; zero name/DOB/MRN fields on phone/sign-out copies','Airway-first safety: unified trigger across Airway Threatened, live Call your attending Airway Concern (flagging conflicts with No concern), Unstable severity, airway exam signs (stridor, drooling, voice change, elevated floor of mouth), 19 urgent outcomes, and Unknown on airway/life-threat questions. Transfer mode shows the 911/EMS warning and disables/clears Private car with escort; in-hospital I-PASS / 5 Cs use in-hospital airway wording; unfinished/blocked cards print clear reasons and never invent a plan','Held in memory only (S.hf); New patient clears S.hf and the print container; reload clears S.hf. No card’s clinical content changed. Pending Dr. Young’s review']},
  {v:'3.87.0',d:'Dec 27, 2026',i:['With Hospital on-call on, the trauma, laceration, mandible fracture, dental trauma, infection and deep neck cards say when to call your attending and give a call script: what you need, the result, the findings, the card’s plan, what you’ve done and what you’re unsure about','Any open or Unknown question offers “Can’t answer this? Call now”. Tapping an airway concern changes any result to “Call now”','Reached, No answer and Plan changed add the time to the script. “Also call for any of these” quotes a published list of when to call the attending','Nothing is saved in Compass; New patient or a reload clears it. No card’s clinical content changed. Pending Dr. Young’s review']},
  {v:'3.86.0',d:'Dec 27, 2026',i:['Post-op phone call triage now ends in a Call note: every question asked, the answers, and the card’s own result and advice, ready to copy into the chart. Procedure, day, sedation, who took the call, who was told and follow-up are single taps','Copy text to surgeon makes a short version with no name. Call-back reminder adds “Post-op call-back due” to your calendar at the time you pick, with no call details','Call note replaces Copy note on this card. Nothing is saved in Compass; New patient or a reload clears it','No clinical content changed. Pending Dr. Young’s review']},
  {v:'3.85.0',d:'Dec 27, 2026',i:['Two-minute huddle drill on Home, Staff view and SOS: one emergency, each person’s first step, then the SOS card’s own steps to check against. Nothing to type, and anyone can lead','Steps the team misses come back at the next huddle until they get them. A find-it round names one item from your own crash-cart list','Saved on this device and in the office backup without names. Huddles do not count toward the four full drills a year','Home now reminds you a week after the last huddle and 90 days after the last full drill (was 30)','No clinical content changed. Pending Dr. Young’s review']},
@@ -4028,10 +4032,11 @@ function newPatient(){
  S.changes=[];delete S.compare;delete S.compareEligible;document.body.classList.remove('kb');
  ['consult','consultAdd','autoOverrides'].forEach(k=>{delete S[k]});S.draftMode=false;
  ['pf','ans','inp','rcri','io','bx','cx'].forEach(k=>{S[k]={}});S.asmt=[];S.atab='find';
- ['tri','triErr','scan','scanAI','wt','wtIn','lkc','asa','today','q','refq','sosQ','fid','fhit','adultOK','fast','emOpen','hoOpen','mod','ioSig','ioReset','labPick','casePick','v2','cn','ca'].forEach(k=>{delete S[k]});
+ ['tri','triErr','scan','scanAI','wt','wtIn','lkc','asa','today','q','refq','sosQ','fid','fhit','adultOK','fast','emOpen','hoOpen','mod','ioSig','ioReset','labPick','casePick','v2','cn','ca','hf'].forEach(k=>{delete S[k]});
+ const rp=document.getElementById('rd-print');if(rp)rp.innerHTML='';
  home()}
 const hpFilled=o=>Object.values(o||{}).some(v=>v&&typeof v==='object'?Object.values(v).some(Boolean):v!==''&&v!=null&&v!==false);
-function hasPatient(){return!!((S.asmt&&S.asmt.length)||Object.keys(S.lkc||{}).length||Object.keys(S.pf||{}).length||Object.values(S.ans||{}).some(o=>o&&Object.keys(o).length)||Object.values(S.inp||{}).some(o=>o&&Object.keys(o).length)||S.tri||S.scan||S.scanAI||S.wt||Object.values(S.rcri||{}).some(Boolean)||Object.values(S.io||{}).some(Boolean)||hpFilled(S.cx)||!!(S.ca&&((S.ca.log||[]).length||CA.some(([k])=>S.ca[k])))||hpFilled(S.bx)||!!(S.v2&&((S.v2.mods||[]).length||S.v2.proc!=='ext3'||S.v2.stage!=='r')))}
+function hasPatient(){return!!((S.asmt&&S.asmt.length)||Object.keys(S.lkc||{}).length||Object.keys(S.pf||{}).length||Object.values(S.ans||{}).some(o=>o&&Object.keys(o).length)||Object.values(S.inp||{}).some(o=>o&&Object.keys(o).length)||S.tri||S.scan||S.scanAI||S.wt||Object.values(S.rcri||{}).some(Boolean)||Object.values(S.io||{}).some(Boolean)||hpFilled(S.cx)||!!(S.ca&&((S.ca.log||[]).length||CA.some(([k])=>S.ca[k])))||hfAny()||hpFilled(S.bx)||!!(S.v2&&((S.v2.mods||[]).length||S.v2.proc!=='ext3'||S.v2.stage!=='r')))}
 let npArm=0;
 /* v3.29 docked intraop bar: once any checklist item is set, a slim bar stays on every screen until reset. Memory only. */
 function ioActive(){return Object.keys(S.io||{}).length>0}
@@ -4213,7 +4218,7 @@ const PINS=[['preop','Pre-op clearance','Start here'],['implant','Implants','Pla
 function pinsHTMLCore(){return`<div class="lab group">Pinned</div><div class="pins">${PINS.map(([id,t,d],i)=>{const cl=`pin${i===PINS.length-1&&PINS.length%2?' wide':''}`;
  return`<button class="${cl}" data-open="${id}">${esc(t)}<span>${esc(d)}</span></button>`}).join('')}</div>${typeof PREOP_SCAN!=='undefined'&&!staff()?'<button type="button" class="scan-home" data-scan-open><b>📷 Scan EHR / med list</b><span>Scan Text ›</span></button>':''}`}
 const OC_QUICK=[['trauma','Facial trauma'],['mandfx','Mandible fracture'],['infection','Infection · deep space'],['bleed','Bleeding']];
-function ocQuickHTML(){return`<div class="lab group">On-call quick access</div><div class="pins ocq" id="ocq">${OC_QUICK.filter(([id])=>M(id)).map(([id,t])=>`<button class="pin" data-open="${id}">${esc(t)}</button>`).join('')}<button class="pin" data-view="emergency">SOS protocols</button><button class="pin" data-soap>Copy SOAP note</button></div>`}
+function ocQuickHTML(){return`<div class="lab group">On-call quick access</div><div class="pins ocq" id="ocq">${OC_QUICK.filter(([id])=>M(id)).map(([id,t])=>`<button class="pin" data-open="${id}">${esc(t)}</button>`).join('')}<button class="pin" data-view="emergency">SOS protocols</button><button class="pin" data-soap>Copy SOAP note</button><button class="pin wide" data-view="handoff">Handoff &amp; consult · I-PASS / 5 Cs<span>Shift sign-out, 5 Cs consult &amp; ED transfer</span></button></div>`}
 function homeCore(){
  S.mod=null;S.retMod=null;S.view='decide';try{if(location.hash)history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}const ORDER=['Start here','Anesthesia & medical','Dentoalveolar & acute','Post-op & complications','Trauma','Implants','Pathology & pain','TMJ & orthognathic','Preprosthetic & soft tissue','Pediatric'];const on=onCall(),GO=['Hospital on-call',...ORDER],gm=MODS.map(m=>[m,homeGroup(m,on)]).filter(x=>x[1]&&x[1]!=='Start here');const groups=[...new Set(gm.map(x=>x[1]))].sort((x,y)=>GO.indexOf(x)-GO.indexOf(y));
  app.innerHTML=topHTML(1)+tabsHTML('decide')+
@@ -4349,7 +4354,7 @@ const CA_TRIG=[['For all critical changes in a patient’s condition, the attend
 const caVal=k=>(CA.find(x=>x[0]===k)[2].find(x=>x[0]===(S.ca||{})[k])||[])[1]||'not recorded',caRes=w=>w.out?w.out.out:`Not finished. Can’t answer: ${cnOpen(w)}`;
 function caLine(m,w){if((S.ca||{}).air==='c'||(w.out&&w.out.tone==='urgent'))return CA_NOW;if(!w.out)return CA_ASK+'.';return m.id==='dentotrauma'&&w.out===m.nodes.oRep?CA_TOOTH:CA_BEFORE}
 /* The plan is what the card's Copy note prints, so its author-content notice comes along. */
-function caPlan(m,w){if(!w.out)return['No plan yet: the questions are not finished.'];const L=planText(m,w).split('\n'),i=L.findIndex(x=>/^(Departure|Plan:)/.test(x)),p=i<0?[]:L.slice(i).filter(x=>x!==`Plan: ${w.out.out}`&&!/^Decision support only/.test(x));
+function caPlan(m,w){if(!w.out)return['No plan yet: the questions are not finished.'];const L=planText(m,w).split('\n'),i=L.findIndex(x=>/^(Departure|Plan:|Screen result:)/.test(x)),p=i<0?[]:L.slice(i).filter(x=>x!==`Plan: ${w.out.out}`&&x!==`Screen result: ${w.out.out}`&&!/^Decision support only/.test(x));
  return p.length?p:['As the result above.']}
 function caText(m){const w=walk(m),g=(S.ca||{}).log||[],L=[`What I need from you: ${caVal('need')}`,'',`Result: ${w.out?w.out.out:'Not finished'}`,'','Findings:'];
  w.steps.filter(s=>s.val===true||s.val===false).forEach(s=>L.push(`- ${s.n.q} ${s.val?'Yes':'No'}`));CA.slice(1).forEach(([k,l])=>L.push(`- ${l}: ${caVal(k)}`));
@@ -4373,7 +4378,7 @@ function caAdd(h,m,w){const c=S.ca;if(c&&c.open&&c.open!==caKey(m))c.open='';
  /* As with the call note, an open script gives the card its own height. */
  return on?h.replace(/<div class="(plan|cur)(?=[ "])/,'<div class="$1 cnon')+caHTML(m):h}
 function caClick(b){const m=M(S.mod),k=b.dataset.ca,f=b.dataset.caf,c=S.ca=S.ca||{};
- if(k==='open'){c.open=c.open?'':caKey(m);refresh();const t=document.querySelector(c.open?'#ca-h':'[data-ca="open"]');if(t)t.focus({preventScroll:true});return}
+ if(k==='open'){c.open=c.open?'':caKey(m);if(c.open&&S.hf)S.hf.open='';refresh();const t=document.querySelector(c.open?'#ca-h':'[data-ca="open"]');if(t)t.focus({preventScroll:true});return}
  const x=document.getElementById('ca-box');
  if(k==='copy'){const t=caText(m),fb=()=>{x.hidden=false;x.value=t;x.focus();x.setSelectionRange(0,t.length)};
   try{navigator.clipboard.writeText(t).then(()=>{x.hidden=true;b.textContent='Copied';setTimeout(()=>{b.textContent='Copy call script'},1500)},fb)}catch(e){fb()}return}
@@ -4386,6 +4391,181 @@ function caClick(b){const m=M(S.mod),k=b.dataset.ca,f=b.dataset.caf,c=S.ca=S.ca|
   if(k==='undo'&&!c.log.length)document.querySelector('#callatt [data-ca="reached"]').focus({preventScroll:true});
   document.querySelector('[data-ca="undo"]').hidden=!c.log.length;document.getElementById('ca-msg').textContent=caMsg()}
  document.getElementById('ca-note').textContent=caText(m);x.hidden=true}
+/* v3.88.0 ED/Hospital transfer summary (#3) + I-PASS shift handoff & 5 Cs consult (#4).
+   Memory only (S.hf). Reuses each card's own questions, result, plan and red-flag box; never invents a plan or clearance. */
+const HF_TR_ALL=['infection','dns','pedinf','salivary','bleed'];
+const HF_TR_URG=['ods','jawom','mucran','trauma','mandfx','lac','dentotrauma','lacx','htn'];
+const HF_OC_MODS=['trauma','lac','mandfx','dentotrauma','infection','dns','bleed','pedinf','salivary'];
+const HF_URG_AIR=['infection.oER','dns.oAir','dns.oNoCT','dns.oNec','pedinf.oHosp','salivary.oED','mucran.oAir','bleed.oEr','trauma.oAtls','trauma.oCanth','mandfx.oAir','dentotrauma.oFace','lacx.oMet','lacx.oLast','htn.oEr','jawom.oED','lac.oBig','ods.oED','calltri.o911'];
+const HF_AIR_UNK=['dns.a','dns.b','dns.c','infection.a','infection.b','pedinf.a','salivary.a','bleed.a','trauma.a','trauma.b','mandfx.a','dentotrauma.a','mucran.r','jawom.a','lac.a','lacx.b','lacx.c','ods.a','htn.a','calltri.a'];
+const HF_AIR_EXAM=['strid','drool','voice','fom'];
+const HF_AIR_WARN='Airway threat or unstable patient: call 911 / EMS — do not send by private car or lay flat for imaging.';
+const HF_AIR_WARN_HOSP='Airway threat or unstable patient: secure airway / escalate immediately — do not lay patient flat for imaging.';
+const HF_F={
+ sev:['Illness severity',[['u','Unstable'],['w','Watcher'],['s','Stable']]],
+ tr:['Transport',[['911','911 / EMS'],['amb','Ambulance'],['car','Private car with escort']]],
+ air:['Airway',[['n','No concern'],['m','Monitor closely'],['t','Threatened']]],
+ img:['Imaging',[['no','None'],['pan','Panoramic / PA'],['cbct','CBCT'],['ord','Ordered'],['done','Done']]],
+ npo:['NPO',[['y','Yes'],['n','No'],['u','Unknown']]],
+ call:['Receiving team called',[['md','Spoken with receiving MD'],['msg','Called ahead (left message)'],['no','Not yet called']]],
+ where:['Location',[['er','ER'],['floor','Floor'],['icu','ICU'],['or','OR or PACU'],['cl','Clinic']]],
+ role:['Your role',[['res','Resident'],['att','Attending'],['sur','Surgeon']]],
+ ask:['Core question',[['adm','Evaluate & admit'],['or','OR / procedure'],['co','Co-management / advice'],['tr','Transfer acceptance'],['fu','Clearance / follow-up']]],
+ syn:['Synthesis / read-back',[['ok','Receiver restated severity, actions & contingencies'],['pend','Pending read-back']]]};
+const HF_M={
+ exam:['Exam findings',[['tris','Trismus'],['dys','Dysphagia'],['drool','Drooling / secretions'],['voice','Voice change'],['fom','Elevated floor of mouth'],['strid','Stridor / dyspnea'],['fev','Fever / toxic'],['orb','Periorbital swelling'],['bld','Active bleeding']]],
+ done:['Already given / done',[['poabx','Oral antibiotic'],['ivabx','IV / IM antibiotic'],['ster','Steroid'],['la','Local anesthetic'],['sc','Extraction / I&D'],['pack','Pressure / packing'],['none','None']]],
+ act:['Action list',[['img','Follow up CT / imaging'],['lab','Follow up labs / cultures'],['air','Re-check airway / swelling'],['or','Confirm OR posting / NPO'],['att','Update attending'],['drn','Check drains / hemostasis'],['fam','Update primary team / family'],['dc','Arrange discharge / clinic follow-up']]]};
+const hfAny=()=>{const c=S.hf;if(!c)return false;return Object.keys(HF_F).some(k=>!!c[k])||Object.keys(HF_M).some(k=>c[k]&&Object.values(c[k]).some(Boolean))};
+function hfSeed(){const c=S.hf=S.hf||{};if(c._seeded)return c;c._seeded=1;const ca=S.ca;
+ if(ca){if(!c.where&&ca.where&&HF_F.where[1].some(x=>x[0]===ca.where))c.where=ca.where;if(!c.img&&ca.img&&HF_F.img[1].some(x=>x[0]===ca.img))c.img=ca.img;if(!c.npo&&ca.npo&&HF_F.npo[1].some(x=>x[0]===ca.npo))c.npo=ca.npo;if(!c.air&&ca.air)c.air=ca.air==='c'?'t':'n'}
+ return c}
+const hfKey=m=>JSON.stringify([m.id,S.ans[m.id]||{},S.inp[m.id]||{}]);
+const hfOcModesOn=m=>onCall()&&(!m||HF_OC_MODS.includes(m.id));
+const hfTrOn=(m,w)=>!staff()&&!!m&&(HF_TR_ALL.includes(m.id)?!!(w.out||w.unk):HF_TR_URG.includes(m.id)&&!!(w.out&&w.out.tone==='urgent'));
+const hfOcOn=(m,w)=>!staff()&&!!m&&onCall()&&HF_OC_MODS.includes(m.id)&&!!(w.out||w.unk);
+const hfCards=m=>{const list=soapMods();if(!m)return list;return[m,...list.filter(x=>x.id!==m.id)]};
+const hfNodeId=(m,out)=>out?(Object.entries(m.nodes||{}).find(([,n])=>n===out)||[])[0]||'':'';
+function hfAirWarnOn(m){const c=S.hf||{};
+ if(c.air==='t'||(S.ca&&S.ca.air==='c')||c.sev==='u'||HF_AIR_EXAM.some(k=>(c.exam||{})[k]))return true;
+ return hfCards(m).some(x=>{const w=walk(x),nid=hfNodeId(x,w.out);return(nid&&HF_URG_AIR.includes(x.id+'.'+nid))||(w.unk&&HF_AIR_UNK.includes(x.id+'.'+w.unk.id))})}
+const hfAirWarnText=m=>hfMode(m)==='transfer'?HF_AIR_WARN:HF_AIR_WARN_HOSP;
+const hfPlain=html=>{if(!html)return'';const d=document.createElement('div');d.innerHTML=html;return d.textContent.replace(/\s+/g,' ').trim()};
+function hfFVal(k,m){const c=S.hf||{},v=c[k];
+ if(k==='tr'&&v==='car'&&hfAirWarnOn(m))return'not recorded';
+ if(k==='air'&&S.ca&&S.ca.air==='c'){
+  if(v&&v!=='t')return`${(HF_F.air[1].find(x=>x[0]===v)||[])[1]} (conflict: Call your attending marked Airway Concern — verify airway)`;
+  if(!v)return'Concern (from Call your attending)'}
+ return(HF_F[k][1].find(x=>x[0]===v)||[])[1]||'not recorded'}
+const hfMVal=k=>{const o=(S.hf||{})[k]||{};const ls=HF_M[k][1].filter(([v])=>o[v]).map(([,l])=>l);return ls.length?ls.join(', '):'not recorded'};
+const hfMode=m=>{const c=S.hf||{};if(!hfOcModesOn(m))return'transfer';return['transfer','ipass','consult'].includes(c.mode)?c.mode:'transfer'};
+function hfAsmtLine(){if(!(S.asmt&&S.asmt.length))return'';const am=asmtModel(),names=S.asmt.map(id=>FX[id]?FX[id].t:id).filter(Boolean);return`${names.join(', ')}${am&&am.od&&DISP[am.od]?' ('+DISP[am.od][0]+(am.prov?' · provisional':'')+')':''}`}
+function hfCardState(x){const w=walk(x),qs=w.steps.filter(s=>s.val===true||s.val===false),pt=planText(x,w);
+ if(/^(SOURCE VERIFICATION INCOMPLETE|Office sedation pathway withheld)/.test(pt))return{w,qs,res:pt.split('\n')[0],plan:['Withheld: see app screen before acting.'],open:pt.split('\n')[0]};
+ if(w.conflict)return{w,qs,res:`Blocked — entered data and manual answer disagree on "${w.conflict.n.q}"`,plan:['Resolve data/answer conflict before finalizing.'],open:`Resolve data/answer conflict on "${w.conflict.n.q}"`};
+ if(w.invalid)return{w,qs,res:`Blocked — invalid measurement(s): ${w.invalid.join(', ')}`,plan:['Correct invalid measurement(s) before finalizing.'],open:`Correct invalid measurement(s): ${w.invalid.join(', ')}`};
+ if(w.out)return{w,qs,res:w.out.out,plan:caPlan(x,w),open:''};
+ const q=cnOpen(w);return{w,qs,res:`Not finished — open question: ${q}`,plan:['No plan yet: the questions are not finished.'],open:q}}
+function hfCardLines(m){const cs=hfCards(m);if(!cs.length)return['No decision cards answered yet.'];const L=[];
+ cs.forEach((x,i)=>{const st=hfCardState(x);if(i)L.push('');L.push(`Card: ${x.title}`);
+  st.qs.forEach(s=>L.push(`- ${s.n.q} ${s.val?'Yes':'No'}`));
+  L.push(`Result: ${st.res}`,'Plan on the card:',...st.plan)});
+ return L}
+function hfOpenQs(m){return hfCards(m).map(x=>{const st=hfCardState(x);return st.open?[x.title,st.open]:null}).filter(Boolean)}
+function hfTransferText(m){const c=S.hf||{},pr=prData(),ph=officePh(),fx=pr.fax?phFmt(pr.fax):'',as=hfAsmtLine();
+ const L=['HOSPITAL / ED TRANSFER SUMMARY'];
+ if(hfAirWarnOn(m))L.push(`AIRWAY / TRANSPORT ALERT: ${HF_AIR_WARN}`);
+ L.push('Patient name: ____________________','Date of birth: ____________________',`Time opened: ${cnTime(c.t||Date.now())}`,
+  `Sending office: ${pr.n||'____________________'} · Phone: ${ph||'____________________'} · Fax: ${fx||'____________________'}`,
+  `Patient context: Age ${ageNum()!=null?ageNum()+' y':'not recorded'}; Weight ${S.wt?wtLine():'not recorded'}${as?'; Assessment findings: '+as:''}`,'',
+  `Illness severity: ${hfFVal('sev',m)}`,`Transport: ${hfFVal('tr',m)}`,`Airway: ${hfFVal('air',m)}`,
+  `Exam findings: ${hfMVal('exam')}`,`Already given / done: ${hfMVal('done')}`,
+  'Meds / antibiotics given (drug, dose, time): ____________________',
+  `Imaging: ${hfFVal('img',m)}`,`NPO: ${hfFVal('npo',m)}`,
+  'Last oral intake: ____________________','Vitals (BP / HR / SpO2 / Temp): ____________________','Allergies: ____________________',
+  `Receiving team called: ${hfFVal('call',m)}`,'Receiving hospital / physician: ____________________','',
+  ...hfCardLines(m),'',`OMS Compass v${VER} · decision support only`);
+ return L.join('\n')}
+function hfIpassText(m){const c=S.hf||{},as=hfAsmtLine(),oq=hfOpenQs(m),acts=HF_M.act[1].filter(([v])=>(c.act||{})[v]).map(([,l])=>'- '+l);
+ const reds=hfCards(m).map(x=>x.red?`- ${x.title}: ${hfPlain(x.red)}`:'').filter(Boolean);
+ const L=['SHIFT HANDOFF (I-PASS)'];
+ if(hfAirWarnOn(m))L.push(`AIRWAY / ESCALATION ALERT: ${HF_AIR_WARN_HOSP}`);
+ L.push('',`I — Illness severity: ${hfFVal('sev',m)}`,'',
+  'P — Patient summary:',
+  `- Location: ${hfFVal('where',m)}`,
+  `- Context: Age ${ageNum()!=null?ageNum()+' y':'not recorded'}; Weight ${S.wt?wtLine():'not recorded'}${as?'; Assessment findings: '+as:''}`,
+  `- Airway: ${hfFVal('air',m)}`,`- Exam findings: ${hfMVal('exam')}`,`- Already given / done: ${hfMVal('done')}`,
+  `- Imaging: ${hfFVal('img',m)}`,`- NPO: ${hfFVal('npo',m)}`,'',
+  ...hfCardLines(m),'',
+  'A — Action list:',
+  ...(acts.length||oq.length?[...acts,...oq.map(([t,q])=>`- Verify open question (${t}): ${q}`)]:['- not recorded']),
+  '- Other tasks: ____________________','',
+  'S — Situational awareness & contingency:',
+  ...reds,
+  '- If ______, then ______','',
+  `S — Synthesis by receiver: ${hfFVal('syn',m)}`,
+  '(Ask receiver to restate illness severity, action list and contingencies.)','',
+  `OMS Compass v${VER} · I-PASS (Starmer et al., NEJM 2014) · decision support only`);
+ return L.join('\n')}
+function hfConsultText(m){const as=hfAsmtLine(),oq=hfOpenQs(m);
+ const L=['CONSULT PRESENTATION (5 Cs)'];
+ if(hfAirWarnOn(m))L.push(`AIRWAY / ESCALATION ALERT: ${HF_AIR_WARN_HOSP}`);
+ L.push('','1. Contact:',
+  `- Role: ${hfFVal('role',m)}`,`- Location: ${hfFVal('where',m)}`,'- Consulting / receiving team: ____________________','',
+  '2. Communicate:',
+  `- Illness severity: ${hfFVal('sev',m)}`,
+  `- Context: Age ${ageNum()!=null?ageNum()+' y':'not recorded'}; Weight ${S.wt?wtLine():'not recorded'}${as?'; Assessment findings: '+as:''}`,
+  `- Airway: ${hfFVal('air',m)}`,`- Exam findings: ${hfMVal('exam')}`,`- Already given / done: ${hfMVal('done')}`,
+  `- Imaging: ${hfFVal('img',m)}`,`- NPO: ${hfFVal('npo',m)}`,'',
+  ...hfCardLines(m),'',
+  `3. Core question: ${hfFVal('ask',m)}`,'',
+  '4. Collaboration:',
+  ...oq.map(([t,q])=>`- Open / uncertain (${t}): ${q}`),
+  '- Agreed plan / recommendations: ____________________','',
+  '5. Closing the loop:',
+  `- Read-back / synthesis: ${hfFVal('syn',m)}`,
+  '- Timeline / next check: ____________________',
+  '- Escalation / re-contact trigger: ____________________','',
+  `OMS Compass v${VER} · 5 Cs of Consultation (Kessler et al., Acad Emerg Med 2012) · decision support only`);
+ return L.join('\n')}
+function hfText(m){const md=hfMode(m);return md==='ipass'?hfIpassText(m):md==='consult'?hfConsultText(m):hfTransferText(m)}
+function hfPrintHTML(m){const c=S.hf||{},pr=prData(),ph=officePh(),fx=pr.fax?phFmt(pr.fax):'',as=hfAsmtLine(),ln='<span class="cfx-l"></span>',warn=hfAirWarnOn(m);
+ const cards=hfCards(m).map(x=>{const st=hfCardState(x),qs=st.qs.map(s=>`<li>${esc(s.n.q)} <b>${s.val?'Yes':'No'}</b></li>`).join('');
+  return`<div class="trf-card"><h2>${esc(x.title)}</h2>${qs?`<ul>${qs}</ul>`:''}<p><b>Result:</b> ${esc(st.res)}</p><p><b>Plan on the card:</b></p><ul>${st.plan.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`}).join('');
+ return`<section class="trf">${prHeadHTML()}<p>${ph?`Phone ${esc(ph)} · `:''}Fax ${fx?esc(fx):'______________________'} · Opened ${esc(cnTime(c.t||Date.now()))}</p><h1>Hospital / ED Transfer Summary</h1>
+ ${warn?`<div class="trf-warn">${esc(HF_AIR_WARN)}</div>`:''}
+ <div class="trf-g"><div>Patient Name: ${ln}</div><div>Date of Birth: ${ln}</div><div>Vitals (BP/HR/SpO₂/T): ${ln}</div><div>Allergies: ${ln}</div><div>Last oral intake: ${ln}</div><div>Receiving Hospital / MD: ${ln}</div><div class="trf-span">Meds / antibiotics given (drug, doses &amp; times): ${ln}</div></div>
+ <div class="trf-facts"><p><b>Context:</b> Age ${ageNum()!=null?esc(ageNum()+' y'):'not recorded'} · Weight ${S.wt?esc(wtLine()):'not recorded'}${as?' · Assessment: '+esc(as):''}</p>
+ <p><b>Illness severity:</b> ${esc(hfFVal('sev',m))} · <b>Transport:</b> ${esc(hfFVal('tr',m))} · <b>Airway:</b> ${esc(hfFVal('air',m))}</p>
+ <p><b>Exam findings:</b> ${esc(hfMVal('exam'))}</p>
+ <p><b>Already given / done:</b> ${esc(hfMVal('done'))}</p>
+ <p><b>Imaging:</b> ${esc(hfFVal('img',m))} · <b>NPO:</b> ${esc(hfFVal('npo',m))} · <b>Receiving team called:</b> ${esc(hfFVal('call',m))}</p></div>
+ ${cards||'<p>No decision cards answered yet.</p>'}
+ <div class="trf-g trf-sig"><div>Sending clinician: ${ln}</div><div>Date / time: ${ln}</div></div>
+ <p class="trf-foot">OMS Compass v${VER} · decision support only; clinician judgment applies.</p></section>`}
+function hfChipsF(k,m){const c=S.hf||{},[l,opts]=HF_F[k],wOn=hfAirWarnOn(m),warn=k==='air'?`<p class="small" id="hf-air" role="status">${wOn?esc(hfAirWarnText(m)):''}</p>`:'';
+ return`<div class="lab" id="hf-l-${k}">${esc(l)}</div><div class="chips" role="group" aria-labelledby="hf-l-${k}">${opts.map(([v,t])=>{const dis=k==='tr'&&v==='car'&&wOn,on=!dis&&c[k]===v;return`<button class="tg${on?' on':''}" data-hff="${k}" data-hfv="${v}" aria-pressed="${on}"${dis?' disabled':''}>${esc(t)}</button>`}).join('')}</div>${warn}`}
+function hfChipsM(k){const o=(S.hf||{})[k]||{},[l,opts]=HF_M[k];
+ return`<div class="lab" id="hf-l-${k}">${esc(l)}</div><div class="chips" role="group" aria-labelledby="hf-l-${k}">${opts.map(([v,t])=>`<button class="tg${o[v]?' on':''}" data-hfm="${k}" data-hfv="${v}" aria-pressed="${!!o[v]}">${esc(t)}</button>`).join('')}</div>`}
+function hfHTML(m){const c=hfSeed(),md=hfMode(m),tabsOn=hfOcModesOn(m);if(hfAirWarnOn(m)&&c.tr==='car')delete c.tr;
+ const title=md==='ipass'?'Shift handoff (I-PASS)':md==='consult'?'Consult presentation (5 Cs)':'Hospital / ED transfer summary';
+ const tabs=tabsOn?`<div class="hf-tabs" role="group" aria-label="Summary format">${[['transfer','ED transfer'],['ipass','I-PASS'],['consult','5 Cs consult']].map(([v,l])=>`<button class="tg${md===v?' on':''}" data-hfmode="${v}" aria-pressed="${md===v}">${esc(l)}</button>`).join('')}</div>`:'';
+ const body=md==='ipass'?hfChipsF('sev',m)+hfChipsF('where',m)+hfChipsF('air',m)+hfChipsM('exam')+hfChipsM('done')+hfChipsF('img',m)+hfChipsF('npo',m)+hfChipsM('act')+hfChipsF('syn',m)
+  :md==='consult'?hfChipsF('role',m)+hfChipsF('where',m)+hfChipsF('sev',m)+hfChipsF('air',m)+hfChipsM('exam')+hfChipsM('done')+hfChipsF('img',m)+hfChipsF('npo',m)+hfChipsF('ask',m)+hfChipsF('syn',m)
+  :hfChipsF('sev',m)+hfChipsF('tr',m)+hfChipsF('air',m)+hfChipsM('exam')+hfChipsM('done')+hfChipsF('img',m)+hfChipsF('npo',m)+hfChipsF('call',m);
+ const copyLbl=md==='ipass'?'Copy I-PASS handoff':md==='consult'?'Copy 5 Cs consult':'Copy transfer summary';
+ const priv=md==='transfer'?'Blank name and DOB lines are for pasting or printing into the chart/ED packet. Nothing here is saved in Compass; New patient clears it.':'No patient name, DOB or MRN is included. Say who it is about when you speak. Nothing here is saved in Compass; New patient clears it.';
+ return`<section class="box inner cn" id="handoff" aria-labelledby="hf-h"><h3 id="hf-h" tabindex="-1">${esc(title)}</h3><p class="small">Tap what applies; skipped items print “not recorded”. Card answers, results and red flags are copied word for word.</p>${tabs}${body}<pre id="hf-note">${esc(hfText(m))}</pre><button class="gobtn" data-hf="copy">${esc(copyLbl)}</button>${md==='transfer'?'<button class="gobtn cn2" data-hf="print">Print / PDF transfer sheet</button>':''}<textarea id="hf-box" class="copybox" readonly hidden aria-label="Handoff text"></textarea><p class="small">${esc(priv)}</p><p class="small">Frameworks: ${srcLink('ipass14')} · ${srcLink('ipass12')} · ${srcLink('fivecs12')}</p></section>`}
+function hfAdd(h,m,w){const c=S.hf;if(c&&c.open&&c.open!==hfKey(m))c.open='';
+ const tr=hfTrOn(m,w),oc=hfOcOn(m,w);if(!tr&&!oc)return h;
+ const on=!!(c&&c.open),lbl=on?'Close summary':tr&&!oc?'Transfer summary':'Transfer / handoff';
+ const btn=`<button class="p2" data-hf="open" aria-expanded="${on}">${esc(lbl)}</button>`;
+ h=h.replace(/<div class="pact">([\s\S]*?)<\/div>/,(x,i)=>`<div class="pact">${i}${btn}</div>`);
+ if(!on)return h;
+ if(!/class="plan [^"]*\bcnon\b/.test(h))h=h.replace(/<div class="plan(?=[ "])/,'<div class="plan cnon');
+ return h+hfHTML(m)}
+function hfView(){const c=hfSeed();if(!onCall())c.mode='transfer';else if(!c.mode)c.mode='ipass';c.t=c.t||Date.now();
+ S.mod=null;S.view='handoff';
+ app.innerHTML=`${topHTML(1)}${tabsHTML('handoff')}<div id="vbody">${hfHTML(null)}</div>${fbHTML('Handoff')}`;
+ window.scrollTo(0,0);try{history.replaceState({cs:0},'','#handoff')}catch(e){}updBar()}
+function hfSyncAir(m){const c=S.hf||{},wOn=hfAirWarnOn(m);if(wOn&&c.tr==='car')delete c.tr;
+ const car=document.querySelector('#handoff [data-hff="tr"][data-hfv="car"]');
+ if(car){car.disabled=wOn;const on=!wOn&&c.tr==='car';car.classList.toggle('on',on);car.setAttribute('aria-pressed',on)}
+ const aw=document.getElementById('hf-air');if(aw)aw.textContent=wOn?hfAirWarnText(m):''}
+function hfClick(b){const m=S.view==='handoff'?null:M(S.mod),k=b.dataset.hf,f=b.dataset.hff,mf=b.dataset.hfm,md=b.dataset.hfmode,c=hfSeed();
+ const redrawHF=()=>{const el=document.getElementById('handoff');if(el)el.outerHTML=hfHTML(m)};
+ if(k==='open'){if(!m)return;const was=!!c.open;c.open=was?'':hfKey(m);if(!was){if(S.ca)S.ca.open='';c.t=c.t||Date.now();if(hfOcModesOn(m)&&!c.mode)c.mode=hfTrOn(m,walk(m))?'transfer':'ipass'}refresh();const t=document.querySelector(c.open?'#hf-h':'[data-hf="open"]');if(t)t.focus({preventScroll:true});return}
+ if(md){if(!hfOcModesOn(m))return;c.mode=md;redrawHF();const t=document.querySelector(`#handoff [data-hfmode="${md}"]`);if(t)t.focus({preventScroll:true});return}
+ if(k==='print'){rdPrintRun(hfPrintHTML(m),pktDocTitle('Hospital Transfer Summary'));return}
+ if(k==='copy'){const t=hfText(m),x=document.getElementById('hf-box'),lbl=hfMode(m)==='ipass'?'Copy I-PASS handoff':hfMode(m)==='consult'?'Copy 5 Cs consult':'Copy transfer summary',fb=()=>{x.hidden=false;x.value=t;x.focus();x.setSelectionRange(0,t.length)};
+  try{navigator.clipboard.writeText(t).then(()=>{x.hidden=true;b.textContent='Copied';setTimeout(()=>{b.textContent=lbl},1500)},fb)}catch(e){fb()}return}
+ if(f){const v=b.dataset.hfv;if(f==='tr'&&v==='car'&&hfAirWarnOn(m))return;if(c[f]===v)delete c[f];else c[f]=v;
+  if(f==='air'||f==='sev')hfSyncAir(m);
+  document.querySelectorAll(`#handoff [data-hff="${f}"]`).forEach(x=>{const on=!x.disabled&&c[f]===x.dataset.hfv;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
+ else if(mf){const v=b.dataset.hfv;c[mf]=c[mf]||{};if(mf==='done'){if(v==='none')c.done=c.done.none?{}:{none:true};else{delete c.done.none;if(c.done[v])delete c.done[v];else c.done[v]=true}}else{if(c[mf][v])delete c[mf][v];else c[mf][v]=true}
+  if(mf==='exam')hfSyncAir(m);
+  document.querySelectorAll(`#handoff [data-hfm="${mf}"]`).forEach(x=>{const on=!!c[mf][x.dataset.hfv];x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
+ const nt=document.getElementById('hf-note');if(nt)nt.textContent=hfText(m);const x=document.getElementById('hf-box');if(x)x.hidden=true;updBar()}
 /* Step counter: answered steps + shortest/longest remaining question count from the current node. */
 const FXR={};
 function fxRemain(m,id){const k=m.id+'.'+id;if(FXR[k])return FXR[k];
@@ -4436,7 +4616,8 @@ function fxSync(m){const w=walk(m),c=document.getElementById('fxc');if(c)c.textC
  /* Keep a number field mounted while it is being typed in; the top question advances only when the entry is finished (blur). */
  const tq=document.getElementById('fxtopq'),ae=document.activeElement,typing=tq&&ae&&ae.tagName==='INPUT'&&tq.contains(ae);
  if(tq&&!typing)tq.innerHTML=GATED.includes(m.id)?topQHTML(asmtModel()):'';
- const t=document.getElementById('fxtri');if(t)t.innerHTML=triBannerHTML(m.id)+scanBannerHTML(m.id)}
+ const t=document.getElementById('fxtri');if(t)t.innerHTML=triBannerHTML(m.id)+scanBannerHTML(m.id);
+ const hn=document.getElementById('hf-note');if(hn){hn.textContent=hfText(m);hfSyncAir(m)}}
 function setDrawer(on,sec){S.drOpen=!!on;const sh=document.getElementById('fxsheet');if(!sh)return;
  sh.classList.toggle('open',S.drOpen);const b=document.getElementById('fxbody'),h=sh.querySelector('.fx-handle'),sc=document.querySelector('.fx-scrim');
  if(b){if(S.drOpen)b.removeAttribute('inert');else b.setAttribute('inert','')}
@@ -4555,6 +4736,7 @@ app.addEventListener('click',e=>{
  if(b.dataset.rmf){const before=planBeforeEdit();S.asmt=S.asmt.filter(x=>x!==b.dataset.rmf);recordPlanEdit(before,'finding:'+b.dataset.rmf);return redraw()}
  if(b.dataset.cn||b.dataset.cnf)return cnClick(b);
  if(b.dataset.ca||b.dataset.caf)return caClick(b);
+ if(b.dataset.hf||b.dataset.hff||b.dataset.hfm||b.dataset.hfmode)return hfClick(b);
  if(b.hasAttribute('data-bxcopy')){const t=bxText();const box=document.getElementById('bxbox');try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>{if(box){box.hidden=false;box.value=t;box.select()}})}catch(x){if(box){box.hidden=false;box.value=t;box.select()}}return}
  if(b.hasAttribute('data-acopy')){const t=asmtText();try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>showCopy(t))}catch(x){showCopy(t)}return}
  if(b.dataset.em){const eid=b.dataset.em;
@@ -4617,7 +4799,7 @@ document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0)return;
  /* x<16: leave the screen edge to the browser's own back swipe, which arrives as popstate below. An installed (home-screen) app has no browser swipe, so the edge counts there. */
  if((s0.x>=16||navSA())&&dx>70&&Math.abs(dy)<dx*.6&&dt<800)backStep()},{passive:true});
 /* Tab links that open directly. A link followed while Compass is already open also arrives as popstate, with no state. */
-const TAB_LINKS=['emergency','calc','ref','new','about','handouts','review','resident'];
+const TAB_LINKS=['emergency','calc','ref','new','about','handouts','review','resident','handoff'];
 const isScanHash=h=>/^scan(?:[=?].*)?$/i.test(String(h||''));
 function openScanLink(){
  try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(x){}
@@ -4794,6 +4976,7 @@ function flowHTML(m){if(m.id==='preop')cwFastSync();let h=flowDraftHTML(m);const
  if((w.unk||w.out)&&soapMods().length>1)h=h.replace(/<button class="(p[12])" data-copy>Copy note<\/button>/,'<button class="$1" data-soap>Copy SOAP note</button>');
  if(m.id==='calltri')h=cnAdd(h,w);
  if(CA_MODS.includes(m.id)&&onCall())h=caAdd(h,m,w);
+ h=hfAdd(h,m,w);
  if(m.id!=='preop'||!cwAllNoEligible(m,w))return h;
  const btn='<button class="fx-all" data-allno>Healthy adult 18+ · No to all 7<span>No unstable condition · no IE risk · no blood thinner · no bone drug/jaw RT · no SGLT2/GLP-1 · no organ/steroid/allergy/preg risk · local only</span></button>';
  return h.replace('</div><div class="fx-act">',btn+'</div><div class="fx-act">')}
@@ -5302,7 +5485,7 @@ function bkSave(){const f=bkFile(),phi=bkScreen(f.data);if(phi){S.bkMsg=`Not sav
 try{if(!document.getElementById('bk-file')){const i=document.createElement('input');i.type='file';i.id='bk-file';i.accept='.json,application/json';i.hidden=true;i.setAttribute('aria-label','Backup file');document.body.appendChild(i)}}catch(e){}
 function rdHTML(){return rdHTMLCore().replace('<h3>Drill logbook</h3>',suHTML()+prHTML()+'<h3>Drill logbook</h3>').replace('<h3>Crash cart and drug expiry</h3>',hdLogHTML()+'<h3>Crash cart and drug expiry</h3>').replace('<h3>For the binder</h3>',eqHTML()+ctHTML()+rvHTML()+icsHTML()+bkHTML()+'<h3>Inspection packet · for the binder</h3>')}
 /* view, composed (v3.38.1 fold): clear transient backup, review-queue and SOS-review state; Staff view limits. */
-function view(v){S.prMsg='';S.icsMsg='';S.pktMsg='';S.drMsg='';S.sosQ='';S.pktPosters=false;S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(sosOnly()&&v!=='emergency'&&v!=='about')return homeCoreSos();if(v==='review'){if(staff())return home();return rqView()}if(v==='resident'){if(staff())return home();return resView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
+function view(v){S.prMsg='';S.icsMsg='';S.pktMsg='';S.drMsg='';S.sosQ='';S.pktPosters=false;S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(sosOnly()&&v!=='emergency'&&v!=='about')return homeCoreSos();if(v==='review'){if(staff())return home();return rqView()}if(v==='resident'){if(staff())return home();return resView()}if(v==='handoff'){if(staff())return home();return hfView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-bk]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-bk');S.bkMsg='';
  if(k==='save')bkSave();
  else if(k==='apply'&&S.bkPend){const x=bkPlan(S.bkPend.d);bkApply(S.bkPend.d);S.bkPend=null;S.bkMsg='Restored. '+bkPlanText(x).replace('New from the file: ','Added: ')}
