@@ -4358,7 +4358,7 @@ function caText(m){const w=walk(m),g=(S.ca||{}).log||[],L=[`What I need from you
  L.push('',`OMS Compass v${VER} · ${m.title} · decision support only`);return L.join('\n')}
 const caMsg=()=>{const g=(S.ca||{}).log||[],x=g[g.length-1];return!x?'':x.k==='noans'?'Use your program’s backup call list.':x.k==='changed'?'Write the new plan in the chart.':'Call time added to the script.'};
 function caHTML(m){const c=S.ca;return`<section class="box inner cn" id="callatt" aria-labelledby="ca-h"><h3 id="ca-h" tabindex="-1">Call script</h3><p class="small">Read it top to bottom. It has no name; say who it is about when you speak.</p>
- ${CA.map(([k,l,o])=>`<div class="lab" id="ca-l-${k}">${esc(l)}</div><div class="chips" role="group" aria-labelledby="ca-l-${k}">${o.map(([v,t])=>`<button class="tg${c[k]===v?' on':''}" data-caf="${k}" data-cav="${v}" aria-pressed="${c[k]===v}">${esc(t)}</button>`).join('')}</div>`).join('')}
+ ${CA.map(([k,l,o])=>`<div class="lab" id="ca-l-${k}">${esc(l)}</div><div class="chips" role="group" aria-labelledby="ca-l-${k}">${o.map(([v,t])=>`<button class="tg${c[k]===v?' on':''}" data-caf="${k}" data-cav="${v}" aria-pressed="${c[k]===v}">${esc(t)}</button>`).join('')}</div>${k==='air'?`<p class="small" id="ca-air" role="status"><b>${c.air==='c'?esc(CA_NOW):''}</b></p>`:''}`).join('')}
  <pre id="ca-note">${esc(caText(m))}</pre>
  <button class="gobtn" data-ca="copy">Copy call script</button><textarea id="ca-box" class="copybox" readonly hidden aria-label="Call script text"></textarea>
  <div class="lab" id="ca-l-log">After the call</div><div class="chips" role="group" aria-labelledby="ca-l-log">${Object.entries(CA_LOG).map(([k,l])=>`<button class="tg" data-ca="${k}">${l}</button>`).join('')}<button class="tg" data-ca="undo"${(c.log||[]).length?'':' hidden'}>Undo last</button></div><p class="small" id="ca-msg" role="status">${esc(caMsg())}</p>
@@ -4379,8 +4379,11 @@ function caClick(b){const m=M(S.mod),k=b.dataset.ca,f=b.dataset.caf,c=S.ca=S.ca|
   try{navigator.clipboard.writeText(t).then(()=>{x.hidden=true;b.textContent='Copied';setTimeout(()=>{b.textContent='Copy call script'},1500)},fb)}catch(e){fb()}return}
  if(f){if(c[f]===b.dataset.cav)delete c[f];else c[f]=b.dataset.cav;
   document.querySelectorAll(`#callatt [data-caf="${f}"]`).forEach(x=>{const on=c[f]===x.dataset.cav;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
-  const l=document.getElementById('ca-line');if(l)l.textContent=caLine(m,walk(m))}
+  const l=document.getElementById('ca-line');if(l)l.textContent=caLine(m,walk(m));
+  /* The call line can be scrolled off screen, so an airway concern repeats it under the tap. */
+  if(f==='air')document.querySelector('#ca-air b').textContent=c.air==='c'?CA_NOW:''}
  else{c.log=c.log||[];if(k==='undo')c.log.pop();else c.log.push({k,t:Date.now(),res:caRes(walk(m))});
+  if(k==='undo'&&!c.log.length)document.querySelector('#callatt [data-ca="reached"]').focus({preventScroll:true});
   document.querySelector('[data-ca="undo"]').hidden=!c.log.length;document.getElementById('ca-msg').textContent=caMsg()}
  document.getElementById('ca-note').textContent=caText(m);x.hidden=true}
 /* Step counter: answered steps + shortest/longest remaining question count from the current node. */
