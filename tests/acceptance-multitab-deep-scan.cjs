@@ -11,7 +11,9 @@ let browser,BASE,down=false;
 
 async function app(o={}){
  const c=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1,serviceWorkers:o.sw?'allow':'block',colorScheme:o.dark?'dark':'light'});
- const p=await c.newPage();p.setDefaultTimeout(5000);p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+ const p=await c.newPage();
+ /* The sample labs carry fixed December 2026 dates, so the page clock is fixed too. */
+ await p.clock.setFixedTime(new Date('2026-12-25T12:00:00Z'));p.setDefaultTimeout(5000);p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
  await p.route(/^https?:\/\//,r=>{const u=new URL(r.request().url());return u.hostname!=='127.0.0.1'||(o.block&&o.block.test(u.pathname))?r.abort():r.continue()});
  if(o.clipMock){
   await p.addInitScript(()=>{
