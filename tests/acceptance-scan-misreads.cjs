@@ -409,7 +409,23 @@ const CASES=[
  ['Immunizations Hep B HBeAg pending on tenofovir keeps liver','Immunizations: Hepatitis B; HBeAg pending; on tenofovir',[/TICK Liver disease/,/TICK Pre-op: Organ/],[]],
  ['Immunizations COVID-19 HBsAg negative on Paxlovid keeps pulm step a and sedFit','Immunizations: COVID-19; HBsAg negative; on Paxlovid',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/],[]],
  ['Plan vaccinate only if the HBsAg positive stays suppressed','Plan: vaccinate only if the HBsAg positive',[],[/TICK Liver disease/,/TICK Pre-op: Organ/]],
- ['Plan vaccinate unless HBsAg positive stays suppressed','Plan: vaccinate unless HBsAg positive',[],[/TICK Liver disease/,/TICK Pre-op: Organ/]]
+ ['Plan vaccinate unless HBsAg positive stays suppressed','Plan: vaccinate unless HBsAg positive',[],[/TICK Liver disease/,/TICK Pre-op: Organ/]],
+ ['Wrapped Diabetes category row keeps DM and negates Hemophilia and Warfarin','Diabetes? [X] Yes [ ] No Hemophilia? [ ] Yes [X] No Warfarin?\n[ ] Yes [X] No',[/MOD dm/],[/TICK Inherited bleeding disorder/i,/STEP_A/,/TICK Warfarin/]],
+ ['Wrapped Cancer category row keeps Hemophilia and negates Warfarin','Cancer? [ ] Yes [X] No Hemophilia? [X] Yes [ ] No Warfarin?\n[ ] Yes [X] No',[/TICK Inherited bleeding disorder/i,/STEP_A/],[/TICK Warfarin/]],
+ ['Diabetes unicode row with Medications Eliquis keeps Pacemaker and Eliquis only','Diabetes ☐ Yes ☑ No Pacemaker ☑ Yes ☐ No Medications: Eliquis 5 mg BID',[/TICK (?:CIED|Implantable|Pacemaker)/i,/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[/MOD dm/]],
+ ['All-No row ending in Medications warfarin insulin keeps both','Hypertension: [ ] Yes [X] No Diabetes [ ] Yes [X] No Medications: warfarin, insulin',[/TICK Warfarin/,/TICK Insulin/i],[]],
+ ['All-No row ending in Allergies penicillin keeps allergy','Hypertension: [ ] Yes [X] No Diabetes [ ] Yes [X] No Allergies: penicillin',[/ALG Penicillin/i],[]],
+ ['All-No row ending in Pt on Eliquis keeps DOAC and anticoag step','Hypertension: [ ] Yes [X] No Diabetes [ ] Yes [X] No Pt on Eliquis',[/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[]],
+ ['All-No row ending in Warfarin for AFib keeps Warfarin and Cardiac','Hypertension: [ ] Yes [X] No Diabetes [ ] Yes [X] No Warfarin for AFib',[/TICK Warfarin/,/TICK Cardiovascular/],[]],
+ ['All-No row ending in Warfarin (5 mg daily) keeps Warfarin and anticoag step','Hypertension: [ ] Yes [X] No Diabetes [ ] Yes [X] No Warfarin (5 mg daily)',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[]],
+ ['All-No row ending in Pacemaker placed 2019 keeps Pacemaker','Hypertension: [ ] Yes [X] No Diabetes [ ] Yes [X] No Pacemaker placed 2019',[/TICK (?:CIED|Implantable|Pacemaker)/i],[]],
+ ['All-No row ending in Hemophilia: Yes keeps Hemophilia and step a','Hypertension: [ ] Yes [X] No Diabetes [ ] Yes [X] No Hemophilia: Yes',[/TICK Inherited bleeding disorder/i,/STEP_A/],[]],
+ ['All-No row ending in Hemophilia blank line Yes keeps Hemophilia and step a','Hypertension: [ ] Yes [X] No Diabetes [ ] Yes [X] No Hemophilia\n\n[X] Yes [ ] No',[/TICK Inherited bleeding disorder/i,/STEP_A/],[]],
+ ['All-No row ending in Hemophilia blank line No stays negated','Hypertension: [ ] Yes [X] No Diabetes [ ] Yes [X] No Hemophilia\n\n[ ] Yes [X] No',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['Immunizations COVID-19 HBsAg positive on Paxlovid keeps pulm step a sedFit and liver','Immunizations: COVID-19; HBsAg positive; on Paxlovid',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/,/TICK Liver disease/],[]],
+ ['Immunizations COVID-19 after 3 negative hep results on Paxlovid keeps pulm step a and sedFit','Immunizations: COVID-19; HBsAg negative; HBeAg negative; HBV DNA undetected; on Paxlovid',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/],[]],
+ ['Immunizations Influenza 2023 HBsAg positive on tenofovir keeps only liver','Immunizations: Influenza 2023; HBsAg positive; on tenofovir',[/TICK Liver disease/],[/TICK Pulmonary/,/STEP_A/]],
+ ['Plan vaccinate if the patient is HBsAg positive stays suppressed','Plan: vaccinate if the patient is HBsAg positive',[],[/TICK Liver disease/,/TICK Pre-op: Organ/]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
