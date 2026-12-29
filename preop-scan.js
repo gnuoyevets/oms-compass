@@ -152,11 +152,12 @@ const ALLERGY_MAP=[
 /* Reaction column of an allergy table. */
 const REACT_SRC='(?:hives|rash|itching|pruritus|urticaria|swelling|angioedema|anaphylaxis|anaphylactic(?:\\s+(?:shock|reaction))?|nausea|vomiting|diarrhea|gi upset|gi intolerance|headache|dizziness|syncope|hypotension|flushing|wheezing|bronchospasm|shortness of breath|unknown)';
 const ALLERGY_SEV_SRC='(?:mild|moderate|severe|high|low|critical|unknown|active|verified|confirmed|historical)';
-const ALLERGY_FIELD_RE=/^(?:allergens?|reactions?|severity|status|type|noted|comments?|adverse\s+reactions?|side\s+effects?)\s*[:\-]\s*(.+)$/i;
-const ALLERGY_META_RE=/^(?:any|allergens?|reactions?|severity|status|type|noted|comments?|mild|moderate|severe|high|low|critical|active|verified|confirmed|historical|drug|medication|food|environmental|intolerance|side\s+effect|adverse\s+reaction)$/i;
+const ALLERGY_FIELD_RE=/^(?:allerg(?:y|ies)|allergens?|reactions?|severity|status|type|noted|comments?|adverse\s+reactions?|side\s+effects?|med(?:ication)?s?|drugs?|foods?|environmental|problems?|conditions?|hx|history)\s*[:\-]\s*(.+)$/i;
+const ALLERGY_META_RE=/^(?:any|allergens?|reactions?|severity|status|type|noted|comments?|mild|moderate|severe|high|low|critical|active|verified|confirmed|historical|drugs?|med(?:ication)?s?|foods?|environmental|problems?|conditions?|hx|history|intolerance|side\s+effect|adverse\s+reaction)$/i;
 const ALLERGY_ROW_RE=new RegExp('^([^,;()]+?)\\s*[:\\s-]\\s*((?:'+ALLERGY_SEV_SRC+'\\s+)?'+REACT_SRC+'(?:(?:\\s*[,\\/]\\s*|\\s+and\\s+|\\s+)'+REACT_SRC+')*)$','i');
 const ALLERGY_PIPE_ROW_RE=new RegExp('^([^,;()]+?)\\s*,\\s*('+REACT_SRC+'(?:(?:\\s*[,\\/]\\s*|\\s+and\\s+|\\s+)'+REACT_SRC+')*)(?:\\s*,\\s*'+ALLERGY_SEV_SRC+')?$','i');
 const REACT_ONLY_RE=new RegExp('^'+REACT_SRC+'$','i');
+const REACT_IN_RE=new RegExp('\\b'+REACT_SRC+'\\b','i');
 const ANAPH_RE=/\banaphylac(?:tic|xis)\b|\banaphylax/i;
 const PURE_ANAPH_RE=/^(?:anaphylaxis|anaphylactic(?:\s+(?:shock|reaction))?)$/i;
 const REACT_LIST_RE=new RegExp('^'+REACT_SRC+'(?:\\s*(?:,|\\/|\\bor\\b|\\band\\b|\\bnor\\b)\\s*'+REACT_SRC+')*$','i');
@@ -178,6 +179,16 @@ function extractAllergies(text,out,depth=0){
  const pm=t.match(/^\(([^()]+)\)$/);
  if(pm&&!DETAIL_TAIL_RE.test(pm[1].trim()))t=pm[1].trim();
  if(!t||/\b(?:nkda|nka|no\s+known\s+(?:drug\s+)?allergies|none)\b/i.test(t))return;
+ if(/^no\u00a0\s*/.test(t)){
+  const nRest=t.replace(/^no\u00a0\s*/,'');
+  const nFm=nRest.match(ALLERGY_FIELD_RE);
+  if(nFm){
+   const after=nFm[1].trim();
+   const afterNb=after.replace(/^\(([^()]+)\)$/,'$1').replace(/^(?:severe|mild|moderate)\s+/i,'').replace(/\s+allerg(?:y|ies)$/i,'');
+   if(!after||isBareClinicalItem(afterNb)||REACT_ONLY_RE.test(afterNb)||ALLERGY_META_RE.test(afterNb))return;
+   t='no\u00a0'+after;
+  }
+ }
  if(/^no\u2009\s*/.test(t)){
   const sRest=t.replace(/^no\u2009\s*/,'');
   const sNb=sRest.replace(/^\(([^()]+)\)$/,'$1').replace(/\s+allerg(?:y|ies)$/i,'');
@@ -205,7 +216,7 @@ function extractAllergies(text,out,depth=0){
   }
   const hasMapHit=ALLERGY_MAP.some(([re])=>re.test(x));
   if(negReact&&!hasMapHit&&!/\b(?:except|other\s+than|but)\b/i.test(x)){
-   const bareX=x.replace(/[()]+/g,' ').replace(/^(?:or|and|nor)\s+/i,'').replace(/^(?:severe|mild|moderate)\s+/i,'').trim();
+   const bareX=x.replace(/[()]+/g,' ').replace(/^(?:or|and|nor)\s+/i,'').replace(/^any\s+/i,'').replace(/^(?:severe|mild|moderate)\s+/i,'').trim();
    if(REACT_ONLY_RE.test(bareX)||PURE_ANAPH_RE.test(bareX)){if(rawPart.includes(')'))negReact=false;return;}
   }
   if(REACT_ONLY_RE.test(x)&&!ANAPH_RE.test(x))return;
@@ -419,6 +430,7 @@ function isBareItemWithDose(raw){
 
 function normalizeText(raw){
  return String(raw||'')
+  .replace(/[\u200b\u200c]/g,'')
   .replace(/[\u2018\u2019]/g,"'")
   .replace(/[\u201C\u201D]/g,'"')
   .replace(/[\u2013\u2014]/g,'-')
@@ -483,7 +495,7 @@ function normalizeText(raw){
     const cut=lastP.index+lastP[0].length;
     l=l.slice(0,cut)+' no\u00a0'+l.slice(cut).replace(/^\s+/,'');
    }
-   const posOut=boxFirst?'\n':': Yes\n',negOut=boxFirst?'\nno\u00a0':': No\n';
+   const posOut=boxFirst?(/\S/.test(head)?'\n\u200b':'\n'):': Yes\n',negOut=boxFirst?'\nno\u00a0':': No\n';
    return l
     .replace(new RegExp(u+'\\s*Yes\\s*'+k+'\\s*No\\b','gi'),negOut)
     .replace(new RegExp(k+'\\s*Yes\\s*'+u+'\\s*No\\b','gi'),posOut)
@@ -495,7 +507,12 @@ function normalizeText(raw){
     .replace(new RegExp('\\bNo\\s*'+u+'\\s*Yes\\s*'+k,'gi'),posOut);
   }).join('\n')
   .replace(/\b(ag\s*\/\s*ab|ab\s*\/\s*ag),\s*((?:3rd|4th|third|fourth)\s+gen(?:eration)?)\b/gi,'$1 $2')
-  .replace(/(?:[☑☒✅✓✔]|(?:^|[\s,;|])\[[xX]\])\s*/g,'\n')
+  .replace(/(?:[☑☒✅✓✔]|(?:^|[ \t,;|])\[[xX]\])\s*/gm,(m,off,str)=>{
+   const ls=str.lastIndexOf('\n',off-1)+1;
+   return /\S/.test(str.slice(ls,off))?'\n\u200b':'\n\u200c';
+  })
+  .replace(/\n\u200b(?![ \t]*(?:(?:active|current|home|outpatient|scheduled|prescribed|taking|high[- ]?risk|discontinued|inactive|stopped|prior|past|former|held|historical|completed)\s+)?(?:med(?:ication)?s?|med(?:ication)?\s*list|rx|pmhx?|past\s+(?:medical|surgical)|medical|health|surgical|social|family|fhx?|shx?|psh|problems?|problem\s*list|active\s+problems?|conditions?|diagnos(?:is|es)|dx|comorbidities|history|hx|airway|stop[- ]?bang|vitals?|labs?|laboratory|results?|plan|planned|procedure|proposed|surgery|anesthesia|urgency|immunizations?|vaccin|preventive|health\s+maintenance)\b)/gi,'\n')
+  .replace(/\n\u200c(?![ \t]*med(?:ication)?(?:\s*[:\-]|$))/gim,'\n')
   .replace(/(?:[☐□]|(?:^|[\s,;|])\[\s\])\s*/g,'\nno\u2009')
   .replace(/(\d\s*)rn(?=g\b|cg\b|l\b|eq\b|mol\b)/gi,'$1m')
   .replace(/(?<![a-z0-9])(sp|sa)02(?![a-z0-9])/gi,'$1O2')
@@ -1743,23 +1760,33 @@ function parse(raw,opts){
 
  const layoutFlags={};
  const lines=layoutLines(scrubLinesForParse(normRaw),layoutFlags);
- let sec='general';
+ let sec='general',allergySeen=false,allergyNeg=false;
  const secEntries=[],tabAt=[];
 
  for(const rawLine of lines){
   let line=rawLine.trim();
   if(!line)continue;
+  const fromMidBox=/^\u200b/.test(line),fromSolBox=/^\u200c/.test(line);
+  if(fromMidBox||fromSolBox)line=line.slice(1).trim();
+  if(!line)continue;
+  const hasDoseNoReact=TAIL_DOSE_RE.test(line)&&!ANAPH_RE.test(line)&&!REACT_IN_RE.test(line);
+  if(sec==='allergy'&&((fromMidBox&&!allergyNeg&&!hasDoseNoReact)||(fromSolBox&&!allergySeen&&!hasDoseNoReact))){
+   allergySeen=true;extractAllergies(line,allergies);continue;
+  }
   const joined=line.match(/^\u0002(labs|vitals)\u0002(.*)$/);
   if(joined){seenSecs.add(joined[1]);secEntries.push({sec:joined[1],text:joined[2]});continue;}
-  if(line==='__OMS_TAB_BREAK__'){sec='general';tabAt.push(secEntries.length);continue;}
+  if(line==='__OMS_TAB_BREAK__'){sec='general';allergySeen=false;allergyNeg=false;tabAt.push(secEntries.length);continue;}
   line=line.replace(/^[-*+]\s+/,'').replace(/^\d+[.)]\s+/,'').trim();
   if(!line)continue;
   let m;
   if((m=line.match(/^(?:drug\s+|med(?:ication)?\s+|known\s+)?allerg(?:y|ies)(?:\s*[\/&]\s*(?:intolerances?|reactions?))?\s*[:\-]\s*(.*)$/i))){
-   sec='allergy';seenSecs.add('allergy');if(m[1].trim())extractAllergies(m[1],allergies);continue;
+   sec='allergy';seenSecs.add('allergy');
+   const rest=m[1].trim();
+   allergySeen=!!rest;allergyNeg=/\b(?:nkda|nka|no\s+known\s+(?:drug\s+)?allergies|none)\b/i.test(rest);
+   if(rest)extractAllergies(rest,allergies);continue;
   }
   if((m=line.match(/^(?:drug\s+|med(?:ication)?\s+|known\s+)?allerg(?:y|ies)(?:\s*[\/&]\s*(?:intolerances?|reactions?))?\s*$/i))){
-   sec='allergy';seenSecs.add('allergy');continue;
+   sec='allergy';seenSecs.add('allergy');allergySeen=false;allergyNeg=false;continue;
   }
   if((m=line.match(/^(?:discontinued|inactive|stopped|prior|past|former|held|historical|completed)\s+(?:med(?:ication)?s?|drugs?|rx)(?![a-z])\s*[:\-]?\s*(.*)$/i))){
    sec='past';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
@@ -1800,7 +1827,7 @@ function parse(raw,opts){
   if((m=line.match(/^(?:plan|planned\s+(?:procedure|surgery)|procedure|proposed(?:\s+(?:procedure|surgery))?)\s*$/i))){
    sec='plan';continue;
   }
-  if(sec==='allergy'){extractAllergies(line,allergies);continue;}
+  if(sec==='allergy'){allergySeen=true;extractAllergies(line,allergies);continue;}
   secEntries.push({sec,text:line});
  }
 

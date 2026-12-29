@@ -596,7 +596,30 @@ const CASES=[
  ['Allergies Drug colon severe anaphylaxis escalates','Allergies: Drug: severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
  ['Allergies Food dash severe anaphylaxis escalates','Allergies: Food - severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
  ['Allergies Active severe anaphylaxis escalates','Allergies: Active severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
- ['Allergies Historical dash severe anaphylaxis escalates','Allergies: Historical - severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]]
+ ['Allergies Historical dash severe anaphylaxis escalates','Allergies: Historical - severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies ticked Medication penicillin stays allergy','Allergies: ☒ Medication: penicillin',[/ALG Penicillin/i],[]],
+ ['Allergies ticked Medication aspirin stays allergy not active antiplatelet','Allergies: ☒ Medication: aspirin',[/ALG Aspirin \/ NSAID/i],[/TICK Antiplatelets/,/TICK Pre-op: Taking an anticoagulant/]],
+ ['Allergies ticked Medication warfarin stays allergy not active warfarin','Allergies: ☒ Medication: warfarin',[/ALG warfarin/i],[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/]],
+ ['Allergies Yes No Medication prior severe anaphylaxis escalates as allergy','Allergies: ☒ Yes ☐ No Medication prior severe anaphylaxis',[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies ticked Medication newline Penicillin anaphylaxis and Sulfa rash keeps both','Allergies: ☒ Medication\nPenicillin - anaphylaxis\nSulfa - rash',[/ALG Penicillin.*anaphylaxis/i,/ALG Sulfa \(rash\)/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[/ALG Medication\b/i]],
+ ['Allergies newline ticked Medication penicillin stays allergy','Allergies:\n☒ Medication: penicillin',[/ALG Penicillin/i],[]],
+ ['Allergies ticked Problems latex stays allergy and escalates','Allergies: ☒ Problems: latex',[/ALG Latex/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies ticked Hx severe anaphylaxis stays allergy and escalates','Allergies: ☒ Hx: severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Denies hives comma any severe anaphylaxis does not escalate','Allergies: Denies hives, any severe anaphylaxis',[],[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/]],
+ ['Allergies No rash comma any severe anaphylaxis does not escalate','Allergies: No rash, any severe anaphylaxis',[],[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/]],
+ ['Allergies NKDA then newline ticked Medications warfarin ticks active warfarin','Allergies: NKDA\n☒ Medications: warfarin 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]],
+ ['Allergies Penicillin then newline box Medications warfarin ticks active warfarin','Allergies: Penicillin (hives)\n[x] Medications: warfarin 5 mg daily',[/ALG Penicillin.*hives/i,/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]],
+ ['Allergies Penicillin then newline box PMH hemophilia ticks bleeding disorder','Allergies: Penicillin (hives)\n[x] Past Medical History: hemophilia',[/ALG Penicillin.*hives/i,/TICK Inherited bleeding disorder/,/TICK Pre-op: Unstable or unoptimized/],[/ALG .*hemophilia/i]],
+ ['Allergies NKDA then newline Yes No Medications warfarin ticks active warfarin','Allergies: NKDA\n☑ Yes ☐ No Medications: warfarin 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]],
+ ['Allergies bare then newline ticked Medications warfarin ticks active warfarin','Allergies:\n☒ Medications: warfarin 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]],
+ ['Allergies bare then newline ticked PMH hemophilia ticks bleeding disorder','Allergies:\n☑ Past Medical History: hemophilia',[/TICK Inherited bleeding disorder/,/TICK Pre-op: Unstable or unoptimized/],[/ALG .*hemophilia/i]],
+ ['Allergies NKDA inline box Medications warfarin ticks active warfarin','Allergies: NKDA [x] Medications: warfarin 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]],
+ ['Allergies Reviewed inline Medications warfarin ticks active warfarin','Allergies: ☒ Reviewed ☒ Medications: warfarin 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]],
+ ['Allergies ticked Medication amoxicillin 500 mg rash stays allergy','Allergies: ☒ Medication: amoxicillin 500 mg (rash)',[/ALG Penicillin.*rash/i],[]],
+ ['Allergies checked No Medication aspirin does not add allergy','Allergies: ☐ Yes ☒ No Medication: aspirin',[],[/ALG Aspirin/i,/TICK Antiplatelets/]],
+ ['Allergies checked No Problems latex does not escalate','Allergies: ☐ Yes ☒ No Problems: latex',[],[/ALG Latex/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/]],
+ ['Allergies checked No Medication severe anaphylaxis does not escalate','Allergies: ☐ Yes ☒ No Medication: severe anaphylaxis',[],[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/]],
+ ['Allergies checked No Medication DO NOT GIVE penicillin anaphylaxis still escalates','Allergies: ☐ Yes ☒ No Medication: DO NOT GIVE penicillin - anaphylaxis',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
