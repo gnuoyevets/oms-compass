@@ -560,7 +560,17 @@ const CASES=[
  ['Allergies checked Drug unchecked Food Penicillin anaphylaxis escalates','Allergies: ☒ Drug ☐ Food Penicillin - anaphylaxis',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
  ['Allergies unchecked Reviewed Penicillin anaphylaxis escalates','Allergies: ☐ Reviewed Penicillin - anaphylaxis',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
  ['Allergies single unchecked Penicillin checked Latex keeps Latex only','Allergies:\n☐ Penicillin\n☑ Latex',[/ALG Latex/i,/TICK Severe drug or material allergy/i],[/ALG Penicillin/i]],
- ['Allergies Denies rash hives or anaphylaxis does not escalate','Allergies: Denies rash, hives, or anaphylaxis',[],[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/]]
+ ['Allergies Denies rash hives or anaphylaxis does not escalate','Allergies: Denies rash, hives, or anaphylaxis',[],[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/]],
+ ['Allergies unticked Aspirin hives then ticked Ibuprofen anaphylaxis escalates','Allergies: ☐ Aspirin - hives ☒ Ibuprofen - anaphylaxis',[/ALG Aspirin \/ NSAID \(anaphylaxis\)/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies unticked Penicillin hives then ticked Penicillin anaphylaxis escalates','Allergies: ☐ Penicillin - hives ☒ Penicillin - anaphylaxis',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies unticked Codeine nausea then ticked Morphine anaphylaxis escalates','Allergies: ☐ Codeine - nausea ☒ Morphine - anaphylaxis',[/ALG Codeine \/ opioid \(anaphylaxis\)/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies unticked Sulfa hives then ticked Bactrim anaphylaxis escalates','Allergies: ☐ Sulfa - hives ☒ Bactrim - anaphylaxis',[/ALG Sulfa \(anaphylaxis\)/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies plain two-line Penicillin hives then Penicillin anaphylaxis escalates','Allergies:\nPenicillin - hives\nPenicillin - anaphylaxis',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies checked Severe unchecked Mild Latex keeps and escalates Latex','Allergies: ☒ Severe ☐ Mild Latex',[/ALG Latex/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies checked Severe unchecked Mild Penicillin keeps Penicillin','Allergies: ☒ Severe ☐ Mild Penicillin',[/ALG Penicillin/i],[]],
+ ['Allergies Penicillin checked Severe unchecked Mild anaphylaxis escalates','Allergies: Penicillin: ☒ Severe ☐ Mild anaphylaxis',[/ALG Penicillin/i,/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies checked Severe unchecked Mild anaphylaxis escalates','Allergies: ☒ Severe ☐ Mild anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies checked Mild unchecked Severe anaphylaxis escalates','Allergies: ☒ Mild ☐ Severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});

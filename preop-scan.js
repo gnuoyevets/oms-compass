@@ -178,6 +178,12 @@ function extractAllergies(text,out,depth=0){
  const pm=t.match(/^\(([^()]+)\)$/);
  if(pm&&!DETAIL_TAIL_RE.test(pm[1].trim()))t=pm[1].trim();
  if(!t||/\b(?:nkda|nka|no\s+known\s+(?:drug\s+)?allergies|none)\b/i.test(t))return;
+ if(/^no\u2009\s*/.test(t)){
+  const sRest=t.replace(/^no\u2009\s*/,'');
+  const sNb=sRest.replace(/^\(([^()]+)\)$/,'$1').replace(/\s+allerg(?:y|ies)$/i,'');
+  if(!sRest||/^(?:no|yes)$/i.test(sRest)||isBareClinicalItem(sNb)||REACT_ONLY_RE.test(sNb)||ALLERGY_META_RE.test(sNb))return;
+  t=sRest;
+ }
  const row=t.match(ALLERGY_ROW_RE)||t.match(ALLERGY_PIPE_ROW_RE);
  if(row&&!ALLERGY_META_RE.test(row[1].trim())&&!/\b(?:and|to)\b/i.test(row[1]))t=`${row[1]} (${row[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
  let negReact=false;
@@ -191,11 +197,10 @@ function extractAllergies(text,out,depth=0){
   let x=rawPart;
   if(ALLERGY_META_RE.test(x)||/^(?:no|yes|no\s+(?:no|yes))$/i.test(x))return;
   if(/^no\u00a0\s*\([^()]+\)$/.test(x))return;
-  if(/^no[\u00a0\u2009]\s*(?!(?:no|yes)\b)/i.test(x)){
-   const isPairNo=/^no\u00a0/.test(x);
-   const nb=x.replace(/^no[\u00a0\u2009]\s*/i,'').replace(/^\(([^()]+)\)$/,'$1').replace(/^(?:severe|mild|moderate)\s+/i,'').replace(/\s+allerg(?:y|ies)$/i,'');
-   if(isBareClinicalItem(nb)||REACT_ONLY_RE.test(nb))return;
-   if(isPairNo&&!/\b(?:except|other\s+than|but|changes?|new|drug|med(?:ication)?|known|give|use)\b|[.:]/i.test(x)&&/^no\u00a0\s*[a-zA-Z][a-zA-Z\s-]{1,30}\s*\([^()]+\)$/.test(x.replace(ALLERGY_ROW_RE,'$1 ($2)')))return;
+  if(/^no\u00a0\s*(?!(?:no|yes)\b)/i.test(x)){
+   const nb=x.replace(/^no\u00a0\s*/i,'').replace(/^\(([^()]+)\)$/,'$1').replace(/^(?:severe|mild|moderate)\s+/i,'').replace(/\s+allerg(?:y|ies)$/i,'');
+   if(isBareClinicalItem(nb)||REACT_ONLY_RE.test(nb)||ALLERGY_META_RE.test(nb))return;
+   if(!/\b(?:except|other\s+than|but|changes?|new|drug|med(?:ication)?|known|give|use)\b|[.:]/i.test(x)&&/^no\u00a0\s*[a-zA-Z][a-zA-Z\s-]{1,30}\s*\([^()]+\)$/.test(x.replace(ALLERGY_ROW_RE,'$1 ($2)')))return;
   }
   const hasMapHit=ALLERGY_MAP.some(([re])=>re.test(x));
   if(negReact&&!hasMapHit&&!/\b(?:except|other\s+than|but)\b/i.test(x)){
@@ -227,7 +232,9 @@ function extractAllergies(text,out,depth=0){
   if(!label||label.length<2||ALLERGY_META_RE.test(label)||(/^yes$/i.test(label)&&!rx))return;
   negReact=/\([^)]*(?:no|denies|denied|without|negative\s+for)\s+[^)]*$/i.test(rawPart);
   const full=rx&&rx[1]&&label!=='Anaphylaxis'?`${label} (${rx[1].replace(/\s+/g,' ').trim()})`:label;
-  if(!out.some(v=>v.toLowerCase().startsWith(label.toLowerCase())))out.push(full);
+  const prevIdx=out.findIndex(v=>v.toLowerCase().startsWith(label.toLowerCase()));
+  if(prevIdx<0)out.push(full);
+  else if(hasUnnegAnaph(full)&&!hasUnnegAnaph(out[prevIdx]))out[prevIdx]=full;
  });
 }
 
