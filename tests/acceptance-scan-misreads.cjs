@@ -306,7 +306,39 @@ const CASES=[
  ['Normal Hgb with wrapped Ref line followed by Repeat 7.4 flags anemia and step a','Labs:\nHemoglobin 14.2 g/dL\nRef: 13.5-17.5 g/dL\nRepeat 7.4 g/dL',[/TICK Anemia/,/STEP_A/],[]],
  ['Normal ANC 2,400 with comma ref range stays suppressed','Labs:\nANC 2,400 /uL (1,500-7,500)',[],[/TICK Anemia/,/TICK Pre-op: Organ/]],
  ['Immunizations multi-item comma list stays suppressed','Immunizations:\nInfluenza, COVID-19, Hepatitis B',[],[/TICK Pulmonary/,/TICK Liver disease/,/STEP_A/,/TICK Pre-op: Organ/]],
- ['Immunizations multi-item parenthesized and semicolon list stays suppressed','Immunizations:\nInfluenza (Pfizer, 2024), Hepatitis B (3 of 3); Hepatitis B 2019',[],[/TICK Pulmonary/,/TICK Liver disease/,/STEP_A/,/TICK Pre-op: Organ/]]
+ ['Immunizations multi-item parenthesized and semicolon list stays suppressed','Immunizations:\nInfluenza (Pfizer, 2024), Hepatitis B (3 of 3); Hepatitis B 2019',[],[/TICK Pulmonary/,/TICK Liver disease/,/STEP_A/,/TICK Pre-op: Organ/]],
+ ['Hematology 2-pair row keeps Hemophilia and negates Anemia','Hematology: [X] Yes [ ] No Hemophilia [ ] Yes [X] No Anemia',[/TICK Inherited bleeding disorder/i,/STEP_A/],[/TICK Anemia/]],
+ ['Cardiac 2-pair row keeps Pacemaker and negates Heart failure','Cardiac: [X] Yes [ ] No Pacemaker [ ] Yes [X] No Heart failure',[/TICK (?:CIED|Implantable|Pacemaker)/i],[/TICK Cardiovascular/]],
+ ['Medications 2-pair negated row keeps Warfarin and Eliquis negated','Medications: [ ] Yes [X] No Warfarin [ ] Yes [X] No Eliquis',[],[/TICK Warfarin/,/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/]],
+ ['PMH negated On blood thinners stays negated','PMH: [ ] Yes [X] No On blood thinners',[],[/TICK Pre-op: Taking an anticoagulant/]],
+ ['Medications negated Aspirin 81 mg daily stays negated','Medications: [ ] Yes [X] No Aspirin 81 mg daily',[],[/TICK Antiplatelets/,/TICK Pre-op: Taking an anticoagulant/]],
+ ['PMH negated On dialysis stays negated','PMH: [ ] Yes [X] No On dialysis',[],[/TICK Kidney disease/]],
+ ['Medical history negated Family history of MH stays negated','Medical history: [ ] Yes [X] No Family history of malignant hyperthermia',[],[/TICK Malignant hyperthermia/i,/TICK Pre-op: Any office-sedation/]],
+ ['PMH 2-pair row keeps Hemophilia and negates Taking Eliquis','PMH: [X] Yes [ ] No Hemophilia [ ] Yes [X] No Taking Eliquis',[/TICK Inherited bleeding disorder/i,/STEP_A/],[/TICK DOAC/]],
+ ['Have you ever had negated Hemophilia stays negated','Have you ever had: [ ] Yes [X] No Hemophilia',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['Do you have negated Pacemaker stays negated','Do you have [ ] Yes [X] No Pacemaker',[],[/TICK (?:CIED|Implantable|Pacemaker)/i]],
+ ['Anesthesia history negated MH stays negated','Anesthesia history: [ ] Yes [X] No Malignant hyperthermia',[],[/TICK Malignant hyperthermia/i]],
+ ['Drug history negated Eliquis stays negated','Drug history: [ ] Yes [X] No Eliquis',[],[/TICK DOAC/]],
+ ['Bleeding history negated Hemophilia stays negated','Bleeding history: [ ] Yes [X] No Hemophilia',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['Cardiac history negated Pacemaker stays negated','Cardiac history: [ ] Yes [X] No Pacemaker',[],[/TICK (?:CIED|Implantable|Pacemaker)/i]],
+ ['Any of the following negated Hemophilia stays negated','Any of the following: [ ] Yes [X] No Hemophilia',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['Cardiac 2-pair row with for afib tail keeps Warfarin','Cardiac: [ ] Yes [X] No Warfarin [X] Yes [ ] No for afib',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[]],
+ ['PMH 2-pair row with unrecognized Migraines tail keeps Hemophilia','PMH: [X] Yes [ ] No Hemophilia [ ] Yes [X] No Migraines',[/TICK Inherited bleeding disorder/i,/STEP_A/],[]],
+ ['Wrapped label-first continuation under Diabetes heading keeps Hemophilia negated','Diabetes:\n[X] Yes [ ] No Hemophilia: [ ] Yes [X] No',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['PMH 2-pair row with mid ? and no final ? keeps Hemophilia and negates Asthma','PMH: [X] Yes [ ] No Hemophilia? [ ] Yes [X] No Asthma',[/TICK Inherited bleeding disorder/i,/STEP_A/],[/TICK Pulmonary/]],
+ ['Cr 1.1 with wrapped 3.2 to 3.4 mg/dL keeps renal','Labs:\nCreatinine 1.1 mg/dL\n3.2 to 3.4 mg/dL',[/TICK Kidney disease/],[]],
+ ['Cr 1.1 with wrapped Repeat 3.2 to 3.4 mg/dL keeps renal','Labs:\nCreatinine 1.1 mg/dL\nRepeat 3.2 to 3.4 mg/dL',[/TICK Kidney disease/],[]],
+ ['Hgb 14.0 with wrapped 9.0 to 9.4 g/dL keeps anemia','Labs:\nHemoglobin 14.0 g/dL\n9.0 to 9.4 g/dL',[/TICK Anemia/],[]],
+ ['eGFR >60 with wrapped Repeat 25-30 mL/min keeps renal','Labs:\neGFR >60\nRepeat 25-30 mL/min',[/TICK Kidney disease/],[]],
+ ['Cr 1.1 with wrapped Normal range followed by Repeat 3.2 keeps renal','Labs:\nCreatinine 1.1 mg/dL\nNormal range: 0.6-1.3 mg/dL\nRepeat 3.2 mg/dL',[/TICK Kidney disease/],[]],
+ ['Hgb 14.2 with wrapped Normal range followed by Repeat 7.4 flags anemia and step a','Labs:\nHemoglobin 14.2 g/dL\nNormal range: 13.5-17.5 g/dL\nRepeat 7.4 g/dL',[/TICK Anemia/,/STEP_A/],[]],
+ ['Immunizations Hep B semicolon HBsAg positive stays active','Immunizations: Hepatitis B; HBsAg positive',[/TICK Liver disease/,/TICK Pre-op: Organ/],[]],
+ ['Immunizations Hep B semicolon chronic on tenofovir stays active','Immunizations: Hepatitis B; chronic, on tenofovir',[/TICK Liver disease/,/TICK Pre-op: Organ/],[]],
+ ['Immunizations Hep B 2019 period HBsAg positive stays active','Immunizations: Hepatitis B 2019. HBsAg positive.',[/TICK Liver disease/,/TICK Pre-op: Organ/],[]],
+ ['Immunizations Hep B newline positive stays active','Immunizations: Hepatitis B\npositive',[/TICK Liver disease/,/TICK Pre-op: Organ/],[]],
+ ['Immunizations COVID-19 semicolon active infection stays active and flags step a','Immunizations: COVID-19; active infection',[/TICK Pulmonary/,/STEP_A/],[]],
+ ['Immunizations Influenza Hepatitis B Zoster stays suppressed','Immunizations: Influenza, Hepatitis B, Zoster',[],[/TICK Pulmonary/,/TICK Liver disease/,/STEP_A/]],
+ ['Immunizations DTaP Hepatitis B IPV Hib stays suppressed','Immunizations: DTaP, Hepatitis B, IPV, Hib',[],[/TICK Liver disease/,/TICK Pre-op: Organ/]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
@@ -321,7 +353,11 @@ const CASES=[
   const miss=[...yes.filter(x=>!x.test(out)).map(x=>'missing '+x),...no.filter(x=>x.test(out)).map(x=>'found '+x)];
   if(out.startsWith('ERROR')||miss.length){bad++;console.log(`  ✗ ${name}\n    ${miss.join('\n    ')}\n    ${out.replace(/\n/g,'\n    ')}`)}else{ok++;console.log(`  ✓ ${name}`)}
  }
+ const perfTxt='Immunizations: Influenza '+Array.from({length:25},(_,i)=>`10/${String((i%28)+1).padStart(2,'0')}/2024`).join(', ')+', Zoster 2021';
+ const perfRes=await p.evaluate(t=>{newPatient();const t0=performance.now();const r=PREOP_SCAN.parse(t);return {ms:performance.now()-t0,ticks:r.items.filter(i=>i.def).map(i=>i.label)}},perfTxt);
+ if(perfRes.ms<500&&!perfRes.ticks.length){ok++;console.log(`  ✓ Long immunization date list stays linear and suppressed (${perfRes.ms.toFixed(1)} ms)`)}
+ else{bad++;console.log(`  ✗ Long immunization date list failed (${perfRes.ms.toFixed(1)} ms; ticks=${JSON.stringify(perfRes.ticks)})`)}
  await b.close();srv.close();
- console.log(`\nAcceptance (scan-misreads): ${ok} passed, ${bad} failed, ${CASES.length} total`);
+ console.log(`\nAcceptance (scan-misreads): ${ok} passed, ${bad} failed, ${CASES.length+1} total`);
  process.exit(bad?1:0);
 })();
