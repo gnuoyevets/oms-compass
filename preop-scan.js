@@ -158,6 +158,7 @@ const ALLERGY_ROW_RE=new RegExp('^([^,;()]+?)\\s*[:\\s-]\\s*((?:'+ALLERGY_SEV_SR
 const ALLERGY_PIPE_ROW_RE=new RegExp('^([^,;()]+?)\\s*,\\s*('+REACT_SRC+'(?:(?:\\s*[,\\/]\\s*|\\s+and\\s+|\\s+)'+REACT_SRC+')*)(?:\\s*,\\s*'+ALLERGY_SEV_SRC+')?$','i');
 const REACT_ONLY_RE=new RegExp('^'+REACT_SRC+'$','i');
 const REACT_IN_RE=new RegExp('\\b'+REACT_SRC+'\\b','i');
+const FOR_REACT_RE=new RegExp('\\bfor\\s+(?:\\w+\\s+){0,2}'+REACT_SRC+'\\b','i');
 const IMMUN_REACT_RE=/\b(?:hives|rash|itching|pruritus|urticaria|swelling|angioedema|anaphylaxis|anaphylactic(?:\s+(?:shock|reaction))?|flushing|bronchospasm)\b/i;
 const ALLERGY_NONE_RE=/\b(?:nkda|nka|no\s+known\s+(?:(?:drug|medication)\s+)?allergies)\b|^none\b|^(?:no|denies|denied|negative)[\s:.,-]*$/i;
 const ANAPH_RE=/\banaphylac(?:tic|xis)\b|\banaphylax/i;
@@ -1761,7 +1762,7 @@ function parse(raw,opts){
 
  const layoutFlags={};
  const lines=layoutLines(scrubLinesForParse(normRaw),layoutFlags);
- let sec='general',allergySeen=false,allergyNeg=false;
+ let sec='general',allergySeen=false,allergyNeg=false,algTail=false;
  const secEntries=[],tabAt=[];
 
  for(let li=0;li<lines.length;li++){
@@ -1781,17 +1782,17 @@ function parse(raw,opts){
   };
   const isDosed=s=>TAIL_DOSE_RE.test(s)&&!ANAPH_RE.test(s)&&!REACT_IN_RE.test(s);
   const medHead=/^med/i.test(line);
-  const pairedReact=s=>!/\bfor\b/i.test(s)&&((ALLERGY_MAP.some(([re])=>re.test(s))&&(REACT_IN_RE.test(s)||ANAPH_RE.test(s)))||(medHead&&!isDosed(s)&&IMMUN_REACT_RE.test(s)&&(/[:\-]/.test(s)||/\([^)]*\)/.test(s))));
+  const pairedReact=s=>!FOR_REACT_RE.test(s)&&((ALLERGY_MAP.some(([re])=>re.test(s))&&(REACT_IN_RE.test(s)||ANAPH_RE.test(s)))||(medHead&&!isDosed(s)&&IMMUN_REACT_RE.test(s)&&(/[:\-]/.test(s)||/\([^)]*\)/.test(s))));
   const hasPureAlg=s=>ALLERGY_MAP.some(([re])=>re.test(s))&&!/\b(?:aspirin|asa|codeine|morphine|oxycodone|hydrocodone|hydromorphone|tramadol|fentanyl|opioid)\b/i.test(s);
   const bareHead=ALLERGY_META_RE.test(line.replace(/[\s:\-]+$/,''));
   const isLookStop=c=>/^\u0002|^[a-z][a-z \/]{1,30}:/i.test(c)||/^(?:(?:active|current|home|discontinued|past|prior)\s+)?(?:med(?:ication)?s?|med(?:ication)?\s*list|pmhx?|past\s+(?:medical|surgical)\s+history|medical\s+history|problem\s*list|problems|diagnoses|vitals?|labs?|plan|allerg(?:y|ies)|family\s+history|fhx|social\s+history|shx)\s*$/i.test(c)||(c.length<60&&!/[,(]|\d/.test(c)&&/\b(?:med(?:ication)?s?|prescriptions?|rx|history|hx|conditions?|problems?|signs|list|immunizations?|assessment|hpi|labs?|vitals?)\b/i.test(c));
   let nextL='';const nextAll=[];
-  if(sec==='allergy'&&(fromMidBox||fromSolBox)&&ambigHead)for(let k=li+1;k<lines.length;k++){
+  if(sec==='allergy'&&(fromMidBox||fromSolBox)&&ambigHead&&bareHead)for(let k=li+1;k<lines.length;k++){
    const c=lines[k].replace(/^[\u200b\u200c]/,'').trim();
    if(!c||/^no[\u2009\u00a0]/.test(c))continue;
    if(c==='__OMS_TAB_BREAK__')break;
-   if((!bareHead||nextL)&&isLookStop(c))break;
-   if(bareHead&&nextL&&isDosed(c)&&nextAll.some(pairedReact))break;
+   if(nextL&&isLookStop(c))break;
+   if(nextL&&isDosed(c)&&nextAll.some(pairedReact))break;
    if(!nextL)nextL=c;
    nextAll.push(c);
   }
@@ -1806,36 +1807,40 @@ function parse(raw,opts){
   };
   const lineParts=bareHead?[]:splitAlgParts(line);
   const nextHasDose=bareHead&&nextAll.some(isDosed);
-  const followHasActive=!bareHead&&nextAll.some(c=>isDosed(c)||(!hasAlgCue(c)&&hasClinicalItem(c,false)));
   const multiNonAlg=lineParts.length>1&&!lineIsAlg(line)&&lineParts.some(p=>hasClinicalItem(p,false));
   const hasAlgHint=bareHead?(!!nextL&&lineIsAlg(nextAll.join(', '))&&!nextHasDose):lineIsAlg(line);
   const singOk=singMed&&!nextHasDose&&!multiNonAlg;
   const checkList=bareHead?nextAll:lineParts;
   if(sec==='allergy'&&(fromMidBox||fromSolBox)&&ambigHead&&!allergyNeg&&!hasDoseNoReact&&!nextHasDose&&(
-   (!allergySeen&&(singOk||hasAlgHint)&&!followHasActive)||
-   (singOk&&hasAlgHint&&!followHasActive)||
+   (!allergySeen&&(singOk||hasAlgHint))||
+   (singOk&&hasAlgHint)||
    checkList.some(pairedReact)||
-   (hasAlgHint&&!followHasActive&&checkList.some(hasPureAlg))
+   (hasAlgHint&&checkList.some(hasPureAlg))
   )){
    const nBefore=allergies.length;
    extractAllergies(line,allergies);
    if(allergies.length>nBefore||!bareHead)allergySeen=true;
+   algTail=true;
    continue;
+  }
+  if(sec!=='allergy')algTail=false;
+  else if(algTail&&!fromMidBox&&!fromSolBox&&(isDosed(line)||(!hasAlgCue(line)&&hasClinicalItem(line,false))||(!hasAlgCue(line)&&!ALLERGY_FIELD_RE.test(line)&&line.length<60&&!/[,(]|\d/.test(line)&&/\b(?:prescriptions?|rx|assessment|hpi|surgical\s+history|prior\s+to\s+admission\s+med(?:ication)?s?)\b/i.test(line)))){
+   sec='general';algTail=false;
   }
   const joined=line.match(/^\u0002(labs|vitals)\u0002(.*)$/);
   if(joined){seenSecs.add(joined[1]);secEntries.push({sec:joined[1],text:joined[2]});continue;}
-  if(line==='__OMS_TAB_BREAK__'){sec='general';allergySeen=false;allergyNeg=false;tabAt.push(secEntries.length);continue;}
+  if(line==='__OMS_TAB_BREAK__'){sec='general';allergySeen=false;allergyNeg=false;algTail=false;tabAt.push(secEntries.length);continue;}
   line=line.replace(/^[-*+]\s+/,'').replace(/^\d+[.)]\s+/,'').trim();
   if(!line)continue;
   let m;
   if((m=line.match(/^(?:drug\s+|med(?:ication)?\s+|known\s+)?allerg(?:y|ies)(?:\s*[\/&]\s*(?:intolerances?|reactions?))?\s*[:\-]\s*(.*)$/i))){
-   sec='allergy';seenSecs.add('allergy');
+   sec='allergy';seenSecs.add('allergy');algTail=false;
    const rest=m[1].trim();
    allergySeen=!!rest&&!/^(?:yes|y|positive)[:.,-]?$/i.test(rest);allergyNeg=ALLERGY_NONE_RE.test(rest);
    if(rest)extractAllergies(rest,allergies);continue;
   }
   if((m=line.match(/^(?:drug\s+|med(?:ication)?\s+|known\s+)?allerg(?:y|ies)(?:\s*[\/&]\s*(?:intolerances?|reactions?))?\s*$/i))){
-   sec='allergy';seenSecs.add('allergy');allergySeen=false;allergyNeg=false;continue;
+   sec='allergy';seenSecs.add('allergy');allergySeen=false;allergyNeg=false;algTail=false;continue;
   }
   if((m=line.match(/^(?:discontinued|inactive|stopped|prior|past|former|held|historical|completed)\s+(?:med(?:ication)?s?|drugs?|rx)(?![a-z])\s*[:\-]?\s*(.*)$/i))){
    sec='past';if(m[1].trim())secEntries.push({sec,text:m[1].trim()});continue;
