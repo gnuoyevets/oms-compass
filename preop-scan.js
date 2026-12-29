@@ -150,7 +150,7 @@ const ALLERGY_MAP=[
 ];
 
 /* Reaction column of an allergy table. */
-const REACT_SRC='(?:hives|rash|itching|pruritus|urticaria|swelling|angioedema|anaphylaxis|anaphylactic shock|nausea|vomiting|diarrhea|gi upset|gi intolerance|headache|dizziness|syncope|hypotension|flushing|wheezing|bronchospasm|shortness of breath|unknown)';
+const REACT_SRC='(?:hives|rash|itching|pruritus|urticaria|swelling|angioedema|anaphylaxis|anaphylactic(?:\\s+(?:shock|reaction))?|nausea|vomiting|diarrhea|gi upset|gi intolerance|headache|dizziness|syncope|hypotension|flushing|wheezing|bronchospasm|shortness of breath|unknown)';
 const ALLERGY_SEV_SRC='(?:mild|moderate|severe|high|low|critical|unknown|active|verified|confirmed|historical)';
 const ALLERGY_FIELD_RE=/^(?:allergens?|reactions?|severity|status|type|noted|comments?|adverse\s+reactions?|side\s+effects?)\s*[:\-]\s*(.+)$/i;
 const ALLERGY_META_RE=/^(?:allergens?|reactions?|severity|status|type|noted|comments?|mild|moderate|severe|high|low|critical|active|verified|confirmed|historical|drug|medication|food|environmental|intolerance|side\s+effect|adverse\s+reaction)$/i;
@@ -158,12 +158,14 @@ const ALLERGY_ROW_RE=new RegExp('^([^,;()]+?)\\s*[:\\s-]\\s*((?:'+ALLERGY_SEV_SR
 const ALLERGY_PIPE_ROW_RE=new RegExp('^([^,;()]+?)\\s*,\\s*('+REACT_SRC+'(?:(?:\\s*[,\\/]\\s*|\\s+and\\s+|\\s+)'+REACT_SRC+')*)(?:\\s*,\\s*'+ALLERGY_SEV_SRC+')?$','i');
 const REACT_ONLY_RE=new RegExp('^'+REACT_SRC+'$','i');
 const ANAPH_RE=/\banaphylac(?:tic|xis)\b|\banaphylax/i;
+const PURE_ANAPH_RE=/^(?:anaphylaxis|anaphylactic(?:\s+(?:shock|reaction))?)$/i;
+const ANAPH_NEG_PRE_RE=/\b(?:no|not|denies|denied|without|negative\s+for|never\s+(?:had|experienced))\s+(?:(?:known|prior|past|previous|documented|reported|significant|severe|true)\s+)*(?:(?:hx|history)\s+of\s+)?(?:(?:hives|rash|itching|swelling|angioedema|urticaria|wheezing|bronchospasm|reactions?|symptoms?)\s*(?:,|\/|\bor\b|\band\b|\bnor\b)\s*)*$/i;
 function hasUnnegAnaph(s){
  const re=/\banaphylac(?:tic|xis)\b|\banaphylax/gi;
  let m;
  while((m=re.exec(String(s||'')))){
-  const pre=String(s).slice(0,m.index).split(/[;\n]|\b(?:but|except|other\s+than)\b/i).pop()||'';
-  if(!/\b(?:no|not|denies|denied|without|negative\s+for|never)\b/i.test(pre))return true;
+  const pre=String(s).slice(0,m.index).replace(/\(\s*$/,'');
+  if(!ANAPH_NEG_PRE_RE.test(pre))return true;
  }
  return false;
 }
@@ -191,11 +193,12 @@ function extractAllergies(text,out,depth=0){
   if(/^no\s+/.test(x)){
    const nb=x.replace(/^no\s+/,'').replace(/^\(([^()]+)\)$/,'$1').replace(/^(?:severe|mild|moderate)\s+/i,'').replace(/\s+allerg(?:y|ies)$/i,'');
    if(isBareClinicalItem(nb)||REACT_ONLY_RE.test(nb))return;
+   if(!/\b(?:except|other\s+than|but|changes?|new|drug|med(?:ication)?|known|give|use)\b|[.:]/i.test(x)&&/^no\s+[a-zA-Z][a-zA-Z\s-]{1,30}\s*\([^()]+\)$/.test(x.replace(ALLERGY_ROW_RE,'$1 ($2)')))return;
   }
   const hasMapHit=ALLERGY_MAP.some(([re])=>re.test(x));
   if(negReact&&!hasMapHit&&!/\b(?:except|other\s+than|but)\b/i.test(x)){
    const bareX=x.replace(/[()]+/g,' ').replace(/^(?:severe|mild|moderate)\s+/i,'').trim();
-   if(REACT_ONLY_RE.test(bareX)||ANAPH_RE.test(bareX)){if(rawPart.includes(')'))negReact=false;return;}
+   if(REACT_ONLY_RE.test(bareX)||PURE_ANAPH_RE.test(bareX)){if(rawPart.includes(')'))negReact=false;return;}
   }
   if(REACT_ONLY_RE.test(x)&&!ANAPH_RE.test(x))return;
   let part=x;
@@ -203,15 +206,17 @@ function extractAllergies(text,out,depth=0){
    const prow=part.match(ALLERGY_ROW_RE);
    if(prow&&!ALLERGY_META_RE.test(prow[1].trim())&&!/\b(?:and|to)\b/i.test(prow[1]))part=`${prow[1]} (${prow[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
   }
-  const clean=part.replace(/\([^)]*\)/g,' ').replace(/\b(?:allergy|allergies|allergic|to|intolerance|rash|hives|anaphylaxis|anaphylactic(?:\s+shock)?|swelling|itching|gi\s+upset)\b/gi,' ').replace(/^[:\-–—\s]+|[:\-–—\s]+$/g,'').replace(/\s+/g,' ').trim();
+  const clean=part.replace(/\([^)]*\)/g,' ').replace(/\b(?:allergy|allergies|allergic|to|intolerance|rash|hives|anaphylaxis|anaphylactic(?:\s+(?:shock|reaction))?|swelling|itching|gi\s+upset)\b/gi,' ').replace(/^[:\-–—\s]+|[:\-–—\s]+$/g,'').replace(/\s+/g,' ').trim();
   const rx=part.match(/\(([^)]{1,40})\)/);
   const hit=ALLERGY_MAP.find(([re])=>re.test(part));
   let label=hit?hit[1]:clean;
+  if(/^(?:no|denies|denied|negative)(?:\s+(?:known|prior|past|previous))?\s+(?:hx|history)\s+of$/i.test(label))return;
   if(/^(?:no|denies|denied|negative)$/i.test(label)){
    if(rx&&rx[1]){
     const inner=rx[1].trim(),innerBare=inner.replace(/^(?:severe|mild|moderate)\s+/i,'').trim();
-    if(inner&&!REACT_ONLY_RE.test(innerBare)&&!ALLERGY_META_RE.test(innerBare)&&!DETAIL_TAIL_RE.test(inner)&&!/^(?:no|not|denies|denied|without|none|n\/a)\b/i.test(inner)){
-     extractAllergies(inner,out,depth+1);
+    const isAllergyHint=/\b(?:except|other\s+than|but|only)\b/i.test(inner)||ANAPH_RE.test(inner)||ALLERGY_ROW_RE.test(inner)||ALLERGY_MAP.some(([re])=>re.test(inner));
+    if(isAllergyHint&&!REACT_ONLY_RE.test(innerBare)&&!ALLERGY_META_RE.test(innerBare)&&!DETAIL_TAIL_RE.test(inner)&&!/^(?:no|not|denies|denied|without|none|n\/a)\b/i.test(inner)){
+     extractAllergies(inner.replace(/^(?:except|other\s+than|but|only)\s+/i,''),out,depth+1);
     }
    }
    return;
@@ -408,7 +413,7 @@ function normalizeText(raw){
   .replace(/[\u2013\u2014]/g,'-')
   .replace(/[\u2022\u25CF\u25AA\u00B7]/g,' ')
   .split('\n').map((l,li,arr)=>{
-   const u='(?:\\[\\s*\\]|\\(\\s*\\)|[☐□])',k='(?:\\[[xX]\\]|\\([xX✓✔]\\)|[☑✅✓✔])';
+   const u='(?:\\[\\s*\\]|\\(\\s*\\)|[☐□])',k='(?:\\[[xX]\\]|\\([xX✓✔]\\)|[☑☒✅✓✔])';
    const pairRe=new RegExp('(?:'+u+'\\s*(?:Yes|No)\\s*'+k+'\\s*(?:Yes|No)\\b|'+k+'\\s*(?:Yes|No)\\s*'+u+'\\s*(?:Yes|No)\\b|\\b(?:Yes|No)\\s*'+u+'\\s*(?:Yes|No)\\s*'+k+'|\\b(?:Yes|No)\\s*'+k+'\\s*(?:Yes|No)\\s*'+u+')','gi');
    const pairs=[...l.matchAll(pairRe)];
    if(!pairs.length)return l;
@@ -479,7 +484,7 @@ function normalizeText(raw){
     .replace(new RegExp('\\bNo\\s*'+u+'\\s*Yes\\s*'+k,'gi'),posOut);
   }).join('\n')
   .replace(/\b(ag\s*\/\s*ab|ab\s*\/\s*ag),\s*((?:3rd|4th|third|fourth)\s+gen(?:eration)?)\b/gi,'$1 $2')
-  .replace(/(?:[☑✅✓✔]|(?:^|[\s,;|])\[[xX]\])\s*/g,'\n')
+  .replace(/(?:[☑☒✅✓✔]|(?:^|[\s,;|])\[[xX]\])\s*/g,'\n')
   .replace(/(?:[☐□]|(?:^|[\s,;|])\[\s\])\s*/g,'\nno ')
   .replace(/(\d\s*)rn(?=g\b|cg\b|l\b|eq\b|mol\b)/gi,'$1m')
   .replace(/(?<![a-z0-9])(sp|sa)02(?![a-z0-9])/gi,'$1O2')
