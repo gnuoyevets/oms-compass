@@ -2,6 +2,15 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.89.0 — Dec 28, 2026 (pending Dr. Young's review) — Pre-op scan OCR & real-chart accuracy
+
+Deterministic parser accuracy fixes in `preop-scan.js` and `LABCAP` (`index.html`). Zero changes to clinical rules, doses, thresholds, or storage behavior. **Automated software checks do not establish clinical validity.**
+
+- **Vision OCR & lab units.** Normalizes common OCR misreads (`rng` → `mg`/`mcg`/`mL`/`mEq`/`mmol`, `Sp02`/`Sa02` → `SpO2`/`SaO2`, `02 sat` → `O2 sat`, `HbAlc`/`Alc` → `HbA1c`/`A1c`, `lNR`/`1NR` → `INR`), accepts comma-grouped raw platelet counts (`42,000 /uL`), and adds Quest/LabCorp platelet units (`x10E3/uL`, `K/mcL`, `thou/uL`, `Thousand/uL`, `/mcL`) while keeping comma decimals (`INR 3,8`) and missing units rejected.
+- **Normal routine labs & comparative eGFR.** Explicit normal `Hemoglobin` (`≥12.0 g/dL`), `ANC` (`≥1.5 K/uL` / `≥1,500 /uL`), `Creatinine` (`≤1.2 mg/dL`), and comparative `eGFR` (`>`/`>=`/`≥60`) no longer trigger false anemia or kidney-disease findings; comparative `eGFR <30` still flags `f:renal` and `step:preop:org` without fabricating a numeric lab value.
+- **False-positive guards.** Scopes `APAP` in `pulm` to sleep-apnea context (keeping `OSA on APAP therapy` while ignoring acetaminophen and `Hydrocodone-APAP`), leaves topical/local steroids unticked (no `stRisk` or `step:preop:org`), isolates immunizations/vaccines and negative preventive screens (`nonreactive`, `not detected`, `undetectable`, `unremarkable`, `WNL`, `normal`), honors trailing problem/medication statuses (`Resolved`, `Cured`, `Inactive`, `Completed`, `Expired`, `Historical`, `Ended`, `Finished`) without blocking active items or past antiresorptives, parses paired Yes/No checkboxes before single checkboxes, and strips pipe-delimited allergy table headers/severities.
+- **Wrapped OCR & unrecognized-term cleanup.** Joins curated two-line medical wraps and single known-drug + full-sig wraps without cross-pairing separate columns, adds `immun` section handling, expands `LAB_FACTS` comparators (`>=`), and skips ROS/immunization boilerplate in `unrec`.
+
 ## v3.88.0 — Dec 27, 2026 (pending Dr. Young's review) — Transfer summary, I-PASS shift handoff & 5 Cs consult
 
 Shared memory-only summary tool (`S.hf`) for ED/hospital transfers (#3), resident shift handoffs (I-PASS) and consult presentations (5 Cs) (#4). No card's clinical content changed. **Automated software checks do not establish clinical validity.**
