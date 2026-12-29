@@ -152,34 +152,75 @@ const ALLERGY_MAP=[
 /* Reaction column of an allergy table. */
 const REACT_SRC='(?:hives|rash|itching|pruritus|urticaria|swelling|angioedema|anaphylaxis|anaphylactic shock|nausea|vomiting|diarrhea|gi upset|gi intolerance|headache|dizziness|syncope|hypotension|flushing|wheezing|bronchospasm|shortness of breath|unknown)';
 const ALLERGY_SEV_SRC='(?:mild|moderate|severe|high|low|critical|unknown|active|verified|confirmed|historical)';
+const ALLERGY_FIELD_RE=/^(?:allergens?|reactions?|severity|status|type|noted|comments?|adverse\s+reactions?|side\s+effects?)\s*[:\-]\s*(.+)$/i;
 const ALLERGY_META_RE=/^(?:allergens?|reactions?|severity|status|type|noted|comments?|mild|moderate|severe|high|low|critical|active|verified|confirmed|historical|drug|medication|food|environmental|intolerance|side\s+effect|adverse\s+reaction)$/i;
 const ALLERGY_ROW_RE=new RegExp('^([^,;()]+?)\\s*[:\\s-]\\s*((?:'+ALLERGY_SEV_SRC+'\\s+)?'+REACT_SRC+'(?:(?:\\s*[,\\/]\\s*|\\s+and\\s+|\\s+)'+REACT_SRC+')*)$','i');
 const ALLERGY_PIPE_ROW_RE=new RegExp('^([^,;()]+?)\\s*,\\s*('+REACT_SRC+'(?:(?:\\s*[,\\/]\\s*|\\s+and\\s+|\\s+)'+REACT_SRC+')*)(?:\\s*,\\s*'+ALLERGY_SEV_SRC+')?$','i');
 const REACT_ONLY_RE=new RegExp('^'+REACT_SRC+'$','i');
-function extractAllergies(text,out){
+const ANAPH_RE=/\banaphylac(?:tic|xis)\b|\banaphylax/i;
+function hasUnnegAnaph(s){
+ const re=/\banaphylac(?:tic|xis)\b|\banaphylax/gi;
+ let m;
+ while((m=re.exec(String(s||'')))){
+  const pre=String(s).slice(0,m.index).split(/[;\n]|\b(?:but|except|other\s+than)\b/i).pop()||'';
+  if(!/\b(?:no|not|denies|denied|without|negative\s+for|never)\b/i.test(pre))return true;
+ }
+ return false;
+}
+function extractAllergies(text,out,depth=0){
+ if(depth>2)return;
  let t=String(text||'').replace(/^[:\-–—\s]+/,'').trim();
+ const fm=t.match(ALLERGY_FIELD_RE);
+ if(fm)t=fm[1].trim();
+ const pm=t.match(/^\(([^()]+)\)$/);
+ if(pm&&!DETAIL_TAIL_RE.test(pm[1].trim()))t=pm[1].trim();
  if(!t||/\b(?:nkda|nka|no\s+known\s+(?:drug\s+)?allergies|none)\b/i.test(t))return;
  const row=t.match(ALLERGY_ROW_RE)||t.match(ALLERGY_PIPE_ROW_RE);
  if(row&&!ALLERGY_META_RE.test(row[1].trim())&&!/\b(?:and|to)\b/i.test(row[1]))t=`${row[1]} (${row[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
- const ANAPH_RE=/\banaphylac(?:tic|xis)\b|\banaphylax/i;
- t.split(/[,;]+|\band\b/i).map(x=>x.trim()).filter(x=>{
-  if(!x||ALLERGY_META_RE.test(x)||/^(?:no|yes|no\s+(?:no|yes))$/i.test(x))return false;
-  if(REACT_ONLY_RE.test(x)&&!ANAPH_RE.test(x))return false;
+ let negReact=false;
+ t.split(/[,;]+|\band\b/i).map(x=>x.trim()).forEach(rawPart=>{
+  if(!rawPart)return;
+  if(/^(?:no|denies|denied|without|negative\s+for)\s+/i.test(rawPart)&&!/\b(?:except|other\s+than|but)\b/i.test(rawPart)){
+   const inner=rawPart.replace(/^(?:no|denies|denied|without|negative\s+for)\s+/i,'').replace(/[()]+/g,' ').trim();
+   const innerBare=inner.replace(/^(?:severe|mild|moderate)\s+/i,'').replace(/\s+allerg(?:y|ies)$/i,'');
+   if(REACT_ONLY_RE.test(innerBare)||/^(?:hives|rash|itching|swelling|angioedema|anaphylax|anaphylactic)/i.test(innerBare)){negReact=!rawPart.includes(')');return;}
+  }
+  let x=rawPart;
+  if(ALLERGY_META_RE.test(x)||/^(?:no|yes|no\s+(?:no|yes))$/i.test(x))return;
+  if(/^no\s+\([^()]+\)$/.test(x))return;
   if(/^no\s+/.test(x)){
    const nb=x.replace(/^no\s+/,'').replace(/^\(([^()]+)\)$/,'$1').replace(/^(?:severe|mild|moderate)\s+/i,'').replace(/\s+allerg(?:y|ies)$/i,'');
-   if(isBareClinicalItem(nb)||REACT_ONLY_RE.test(nb))return false;
+   if(isBareClinicalItem(nb)||REACT_ONLY_RE.test(nb))return;
   }
-  return true;
- }).forEach(part=>{
-  const clean=part.replace(/\([^)]*\)/g,' ').replace(/\b(?:allergy|allergies|allergic|to|intolerance|rash|hives|anaphylaxis|anaphylactic(?:\s+shock)?|swelling|itching|gi\s+upset)\b/gi,' ').replace(/\s+/g,' ').trim();
+  const hasMapHit=ALLERGY_MAP.some(([re])=>re.test(x));
+  if(negReact&&!hasMapHit&&!/\b(?:except|other\s+than|but)\b/i.test(x)){
+   const bareX=x.replace(/[()]+/g,' ').replace(/^(?:severe|mild|moderate)\s+/i,'').trim();
+   if(REACT_ONLY_RE.test(bareX)||ANAPH_RE.test(bareX)){if(rawPart.includes(')'))negReact=false;return;}
+  }
+  if(REACT_ONLY_RE.test(x)&&!ANAPH_RE.test(x))return;
+  let part=x;
+  if(!/\([^)]*\)/.test(part)){
+   const prow=part.match(ALLERGY_ROW_RE);
+   if(prow&&!ALLERGY_META_RE.test(prow[1].trim())&&!/\b(?:and|to)\b/i.test(prow[1]))part=`${prow[1]} (${prow[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
+  }
+  const clean=part.replace(/\([^)]*\)/g,' ').replace(/\b(?:allergy|allergies|allergic|to|intolerance|rash|hives|anaphylaxis|anaphylactic(?:\s+shock)?|swelling|itching|gi\s+upset)\b/gi,' ').replace(/^[:\-–—\s]+|[:\-–—\s]+$/g,'').replace(/\s+/g,' ').trim();
   const rx=part.match(/\(([^)]{1,40})\)/);
   const hit=ALLERGY_MAP.find(([re])=>re.test(part));
   let label=hit?hit[1]:clean;
-  if(/^(?:no|denies|denied|negative)$/i.test(label))return;
+  if(/^(?:no|denies|denied|negative)$/i.test(label)){
+   if(rx&&rx[1]){
+    const inner=rx[1].trim(),innerBare=inner.replace(/^(?:severe|mild|moderate)\s+/i,'').trim();
+    if(inner&&!REACT_ONLY_RE.test(innerBare)&&!ALLERGY_META_RE.test(innerBare)&&!DETAIL_TAIL_RE.test(inner)&&!/^(?:no|not|denies|denied|without|none|n\/a)\b/i.test(inner)){
+     extractAllergies(inner,out,depth+1);
+    }
+   }
+   return;
+  }
   if((!label||label.length<2||ALLERGY_META_RE.test(label))&&ANAPH_RE.test(part))label='Anaphylaxis';
   if(!label||label.length<2||ALLERGY_META_RE.test(label)||(/^yes$/i.test(label)&&!rx))return;
+  negReact=/\([^)]*(?:no|denies|denied|without|negative\s+for)\s+[^)]*$/i.test(rawPart);
   const full=rx&&rx[1]&&label!=='Anaphylaxis'?`${label} (${rx[1].trim()})`:label;
-  if(!out.some(x=>x.toLowerCase().startsWith(label.toLowerCase())))out.push(full);
+  if(!out.some(v=>v.toLowerCase().startsWith(label.toLowerCase())))out.push(full);
  });
 }
 
@@ -345,13 +386,18 @@ function isBareClinicalItem(raw){
  return!!(im&&im[0].length===t.length);
 }
 const DOSE_UNIT_SRC='(?:mg|mcg|[µu]g|gm?|ml|units?|iu|meq|%)';
-const DOSE_TAIL_TOK_SRC='(?:po|iv|im|sc|sq|subq|sl|pr|inh|oral|topical|daily|qd|qod|bid|tid|qid|prn|qhs|qam|qpm|q\\d+h|nightly|weekly|monthly|once|twice|as\\s+needed|at\\s+bedtime|every\\s+(?:day|night|morning|evening|week|month|\\d+\\s*(?:h|hr|hrs|hours?|d|days?|wk|wks|weeks?|mo|mos|months?))|tab(?:let)?s?|cap(?:sule)?s?|puffs?|drops?|er|xr|sr|cr|dr|ec|xl)';
-const TRAILING_DOSE_RE=new RegExp('(?:\\s*\\(\\s*|\\s+)\\d+(?:\\.\\d+)?(?:\\s*\\/\\s*\\d+(?:\\.\\d+)?)?\\s*'+DOSE_UNIT_SRC+'\\b(?:\\s+'+DOSE_TAIL_TOK_SRC+'\\b)*(?:\\s*\\))?$','i');
-const LEADING_DOSE_RE=new RegExp('^\\d+(?:\\.\\d+)?\\s*'+DOSE_UNIT_SRC+'\\s+','i');
+const DOSE_TAIL_TOK_SRC='(?:po|iv|im|sc|sq|subq|sl|pr|inh|oral|topical|by\\s+mouth|daily|qd|qod|bid|tid|qid|prn|qhs|qam|qpm|q\\d+h|nightly|weekly|monthly|once|twice|as\\s+needed|at\\s+bedtime|every\\s+(?:day|night|morning|evening|week|month|\\d+\\s*(?:h|hr|hrs|hours?|d|days?|wk|wks|weeks?|mo|mos|months?))|(?:\\d+(?:\\.\\d+)?\\s+)?(?:tab(?:let)?s?|cap(?:sule)?s?|puffs?|drops?)|er|xr|sr|cr|dr|ec|xl)';
+const DOSE_FOR_SRC='(?:\\s+for\\s+[a-z0-9\\/-]+(?:\\s+[a-z0-9\\/-]+){0,3})?';
+const TRAILING_DOSE_RE=new RegExp('(?:\\s*\\(\\s*|\\s+)\\d+(?:\\.\\d+)?(?:\\s*[-\\/]\\s*\\d+(?:\\.\\d+)?)?\\s*'+DOSE_UNIT_SRC+'\\b(?:\\s+'+DOSE_TAIL_TOK_SRC+'\\b)*(?:\\s*\\))?'+DOSE_FOR_SRC+'$','i');
+const TRAILING_SCHED_RE=/(?:\s+(?:po|iv|im|sc|sq|subq|sl|pr|inh|oral|by\s+mouth|daily|qd|qod|bid|tid|qid|prn|qhs|qam|qpm|q\d+h|nightly|weekly|monthly|once\s+daily|twice\s+daily|as\s+needed))+$/i;
+const LEADING_DOSE_RE=new RegExp('^\\d+(?:\\.\\d+)?(?:\\s*[-\\/]\\s*\\d+(?:\\.\\d+)?)?\\s*'+DOSE_UNIT_SRC+'\\s+','i');
 function isBareItemWithDose(raw){
- const t=String(raw||'').replace(/[?:]\s*$/,'').trim();
+ const t=String(raw||'').replace(/[?:.]\s*$/,'').trim();
  if(isBareClinicalItem(t))return true;
- const base=t.replace(TRAILING_DOSE_RE,'').replace(LEADING_DOSE_RE,'').trim();
+ let base=t.replace(TRAILING_DOSE_RE,'').replace(LEADING_DOSE_RE,'').trim();
+ if(base===t)base=t.replace(TRAILING_SCHED_RE,'').trim();
+ const pm=base.match(/^([^(]+?)\s*\(([^()]+)\)$/);
+ if(pm&&isBareClinicalItem(pm[1].trim())&&isBareClinicalItem(pm[2].trim()))return true;
  return base!==t&&isBareClinicalItem(base);
 }
 
@@ -401,13 +447,16 @@ function normalizeText(raw){
     if(!headIsItem&&!nextHasPair&&!(isCatHead&&tailIsStmt)){
      if(tailIsItem&&(tailClean||!isCatHead||!yesPairRe.test(lastP[0]))){
       boxFirst=true;
-     }else if(!isCatHead&&/[a-z]{2}/i.test(tailClean)&&!BARE_DOSE_SCHED_RE.test(tailClean)){
-      if(isPureSec||pairs.length>=3||!pairs.slice(1).some((p,idx)=>yesPairRe.test(p[0])&&!yesPairRe.test(pairs[idx][0]))){
-       boxFirst=true;
+     }else{
+      const tailText=tailClean||(pairs.length===1?tailRaw.replace(/^\(|\)$/g,''):'').trim();
+      if(!isCatHead&&/[a-z]{2}/i.test(tailText)&&!BARE_DOSE_SCHED_RE.test(tailText)){
+       if(isPureSec||pairs.length>=3||!pairs.slice(1).some((p,idx)=>yesPairRe.test(p[0])&&!yesPairRe.test(pairs[idx][0]))){
+        boxFirst=true;
+       }
       }
      }
     }
-    if(!boxFirst&&((nextIsNo&&isBareItemWithDose(tailRaw))||(isBareClinicalItem(tailRaw)&&headIsItem&&pairs.length>=2&&!pairs.some(p=>yesPairRe.test(p[0]))&&!nextIsYes))){
+    if(!boxFirst&&((nextIsNo&&(isBareClinicalItem(tailRaw)||((nextHasPair||!yesPairRe.test(lastP[0]))&&isBareItemWithDose(tailRaw))))||(isBareClinicalItem(tailRaw)&&headIsItem&&pairs.length>=2&&!pairs.some(p=>yesPairRe.test(p[0]))&&!nextIsYes))){
      negBareTail=true;
     }
     if(boxFirst&&isCatHead&&!pairs.some(p=>yesPairRe.test(p[0]))){
@@ -1077,7 +1126,7 @@ function parseCt2(raw){
 
  /* Severe/operative allergies escalate to f:allergy + step org */
  if(allergies.length&&FX.allergy){
-  const algHi=allergies.filter(a=>/\b(latex|chlorhexidine|local\s+anesthetic|anaphylax)/i.test(a));
+  const algHi=allergies.filter(a=>/\b(latex|chlorhexidine|local\s+anesthetic)\b/i.test(a)||hasUnnegAnaph(a));
   if(algHi.length){
    if(!fSeen.has('allergy'))fSeen.set('allergy',{});
    const ap=fSeen.get('allergy');
@@ -1087,7 +1136,7 @@ function parseCt2(raw){
     else if(/chlorhexidine/.test(joined))ap.alType='chx';
     else if(/latex/.test(joined))ap.alType='latex';
    }
-   if(ap.alSev===undefined&&/anaphylax/.test(joined))ap.alSev='ig';
+   if(ap.alSev===undefined&&algHi.some(hasUnnegAnaph))ap.alSev='ig';
    addStep('org',true,'severe allergy / latex / CHX / LA');
   }
  }
@@ -2176,7 +2225,7 @@ function parse(raw,opts){
  /* Escalate severe/operative allergies (latex, CHX, local anesthetic, anaphylaxis) to f:allergy + step org
     WITHOUT turning penicillin/aspirin allergies into active medications. */
  if(allergies.length&&FX.allergy){
-  const algHi=allergies.filter(a=>/\b(latex|chlorhexidine|local\s+anesthetic|anaphylax)/i.test(a));
+  const algHi=allergies.filter(a=>/\b(latex|chlorhexidine|local\s+anesthetic)\b/i.test(a)||hasUnnegAnaph(a));
   if(algHi.length){
    const b=ensureBucket('allergy');
    b.active.push(...algHi.map(x=>x.toLowerCase()));
@@ -2185,7 +2234,7 @@ function parse(raw,opts){
    if(/local\s+anesthetic/.test(joined))b.extraPreset.alType='la';
    else if(/chlorhexidine/.test(joined))b.extraPreset.alType='chx';
    else if(/latex/.test(joined))b.extraPreset.alType='latex';
-   if(/anaphylax/.test(joined))b.extraPreset.alSev='ig';
+   if(algHi.some(hasUnnegAnaph))b.extraPreset.alSev='ig';
    addStep('org',true,'severe allergy / latex / CHX / LA');
   }
  }
@@ -2514,7 +2563,7 @@ function parse(raw,opts){
     if(ieCl.some(c=>STEP_B_RE.some(([re])=>{const m=c.match(re);return m&&!clauseNegated(c,m.index)&&!clauseFamily(c,m.index)})))setP('ieHi','y');
     else if(/\b(?:joint\s+replacement|hip\s+replacement|knee\s+replacement|total\s+(?:knee|hip|shoulder)|tka|tha|tkr|thr|artificial\s+(?:joint|hip|knee)|prosthetic\s+joint)\b/.test(jAll)&&!/\b(?:valve|endocarditis|chd|lvad|mitraclip)\b/.test(jAll))setP('ieHi','n');
    }else if(fid==='allergy'){
-    if(allergies.some(a=>/\b(?:penicillin|amoxicillin|ampicillin|augmentin)\b/i.test(a)&&/anaphylax/i.test(a))){setP('alType','abx');setP('alSev','ig');}
+    if(allergies.some(a=>/\b(?:penicillin|amoxicillin|ampicillin|augmentin)\b/i.test(a)&&hasUnnegAnaph(a))){setP('alType','abx');setP('alSev','ig');}
    }
   }
 
