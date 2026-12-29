@@ -158,7 +158,7 @@ const ALLERGY_ROW_RE=new RegExp('^([^,;()]+?)\\s*[:\\s-]\\s*((?:'+ALLERGY_SEV_SR
 const ALLERGY_PIPE_ROW_RE=new RegExp('^([^,;()]+?)\\s*,\\s*('+REACT_SRC+'(?:(?:\\s*[,\\/]\\s*|\\s+and\\s+|\\s+)'+REACT_SRC+')*)(?:\\s*,\\s*'+ALLERGY_SEV_SRC+')?$','i');
 const REACT_ONLY_RE=new RegExp('^'+REACT_SRC+'$','i');
 const REACT_IN_RE=new RegExp('\\b'+REACT_SRC+'\\b','i');
-const ALLERGY_NONE_RE=/\b(?:nkda|nka|no\s+known\s+(?:(?:drug|medication)\s+)?allergies|none)\b|^(?:no|denies|denied|negative)[\s:.,-]*$/i;
+const ALLERGY_NONE_RE=/\b(?:nkda|nka|no\s+known\s+(?:(?:drug|medication)\s+)?allergies)\b|^none\b|^(?:no|denies|denied|negative)[\s:.,-]*$/i;
 const ANAPH_RE=/\banaphylac(?:tic|xis)\b|\banaphylax/i;
 const PURE_ANAPH_RE=/^(?:anaphylaxis|anaphylactic(?:\s+(?:shock|reaction))?)$/i;
 const REACT_LIST_RE=new RegExp('^'+REACT_SRC+'(?:\\s*(?:,|\\/|\\bor\\b|\\band\\b|\\bnor\\b)\\s*'+REACT_SRC+')*$','i');
@@ -1772,16 +1772,40 @@ function parse(raw,opts){
   const hasDoseNoReact=TAIL_DOSE_RE.test(line)&&!ANAPH_RE.test(line)&&!REACT_IN_RE.test(line);
   const ambigHead=/^(?:med(?:ication)?s?(?!\s*(?:list|history|rec))|problems?(?!\s*list)|conditions?|hx|history)\b/i.test(line);
   const singMed=/^med(?:ication)?\b(?!\s*(?:list|history|rec))/i.test(line);
-  const hasAlgText=s=>ALLERGY_MAP.some(([re])=>re.test(s))||REACT_IN_RE.test(s)||ANAPH_RE.test(s);
-  const nextL=(lines[li+1]||'').replace(/^[\u200b\u200c]/,'').trim();
-  const hasAlgHint=hasAlgText(line)||(ALLERGY_META_RE.test(line)&&!!nextL&&hasAlgText(nextL)&&!(TAIL_DOSE_RE.test(nextL)&&!ANAPH_RE.test(nextL)&&!REACT_IN_RE.test(nextL)));
+  const hasAlgCue=s=>{
+   const t=String(s||'').trim();
+   if(!t)return false;
+   if(ALLERGY_MAP.some(([re])=>re.test(t))||ANAPH_RE.test(t))return true;
+   return REACT_IN_RE.test(t)&&!REACT_ONLY_RE.test(t.replace(/^(?:severe|mild|moderate)\s+/i,''));
+  };
+  const isDosed=s=>TAIL_DOSE_RE.test(s)&&!ANAPH_RE.test(s)&&!REACT_IN_RE.test(s);
+  const bareHead=ALLERGY_META_RE.test(line.replace(/[\s:\-]+$/,''));
+  let nextL='';
+  if(bareHead)for(let k=li+1;k<lines.length;k++){
+   const c=lines[k].replace(/^[\u200b\u200c]/,'').trim();
+   if(!c||/^no[\u2009\u00a0]/.test(c))continue;
+   if(c==='__OMS_TAB_BREAK__')break;
+   nextL=c;break;
+  }
+  const splitAlgParts=s=>String(s||'').replace(/^(?:med(?:ication)?s?|problems?|conditions?|hx|history)\s*[:\-]?\s*/i,'').split(/[,;]|\band\b/i).map(x=>x.trim()).filter(Boolean);
+  const lineIsAlg=s=>{
+   const ps=splitAlgParts(s);
+   if(!ps.length||!ps.some(hasAlgCue))return false;
+   if(ps.some(p=>!hasAlgCue(p)&&hasClinicalItem(p,false)))return false;
+   if(ps.length>1&&ps.some(p=>!hasAlgCue(p))&&!ps.some(p=>ANAPH_RE.test(p)||REACT_IN_RE.test(p)||(ALLERGY_MAP.some(([re])=>re.test(p))&&!/\b(?:aspirin|asa)\b/i.test(p))))return false;
+   return true;
+  };
+  const lineParts=bareHead?[]:splitAlgParts(line);
+  const multiNonAlg=lineParts.length>1&&!lineIsAlg(line);
+  const hasAlgHint=bareHead?(!!nextL&&lineIsAlg(nextL)&&!isDosed(nextL)):lineIsAlg(line);
+  const singOk=singMed&&!(bareHead&&isDosed(nextL))&&!multiNonAlg;
   if(sec==='allergy'&&(fromMidBox||fromSolBox)&&ambigHead&&!allergyNeg&&!hasDoseNoReact&&(
-   (!allergySeen&&(singMed||hasAlgHint))||
-   (fromMidBox&&singMed&&hasAlgHint)
+   (!allergySeen&&(singOk||hasAlgHint))||
+   (singOk&&hasAlgHint)
   )){
    const nBefore=allergies.length;
    extractAllergies(line,allergies);
-   if(allergies.length>nBefore||!ALLERGY_META_RE.test(line))allergySeen=true;
+   if(allergies.length>nBefore||!bareHead)allergySeen=true;
    continue;
   }
   const joined=line.match(/^\u0002(labs|vitals)\u0002(.*)$/);
@@ -1838,7 +1862,7 @@ function parse(raw,opts){
   if((m=line.match(/^(?:plan|planned\s+(?:procedure|surgery)|procedure|proposed(?:\s+(?:procedure|surgery))?)\s*$/i))){
    sec='plan';continue;
   }
-  if(sec==='allergy'){if(!/^no\u2009/.test(line)&&!/^(?:yes|y|positive)[:.,-]?$/i.test(line)){allergySeen=true;if(ALLERGY_NONE_RE.test(line))allergyNeg=true;}extractAllergies(line,allergies);continue;}
+  if(sec==='allergy'){const nB=allergies.length;extractAllergies(line,allergies);if(!/^no\u2009/.test(line)&&!/^(?:yes|y|positive)[:.,-]?$/i.test(line)){if(ALLERGY_NONE_RE.test(line)){allergySeen=true;allergyNeg=true;}else if(allergies.length>nB||!ALLERGY_FIELD_RE.test(line))allergySeen=true;}continue;}
   secEntries.push({sec,text:line});
  }
 

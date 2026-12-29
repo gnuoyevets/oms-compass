@@ -635,7 +635,20 @@ const CASES=[
  ['Allergies bare inline box Medications Eliquis ticks DOAC','Allergies: [x] Medications: Eliquis',[/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[/ALG .*Eliquis/i]],
  ['Allergies bare inline box Problems hemophilia ticks bleeding disorder','Allergies: [x] Problems: hemophilia',[/TICK Inherited bleeding disorder/,/TICK Pre-op: Unstable or unoptimized/],[/ALG .*hemophilia/i]],
  ['Allergies bare newline ticked Medications newline Penicillin anaphylaxis keeps allergy','Allergies:\n☒ Medications\nPenicillin - anaphylaxis',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
- ['Allergies bare newline ticked Medications newline Warfarin ticks active warfarin','Allergies:\n☒ Medications\nWarfarin 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]]
+ ['Allergies bare newline ticked Medications newline Warfarin ticks active warfarin','Allergies:\n☒ Medications\nWarfarin 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]],
+ ['Allergies inline ticked Medications colon newline Penicillin hives keeps allergy','Allergies: ☒ Medications:\nPenicillin - hives',[/ALG Penicillin.*hives/i],[]],
+ ['Allergies inline ticked Medications unticked Food Env newline Penicillin hives keeps allergy','Allergies: ☒ Medications ☐ Food ☐ Environmental\nPenicillin - hives',[/ALG Penicillin.*hives/i],[]],
+ ['Allergies bare newline box Medications aspirin metoprolol Eliquis ticks DOAC','Allergies:\n[x] Medications: aspirin, metoprolol, Eliquis',[/TICK Antiplatelets/,/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[/ALG .*Eliquis/i]],
+ ['Allergies bare newline box Medications aspirin metoprolol ticks antiplatelet','Allergies:\n[x] Medications: aspirin, metoprolol',[/TICK Antiplatelets/,/TICK Pre-op: Taking an anticoagulant/],[/ALG .*metoprolol/i]],
+ ['Allergies bare newline box Problems hypotension hemophilia ticks bleeding disorder','Allergies:\n[x] Problems: hypotension, hemophilia',[/TICK Inherited bleeding disorder/,/TICK Pre-op: Unstable or unoptimized/],[/ALG .*hemophilia/i]],
+ ['Allergies bare newline box Problems shortness of breath ticks pulm','Allergies:\n[x] Problems: shortness of breath',[/TICK (?:Severe asthma|COPD|Pulmonary)/i],[]],
+ ['Allergies bare newline ticked Medications penicillin metronidazole keeps both allergies','Allergies:\n☒ Medications: penicillin, metronidazole',[/ALG Penicillin/i,/ALG metronidazole/i],[]],
+ ['Allergies bare newline Food peanut then Medication penicillin keeps both','Allergies:\n☒ Food: peanut\n☒ Medication: penicillin',[/ALG peanut/i,/ALG Penicillin/i],[]],
+ ['Allergies bare newline Medication penicillin then Medication sulfa keeps both','Allergies:\n☒ Medication: penicillin\n☒ Medication: sulfa',[/ALG Penicillin/i,/ALG Sulfa/i],[]],
+ ['Allergies Food None then Medication penicillin keeps penicillin','Allergies: ☒ Food: None ☒ Medication: penicillin',[/ALG Penicillin/i],[]],
+ ['Allergies Food None then Medications penicillin keeps penicillin','Allergies: ☒ Food: None ☒ Medications: penicillin',[/ALG Penicillin/i],[]],
+ ['Allergies Food None then Medications warfarin ticks active warfarin','Allergies: ☒ Food: None ☒ Medications: warfarin',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]],
+ ['Allergies bare newline box singular Medication newline Warfarin 5 mg daily ticks warfarin','Allergies:\n[x] Medication\nWarfarin 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
