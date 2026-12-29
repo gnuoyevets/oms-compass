@@ -438,7 +438,27 @@ const CASES=[
  ['Diabetes row with Pt on Eliquis keeps Pacemaker and DOAC only','Diabetes? [ ] Yes [X] No Pacemaker? [X] Yes [ ] No Pt on Eliquis',[/TICK (?:CIED|Implantable|Pacemaker)/i,/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[/MOD dm/]],
  ['Diabetes unicode row with Pt on Eliquis keeps Pacemaker and DOAC only','Diabetes ☐ Yes ☑ No Pacemaker ☑ Yes ☐ No Pt on Eliquis',[/TICK (?:CIED|Implantable|Pacemaker)/i,/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[/MOD dm/]],
  ['Immunizations COVID-19 HBV on Paxlovid keeps pulm step a and sedFit','Immunizations: COVID-19; HBV; on Paxlovid',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/],[]],
- ['Immunizations COVID-19 on molnupiravir keeps pulm step a and sedFit','Immunizations: COVID-19; on molnupiravir',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/],[]]
+ ['Immunizations COVID-19 on molnupiravir keeps pulm step a and sedFit','Immunizations: COVID-19; on molnupiravir',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/],[]],
+ ['Allergy prose No medication allergies except penicillin keeps penicillin','Allergies: No medication allergies except penicillin',[/ALG Penicillin/i],[]],
+ ['Allergy prose No allergies except penicillin anaphylaxis keeps allergy and organ step','Allergies: No allergies except penicillin (anaphylaxis)',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergy prose No drug allergies other than latex keeps latex and organ step','Allergies: No drug allergies other than latex',[/ALG Latex/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergy prose No changes Penicillin anaphylaxis keeps allergy and organ step','Allergies: No changes. Penicillin - anaphylaxis',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergy prose Denies latex but penicillin causes hives keeps penicillin hives','Allergies: Denies latex but penicillin causes hives',[/ALG Penicillin.*hives/i],[]],
+ ['Allergy warning NO PCN anaphylaxis keeps allergy and organ step','Allergies: NO PCN - anaphylaxis',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergy warning NO PCN keeps penicillin','Allergies: NO PCN',[/ALG Penicillin/i],[]],
+ ['Allergy reaction Penicillin no hives kept','Allergies: Penicillin (no hives)',[/ALG Penicillin.*no hives/i],[]],
+ ['Allergies multi-line Penicillin allergy No Latex Yes keeps only Latex','Allergies: [ ] Yes [X] No Penicillin allergy\n[X] Yes [ ] No Latex',[/ALG Latex/i,/TICK Severe drug or material allergy/i],[/ALG Penicillin/i]],
+ ['Allergies multi-line Penicillin No wrapped Yes hives keeps Penicillin without No','Allergies: [ ] Yes [X] No Penicillin\n[X] Yes [ ] No (hives)',[/ALG Penicillin/i],[/ALG No\b/]],
+ ['All-No Smoking row with Hemophilia followed by box-first No Eliquis stays negated','Smoking: [ ] Yes [X] No Hemophilia\n[ ] Yes [X] No Eliquis',[],[/TICK Inherited bleeding disorder/i,/STEP_A/,/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/]],
+ ['All-No Asthma row with Warfarin followed by box-first No Latex stays negated','Asthma? [ ] Yes [X] No Warfarin\n[ ] Yes [X] No Latex',[],[/TICK Pulmonary/,/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/,/ALG Latex/i,/TICK Severe drug or material allergy/i]],
+ ['Diabetes row wrapped Yes with explain detail keeps Hemophilia and step a','Diabetes: [ ] Yes [X] No Hemophilia\n[X] Yes [ ] No if yes, explain: severe',[/TICK Inherited bleeding disorder/i,/STEP_A/],[/MOD dm/]],
+ ['Diabetes row wrapped Yes with type A paren keeps Hemophilia and step a','Diabetes: [ ] Yes [X] No Hemophilia\n[X] Yes [ ] No (type A)',[/TICK Inherited bleeding disorder/i,/STEP_A/],[/MOD dm/]],
+ ['Diabetes row wrapped Yes with bare dose keeps Warfarin and step c','Diabetes: [ ] Yes [X] No Warfarin\n[X] Yes [ ] No 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/MOD dm/]],
+ ['Diabetes row wrapped No with type A paren stays negated','Diabetes: [ ] Yes [X] No Hemophilia\n[ ] Yes [X] No (type A)',[],[/TICK Inherited bleeding disorder/i,/STEP_A/,/MOD dm/]],
+ ['Diabetes row wrapped No with bare dose stays negated','Diabetes: [ ] Yes [X] No Warfarin\n[ ] Yes [X] No 5 mg daily',[],[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/,/MOD dm/]],
+ ['Diabetes row wrapped No with explain n/a stays negated','Diabetes: [ ] Yes [X] No Hemophilia\n[ ] Yes [X] No if yes, explain: n/a',[],[/TICK Inherited bleeding disorder/i,/STEP_A/,/MOD dm/]],
+ ['Medications row with 81 mg aspirin keeps Antiplatelets only','Medications: [ ] Yes [X] No Eliquis\n[X] Yes [ ] No 81 mg aspirin',[/TICK Antiplatelets/,/TICK Pre-op: Taking an anticoagulant or antiplatelet/],[/TICK DOAC/]],
+ ['Anesthesia problems row with pacemaker paren keeps pacemaker only','Anesthesia problems: [ ] Yes [X] No (malignant hyperthermia)\n[X] Yes [ ] No (pacemaker)',[/TICK (?:CIED|Implantable|Pacemaker)/i],[/TICK Malignant hyperthermia/i]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
