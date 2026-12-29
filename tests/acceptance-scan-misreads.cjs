@@ -544,7 +544,16 @@ const CASES=[
  ['Allergies No food or drug suppressed','Allergies: No (food or drug)',[],[/ALG /]],
  ['Allergies No verified with patient suppressed','Allergies: No (verified with patient)',[],[/ALG /]],
  ['Allergies No Dr Smith suppressed','Allergies: No (Dr. Smith)',[],[/ALG /]],
- ['Allergies No reviewed date suppressed','Allergies: No (reviewed 1/2/26)',[],[/ALG /]]
+ ['Allergies No reviewed date suppressed','Allergies: No (reviewed 1/2/26)',[],[/ALG /]],
+ ['Allergies typed lowercase no propofol anaphylaxis escalates','Allergies: no propofol - anaphylaxis',[/ALG no propofol \(anaphylaxis\)/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies typed lowercase no penicillin anaphylaxis escalates','Allergies: no penicillin - anaphylaxis',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies both blank unicode boxes Shellfish anaphylaxis escalates','Allergies: ☐ Yes ☐ No Shellfish - anaphylaxis',[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies both blank ASCII boxes Penicillin anaphylaxis escalates','Allergies: [ ] Yes [ ] No Penicillin - anaphylaxis',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies reversed blank unicode boxes Shellfish anaphylaxis escalates','Allergies: ☐ No ☐ Yes Shellfish - anaphylaxis',[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies lone blank No box Shellfish anaphylaxis escalates','Allergies: ☐ No Shellfish - anaphylaxis',[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies penicillin rash comma lowercase no shellfish anaphylaxis keeps both and escalates','Allergies: penicillin (rash), no shellfish (anaphylaxis)',[/ALG Penicillin/i,/ALG no shellfish \(anaphylaxis\)/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies typed lowercase no paren Penicillin anaphylaxis escalates','Allergies: no (Penicillin - anaphylaxis)',[/ALG Penicillin/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Penicillin rash no nausea or anaphylaxis does not escalate','Allergies: Penicillin - rash, no nausea or anaphylaxis',[/ALG Penicillin/i],[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/,/ALG Anaphylaxis/i]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
