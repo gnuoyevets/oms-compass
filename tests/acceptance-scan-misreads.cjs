@@ -425,7 +425,20 @@ const CASES=[
  ['Immunizations COVID-19 HBsAg positive on Paxlovid keeps pulm step a sedFit and liver','Immunizations: COVID-19; HBsAg positive; on Paxlovid',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/,/TICK Liver disease/],[]],
  ['Immunizations COVID-19 after 3 negative hep results on Paxlovid keeps pulm step a and sedFit','Immunizations: COVID-19; HBsAg negative; HBeAg negative; HBV DNA undetected; on Paxlovid',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/],[]],
  ['Immunizations Influenza 2023 HBsAg positive on tenofovir keeps only liver','Immunizations: Influenza 2023; HBsAg positive; on tenofovir',[/TICK Liver disease/],[/TICK Pulmonary/,/STEP_A/]],
- ['Plan vaccinate if the patient is HBsAg positive stays suppressed','Plan: vaccinate if the patient is HBsAg positive',[],[/TICK Liver disease/,/TICK Pre-op: Organ/]]
+ ['Plan vaccinate if the patient is HBsAg positive stays suppressed','Plan: vaccinate if the patient is HBsAg positive',[],[/TICK Liver disease/,/TICK Pre-op: Organ/]],
+ ['PMH multi-line box-first Hemophilia Yes Warfarin No keeps Hemophilia only','PMH: [X] Yes [ ] No Hemophilia\n[ ] Yes [X] No Warfarin',[/TICK Inherited bleeding disorder/i,/STEP_A/],[/TICK Warfarin/]],
+ ['PMH multi-line unicode MH Yes Asthma No keeps MH only','PMH: ☑ Yes ☐ No Malignant hyperthermia\n☐ Yes ☑ No Asthma',[/TICK Malignant hyperthermia/i,/TICK Pre-op: Any office-sedation/],[/TICK Pulmonary/]],
+ ['PMH multi-line Hemophilia No Warfarin Yes keeps Warfarin only','PMH: [ ] Yes [X] No Hemophilia\n[X] Yes [ ] No Warfarin',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['Medications multi-line all-No dosed drugs stays negated','Medications: [ ] Yes [X] No Eliquis 5 mg BID\n[ ] Yes [X] No Warfarin 5 mg daily',[],[/TICK DOAC/,/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/]],
+ ['Allergies multi-line Penicillin No Latex Yes keeps only Latex allergy','Allergies: [ ] Yes [X] No Penicillin\n[X] Yes [ ] No Latex',[/ALG Latex|TICK Severe drug or material allergy/i],[/ALG : No/,/ALG Penicillin/i]],
+ ['Diabetes medications multi-line all-No stays negated','Diabetes medications? [ ] Yes [X] No Eliquis\n[ ] Yes [X] No Warfarin 5 mg',[],[/TICK DOAC/,/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/]],
+ ['Anticoagulants symmetric dosed Warfarin Yes Eliquis No keeps Warfarin only','Anticoagulants: [X] Yes [ ] No Warfarin 5 mg daily [ ] Yes [X] No Eliquis 5 mg BID',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/TICK DOAC/]],
+ ['Anticoagulants symmetric dosed Warfarin No Eliquis Yes keeps DOAC only','Anticoagulants: [ ] Yes [X] No Warfarin 5 mg daily [X] Yes [ ] No Eliquis 5 mg BID',[/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[/TICK Warfarin/]],
+ ['Cancer row with Pt on warfarin keeps Warfarin only','Cancer? [X] Yes [ ] No Hemophilia? [ ] Yes [X] No Pt on warfarin',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['Diabetes row with Pt on Eliquis keeps Pacemaker and DOAC only','Diabetes? [ ] Yes [X] No Pacemaker? [X] Yes [ ] No Pt on Eliquis',[/TICK (?:CIED|Implantable|Pacemaker)/i,/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[/MOD dm/]],
+ ['Diabetes unicode row with Pt on Eliquis keeps Pacemaker and DOAC only','Diabetes ☐ Yes ☑ No Pacemaker ☑ Yes ☐ No Pt on Eliquis',[/TICK (?:CIED|Implantable|Pacemaker)/i,/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[/MOD dm/]],
+ ['Immunizations COVID-19 HBV on Paxlovid keeps pulm step a and sedFit','Immunizations: COVID-19; HBV; on Paxlovid',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/],[]],
+ ['Immunizations COVID-19 on molnupiravir keeps pulm step a and sedFit','Immunizations: COVID-19; on molnupiravir',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/],[]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});

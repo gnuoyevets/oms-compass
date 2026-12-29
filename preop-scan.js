@@ -161,7 +161,7 @@ function extractAllergies(text,out){
  if(!t||/\b(?:nkda|nka|no\s+known\s+(?:drug\s+)?allergies|none)\b/i.test(t))return;
  const row=t.match(ALLERGY_ROW_RE)||t.match(ALLERGY_PIPE_ROW_RE);
  if(row&&!ALLERGY_META_RE.test(row[1].trim())&&!/\b(?:and|to)\b/i.test(row[1]))t=`${row[1]} (${row[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
- t.split(/[,;]+|\band\b/i).map(x=>x.trim()).filter(x=>x&&!REACT_ONLY_RE.test(x)&&!ALLERGY_META_RE.test(x)).forEach(part=>{
+ t.split(/[,;]+|\band\b/i).map(x=>x.trim()).filter(x=>x&&!REACT_ONLY_RE.test(x)&&!ALLERGY_META_RE.test(x)&&!/^(?:no|denies|negative\s+for)\s+/i.test(x)).forEach(part=>{
   const clean=part.replace(/\([^)]*\)/g,' ').replace(/\b(?:allergy|allergies|allergic|to|intolerance|rash|hives|anaphylaxis|swelling|itching|gi\s+upset)\b/gi,' ').replace(/\s+/g,' ').trim();
   const rx=part.match(/\(([^)]{1,40})\)/);
   const hit=ALLERGY_MAP.find(([re])=>re.test(part));
@@ -298,7 +298,7 @@ const INTAKE_EXTRA_RE=/\b(?:blood\s+thinner(?:s)?|anticoagulant(?:s)?|antiplatel
 const DETAIL_TAIL_RE=/^(?:if\s+yes|explain|describe|specify|list|comments?|details?|date|due\s+date|when|which|what|n\/a|\[\s*\]\s*unknown|unknown|per\s+patient|for|due\s+to|secondary\s+to|from|after|because|since)\b/i;
 const BARE_DOSE_SCHED_RE=/^(?:\d|mwf\b|tts\b|daily\b|bid\b|tid\b|qid\b|prn\b|qhs\b|weekly\b|monthly\b|once\b|twice\b|every\b|as\s+needed\b)/i;
 const PURE_SEC_HEAD_RE=/^(?:pmhx?|psh|shx?|fhx?|ros|past\s+(?:medical|surgical)\s+(?:history|hx)|(?:medical|health|surgical|social|family|hematologic)\s+(?:history|hx)|review\s+of\s+systems|problem\s*list|problems|conditions?|medical\s+conditions?|diagnoses|medications?|meds?|hematolog(?:y|ic)|history|hx|questionnaire|intake|general|constitutional)\s*[:\-–—]?\s*$/i;
-const CAT_HEAD_RE=/^(?:anticoagulants?|antiplatelets?|blood\s+thinners?|diabetes|diabetic(?:\s+(?:medications?|meds?|history))?|cancer(?:\s+(?:history|treatment|therapy))?|oncology|heart\s+(?:disease|conditions?|problems?)|lung\s+(?:disease|conditions?|problems?)|breathing\s+(?:problems?|conditions?)|bleeding\s+(?:disorders?|problems?|conditions?)|kidney\s+(?:disease|problems?)|liver\s+(?:disease|problems?)|thyroid\s+(?:disease|problems?)|neurologic(?:al)?\s+(?:disease|conditions?|problems?)|infectious\s+(?:disease|conditions?)|autoimmune\s+(?:disease|conditions?)|anesthesia\s+(?:problems?|risks?|complications?))\s*[:\-–—?]?\s*$/i;
+const CAT_HEAD_RE=/^(?:anticoagulants?|antiplatelets?|blood\s+thinners?|diabet(?:es|ic)(?:\s+(?:medications?|meds?|history))?|cancer(?:\s+(?:history|treatment|therapy))?|oncology|heart\s+(?:disease|conditions?|problems?)|lung\s+(?:disease|conditions?|problems?)|breathing\s+(?:problems?|conditions?)|bleeding\s+(?:disorders?|problems?|conditions?)|kidney\s+(?:disease|problems?)|liver\s+(?:disease|problems?)|thyroid\s+(?:disease|problems?)|neurologic(?:al)?\s+(?:disease|conditions?|problems?)|infectious\s+(?:disease|conditions?)|autoimmune\s+(?:disease|conditions?)|anesthesia\s+(?:problems?|risks?|complications?))\s*[:\-–—?]?\s*$/i;
 const TAIL_DOSE_RE=/\b\d+(?:\.\d+)?\s*(?:mg|mcg|[µu]g|gm?|ml|units?|iu|meq)\b|\b(?:daily|bid|tid|qid|prn|qhs)\b/i;
 const _scanNorm=x=>typeof norm==='function'?norm(x):String(x||'').toLowerCase().replace(/[^a-z0-9\/]+/g,' ').trim();
 function hasClinicalItem(s,allowSys){
@@ -359,9 +359,10 @@ function normalizeText(raw){
    while(nIdx<arr.length&&!arr[nIdx].trim())nIdx++;
    const nextL=(arr[nIdx]||'').trim();
    const nextM=nextL.match(new RegExp('^'+pairRe.source,'i'));
-   const nextHasPair=!!nextM;
-   const nextIsYes=!!(nextM&&yesPairRe.test(nextM[0]));
-   const nextIsNo=!!(nextM&&!nextIsYes);
+   const nextAfter=nextM?nextL.slice(nextM[0].length).trim():'';
+   const nextHasPair=!!nextM&&(!nextAfter||new RegExp(pairRe.source+'\\s*$','i').test(nextAfter));
+   const nextIsYes=nextHasPair&&yesPairRe.test(nextM[0]);
+   const nextIsNo=nextHasPair&&!nextIsYes;
    let boxFirst=false,negBareTail=false;
    if(!head||prefRe.test(head)){
     /* Wrapped label-first continuation like "Diabetes:\n[X] Yes [ ] No Hemophilia: [ ] Yes [X] No" stays label-first. */
@@ -372,7 +373,9 @@ function normalizeText(raw){
     const isPureSec=PURE_SEC_HEAD_RE.test(hCore);
     const isCatHead=!isPureSec&&CAT_HEAD_RE.test(hCore);
     const headIsItem=!isPureSec&&!isCatHead&&hasClinicalItem(hStrip,true);
-    const tailIsStmt=/^[^?]*:\s*\S/.test(tailRaw)||(pairs.length>=2&&TAIL_DOSE_RE.test(tailRaw));
+    const midHasDose=pairs.slice(1).some((p,idx)=>TAIL_DOSE_RE.test(l.slice(pairs[idx].index+pairs[idx][0].length,p.index)));
+    const midHasQ=pairs.slice(1).some((p,idx)=>/\?\s*$/.test(l.slice(pairs[idx].index+pairs[idx][0].length,p.index)));
+    const tailIsStmt=/^[^?]*:\s*\S/.test(tailRaw)||/^(?:pt\.?|patient|he|she|they|currently|also|plus|note)\b/i.test(tailRaw)||(pairs.length>=2&&!midHasDose&&TAIL_DOSE_RE.test(tailRaw))||(/\?\s*$/.test(head)&&midHasQ&&!/\?\s*$/.test(tailRaw));
     if(!headIsItem&&!nextHasPair&&!(isCatHead&&tailIsStmt)){
      if(tailIsItem&&(tailClean||!isCatHead||!yesPairRe.test(lastP[0]))){
       boxFirst=true;
@@ -735,7 +738,9 @@ function hasDirectPastStatus(post,len=0,isDrug=false){
 }
 const VACCINE_RE=/\b(?:vaccin(?:e|es|ated|ation|ations)?|immuni[sz](?:ed|ation|ations)|flu\s+shot|booster|tdap|shingrix|pneumovax|prevnar|gardasil|mmr)\b/i;
 const SELF_SERO_RE=/\b(?:hbsag|hbeag|hbv\s*dna|hcv\s*rna)\b/i;
-const ACTIVE_DISEASE_RE=/(?:(?:\b(?:hbsag|hbeag|hbv\s*dna|hcv\s*rna|covid(?:-?19)?|flu|influenza|rsv|tested|test|result|antigen|ag|pcr)\s*(?:[:=]?\s*(?:\(\s*\+\s*\)|\+)))|\b(?:(?<!(?:no|not|without|denies)\s+(?:active\s+)?)(?:positive|pos\b|active|acute|chronic|infection|infected|fever|febrile|symptoms?|symptomatic)|(?<!non[- ]?|not\s+)reactive|(?<!not\s+|un)detected|(?:hbv\s*dna|hcv\s*rna)\s*[:=]?\s*(?:pos(?:itive)?|(?<!non[- ]?|not\s+)reactive|(?<!not\s+|un)detected|\d)|viral\s+load\s*[:=]?\s*(?:pos(?:itive)?|(?<!not\s+|un)detected|high|elevated|\d)|long\s+covid|current(?:ly)?|hospitalized|cirrhosis|pneumonia|flare|illness|confirmed|diagnosed|carrier|non[- ]?responder|known\s+since|under\s+(?:treatment|care|therapy)|followed\s+by\s+(?:hepatology|gi|id|infectious|liver)|tested\s+(?:yesterday|today|this\s+week|last\s+week|recently)|on\s+(?:treatment|therapy|antivirals?|tenofovir|entecavir|lamivudine|adefovir|telbivudine|sofosbuvir|harvoni|epclusa|mavyret|vemlidy|viread|baraclude|paxlovid|tamiflu|oseltamivir|remdesivir)|tenofovir|entecavir|lamivudine|adefovir|telbivudine|sofosbuvir|glecaprevir|pibrentasvir|velpatasvir|ledipasvir|harvoni|epclusa|mavyret|vemlidy|viread|baraclude|tamiflu|oseltamivir|paxlovid|remdesivir)\b)/i;
+const RESP_IMMUN_RE=/^(?:influenza|flu|covid(?:-?19)?|rsv)\b/i;
+const RESP_TX_RE=/\b(?:paxlovid|molnupiravir|lagevrio|tamiflu|oseltamivir|remdesivir)\b/i;
+const ACTIVE_DISEASE_RE=/(?:(?:\b(?:hbsag|hbeag|hbv\s*dna|hcv\s*rna|covid(?:-?19)?|flu|influenza|rsv|tested|test|result|antigen|ag|pcr)\s*(?:[:=]?\s*(?:\(\s*\+\s*\)|\+)))|\b(?:(?<!(?:no|not|without|denies)\s+(?:active\s+)?)(?:positive|pos\b|active|acute|chronic|infection|infected|fever|febrile|symptoms?|symptomatic)|(?<!non[- ]?|not\s+)reactive|(?<!not\s+|un)detected|(?:hbv\s*dna|hcv\s*rna)\s*[:=]?\s*(?:pos(?:itive)?|(?<!non[- ]?|not\s+)reactive|(?<!not\s+|un)detected|\d)|viral\s+load\s*[:=]?\s*(?:pos(?:itive)?|(?<!not\s+|un)detected|high|elevated|\d)|long\s+covid|current(?:ly)?|hospitalized|cirrhosis|pneumonia|flare|illness|confirmed|diagnosed|carrier|non[- ]?responder|known\s+since|under\s+(?:treatment|care|therapy)|followed\s+by\s+(?:hepatology|gi|id|infectious|liver)|tested\s+(?:yesterday|today|this\s+week|last\s+week|recently)|on\s+(?:treatment|therapy|antivirals?|tenofovir|entecavir|lamivudine|adefovir|telbivudine|sofosbuvir|harvoni|epclusa|mavyret|vemlidy|viread|baraclude|paxlovid|molnupiravir|lagevrio|tamiflu|oseltamivir|remdesivir)|tenofovir|entecavir|lamivudine|adefovir|telbivudine|sofosbuvir|glecaprevir|pibrentasvir|velpatasvir|ledipasvir|harvoni|epclusa|mavyret|vemlidy|viread|baraclude|tamiflu|oseltamivir|paxlovid|molnupiravir|lagevrio|remdesivir)\b)/i;
 const VAC_QUAL='(?:mrna|live|inactivated|recombinant|conjugate|polysaccharide|sub-?unit|split[- ]?virus|high[- ]?dose|standard[- ]?dose|quadrivalent|trivalent|bivalent|monovalent|adjuvanted|cell[- ]?based|egg[- ]?free|seasonal|injectable|preservative[- ]?free|pf|im|sq|sc|intranasal|pediatric|adult|pfizer|biontech|moderna|novavax|janssen|j&j|sanofi|gsk|seqirus|astrazeneca|fluzone|flucelvax|fluad|flublok|flumist|afluria|fluarix|flulaval|fluvirin|comirnaty|spikevax|arexvy|abrysvo|engerix(?:-?b)?|recombivax(?:\\s+hb)?|heplisav(?:-?b)?|havrix|vaqta|twinrix|65\\+|\\d+\\+?\\s*(?:yrs?|years?)|(?:1st|2nd|3rd|4th)\\s+dose|dose\\s*\\d+(?:\\s+of\\s+\\d+)?|\\d+\\s+dose\\s+series|#\\d|20\\d{2})';
 const VAC_PAREN='\\(\\s*'+VAC_QUAL+'(?:[\\s,\\/-]+'+VAC_QUAL+'){0,8}\\s*\\)';
 const VACCINE_PHRASE_RE=new RegExp('\\b(?:(?:influenza|flu|covid(?:-?19)?|rsv|hepatitis\\s+[ab]|hep\\s+[ab]|hbv|hav|varicella|shingles|pneumococcal|hpv|meningococcal|rotavirus|polio|tetanus|diphtheria|pertussis|measles|mumps|rubella)(?:\\s+(?:'+VAC_PAREN+'|'+VAC_QUAL+')){0,3}\\s+(?:vaccin(?:e|es|ated|ation|ations)?|immuni[sz](?:ed|ation|ations)|shot|booster)|(?:no|hold|avoid)\\s+live\\s+vaccines?|(?:pneumovax|shingrix|prevnar|tdap|gardasil|mmr|fluzone|flucelvax|fluad|flublok|afluria|fluarix|flulaval|comirnaty|spikevax|arexvy|abrysvo|heplisav|twinrix)(?:\\s+\\d{1,2})?)\\b','gi');
@@ -1969,15 +1974,23 @@ function parse(raw,opts){
  for(let ci=0;ci<clauses.length;ci++){
   const cl=clauses[ci];
   if(cl.sec==='immun'&&isImmunOnlyLine(cl.origLow||cl.low.trim())){
-   let immActiveFollow=false,sawPosSero=false;
+   let immActiveFollow=false,sawPosSero=false,sawOtherImmun=false;
+   const isRespImm=RESP_IMMUN_RE.test(cl.low.trim());
    for(let j=ci+1;j<clauses.length&&j<=ci+6;j++){
     const nc=clauses[j];
     if(nc.grp!==cl.grp||nc.sec!=='immun')break;
     const nt=nc.low.trim();
     if(SELF_SERO_RE.test(nt)){if(ACTIVE_DISEASE_RE.test(nt))sawPosSero=true;continue;}
-    if(IMMUN_START_RE.test(nt))break;
+    if(IMMUN_START_RE.test(nt)){
+     if(isRespImm&&!RESP_IMMUN_RE.test(nt)){sawOtherImmun=true;continue;}
+     break;
+    }
+    if(sawOtherImmun){
+     if(RESP_TX_RE.test(nt)){immActiveFollow=true;break;}
+     continue;
+    }
     if(ACTIVE_DISEASE_RE.test(nt)){
-     if(sawPosSero&&!/\b(?:paxlovid|tamiflu|oseltamivir|remdesivir|cough|fever|febrile|pneumonia|long\s+covid)\b/i.test(nt))break;
+     if(sawPosSero&&!(RESP_TX_RE.test(nt)||/\b(?:cough|fever|febrile|pneumonia|long\s+covid)\b/i.test(nt)))break;
      immActiveFollow=true;break;
     }
    }
