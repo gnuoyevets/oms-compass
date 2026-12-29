@@ -153,7 +153,7 @@ const ALLERGY_MAP=[
 const REACT_SRC='(?:hives|rash|itching|pruritus|urticaria|swelling|angioedema|anaphylaxis|anaphylactic(?:\\s+(?:shock|reaction))?|nausea|vomiting|diarrhea|gi upset|gi intolerance|headache|dizziness|syncope|hypotension|flushing|wheezing|bronchospasm|shortness of breath|unknown)';
 const ALLERGY_SEV_SRC='(?:mild|moderate|severe|high|low|critical|unknown|active|verified|confirmed|historical)';
 const ALLERGY_FIELD_RE=/^(?:allergens?|reactions?|severity|status|type|noted|comments?|adverse\s+reactions?|side\s+effects?)\s*[:\-]\s*(.+)$/i;
-const ALLERGY_META_RE=/^(?:allergens?|reactions?|severity|status|type|noted|comments?|mild|moderate|severe|high|low|critical|active|verified|confirmed|historical|drug|medication|food|environmental|intolerance|side\s+effect|adverse\s+reaction)$/i;
+const ALLERGY_META_RE=/^(?:any|allergens?|reactions?|severity|status|type|noted|comments?|mild|moderate|severe|high|low|critical|active|verified|confirmed|historical|drug|medication|food|environmental|intolerance|side\s+effect|adverse\s+reaction)$/i;
 const ALLERGY_ROW_RE=new RegExp('^([^,;()]+?)\\s*[:\\s-]\\s*((?:'+ALLERGY_SEV_SRC+'\\s+)?'+REACT_SRC+'(?:(?:\\s*[,\\/]\\s*|\\s+and\\s+|\\s+)'+REACT_SRC+')*)$','i');
 const ALLERGY_PIPE_ROW_RE=new RegExp('^([^,;()]+?)\\s*,\\s*('+REACT_SRC+'(?:(?:\\s*[,\\/]\\s*|\\s+and\\s+|\\s+)'+REACT_SRC+')*)(?:\\s*,\\s*'+ALLERGY_SEV_SRC+')?$','i');
 const REACT_ONLY_RE=new RegExp('^'+REACT_SRC+'$','i');
@@ -181,8 +181,9 @@ function extractAllergies(text,out,depth=0){
  if(/^no\u2009\s*/.test(t)){
   const sRest=t.replace(/^no\u2009\s*/,'');
   const sNb=sRest.replace(/^\(([^()]+)\)$/,'$1').replace(/\s+allerg(?:y|ies)$/i,'');
-  if(!sRest||/^(?:no|yes)$/i.test(sRest)||/^(?:no|denies|denied)\s+(?:(?:known|prior|past|previous)\s+)?(?:(?:hx|history)\s+of|any)\b/i.test(sRest)||isBareClinicalItem(sNb)||REACT_ONLY_RE.test(sNb)||ALLERGY_META_RE.test(sNb))return;
-  t=sRest.replace(/^(?:no|denies|denied)\s+/i,'');
+  if(!sRest||/^(?:no|yes|denies|denied|negative|without)[:.,-]?$/i.test(sRest)||isBareClinicalItem(sNb)||REACT_ONLY_RE.test(sNb)||ALLERGY_META_RE.test(sNb))return;
+  t=sRest.replace(/^(?:no|denies|denied|negative(?:\s+for)?|without)(?:\s*[:.,-]\s*|\s+)/i,'').trim();
+  if(!t)return;
  }
  const row=t.match(ALLERGY_ROW_RE)||t.match(ALLERGY_PIPE_ROW_RE);
  if(row&&!ALLERGY_META_RE.test(row[1].trim())&&!/\b(?:and|to)\b/i.test(row[1]))t=`${row[1]} (${row[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
