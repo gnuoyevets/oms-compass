@@ -587,7 +587,16 @@ const CASES=[
  ['Allergies unchecked Denies any allergies suppressed','Allergies: ☐ Denies any allergies',[],[/ALG /]],
  ['Allergies Fish oil hives then Fish anaphylaxis keeps both and escalates','Allergies:\nFish oil - hives\nFish - anaphylaxis',[/ALG Fish oil \(hives\)/i,/ALG Fish \(anaphylaxis\)/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
  ['Allergies Peanuts hives then Pea anaphylaxis keeps both and escalates','Allergies:\nPeanuts - hives\nPea - anaphylaxis',[/ALG Peanuts \(hives\)/i,/ALG Pea \(anaphylaxis\)/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
- ['Allergies Penicillin hives then Penicillin no anaphylaxis does not escalate','Allergies:\nPenicillin - hives\nPenicillin - no anaphylaxis',[/ALG Penicillin/i],[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/]]
+ ['Allergies Penicillin hives then Penicillin no anaphylaxis does not escalate','Allergies:\nPenicillin - hives\nPenicillin - no anaphylaxis',[/ALG Penicillin/i],[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/]],
+ ['Allergies Any severe anaphylaxis escalates','Allergies: Any severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies checked Yes Any severe anaphylaxis escalates','Allergies: ☒ Yes ☐ No Any severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies single checked Any severe anaphylaxis escalates','Allergies: ☒ Any severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Penicillin hives comma any severe anaphylaxis escalates','Allergies: Penicillin (hives), any severe anaphylaxis',[/ALG Penicillin/i,/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Any severe anaphylactic reaction escalates','Allergies: Any severe anaphylactic reaction',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Drug colon severe anaphylaxis escalates','Allergies: Drug: severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Food dash severe anaphylaxis escalates','Allergies: Food - severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Active severe anaphylaxis escalates','Allergies: Active severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Historical dash severe anaphylaxis escalates','Allergies: Historical - severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});

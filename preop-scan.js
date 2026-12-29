@@ -186,7 +186,7 @@ function extractAllergies(text,out,depth=0){
   if(!t)return;
  }
  const row=t.match(ALLERGY_ROW_RE)||t.match(ALLERGY_PIPE_ROW_RE);
- if(row&&!ALLERGY_META_RE.test(row[1].trim())&&!/\b(?:and|to)\b/i.test(row[1]))t=`${row[1]} (${row[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
+ if(row&&(!ALLERGY_META_RE.test(row[1].trim())||ANAPH_RE.test(row[2]))&&!/\b(?:and|to)\b/i.test(row[1]))t=`${row[1]} (${row[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
  let negReact=false;
  t.split(/[,;]+|\band\b/i).map(x=>x.trim()).forEach(rawPart=>{
   if(!rawPart)return;
@@ -212,7 +212,7 @@ function extractAllergies(text,out,depth=0){
   let part=x;
   if(!/\([^)]*\)/.test(part)){
    const prow=part.match(ALLERGY_ROW_RE);
-   if(prow&&!ALLERGY_META_RE.test(prow[1].trim())&&!/\b(?:and|to)\b/i.test(prow[1]))part=`${prow[1]} (${prow[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
+   if(prow&&(!ALLERGY_META_RE.test(prow[1].trim())||ANAPH_RE.test(prow[2]))&&!/\b(?:and|to)\b/i.test(prow[1]))part=`${prow[1]} (${prow[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
   }
   const clean=part.replace(/\([^)]*\)/g,' ').replace(/\b(?:allergy|allergies|allergic|to|intolerance|rash|hives|anaphylaxis|anaphylactic(?:\s+(?:shock|reaction))?|swelling|itching|gi\s+upset)\b/gi,' ').replace(/^[:\-–—\s]+|[:\-–—\s]+$/g,'').replace(/\s+/g,' ').trim();
   const rx=part.match(/\(([^)]{1,40})\)/);
