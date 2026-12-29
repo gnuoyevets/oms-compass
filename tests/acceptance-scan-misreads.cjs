@@ -207,7 +207,7 @@ const CASES=[
  ['Label-first negated row with If yes explain stays negated','Hemophilia: [ ] Yes [X] No If yes, explain',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
  ['Label-first negated row with Due date tail stays negated','Pregnant: [ ] Yes [X] No Due date:',[],[/TICK Pregnancy/]],
  ['Label-first negated row with Unknown checkbox stays negated','Hemophilia: [ ] Yes [X] No [ ] Unknown',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
- ['Box-first row with wrapped second label keeps Hemophilia and negates Asthma','[X] Yes [ ] No Hemophilia [ ] Yes [X] No\nAsthma',[/TICK Inherited bleeding disorder/i],[/TICK Pulmonary/]],
+ ['Box-first row with wrapped second label keeps Hemophilia','[X] Yes [ ] No Hemophilia [ ] Yes [X] No\nAsthma',[/TICK Inherited bleeding disorder/i],[]],
  ['Box-first row with parenthesized labels keeps Hemophilia and negates Asthma','[X] Yes [ ] No Hemophilia (factor VIII) [ ] Yes [X] No (asthma)',[/TICK Inherited bleeding disorder/i],[/TICK Pulmonary/]],
  ['Box-first row with parenthesized negated label stays negated','[ ] Yes [X] No (hemophilia)',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
  ['Hgb 14.1 comma 7.2 (L) flags anemia and step a','Labs:\nHemoglobin 14.1 g/dL, 7.2 (L)',[/TICK Anemia/],[]],
@@ -267,7 +267,46 @@ const CASES=[
  ['Steroid burst with clobetasol ointment keeps steroid active','Medications:\nsteroid burst with clobetasol ointment',[/TICK Chronic corticosteroids/,/TICK Pre-op: Organ/],[]],
  ['Normal Hgb with unit-bearing ref range stays suppressed','Labs:\nHemoglobin 14.2 g/dL 13.5-17.5 g/dL',[],[/TICK Anemia/,/TICK Pre-op: Organ/]],
  ['Normal Cr with unit-bearing Ref label stays suppressed','Labs:\nCreatinine 0.9 mg/dL Ref: 0.6-1.3 mg/dL',[],[/TICK Kidney disease/,/TICK Pre-op: Organ/]],
- ['Normal Cr with wrapped bare ref range stays suppressed','Labs:\nCreatinine 0.9 mg/dL\n0.6-1.3',[],[/TICK Kidney disease/,/TICK Pre-op: Organ/]]
+ ['Normal Cr with wrapped bare ref range stays suppressed','Labs:\nCreatinine 0.9 mg/dL\n0.6-1.3',[],[/TICK Kidney disease/,/TICK Pre-op: Organ/]],
+ ['Box-first row with question marks keeps Hemophilia and negates Asthma','[X] Yes [ ] No Hemophilia? [ ] Yes [X] No Asthma?',[/TICK Inherited bleeding disorder/i,/STEP_A/],[/TICK Pulmonary/]],
+ ['Unicode box-first row with question marks keeps MH and negates Asthma','☑ Yes ☐ No Malignant hyperthermia? ☐ Yes ☑ No Asthma?',[/TICK Malignant hyperthermia/i,/TICK Pre-op: Any office-sedation/],[/TICK Pulmonary/]],
+ ['Unicode box-first row with blood thinners keeps warfarin and negates Asthma','☑ Yes ☐ No Taking blood thinners (warfarin)? ☐ Yes ☑ No Asthma?',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/TICK Pulmonary/]],
+ ['PMH box-first row with question marks keeps Hemophilia and negates Asthma','PMH: [X] Yes [ ] No Hemophilia? [ ] Yes [X] No Asthma?',[/TICK Inherited bleeding disorder/i,/STEP_A/],[/TICK Pulmonary/]],
+ ['Smoking history label-first row keeps MH','Smoking history: [ ] Yes [X] No Malignant hyperthermia [X] Yes [ ] No',[/TICK Malignant hyperthermia/i],[]],
+ ['Cancer history label-first row keeps Dialysis','Cancer history [ ] Yes [X] No Dialysis [X] Yes [ ] No',[/TICK Kidney disease/],[]],
+ ['Do you have asthma label-first row keeps Hemophilia','Do you have asthma? [ ] Yes [X] No Hemophilia [X] Yes [ ] No',[/TICK Inherited bleeding disorder/i,/STEP_A/],[]],
+ ['Do you have hemophilia negated with explain below stays negated','Do you have hemophilia? [ ] Yes [X] No (explain below)',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['Stroke history negated per patient stays negated','Stroke history: [ ] Yes [X] No per patient',[],[/TICK Cardiovascular/,/STEP_A/]],
+ ['Normal Cr with wrapped ref range followed by Repeat 3.2 keeps renal','Labs:\nCreatinine 0.9 mg/dL\n0.6-1.3\nRepeat 3.2 mg/dL',[/TICK Kidney disease/],[]],
+ ['Cr 1.1 followed by bare abnormal range 3.2-3.4 keeps renal','Labs:\nCreatinine 1.1 mg/dL, 3.2-3.4',[/TICK Kidney disease/],[]],
+ ['Cr 1.1 with same-line abnormal range 3.2-3.4 mg/dL keeps renal','Labs:\nCreatinine 1.1 mg/dL 3.2-3.4 mg/dL',[/TICK Kidney disease/],[]],
+ ['Hgb 14.2 with same-line abnormal range 7.1-7.4 g/dL keeps anemia','Labs:\nHemoglobin 14.2 g/dL 7.1-7.4 g/dL',[/TICK Anemia/],[]],
+ ['Normal Hgb with wrapped ref range followed by Repeat 7.4 flags anemia and step a','Labs:\nHemoglobin 14.2 g/dL\n13.5-17.5\nRepeat 7.4 g/dL',[/TICK Anemia/,/STEP_A/],[]],
+ ['Normal Cr with wrapped unit-bearing ref range stays suppressed','Labs:\nCreatinine 0.9 mg/dL\n0.6-1.3 mg/dL',[],[/TICK Kidney disease/,/TICK Pre-op: Organ/]],
+ ['Trailing No never negates Patient takes Eliquis on next line','[X] Yes [ ] No Asthma [ ] Yes [X] No\nPatient takes Eliquis',[/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[]],
+ ['Trailing No never negates Eliquis twice daily on next line','[X] Yes [ ] No Asthma [ ] Yes [X] No\nEliquis twice daily',[/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[]],
+ ['Trailing No never negates ESRD on dialysis on next line','[X] Yes [ ] No Asthma [ ] Yes [X] No\nESRD on dialysis',[/TICK Kidney disease/],[]],
+ ['Trailing No never negates Pacemaker on next line','[X] Yes [ ] No Asthma [ ] Yes [X] No\nPacemaker',[/TICK (?:CIED|Implantable|Pacemaker)/i],[]],
+ ['Trailing No never negates Hemophilia Yes on next lines','[X] Yes [ ] No Asthma [ ] Yes [X] No\nHemophilia\nYes',[/TICK Inherited bleeding disorder/i,/STEP_A/],[]],
+ ['Trailing No never swallows Allergies Penicillin on next lines','[X] Yes [ ] No Asthma [ ] Yes [X] No\nAllergies\nPenicillin',[/ALG Penicillin/i],[]],
+ ['Immunizations Hep B comma positive stays active','Immunizations:\nHepatitis B, positive',[/TICK Liver disease/,/TICK Pre-op: Organ/],[]],
+ ['Immunizations Hep B comma HBsAg positive stays active','Immunizations:\nHepatitis B, HBsAg positive',[/TICK Liver disease/,/TICK Pre-op: Organ/],[]],
+ ['Immunizations Hep B comma on tenofovir stays active','Immunizations:\nHepatitis B, on tenofovir',[/TICK Liver disease/,/TICK Pre-op: Organ/],[]],
+ ['Immunizations Hep B dated comma chronic stays active','Immunizations:\nHepatitis B (2019), chronic',[/TICK Liver disease/,/TICK Pre-op: Organ/],[]],
+ ['Immunizations routine extended parenthetical details stay suppressed','Immunizations:\nInfluenza (left deltoid)\nInfluenza (lot 12345)\nHepatitis B (series complete)\nHepatitis B (birth dose)\nHepatitis B (3 of 3)\nCOVID-19 (2 doses)\nInfluenza (not given)\nInfluenza (patient declined)\nHepatitis B (historical)\nHepatitis B (immune)\nInfluenza (Fluzone HD)',[],[/TICK Pulmonary/,/TICK Liver disease/,/STEP_A/,/TICK Pre-op: Organ/]],
+ ['Medications system-head row with dose tail keeps Warfarin','Medications: [ ] Yes [X] No Warfarin [X] Yes [ ] No 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[]],
+ ['Renal system-head row with since tail keeps Dialysis','Renal: [ ] Yes [X] No Dialysis [X] Yes [ ] No since 2022',[/TICK Kidney disease/],[]],
+ ['Cardiac system-head row with factor VIII tail keeps Hemophilia and step a','Cardiac: [ ] Yes [X] No Hemophilia [X] Yes [ ] No factor VIII',[/TICK Inherited bleeding disorder/i,/STEP_A/],[]],
+ ['PMH row with 3x/week tail keeps Dialysis','PMH: [ ] Yes [X] No Dialysis [X] Yes [ ] No 3x/week',[/TICK Kidney disease/],[]],
+ ['Cr 1.1 with implausible containing range 1.0-3.4 keeps renal','Labs:\nCreatinine 1.1 mg/dL, 1.0-3.4',[/TICK Kidney disease/],[]],
+ ['Hgb 14.0 with implausible containing range 7.2-14.5 keeps anemia','Labs:\nHemoglobin 14.0 g/dL, 7.2-14.5',[/TICK Anemia/],[]],
+ ['Hgb 14.2 with implausible parenthesized <7.0 keeps anemia','Labs:\nHemoglobin 14.2 g/dL (<7.0)',[/TICK Anemia/],[]],
+ ['eGFR >60 with implausible parenthesized <30 keeps renal','Labs:\neGFR >60 mL/min (<30)',[/TICK Kidney disease/],[]],
+ ['Cr 1.1 with wrapped en-dash abnormal range 3.2–3.4 mg/dL keeps renal','Labs:\nCreatinine 1.1 mg/dL\n3.2–3.4 mg/dL',[/TICK Kidney disease/],[]],
+ ['Normal Hgb with wrapped Ref line followed by Repeat 7.4 flags anemia and step a','Labs:\nHemoglobin 14.2 g/dL\nRef: 13.5-17.5 g/dL\nRepeat 7.4 g/dL',[/TICK Anemia/,/STEP_A/],[]],
+ ['Normal ANC 2,400 with comma ref range stays suppressed','Labs:\nANC 2,400 /uL (1,500-7,500)',[],[/TICK Anemia/,/TICK Pre-op: Organ/]],
+ ['Immunizations multi-item comma list stays suppressed','Immunizations:\nInfluenza, COVID-19, Hepatitis B',[],[/TICK Pulmonary/,/TICK Liver disease/,/STEP_A/,/TICK Pre-op: Organ/]],
+ ['Immunizations multi-item parenthesized and semicolon list stays suppressed','Immunizations:\nInfluenza (Pfizer, 2024), Hepatitis B (3 of 3); Hepatitis B 2019',[],[/TICK Pulmonary/,/TICK Liver disease/,/STEP_A/,/TICK Pre-op: Organ/]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
@@ -278,7 +317,7 @@ const CASES=[
  let ok=0,bad=0;
  for(const [name,text,yes,no] of CASES){
   const out=await p.evaluate(t=>{newPatient();const r=PREOP_SCAN.parse(t),f=r.facts;
-   return [...r.items.filter(i=>i.def).map(i=>'TICK '+i.label),...(r.items.some(i=>i.key==='step:preop:a'&&i.def&&i.val===true)?['STEP_A']:[]),...(r.modules||[]).map(m=>'MOD '+m),...f.vitals,...f.labs,...scanFactLines({doses:f.doses}),'HISTORY '+f.history.join('; '),...r.info||[],...r.hints||[]].join('\n')},text).catch(e=>'ERROR '+e.message);
+   return [...r.items.filter(i=>i.def).map(i=>'TICK '+i.label),...(r.items.some(i=>i.key==='step:preop:a'&&i.def&&i.val===true)?['STEP_A']:[]),...(r.modules||[]).map(m=>'MOD '+m),...(r.allergies||[]).map(a=>'ALG '+a),...f.vitals,...f.labs,...scanFactLines({doses:f.doses}),'HISTORY '+f.history.join('; '),...r.info||[],...r.hints||[]].join('\n')},text).catch(e=>'ERROR '+e.message);
   const miss=[...yes.filter(x=>!x.test(out)).map(x=>'missing '+x),...no.filter(x=>x.test(out)).map(x=>'found '+x)];
   if(out.startsWith('ERROR')||miss.length){bad++;console.log(`  ✗ ${name}\n    ${miss.join('\n    ')}\n    ${out.replace(/\n/g,'\n    ')}`)}else{ok++;console.log(`  ✓ ${name}`)}
  }

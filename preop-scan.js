@@ -307,24 +307,29 @@ function normalizeText(raw){
    if(!pairs.length)return l;
    const head=l.slice(0,pairs[0].index).trim();
    const prefRe=/^(?:(?:[-*+]|\(?\d+[.)]?|[a-z][.)])\s*)*$/i;
-   const secHeadRe=/^(?:pmhx?|psh|shx?|fhx?|ros|past\s+(?:medical|surgical)\s+(?:history|hx)|(?:medical|health|surgical|social|family)\s+(?:history|hx)|[a-z]+\s+history|review\s+of\s+systems|problem\s*list|problems|conditions?|medical\s+conditions?|diagnoses|medications?|meds?|history|hx|questionnaire|intake|general|constitutional|cardiovascular|cardiac|pulmonary|respiratory|hematolog(?:y|ic)|endocrine|renal|hepatic|neurolog(?:y|ic)|musculoskeletal|gi|gastrointestinal|ent|heent|obstetric|ob\/gyn|infectious|immunolog(?:y|ic)|allergy|allergies|(?:do\s+you\s+have|have\s+you\s+(?:ever\s+)?had|any\s+of\s+the\s+following|check\s+all\s+that\s+apply|please\s+indicate)[^:]*[:?]?)(?:\s*[:\-–—]|\s|$)/i;
-   const afterFirst=l.slice(pairs[0].index+pairs[0][0].length);
+   const pureSecHeadRe=/^(?:pmhx?|psh|shx?|fhx?|ros|past\s+(?:medical|surgical)\s+(?:history|hx)|(?:medical|health|surgical|social|family|hematologic)\s+(?:history|hx)|review\s+of\s+systems|problem\s*list|problems|conditions?|medical\s+conditions?|diagnoses|history|hx|questionnaire|intake|general|constitutional|(?:do\s+you\s+have|have\s+you\s+(?:ever\s+)?had)\s+any\s+of\s+the\s+following\??|check\s+all\s+that\s+apply:?|please\s+indicate:?)(?:\s*[:\-–—]|\s|$)/i;
+   const sysHeadRe=/^(?:cardiovascular|cardiac|pulmonary|respiratory|hematolog(?:y|ic)|endocrine|renal|hepatic|neurolog(?:y|ic)|musculoskeletal|gi|gastrointestinal|ent|heent|obstetric|ob\/gyn|infectious|immunolog(?:y|ic)|allergy|allergies|medications?|meds?)(?:\s*[:\-–—]|\s|$)/i;
+   const lastP=pairs[pairs.length-1];
+   const tailRaw=l.slice(lastP.index+lastP[0].length).trim();
+   const tailClean=tailRaw.replace(/\([^)]*\)/g,'').trim();
+   const hasTailLabel=/[a-z]{2}/i.test(tailClean)
+    &&!/^(?:\d|if\s+yes|explain|describe|specify|list|comments?|details?|date|due\s+date|when|which|what|n\/a|\[\s*\]\s*unknown|unknown|per\s+patient|mwf|tts|since|for|from|at|in|on|with|via|by|mother|father|parent|family|self|see|note|started|taking|daily|twice|once|every|weekly|monthly|prn|bid|tid|qid)\b/i.test(tailClean)
+    &&!/\b\d+(?:\.\d+)?\s*(?:mg|mcg|[µu]g|gm?|ml|units?|iu|meq|x\/(?:wk|week|day)|\/(?:wk|week|day))\b/i.test(tailClean);
    const laterHasColon=pairs.slice(1).some((p,idx)=>/[:?]\s*$/.test(l.slice(pairs[idx].index+pairs[idx][0].length,p.index)));
    let boxFirst=false;
-   if(!laterHasColon){
-    if(!head||prefRe.test(head)){
-     boxFirst=true;
-    }else{
-     const hStrip=head.replace(/^(?:[-*+]|\(?\d+[.)]|[a-z][.)])\s+/gi,'').trim();
-     const sm=hStrip.match(secHeadRe);
-     if(sm){
-      const rest=hStrip.slice(sm[0].length).trim();
-      if((!rest||prefRe.test(rest))&&/[a-z]/i.test(afterFirst)&&!/^\s*(?:if\s+yes|explain|describe|specify|list|comments?|details?|date|due\s+date|when|which|what|n\/a|\[\s*\]\s*unknown|\bunknown\b)/i.test(afterFirst))boxFirst=true;
-     }
+   if(!head||prefRe.test(head)){
+    boxFirst=true;
+   }else{
+    const hStrip=head.replace(/^(?:[-*+]|\(?\d+[.)]|[a-z][.)])\s+/gi,'').trim();
+    let sm=hStrip.match(pureSecHeadRe),isSys=false;
+    if(!sm){sm=hStrip.match(sysHeadRe);isSys=!!sm;}
+    if(sm){
+     const rest=hStrip.slice(sm[0].length).trim();
+     if((!rest||prefRe.test(rest))&&hasTailLabel&&(!laterHasColon||/[?:]\s*$/.test(tailRaw))&&(!isSys||pairs.length===1||/\?\s*$/.test(tailRaw)))boxFirst=true;
     }
    }
    const posOut=boxFirst?'\n':': Yes\n',negOut=boxFirst?'\nno ':': No\n';
-   let out=l
+   return l
     .replace(new RegExp(u+'\\s*Yes\\s*'+k+'\\s*No\\b','gi'),negOut)
     .replace(new RegExp(k+'\\s*Yes\\s*'+u+'\\s*No\\b','gi'),posOut)
     .replace(new RegExp(k+'\\s*No\\s*'+u+'\\s*Yes\\b','gi'),negOut)
@@ -333,11 +338,7 @@ function normalizeText(raw){
     .replace(new RegExp('\\bYes\\s*'+k+'\\s*No\\s*'+u,'gi'),posOut)
     .replace(new RegExp('\\bNo\\s*'+k+'\\s*Yes\\s*'+u,'gi'),negOut)
     .replace(new RegExp('\\bNo\\s*'+u+'\\s*Yes\\s*'+k,'gi'),posOut);
-   if(boxFirst&&pairs.length>=2&&/[ \t]*\nno[ \t]*$/i.test(out))out=out.replace(/\nno[ \t]*$/i,'\n\u0003no ');
-   return out;
   }).join('\n')
-  .replace(/\u0003no[ \t]*\n(?=[a-z(](?!.*(?:\b\d+(?:\.\d+)?\s*(?:mg|mcg|[µu]g|gm?|ml|units?|iu|meq)\b|:)))/gi,'no ')
-  .replace(/\u0003no[ \t]*/g,'no ')
   .replace(/\b(ag\s*\/\s*ab|ab\s*\/\s*ag),\s*((?:3rd|4th|third|fourth)\s+gen(?:eration)?)\b/gi,'$1 $2')
   .replace(/(?:[☑✅✓✔]|(?:^|[\s,;|])\[[xX]\])\s*/g,'\n')
   .replace(/(?:[☐□]|(?:^|[\s,;|])\[\s\])\s*/g,'\nno ')
@@ -458,10 +459,23 @@ function testNameOnly(cl,hit,idx){
 }
 /* Explicit normal routine CBC/CMP values and comparative eGFR >=60 never create false disease findings. */
 const MONTH_WORD='(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
-const LAB_DATE_RE=new RegExp('\\b(?:(?:\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4}|(?:19|20)\\d{2}[\\/.-]\\d{1,2}[\\/.-]\\d{1,2}|\\d{1,2}[\\/.-](?:19|20)\\d{2}|(?:0?[1-9]|1[0-2])\\/(?:0?[1-9]|[12]\\d|3[01])(?=\\s*[:)]|\\s+\\d))(?:\\s+(?:at\\s+)?\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\s*[ap]m)?)?|'+MONTH_WORD+'\\.?\\s+\\d{1,2}(?:,?\\s+(?:19|20)?\\d{2})?(?:\\s+\\d{1,2}:\\d{2}(?:\\s*[ap]m)?)?)\\b','gi');
-const stripLabMeta=s=>s
- .replace(/\(\s*(?:ref(?:erence)?(?:\s+range)?\s*[:=]?\s*)?(?:[<>≤≥]=?\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?)(?:\s*[a-z\/^²0-9µ%.-]*)?\s*\)/gi,' ')
- .replace(/\b(?:ref(?:erence)?(?:\s+range)?\s*[:=]?\s*)?(?:[<>≤≥]=?\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?)(?:\s*(?:g\s*\/\s*dl|mg\s*\/\s*dl|k\s*\/\s*(?:[uµ]|mc)l|\/\s*(?:[uµ]|mc)l|ml\s*\/\s*min))?(?=\s|$|[,;)\]])/gi,m=>/(?:ref|-|–|\bto\b)/i.test(m)?' ':m)
+const LAB_DATE_RE=new RegExp('\\b(?:(?:(?:\\d{1,2}\\/\\d{1,2}\\/\\d{2,4}|\\d{1,2}-\\d{1,2}-\\d{2,4}|\\d{1,2}\\.\\d{1,2}\\.\\d{2,4})(?!\\.\\d)|(?:19|20)\\d{2}[\\/.-]\\d{1,2}[\\/.-]\\d{1,2}|\\d{1,2}[\\/.-](?:19|20)\\d{2}|(?:0?[1-9]|1[0-2])\\/(?:0?[1-9]|[12]\\d|3[01])(?=\\s*[:)]|\\s+\\d))(?:\\s+(?:at\\s+)?\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\s*[ap]m)?)?|'+MONTH_WORD+'\\.?\\s+\\d{1,2}(?:,?\\s+(?:19|20)?\\d{2})?(?:\\s+\\d{1,2}:\\d{2}(?:\\s*[ap]m)?)?)\\b','gi');
+const isPlausibleRef=(fid,hLow,valNum,a,b)=>{
+ if(valNum==null||!(a<b)||!(a<=valNum&&valNum<=b))return false;
+ if(fid==='anemia'){
+  if(/^(?:hgb|hb|hemoglobin)$/.test(hLow))return a>=10.5&&b<=20;
+  return valNum>=100?a>=1000:a>=1;
+ }
+ if(fid==='renal'){
+  if(/^(?:creatinine|cr|scr)$/.test(hLow))return b<=1.6;
+  return a>=60;
+ }
+ return false;
+};
+const isPlausibleCmp=(valNum,op,bound)=>valNum!=null&&((op[0]==='<'||op[0]==='≤')?valNum<=bound:valNum>=bound);
+const stripLabMeta=(s,fid,hLow,valNum)=>s
+ .replace(/\(\s*(?:ref(?:erence)?(?:\s+range)?\s*[:=]?\s*)?(?:([<>≤≥]=?)\s*(\d+(?:,\d{3})*(?:\.\d+)?)|(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:,\d{3})*(?:\.\d+)?))(?:\s*[a-z\/^²0-9µ%.-]*)?\s*\)/gi,(m,op,cv,a,b)=>(/ref/i.test(m)||(op&&isPlausibleCmp(valNum,op,+cv.replace(/,/g,'')))||(a&&isPlausibleRef(fid,hLow,valNum,+a.replace(/,/g,''),+b.replace(/,/g,''))))?' ':m)
+ .replace(/\b(ref(?:erence)?(?:\s+range)?\s*[:=]?\s*)?(?:[<>≤≥]=?\s*\d+(?:,\d{3})*(?:\.\d+)?|(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:,\d{3})*(?:\.\d+)?))(?:\s*(?:g\s*\/\s*dl|mg\s*\/\s*dl|k\s*\/\s*(?:[uµ]|mc)l|\/\s*(?:[uµ]|mc)l|ml\s*\/\s*min))?(?=\s|$|[,;)\]])/gi,(m,ref,a,b)=>(ref||(a&&isPlausibleRef(fid,hLow,valNum,+a.replace(/,/g,''),+b.replace(/,/g,''))))?' ':m)
  .replace(LAB_DATE_RE,' ')
  .replace(/1\.73\s*m(?:2|²|\^2)/gi,' ')
  .replace(/(?:x\s*)?10(?:\^|e|\*)?[39]\s*\/\s*(?:[uµ]|mc)?l\b/gi,' ')
@@ -470,15 +484,40 @@ const FOLLOW_CUE_RE=/\b(?:now|repeat(?:ed)?|recheck(?:ed)?|today|yesterday|curre
 function normalLabOnly(cl,fid,hLow,clauses,ci){
  const t=cl.low;
  if(/\b(?:baseline|prev(?:ious)?|prior|was|from|rose|increased|doubled|dropped|fell|decreased|declined)\b|->|→|\bto\s+\d/i.test(t))return false;
- if((stripLabMeta(t).match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g)||[]).length>1)return false;
+ let valNum=null,isNormal=false;
+ if(fid==='anemia'){
+  if(/^(?:hgb|hb|hemoglobin)$/.test(hLow)&&!/\(l{1,2}\)|\b(?:low|anemi[ac]|decreased|abnormal)\b/i.test(t)){
+   const m=t.match(/\b(?:hgb|hb|hemoglobin)(?!\s*a1c)\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)\s*g\s*\/\s*dl\b/i);
+   if(m&&+m[1]>=13.5){valNum=+m[1];isNormal=true;}
+  }
+  if(!isNormal&&/^(?:anc|absolute\s+neutrophil(?:\s+count)?)$/.test(hLow)&&!/\(l{1,2}\)|\b(?:low|neutropen\w*)\b/i.test(t)){
+   const m=t.match(/\b(?:anc|absolute\s+neutrophil(?:\s+count)?)\s*[:=]?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k\s*\/\s*(?:[uµ]|mc)l|x\s*10(?:\^|e|\*)?3\s*\/\s*(?:[uµ]|mc)l|\/\s*(?:[uµ]|mc)l|cells\s*\/\s*(?:[uµ]|mc)l)\b/i);
+   if(m){const rawV=+m[1].replace(/,/g,''),cnt=/^(?:k|x)/i.test(m[2].trim())?rawV*1000:rawV;if(cnt>=1500){valNum=rawV;isNormal=true;}}
+  }
+ }
+ if(!isNormal&&fid==='renal'&&!/\(l{1,2}\)|\(h{1,2}\)|\b(?:high|low|elevated|ckd|kidney|renal|dialysis|esrd|eskd|failure|impair\w*|insufficien\w*)\b/i.test(t)){
+  if(/^(?:creatinine|cr|scr)$/.test(hLow)){
+   const m=t.match(/\b(?:creatinine|scr|cr)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*mg\s*\/\s*dl\b/i);
+   if(m&&+m[1]<=1.2){valNum=+m[1];isNormal=true;}
+  }
+  if(!isNormal&&/^e?\s*gfr$/.test(hLow)){
+   const m=t.match(/\be?\s*gfr\s*[:=]?\s*(?:>=|>|≥)\s*(\d+(?:\.\d+)?)/i);
+   if(m&&+m[1]>=60){valNum=+m[1];isNormal=true;}
+  }
+ }
+ if(!isNormal)return false;
+ if((stripLabMeta(t,fid,hLow,valNum).match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g)||[]).length>1)return false;
  const followValRe=fid==='anemia'
-  ?(/^(?:hgb|hb|hemoglobin)$/.test(hLow)?/^(?:[<>≤≥]\s*)?\d{1,2}(?:\.\d+)?(?:\s*-\s*\d{1,2}(?:\.\d+)?)?(?:\s*g\s*\/\s*dl)?$/i:/^(?:[<>≤≥]\s*)?(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:\s*(?:k\s*\/\s*(?:[uµ]|mc)l|x\s*10(?:\^|e|\*)?3\s*\/\s*(?:[uµ]|mc)l|\/\s*(?:[uµ]|mc)l|cells\s*\/\s*(?:[uµ]|mc)l))?$/i)
-  :(/^(?:creatinine|cr|scr)$/.test(hLow)?/^(?:[<>≤≥]\s*)?\d{1,2}(?:\.\d+)?(?:\s*-\s*\d{1,2}(?:\.\d+)?)?(?:\s*mg\s*\/\s*dl)?$/i:/^(?:[<>≤≥]=?\s*)?\d{1,3}(?:\.\d+)?(?:\s*ml\s*\/\s*min(?:\s*\/\s*1\.73\s*m(?:2|²|\^2))?)?$/i);
+  ?(/^(?:hgb|hb|hemoglobin)$/.test(hLow)?/^(?:[<>≤≥]\s*)?\d{1,2}(?:\.\d+)?(?:\s*(?:-|–|\bto\b)\s*\d{1,2}(?:\.\d+)?)?(?:\s*g\s*\/\s*dl)?$/i:/^(?:[<>≤≥]\s*)?(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:\s*(?:-|–|\bto\b)\s*(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?))?(?:\s*(?:k\s*\/\s*(?:[uµ]|mc)l|x\s*10(?:\^|e|\*)?3\s*\/\s*(?:[uµ]|mc)l|\/\s*(?:[uµ]|mc)l|cells\s*\/\s*(?:[uµ]|mc)l))?$/i)
+  :(/^(?:creatinine|cr|scr)$/.test(hLow)?/^(?:[<>≤≥]\s*)?\d{1,2}(?:\.\d+)?(?:\s*(?:-|–|\bto\b)\s*\d{1,2}(?:\.\d+)?)?(?:\s*mg\s*\/\s*dl)?$/i:/^(?:[<>≤≥]=?\s*)?\d{1,3}(?:\.\d+)?(?:\s*ml\s*\/\s*min(?:\s*\/\s*1\.73\s*m(?:2|²|\^2))?)?$/i);
  const companionRe=fid==='anemia'?/^(?:hct|hematocrit)\b/i:/^bun\b/i;
+ const refLineRe=/^(?:(ref(?:erence)?(?:\s+range)?\s*[:=]?\s*)\(?\s*(?:[<>≤≥]=?\s*\d+(?:,\d{3})*(?:\.\d+)?|(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:,\d{3})*(?:\.\d+)?))|\(?\s*(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:,\d{3})*(?:\.\d+)?))(?:\s*(?:g\s*\/\s*dl|mg\s*\/\s*dl|k\s*\/\s*(?:[uµ]|mc)l|\/\s*(?:[uµ]|mc)l|ml\s*\/\s*min))?\s*\)?$/i;
  for(let j=ci+1;clauses&&j<clauses.length&&j<=ci+3;j++){
   const nc=clauses[j];
   if(nc.grp!==cl.grp||nc.sec!==cl.sec)break;
   const nt=nc.low.trim();
+  const rm=nt.match(refLineRe);
+  if(rm&&(rm[1]||isPlausibleRef(fid,hLow,valNum,+(rm[2]||rm[4]).replace(/,/g,''),+(rm[3]||rm[5]).replace(/,/g,''))))continue;
   const rem=nt
    .replace(LAB_DATE_RE,' ')
    .replace(/\(\s*(?:h{1,2}|l{1,2}|high|low|critical|abnormal)\s*\)/gi,' ')
@@ -486,32 +525,11 @@ function normalLabOnly(cl,fid,hLow,clauses,ci){
    .replace(FOLLOW_CUE_RE,' ')
    .replace(/[()[\]]/g,' ')
    .replace(/\s+/g,' ').trim();
-  const isBareRange=/\d\s*-\s*\d/.test(rem)&&!/[a-z]/i.test(rem)&&nt.replace(FOLLOW_CUE_RE,'')===nt;
-  if(rem&&!isBareRange&&followValRe.test(rem)&&!/^(?:19|20)\d{2}$/.test(rem))return false;
+  if(rem&&followValRe.test(rem)&&!/^(?:19|20)\d{2}$/.test(rem))return false;
   if(companionRe.test(nt))continue;
   if(!(rem.split(/\s+/).filter(Boolean).length<=3&&!/\d/.test(rem)))break;
  }
- if(fid==='anemia'){
-  if(/^(?:hgb|hb|hemoglobin)$/.test(hLow)&&!/\(l{1,2}\)|\b(?:low|anemi[ac]|decreased|abnormal)\b/i.test(t)){
-   const m=t.match(/\b(?:hgb|hb|hemoglobin)(?!\s*a1c)\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)\s*g\s*\/\s*dl\b/i);
-   if(m&&+m[1]>=13.5)return true;
-  }
-  if(/^(?:anc|absolute\s+neutrophil(?:\s+count)?)$/.test(hLow)&&!/\(l{1,2}\)|\b(?:low|neutropen\w*)\b/i.test(t)){
-   const m=t.match(/\b(?:anc|absolute\s+neutrophil(?:\s+count)?)\s*[:=]?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k\s*\/\s*(?:[uµ]|mc)l|x\s*10(?:\^|e|\*)?3\s*\/\s*(?:[uµ]|mc)l|\/\s*(?:[uµ]|mc)l|cells\s*\/\s*(?:[uµ]|mc)l)\b/i);
-   if(m){const rawV=+m[1].replace(/,/g,''),cnt=/^(?:k|x)/i.test(m[2].trim())?rawV*1000:rawV;if(cnt>=1500)return true;}
-  }
- }
- if(fid==='renal'&&!/\(l{1,2}\)|\(h{1,2}\)|\b(?:high|low|elevated|ckd|kidney|renal|dialysis|esrd|eskd|failure|impair\w*|insufficien\w*)\b/i.test(t)){
-  if(/^(?:creatinine|cr|scr)$/.test(hLow)){
-   const m=t.match(/\b(?:creatinine|scr|cr)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*mg\s*\/\s*dl\b/i);
-   if(m&&+m[1]<=1.2)return true;
-  }
-  if(/^e?\s*gfr$/.test(hLow)){
-   const m=t.match(/\be?\s*gfr\s*[:=]?\s*(?:>=|>|≥)\s*(\d+(?:\.\d+)?)/i);
-   if(m&&+m[1]>=60)return true;
-  }
- }
- return false;
+ return true;
 }
 
 const DDX_RE=/\b(?:ddx|d\/dx|differential(?:\s+(?:diagnos[ie]s|dx))?(?!\s*(?:count|blood|wbc|:?\s*\d)))\b/i;
@@ -641,9 +659,18 @@ const ACTIVE_DISEASE_RE=/\b(?:positive|pos\b|active|acute|chronic|current(?:ly)?
 const VAC_QUAL='(?:mrna|live|inactivated|recombinant|conjugate|polysaccharide|sub-?unit|split[- ]?virus|high[- ]?dose|standard[- ]?dose|quadrivalent|trivalent|bivalent|monovalent|adjuvanted|cell[- ]?based|egg[- ]?free|seasonal|injectable|preservative[- ]?free|pf|im|sq|sc|intranasal|pediatric|adult|pfizer|biontech|pfizer[- ]?biontech|moderna|novavax|janssen|j&j|sanofi|gsk|seqirus|astrazeneca|fluzone|flucelvax|fluad|flublok|flumist|afluria|fluarix|flulaval|fluvirin|iiv[34]|riv[34]|laiv[34]?|comirnaty|spikevax|arexvy|abrysvo|engerix(?:-?b)?|recombivax(?:\\s+hb)?|heplisav(?:-?b)?|havrix|vaqta|twinrix|65\\+|\\d+\\+?\\s*(?:yrs?|years?)|(?:1st|2nd|3rd|4th)\\s+dose|dose\\s*\\d+(?:\\s+of\\s+\\d+)?|\\d+\\s+dose\\s+series|#\\d|20\\d{2}(?:-20\\d{2})?)';
 const VAC_PAREN='\\(\\s*'+VAC_QUAL+'(?:[\\s,\\/-]+'+VAC_QUAL+')*\\s*\\)';
 const VACCINE_PHRASE_RE=new RegExp('\\b(?:(?:influenza|flu|covid(?:-?19)?|rsv|hepatitis\\s+[ab]|hep\\s+[ab]|hbv|hav|varicella|shingles|pneumococcal|hpv|meningococcal|rotavirus|polio|tetanus|diphtheria|pertussis|measles|mumps|rubella)(?:\\s+(?:'+VAC_PAREN+'|'+VAC_QUAL+')){0,3}\\s+(?:vaccin(?:e|es|ated|ation|ations)?|immuni[sz](?:ed|ation|ations)|shot|booster)|(?:no|hold|avoid)\\s+live\\s+vaccines?|(?:pneumovax|shingrix|prevnar|tdap|gardasil|mmr|fluzone|flucelvax|fluad|flublok|afluria|fluarix|flulaval|comirnaty|spikevax|arexvy|abrysvo|heplisav|twinrix)(?:\\s+\\d{1,2})?)\\b','gi');
-const IMMUN_TOK='(?:'+VAC_QUAL+'|merck|cc?iiv[34]|hd-?iiv[34]|aiiv[34]|prehevbrio|shingrix|pneumovax(?:\\s*\\d+)?|prevnar(?:\\s*\\d+)?|gardasil(?:\\s*\\d+)?|tdap|mmr|vaccin(?:e|es|ated|ation|ations)?|immuni[sz](?:ed|ation|ations)|shot|booster|completed|declined|due|given|administered|refused|deferred|up\\s+to\\s+date|utd|series|dose|doses|of|x\\d|\\d+\\+?\\s*(?:mos?|months?)|\\d{1,2}[\\/.-]\\d{1,2}(?:[\\/.-]\\d{2,4})?|\\d{1,2}[\\/.-](?:19|20)\\d{2}|(?:19|20)\\d{2}|'+MONTH_WORD+'\\.?(?:\\s+\\d{1,2})?(?:,?\\s+(?:19|20)\\d{2})?)';
+const IMMUN_TOK='(?:'+VAC_QUAL+'|merck|cc?iiv[34]|hd-?iiv[34]|aiiv[34]|prehevbrio|shingrix|pneumovax(?:\\s*\\d+)?|prevnar(?:\\s*\\d+)?|gardasil(?:\\s*\\d+)?|tdap|mmr|vaccin(?:e|es|ated|ation|ations)?|immuni[sz](?:ed|ation|ations)|shot|booster|completed|declined|due|given|administered|refused|deferred|up\\s+to\\s+date|utd|series|dose|doses|of|x\\d|left|right|deltoid|arm|thigh|lot\\s*#?[a-z0-9-]+|complete|birth|not|patient|historical|immune|hd|\\d+\\s+of\\s+\\d+|\\d+\\s+doses?|\\d+\\+?\\s*(?:mos?|months?)|\\d{1,2}[\\/.-]\\d{1,2}(?:[\\/.-]\\d{2,4})?|\\d{1,2}[\\/.-](?:19|20)\\d{2}|(?:19|20)\\d{2}|'+MONTH_WORD+'\\.?(?:\\s+\\d{1,2})?(?:,?\\s+(?:19|20)\\d{2})?)';
 const IMMUN_PAREN='\\(\\s*'+IMMUN_TOK+'(?:[\\s,\\/-]+'+IMMUN_TOK+')*\\s*\\)';
-const IMMUN_ONLY_RE=new RegExp('^(?:influenza|flu|covid(?:-?19)?|rsv|hepatitis\\s+[ab]|hep\\s+[ab]|hbv|hav|varicella|shingles|pneumococcal|hpv|meningococcal|rotavirus|polio|tetanus|diphtheria|pertussis|measles|mumps|rubella)(?:[\\s,\\/-]+(?:'+IMMUN_PAREN+'|'+IMMUN_TOK+'))*$','i');
+const IMMUN_NAME='(?:influenza|flu|covid(?:-?19)?|rsv|hepatitis\\s+[ab]|hep\\s+[ab]|hbv|hav|varicella|shingles|pneumococcal|hpv|meningococcal|rotavirus|polio|tetanus|diphtheria|pertussis|measles|mumps|rubella|tdap|mmr|shingrix|pneumovax(?:\\s*\\d+)?|prevnar(?:\\s*\\d+)?|gardasil(?:\\s*\\d+)?|fluzone|flucelvax|fluad|flublok|afluria|fluarix|flulaval|comirnaty|spikevax|arexvy|abrysvo|heplisav(?:-?b)?|engerix(?:-?b)?|recombivax(?:\\s+hb)?|twinrix|havrix|vaqta)';
+const IMMUN_TOK_ONLY_RE=new RegExp('^(?:'+IMMUN_PAREN+'|'+IMMUN_TOK+')(?:[\\s,\\/-]+(?:'+IMMUN_PAREN+'|'+IMMUN_TOK+'))*$','i');
+const IMMUN_ONLY_RE=new RegExp('^'+IMMUN_NAME+'(?:[\\s,\\/-]+(?:'+IMMUN_PAREN+'|'+IMMUN_TOK+'))*\\.?$','i');
+function isImmunOnlyLine(s){
+ if(!s||ACTIVE_DISEASE_RE.test(s))return false;
+ const cleaned=s.replace(/\.+$/,'').trim();
+ if(IMMUN_ONLY_RE.test(cleaned))return true;
+ const parts=cleaned.split(/\s*(?:,(?![^()]*\))|\band\b)\s*/i).map(x=>x.trim()).filter(Boolean);
+ return parts.length>1&&IMMUN_ONLY_RE.test(parts[0])&&parts.every(p=>IMMUN_ONLY_RE.test(p)||IMMUN_TOK_ONLY_RE.test(p));
+}
 function clausePast(cl,idx,len=0,isDrug=false){
  const rawPre=cl.slice(0,Math.max(0,idx)).split(/[,;\n]|\bbut\b/).pop()||'';
  const pre=rawPre.replace(/\b(?:previously|formerly|prior)\s+(?:was\s+|were\s+|been\s+)?continued\b/gi,'previously').split(/\bcontinue(?:s|d|ing)?\b/i).pop()||'';
@@ -1637,7 +1664,7 @@ function parse(raw,opts){
       extractAllergies(part,allergies);
       continue;
      }
-     clinLines.push({sec:entry.sec,grp,text:part,...(st.ddx?{ddx:true}:{}),...(st.order?{order:true}:{})});
+     clinLines.push({sec:entry.sec,grp,text:part,...(entry.sec==='immun'?{orig:sentence}:{}),...(st.ddx?{ddx:true}:{}),...(st.order?{order:true}:{})});
     }
    }
    if(si===sentences.length-1&&/(?:,|\b(?:or|and|vs))\s*$/i.test(sentence)&&(st.deny||st.ddx||st.order))open={...st,sec:entry.sec,grp};
@@ -1818,7 +1845,7 @@ function parse(raw,opts){
   const leadNeg=subs.length>1&&/^(?:no|not|denies|denied|negative\s+for|without)\b/i.test(subs[0]);
   subs.forEach((sub,si)=>{
    const eff=leadNeg&&si>0&&!NEG_RE.test(sub)&&!/^(?:has|have|takes?|taking|on|prior|past|history|hx|s\/p|yes|active|current|planned|needs?|positive)\b/i.test(sub)?'no '+sub:sub;
-   clauses.push({sec:entry.sec,grp:entry.grp,text:eff,low:eff.toLowerCase(),ddx:!!entry.ddx,order:!!entry.order});
+   clauses.push({sec:entry.sec,grp:entry.grp,text:eff,low:eff.toLowerCase(),...(entry.orig?{origLow:entry.orig.toLowerCase().trim()}:{}),ddx:!!entry.ddx,order:!!entry.order});
   });
  }
 
@@ -1858,7 +1885,7 @@ function parse(raw,opts){
  };
  for(let ci=0;ci<clauses.length;ci++){
   const cl=clauses[ci];
-  if(cl.sec==='immun'&&!ACTIVE_DISEASE_RE.test(cl.low)&&IMMUN_ONLY_RE.test(cl.low.trim()))continue;
+  if(cl.sec==='immun'&&isImmunOnlyLine(cl.origLow||cl.low.trim()))continue;
   const matchLow=VACCINE_RE.test(cl.low)?cl.low.replace(VACCINE_PHRASE_RE,x=>' '.repeat(x.length)):cl.low;
   const cHits=scanFindHits(matchLow).filter(({f,hit})=>!(Object.entries(LAB_FID).some(([k,ids])=>labK.has(k)&&ids.includes(f.id)&&/inr|platelet|plt|a1c|gfr/i.test(hit))));
   const extraHits=[];
@@ -2076,7 +2103,7 @@ function parse(raw,opts){
    addStep('a',true,`Hgb ${v} g/dL (<8)`);
   }
  }
- const hgbFollowRe=/\b(?:hgb|hb|hemoglobin)(?!\s*a1c)[^\n]{0,50}\n(?:(?:hct|hematocrit)[^\n]{0,20}\n)?(?!(?:was|prior|prev(?:ious)?|baseline)\b)(?:(?:now|repeat(?:ed)?|recheck(?:ed)?|today|current(?:ly)?|latest|most\s+recent|follow[- ]?up|f\/u|then|post[- ]?op|postop|down(?:\s+to)?|dropped(?:\s+to)?|fell(?:\s+to)?|decreased?(?:\s+to)?|declined?(?:\s+to)?)\s*)?(?:\(?\s*(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}[\/.-](?:19|20)\d{2}|(?:0?[1-9]|1[0-2])\/(?:0?[1-9]|[12]\d|3[01]))\s*\)?\s*)?[:=]?\s*(\d{1,2}(?:\.\d+)?)\s*g\s*\/\s*dl\b/gi;
+ const hgbFollowRe=/\b(?:hgb|hb|hemoglobin)(?!\s*a1c)[^\n]{0,50}\n(?:(?:hct|hematocrit)[^\n]{0,20}\n|(?:ref(?:erence)?(?:\s+range)?\s*[:=]?\s*)?\(?\s*\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?[^\n]{0,15}\)?\n){0,2}(?!(?:was|prior|prev(?:ious)?|baseline)\b)(?:(?:now|repeat(?:ed)?|recheck(?:ed)?|today|current(?:ly)?|latest|most\s+recent|follow[- ]?up|f\/u|then|post[- ]?op|postop|down(?:\s+to)?|dropped(?:\s+to)?|fell(?:\s+to)?|decreased?(?:\s+to)?|declined?(?:\s+to)?)\s*)?(?:\(?\s*(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}[\/.-](?:19|20)\d{2}|(?:0?[1-9]|1[0-2])\/(?:0?[1-9]|[12]\d|3[01]))\s*\)?\s*)?[:=]?\s*(\d{1,2}(?:\.\d+)?)\s*g\s*\/\s*dl\b/gi;
  let hgf;while((hgf=hgbFollowRe.exec(clinAll))){
   const v=+hgf[1];
   if(v>=2&&v<=25&&v<8&&!clauseNegated(tAll,hgf.index)){
