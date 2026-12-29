@@ -648,7 +648,20 @@ const CASES=[
  ['Allergies Food None then Medication penicillin keeps penicillin','Allergies: ☒ Food: None ☒ Medication: penicillin',[/ALG Penicillin/i],[]],
  ['Allergies Food None then Medications penicillin keeps penicillin','Allergies: ☒ Food: None ☒ Medications: penicillin',[/ALG Penicillin/i],[]],
  ['Allergies Food None then Medications warfarin ticks active warfarin','Allergies: ☒ Food: None ☒ Medications: warfarin',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]],
- ['Allergies bare newline box singular Medication newline Warfarin 5 mg daily ticks warfarin','Allergies:\n[x] Medication\nWarfarin 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]]
+ ['Allergies bare newline box singular Medication newline Warfarin 5 mg daily ticks warfarin','Allergies:\n[x] Medication\nWarfarin 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]],
+ ['Allergies bare newline singular Medication two unlisted drugs keeps both','Allergies:\n☒ Medication: doxycycline, metronidazole',[/ALG doxycycline/i,/ALG metronidazole/i],[]],
+ ['Allergies bare newline Medications Penicillin hives comma prednisone keeps allergies','Allergies:\n☒ Medications: Penicillin (hives), prednisone',[/ALG Penicillin.*hives/i,/ALG prednisone/i],[/TICK Systemic steroid/]],
+ ['Allergies bare newline Medications Penicillin anaphylaxis comma warfarin keeps penicillin anaphylaxis','Allergies:\n☒ Medications: Penicillin - anaphylaxis, warfarin',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies bare newline Medications colon newline aspirin newline Eliquis ticks DOAC','Allergies:\n[x] Medications:\naspirin\nEliquis',[/TICK Antiplatelets/,/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[/ALG .*Eliquis/i]],
+ ['Allergies bare newline Medications no colon newline aspirin newline Eliquis ticks DOAC','Allergies:\n[x] Medications\naspirin\nEliquis',[/TICK Antiplatelets/,/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[/ALG .*Eliquis/i]],
+ ['Allergies bare newline Medications colon newline Metronidazole newline Penicillin hives keeps both','Allergies:\n☒ Medications:\nMetronidazole\nPenicillin - hives',[/ALG Metronidazole/i,/ALG Penicillin.*hives/i],[]],
+ ['Allergies Food peanut then plural Medications penicillin hives keeps both','Allergies:\n☒ Food: peanut\n☒ Medications: penicillin - hives',[/ALG peanut/i,/ALG Penicillin.*hives/i],[]],
+ ['Allergies Food peanut then plural Medications penicillin keeps both','Allergies:\n☒ Food: peanut\n☒ Medications: penicillin',[/ALG peanut/i,/ALG Penicillin/i],[]],
+ ['Allergies Food peanut then plural Medications metronidazole rash keeps both','Allergies:\n☒ Food: peanut\n☒ Medications: metronidazole (rash)',[/ALG peanut/i,/ALG metronidazole \(rash\)/i],[]],
+ ['Allergies Food peanut then plural Medications oxycodone ticks CNS depressant','Allergies:\n☒ Food: peanut\n☒ Medications: oxycodone',[/ALG peanut/i,/TICK Sedation interactions: opioids/,/TICK Pre-op: Organ/],[]],
+ ['Allergies bare newline Medications oxycodone metoprolol ticks CNS depressant','Allergies:\n[x] Medications: oxycodone, metoprolol',[/TICK Sedation interactions: opioids/,/TICK Pre-op: Organ/],[/ALG .*metoprolol/i]],
+ ['Allergies bare newline Medication colon newline metoprolol newline Warfarin 5 mg daily ticks warfarin','Allergies:\n[x] Medication:\nmetoprolol\nWarfarin 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/ALG warfarin/i]],
+ ['Allergies bare newline Medications Penicillin hives then bare Medications Warfarin keeps both','Allergies:\n☒ Medications:\nPenicillin - hives\nMedications\nWarfarin 5 mg daily',[/ALG Penicillin.*hives/i,/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
