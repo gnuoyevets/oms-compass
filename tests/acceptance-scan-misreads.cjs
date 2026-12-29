@@ -90,7 +90,51 @@ const CASES=[
  ['Multi-word drug before another drug never wraps the dose','Medications:\nMetoprolol succinate\nEliquis\n50 mg daily',[/TICK DOAC/],[/eliquis\s+50\s*mg/i]],
  ['Box-before-label paired Yes/No row keeps Heart Attack and suppresses Stroke','Medical History:\n[X] Yes [ ] No Heart Attack [ ] Yes [X] No Stroke',[/TICK Cardiovascular/,/STEP_A/],[]],
  ['Box-before-label paired Yes/No row keeps Stroke negated','Medical History:\n[X] Yes [ ] No Asthma [ ] Yes [X] No Heart Attack',[/TICK Pulmonary/],[/TICK Cardiovascular/,/STEP_A/]],
- ['COVID-19 and Influenza vaccines under PMH never trigger step a','PMH:\nCOVID-19 vaccine 10/2025\nInfluenza vaccine 10/2025',[],[/STEP_A/,/TICK Pulmonary/]]
+ ['COVID-19 and Influenza vaccines under PMH never trigger step a','PMH:\nCOVID-19 vaccine 10/2025\nInfluenza vaccine 10/2025',[],[/STEP_A/,/TICK Pulmonary/]],
+ ['HIV positive RPR nonreactive keeps HIV active','PMH: HIV positive RPR nonreactive',[/TICK Immunosuppression/],[]],
+ ['HIV+ RPR nonreactive keeps HIV active','PMH: HIV+ RPR nonreactive',[/TICK Immunosuppression/],[]],
+ ['Cirrhosis HIV nonreactive keeps liver active','PMH: Cirrhosis HIV nonreactive',[/TICK Liver disease/],[]],
+ ['Humira TB nonreactive keeps tx active','Medications:\nHumira TB nonreactive',[/TICK Immunosuppression/],[]],
+ ['Kidney transplant CMV nonreactive keeps tx active','PMH: Kidney transplant CMV nonreactive',[/TICK Immunosuppression/],[]],
+ ['Hepatitis C HIV: nonreactive keeps liver active','PMH: Hepatitis C HIV: nonreactive',[/TICK Liver disease/],[]],
+ ['Humira- TB test nonreactive keeps tx active','Medications:\nHumira- TB test nonreactive',[/TICK Immunosuppression/],[]],
+ ['HIV 1/2 Ag/Ab 4th gen - nonreactive stays negative','Health Maintenance:\nHIV 1/2 Ag/Ab 4th gen - nonreactive',[],[/TICK Immunosuppression/]],
+ ['Hepatitis C antibody screen: nonreactive stays negative','Health Maintenance:\nHepatitis C antibody screen: nonreactive',[],[/TICK Liver disease/,/MOD liver/]],
+ ['Dated HIV screening - nonreactive (10/2025) stays negative','Health Maintenance:\nHIV screening - nonreactive (10/2025)',[],[/TICK Immunosuppression/]],
+ ['ESRD fistula repair (completed) keeps renal active','PMH: ESRD fistula repair (completed)',[/TICK Kidney disease/],[]],
+ ['Acute PE CT angiogram: completed keeps cardiac and step a active','PMH: Acute PE CT angiogram: completed',[/TICK Cardiovascular/,/STEP_A/],[]],
+ ['Pregnant 20 weeks anatomy scan: completed keeps pregnancy active','PMH: Pregnant 20 weeks anatomy scan: completed',[/TICK Pregnancy/],[]],
+ ['Pneumonia antibiotics: completed 12/26/2026 keeps pulm and step a active','PMH: Pneumonia antibiotics: completed 12/26/2026',[/TICK Pulmonary/,/STEP_A/],[]],
+ ['Hemophilia factor infusion (completed) keeps bleeddx active','PMH: Hemophilia factor infusion (completed)',[/TICK Inherited bleeding disorder/i],[]],
+ ['Eliquis 5 mg BID DVT (resolved) keeps DOAC active without cardiac or step a','Medications:\nEliquis 5 mg BID DVT (resolved)',[/TICK DOAC/],[/TICK Cardiovascular/,/STEP_A/]],
+ ['Eliquis- Lovenox bridge (completed) keeps DOAC active','Medications:\nEliquis- Lovenox bridge (completed)',[/TICK DOAC/],[]],
+ ['Creatinine 1.1 mg/dL, now 3.4 mg/dL keeps renal active','Labs:\nCreatinine 1.1 mg/dL, now 3.4 mg/dL',[/TICK Kidney disease/],[]],
+ ['Hemoglobin 14.1 g/dL; repeat 7.2 g/dL flags anemia and step a','Labs:\nHemoglobin 14.1 g/dL; repeat 7.2 g/dL',[/TICK Anemia/,/STEP_A/],[]],
+ ['Hemoglobin 14.1 g/dL newline repeat 7.2 g/dL flags anemia and step a','Labs:\nHemoglobin 14.1 g/dL\nrepeat 7.2 g/dL',[/TICK Anemia/,/STEP_A/],[]],
+ ['Hemoglobin 14.1 g/dL, 7.2 g/dL keeps anemia active','Labs:\nHemoglobin 14.1 g/dL, 7.2 g/dL',[/TICK Anemia/],[]],
+ ['Normal Hgb with parenthetical ref range stays suppressed','Labs:\nHemoglobin 14.2 g/dL (13.5 - 17.5)',[],[/TICK Anemia/,/TICK Pre-op: Organ/]],
+ ['Normal Hgb with date stays suppressed','Labs:\nHemoglobin 14.2 g/dL 12/20/2026',[],[/TICK Anemia/,/TICK Pre-op: Organ/]],
+ ['Normal ANC with x10^3/uL exponent stays suppressed','Labs:\nAbsolute Neutrophil Count 4.2 x10^3/uL',[],[/TICK Anemia/,/TICK Pre-op: Organ/]],
+ ['Normal Cr with parenthetical ref range stays suppressed','Labs:\nCreatinine 0.88 mg/dL (0.60-1.20)',[],[/TICK Kidney disease/,/TICK Pre-op: Organ/]],
+ ['Dated Labs heading with normal Cr stays suppressed','Labs 12/20/2026: Creatinine 0.9 mg/dL',[],[/TICK Kidney disease/,/TICK Pre-op: Organ/]],
+ ['Bulleted box-first row keeps Hemophilia and suppresses ESRD','Medical History:\n- [X] Yes [ ] No Hemophilia [ ] Yes [X] No ESRD on HD',[/TICK Inherited bleeding disorder/i],[/TICK Kidney disease/]],
+ ['Numbered box-first row keeps Hemophilia negated','Medical History:\n1. [ ] Yes [X] No Hemophilia',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['Section heading before box-first row keeps Hemophilia negated','PMH: [ ] Yes [X] No Hemophilia',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['Disease colon box-after-label negated stays negated','Medical History:\nHemophilia: [ ] Yes [X] No',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['Disease colon box-after-label positive stays positive','Medical History:\nHemophilia: [X] Yes [ ] No',[/TICK Inherited bleeding disorder/i,/STEP_A/],[]],
+ ['Dexamethasone daily with hydrocortisone cream keeps steroid active','Medications:\ndexamethasone daily with hydrocortisone cream',[/TICK Chronic corticosteroids/],[]],
+ ['Dexamethasone taper with clobetasol ointment keeps steroid active','Medications:\ndexamethasone taper with clobetasol ointment',[/TICK Chronic corticosteroids/],[]],
+ ['Dexamethasone w/ hydrocortisone cream keeps steroid active','Medications:\ndexamethasone w/ hydrocortisone cream',[/TICK Chronic corticosteroids/],[]],
+ ['Dexamethasone / hydrocortisone cream keeps steroid active','Medications:\ndexamethasone / hydrocortisone cream',[/TICK Chronic corticosteroids/],[]],
+ ['Hydrocortisone 1%/2.5% cream stays suppressed','Medications:\nhydrocortisone 1%/2.5% cream',[],[/TICK Chronic corticosteroids/]],
+ ['Immunizations COVID-19 (Pfizer) vaccine stays suppressed','Immunizations:\nCOVID-19 (Pfizer) vaccine 10/2025',[],[/TICK Pulmonary/,/STEP_A/]],
+ ['Immunizations Influenza high-dose vaccine stays suppressed','Immunizations:\nInfluenza high-dose vaccine 10/2025',[],[/TICK Pulmonary/,/STEP_A/]],
+ ['Immunizations Influenza quadrivalent vaccine stays suppressed','Immunizations:\nInfluenza quadrivalent vaccine 10/2025',[],[/TICK Pulmonary/,/STEP_A/]],
+ ['Immunizations Influenza, seasonal, injectable stays suppressed','Immunizations:\nInfluenza, seasonal, injectable 10/2025',[],[/TICK Pulmonary/,/STEP_A/]],
+ ['Repeat INR >10 triggers step a','Labs:\nRepeat INR >10',[/STEP_A/],[]],
+ ['Recheck INR >8.0 triggers step a','Labs:\nRecheck INR >8.0',[/STEP_A/],[]],
+ ['Labs in order: INR >8 triggers step a','Labs in order: INR >8',[/STEP_A/],[]],
+ ['Previously continued on warfarin stays past','Medications:\nPreviously continued on warfarin 5 mg daily',[],[/TICK Warfarin/]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
@@ -101,7 +145,7 @@ const CASES=[
  let ok=0,bad=0;
  for(const [name,text,yes,no] of CASES){
   const out=await p.evaluate(t=>{newPatient();const r=PREOP_SCAN.parse(t),f=r.facts;
-   return [...r.items.filter(i=>i.def).map(i=>'TICK '+i.label),...(r.items.some(i=>i.key==='step:preop:a'&&i.def&&i.val===true)?['STEP_A']:[]),...f.vitals,...f.labs,...scanFactLines({doses:f.doses}),'HISTORY '+f.history.join('; '),...r.info||[],...r.hints||[]].join('\n')},text).catch(e=>'ERROR '+e.message);
+   return [...r.items.filter(i=>i.def).map(i=>'TICK '+i.label),...(r.items.some(i=>i.key==='step:preop:a'&&i.def&&i.val===true)?['STEP_A']:[]),...(r.modules||[]).map(m=>'MOD '+m),...f.vitals,...f.labs,...scanFactLines({doses:f.doses}),'HISTORY '+f.history.join('; '),...r.info||[],...r.hints||[]].join('\n')},text).catch(e=>'ERROR '+e.message);
   const miss=[...yes.filter(x=>!x.test(out)).map(x=>'missing '+x),...no.filter(x=>x.test(out)).map(x=>'found '+x)];
   if(out.startsWith('ERROR')||miss.length){bad++;console.log(`  ✗ ${name}\n    ${miss.join('\n    ')}\n    ${out.replace(/\n/g,'\n    ')}`)}else{ok++;console.log(`  ✓ ${name}`)}
  }
