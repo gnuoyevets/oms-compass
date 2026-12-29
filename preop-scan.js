@@ -158,7 +158,8 @@ const ALLERGY_ROW_RE=new RegExp('^([^,;()]+?)\\s*[:\\s-]\\s*((?:'+ALLERGY_SEV_SR
 const ALLERGY_PIPE_ROW_RE=new RegExp('^([^,;()]+?)\\s*,\\s*('+REACT_SRC+'(?:(?:\\s*[,\\/]\\s*|\\s+and\\s+|\\s+)'+REACT_SRC+')*)(?:\\s*,\\s*'+ALLERGY_SEV_SRC+')?$','i');
 const REACT_ONLY_RE=new RegExp('^'+REACT_SRC+'$','i');
 const REACT_IN_RE=new RegExp('\\b'+REACT_SRC+'\\b','i');
-const FOR_REACT_RE=new RegExp('\\bfor\\s+(?:\\w+\\s+){0,2}'+REACT_SRC+'\\b','i');
+const FOR_REACT_SRC='(?:hives|rash|itching|pruritus|urticaria|swelling|angioedema|nausea|vomiting|diarrhea|gi upset|gi intolerance|headache|dizziness|syncope|hypotension|flushing|wheezing|bronchospasm|shortness of breath)';
+const FOR_REACT_RE=new RegExp('\\bfor\\s+(?:[\\w\\-]+(?:[\\s\\/]+)){0,4}'+FOR_REACT_SRC+'\\b','i');
 const IMMUN_REACT_RE=/\b(?:hives|rash|itching|pruritus|urticaria|swelling|angioedema|anaphylaxis|anaphylactic(?:\s+(?:shock|reaction))?|flushing|bronchospasm)\b/i;
 const ALLERGY_NONE_RE=/\b(?:nkda|nka|no\s+known\s+(?:(?:drug|medication)\s+)?allergies)\b|^none\b|^(?:no|denies|denied|negative)[\s:.,-]*$/i;
 const ANAPH_RE=/\banaphylac(?:tic|xis)\b|\banaphylax/i;
@@ -1762,7 +1763,7 @@ function parse(raw,opts){
 
  const layoutFlags={};
  const lines=layoutLines(scrubLinesForParse(normRaw),layoutFlags);
- let sec='general',allergySeen=false,allergyNeg=false,algTail=false;
+ let sec='general',allergySeen=false,allergyNeg=false,algTail=false,algAfter=false;
  const secEntries=[],tabAt=[];
 
  for(let li=0;li<lines.length;li++){
@@ -1824,12 +1825,20 @@ function parse(raw,opts){
    continue;
   }
   if(sec!=='allergy')algTail=false;
-  else if(algTail&&!fromMidBox&&!fromSolBox&&(isDosed(line)||(!hasAlgCue(line)&&hasClinicalItem(line,false))||(!hasAlgCue(line)&&!ALLERGY_FIELD_RE.test(line)&&line.length<60&&!/[,(]|\d/.test(line)&&/\b(?:prescriptions?|rx|assessment|hpi|surgical\s+history|prior\s+to\s+admission\s+med(?:ication)?s?)\b/i.test(line)))){
-   sec='general';algTail=false;
+  if(sec!=='general')algAfter=false;
+  if(sec==='allergy'&&algTail&&!fromMidBox&&!fromSolBox&&!/^no[\u2009\u00a0]/.test(line)&&!/^(?:reactions?|severity|status|type|noted|comments?|adverse\s+reactions?|side\s+effects?)\s*[:\-]/i.test(line)&&!REACT_ONLY_RE.test(line.replace(/^(?:severe|mild|moderate)\s+/i,''))){
+   const isTailHead=!hasAlgCue(line)&&!ALLERGY_FIELD_RE.test(line)&&line.length<60&&!/[,(]|\d/.test(line)&&/\b(?:prescriptions?|rx|assessment|hpi|surgical\s+history|prior\s+to\s+admission\s+med(?:ication)?s?)\b/i.test(line);
+   const isTailClin=(isDosed(line)&&!hasPureAlg(line))||(!hasAlgCue(line)&&hasClinicalItem(line,false));
+   if(isTailHead||isTailClin){sec='general';algTail=false;algAfter=isTailClin&&!isTailHead;}
+  }
+  if(algAfter&&sec==='general'&&line!=='__OMS_TAB_BREAK__'&&!isDosed(line)&&!/^no[\u2009\u00a0]/.test(line)&&!FOR_REACT_RE.test(line)){
+   const afterReact=(ALLERGY_MAP.some(([re])=>re.test(line))&&(REACT_IN_RE.test(line)||ANAPH_RE.test(line)))||(IMMUN_REACT_RE.test(line)&&(/[:\-]/.test(line)||/\([^)]*\)/.test(line))&&!hasClinicalItem(line.replace(/\([^)]*\)/g,' ').replace(/\s*[:\-]\s*.*$/,''),false));
+   const afterPure=!/(?:,|;|\band\b)/i.test(line)&&ALLERGY_MAP.some(([re])=>re.test(line))&&!/\b(?:aspirin|asa|ibuprofen|naproxen|meloxicam|celecoxib|ketorolac|diclofenac|codeine|morphine|oxycodone|hydrocodone|hydromorphone|tramadol|fentanyl|opioid)\b/i.test(line);
+   if(afterReact||afterPure){extractAllergies(line,allergies);continue;}
   }
   const joined=line.match(/^\u0002(labs|vitals)\u0002(.*)$/);
   if(joined){seenSecs.add(joined[1]);secEntries.push({sec:joined[1],text:joined[2]});continue;}
-  if(line==='__OMS_TAB_BREAK__'){sec='general';allergySeen=false;allergyNeg=false;algTail=false;tabAt.push(secEntries.length);continue;}
+  if(line==='__OMS_TAB_BREAK__'){sec='general';allergySeen=false;allergyNeg=false;algTail=false;algAfter=false;tabAt.push(secEntries.length);continue;}
   line=line.replace(/^[-*+]\s+/,'').replace(/^\d+[.)]\s+/,'').trim();
   if(!line)continue;
   let m;
