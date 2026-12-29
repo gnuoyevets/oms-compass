@@ -159,7 +159,7 @@ const ALLERGY_PIPE_ROW_RE=new RegExp('^([^,;()]+?)\\s*,\\s*('+REACT_SRC+'(?:(?:\
 const REACT_ONLY_RE=new RegExp('^'+REACT_SRC+'$','i');
 const REACT_IN_RE=new RegExp('\\b'+REACT_SRC+'\\b','i');
 const FOR_REACT_SRC='(?:hives|rash|itching|pruritus|urticaria|swelling|angioedema|nausea|vomiting|diarrhea|gi upset|gi intolerance|headache|dizziness|syncope|hypotension|flushing|wheezing|bronchospasm|shortness of breath)';
-const FOR_REACT_RE=new RegExp('\\bfor\\s+(?:[\\w\\-]+(?:[\\s\\/]+)){0,4}'+FOR_REACT_SRC+'\\b','i');
+const FOR_REACT_RE=new RegExp('\\bfor\\s+(?:(?!caus|gave\\b|develop|result|led\\b)\\w[\\w\\-]*[\\s\\/]+){0,4}'+FOR_REACT_SRC+'\\b','i');
 const IMMUN_REACT_RE=/\b(?:hives|rash|itching|pruritus|urticaria|swelling|angioedema|anaphylaxis|anaphylactic(?:\s+(?:shock|reaction))?|flushing|bronchospasm)\b/i;
 const ALLERGY_NONE_RE=/\b(?:nkda|nka|no\s+known\s+(?:(?:drug|medication)\s+)?allergies)\b|^none\b|^(?:no|denies|denied|negative)[\s:.,-]*$/i;
 const ANAPH_RE=/\banaphylac(?:tic|xis)\b|\banaphylax/i;
@@ -1831,11 +1831,6 @@ function parse(raw,opts){
    const isTailClin=(isDosed(line)&&!hasPureAlg(line))||(!hasAlgCue(line)&&hasClinicalItem(line,false));
    if(isTailHead||isTailClin){sec='general';algTail=false;algAfter=isTailClin&&!isTailHead;}
   }
-  if(algAfter&&sec==='general'&&line!=='__OMS_TAB_BREAK__'&&!isDosed(line)&&!/^no[\u2009\u00a0]/.test(line)&&!FOR_REACT_RE.test(line)){
-   const afterReact=(ALLERGY_MAP.some(([re])=>re.test(line))&&(REACT_IN_RE.test(line)||ANAPH_RE.test(line)))||(IMMUN_REACT_RE.test(line)&&(/[:\-]/.test(line)||/\([^)]*\)/.test(line))&&!hasClinicalItem(line.replace(/\([^)]*\)/g,' ').replace(/\s*[:\-]\s*.*$/,''),false));
-   const afterPure=!/(?:,|;|\band\b)/i.test(line)&&ALLERGY_MAP.some(([re])=>re.test(line))&&!/\b(?:aspirin|asa|ibuprofen|naproxen|meloxicam|celecoxib|ketorolac|diclofenac|codeine|morphine|oxycodone|hydrocodone|hydromorphone|tramadol|fentanyl|opioid)\b/i.test(line);
-   if(afterReact||afterPure){extractAllergies(line,allergies);continue;}
-  }
   const joined=line.match(/^\u0002(labs|vitals)\u0002(.*)$/);
   if(joined){seenSecs.add(joined[1]);secEntries.push({sec:joined[1],text:joined[2]});continue;}
   if(line==='__OMS_TAB_BREAK__'){sec='general';allergySeen=false;allergyNeg=false;algTail=false;algAfter=false;tabAt.push(secEntries.length);continue;}
@@ -1889,6 +1884,14 @@ function parse(raw,opts){
   }
   if((m=line.match(/^(?:plan|planned\s+(?:procedure|surgery)|procedure|proposed(?:\s+(?:procedure|surgery))?)\s*$/i))){
    sec='plan';continue;
+  }
+  if(algAfter&&sec==='general'&&!isDosed(line)&&!/^no[\u2009\u00a0]/.test(line)&&!FOR_REACT_RE.test(line)&&!/^(?:no|not|denies|denied|without|negative|never|tolerates?)\b/i.test(line)){
+   const strip=s=>ALLERGY_MAP.reduce((t,[re])=>t.replace(new RegExp(re.source,'gi'),' '),s).replace(new RegExp('\\b'+REACT_SRC+'\\b','gi'),' ');
+   const isReact=s=>!/^(?:no|not|denies|denied|without|negative|never|tolerates?)\b/i.test(s)&&((ALLERGY_MAP.some(([re])=>re.test(s))&&(REACT_IN_RE.test(s)||ANAPH_RE.test(s)))||(IMMUN_REACT_RE.test(s)&&(/[:\-]/.test(s)||/\([^)]*\)/.test(s))));
+   const parts=line.split(/[,;+]|\band\b/i).map(x=>x.trim()).filter(Boolean);
+   const clin=parts.some(p=>hasClinicalItem(strip(p),false));
+   if(!clin&&(isReact(line)||(parts.length===1&&ALLERGY_MAP.some(([re])=>re.test(line))&&!/[a-z]{3}/i.test(strip(line).replace(/\b(?:allergy|allergic|allergies|drugs?|products?|antibiotics?|class)\b/gi,' '))&&!/\b(?:aspirin|asa|ibuprofen|naproxen|meloxicam|celecoxib|ketorolac|diclofenac|codeine|morphine|oxycodone|hydrocodone|hydromorphone|tramadol|fentanyl|opioid)\b/i.test(line)))){extractAllergies(line,allergies);continue;}
+   if(clin)parts.filter(p=>isReact(p)&&!hasClinicalItem(strip(p),false)).forEach(p=>extractAllergies(p,allergies));
   }
   if(sec==='allergy'){const nB=allergies.length;extractAllergies(line,allergies);if(!/^no\u2009/.test(line)&&!/^(?:yes|y|positive)[:.,-]?$/i.test(line)){if(ALLERGY_NONE_RE.test(line)){allergySeen=true;allergyNeg=true;}else if(allergies.length>nB||!ALLERGY_FIELD_RE.test(line))allergySeen=true;}continue;}
   secEntries.push({sec,text:line});
