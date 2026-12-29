@@ -158,6 +158,7 @@ const ALLERGY_ROW_RE=new RegExp('^([^,;()]+?)\\s*[:\\s-]\\s*((?:'+ALLERGY_SEV_SR
 const ALLERGY_PIPE_ROW_RE=new RegExp('^([^,;()]+?)\\s*,\\s*('+REACT_SRC+'(?:(?:\\s*[,\\/]\\s*|\\s+and\\s+|\\s+)'+REACT_SRC+')*)(?:\\s*,\\s*'+ALLERGY_SEV_SRC+')?$','i');
 const REACT_ONLY_RE=new RegExp('^'+REACT_SRC+'$','i');
 const REACT_IN_RE=new RegExp('\\b'+REACT_SRC+'\\b','i');
+const IMMUN_REACT_RE=/\b(?:hives|rash|itching|pruritus|urticaria|swelling|angioedema|anaphylaxis|anaphylactic(?:\s+(?:shock|reaction))?|flushing|bronchospasm)\b/i;
 const ALLERGY_NONE_RE=/\b(?:nkda|nka|no\s+known\s+(?:(?:drug|medication)\s+)?allergies)\b|^none\b|^(?:no|denies|denied|negative)[\s:.,-]*$/i;
 const ANAPH_RE=/\banaphylac(?:tic|xis)\b|\banaphylax/i;
 const PURE_ANAPH_RE=/^(?:anaphylaxis|anaphylactic(?:\s+(?:shock|reaction))?)$/i;
@@ -1779,19 +1780,22 @@ function parse(raw,opts){
    return REACT_IN_RE.test(t)&&!REACT_ONLY_RE.test(t.replace(/^(?:severe|mild|moderate)\s+/i,''));
   };
   const isDosed=s=>TAIL_DOSE_RE.test(s)&&!ANAPH_RE.test(s)&&!REACT_IN_RE.test(s);
+  const medHead=/^med/i.test(line);
+  const pairedReact=s=>!/\bfor\b/i.test(s)&&((ALLERGY_MAP.some(([re])=>re.test(s))&&(REACT_IN_RE.test(s)||ANAPH_RE.test(s)))||(medHead&&!isDosed(s)&&IMMUN_REACT_RE.test(s)&&(/[:\-]/.test(s)||/\([^)]*\)/.test(s))));
+  const hasPureAlg=s=>ALLERGY_MAP.some(([re])=>re.test(s))&&!/\b(?:aspirin|asa|codeine|morphine|oxycodone|hydrocodone|hydromorphone|tramadol|fentanyl|opioid)\b/i.test(s);
   const bareHead=ALLERGY_META_RE.test(line.replace(/[\s:\-]+$/,''));
+  const isLookStop=c=>/^\u0002|^[a-z][a-z \/]{1,30}:/i.test(c)||/^(?:(?:active|current|home|discontinued|past|prior)\s+)?(?:med(?:ication)?s?|med(?:ication)?\s*list|pmhx?|past\s+(?:medical|surgical)\s+history|medical\s+history|problem\s*list|problems|diagnoses|vitals?|labs?|plan|allerg(?:y|ies)|family\s+history|fhx|social\s+history|shx)\s*$/i.test(c)||(c.length<60&&!/[,(]|\d/.test(c)&&/\b(?:med(?:ication)?s?|prescriptions?|rx|history|hx|conditions?|problems?|signs|list|immunizations?|assessment|hpi|labs?|vitals?)\b/i.test(c));
   let nextL='';const nextAll=[];
-  if(bareHead)for(let k=li+1;k<lines.length;k++){
+  if(sec==='allergy'&&(fromMidBox||fromSolBox)&&ambigHead)for(let k=li+1;k<lines.length;k++){
    const c=lines[k].replace(/^[\u200b\u200c]/,'').trim();
    if(!c||/^no[\u2009\u00a0]/.test(c))continue;
    if(c==='__OMS_TAB_BREAK__')break;
-   if(nextL&&(/^\u0002|^[a-z][a-z \/]{1,30}:/i.test(c)||/^(?:(?:active|current|home|discontinued|past|prior)\s+)?(?:med(?:ication)?s?|med(?:ication)?\s*list|pmhx?|past\s+(?:medical|surgical)\s+history|medical\s+history|problem\s*list|problems|diagnoses|vitals?|labs?|plan|allerg(?:y|ies)|family\s+history|fhx|social\s+history|shx)\s*$/i.test(c)))break;
+   if((!bareHead||nextL)&&isLookStop(c))break;
+   if(bareHead&&nextL&&isDosed(c)&&nextAll.some(pairedReact))break;
    if(!nextL)nextL=c;
    nextAll.push(c);
   }
   const splitAlgParts=s=>String(s||'').replace(/^(?:med(?:ication)?s?|problems?|conditions?|hx|history)\s*[:\-]?\s*/i,'').split(/[,;]|\band\b/i).map(x=>x.trim()).filter(Boolean);
-  const pairedReact=s=>(ALLERGY_MAP.some(([re])=>re.test(s))&&(REACT_IN_RE.test(s)||ANAPH_RE.test(s)))||(!isDosed(s)&&(ALLERGY_ROW_RE.test(s)||(/\([^)]*\)/.test(s)&&(REACT_IN_RE.test(s)||ANAPH_RE.test(s)))));
-  const hasPureAlg=s=>ALLERGY_MAP.some(([re])=>re.test(s))&&!/\b(?:aspirin|asa|codeine|morphine|oxycodone|hydrocodone|hydromorphone|tramadol|fentanyl|opioid)\b/i.test(s);
   const lineIsAlg=s=>{
    const ps=splitAlgParts(s);
    if(!ps.length||!ps.some(hasAlgCue))return false;
@@ -1802,15 +1806,16 @@ function parse(raw,opts){
   };
   const lineParts=bareHead?[]:splitAlgParts(line);
   const nextHasDose=bareHead&&nextAll.some(isDosed);
+  const followHasActive=!bareHead&&nextAll.some(c=>isDosed(c)||(!hasAlgCue(c)&&hasClinicalItem(c,false)));
   const multiNonAlg=lineParts.length>1&&!lineIsAlg(line)&&lineParts.some(p=>hasClinicalItem(p,false));
   const hasAlgHint=bareHead?(!!nextL&&lineIsAlg(nextAll.join(', '))&&!nextHasDose):lineIsAlg(line);
   const singOk=singMed&&!nextHasDose&&!multiNonAlg;
   const checkList=bareHead?nextAll:lineParts;
   if(sec==='allergy'&&(fromMidBox||fromSolBox)&&ambigHead&&!allergyNeg&&!hasDoseNoReact&&!nextHasDose&&(
-   (!allergySeen&&(singOk||hasAlgHint))||
-   (singOk&&hasAlgHint)||
+   (!allergySeen&&(singOk||hasAlgHint)&&!followHasActive)||
+   (singOk&&hasAlgHint&&!followHasActive)||
    checkList.some(pairedReact)||
-   (hasAlgHint&&checkList.some(hasPureAlg))
+   (hasAlgHint&&!followHasActive&&checkList.some(hasPureAlg))
   )){
    const nBefore=allergies.length;
    extractAllergies(line,allergies);
