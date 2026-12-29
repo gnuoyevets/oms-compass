@@ -570,7 +570,18 @@ const CASES=[
  ['Allergies checked Severe unchecked Mild Penicillin keeps Penicillin','Allergies: ☒ Severe ☐ Mild Penicillin',[/ALG Penicillin/i],[]],
  ['Allergies Penicillin checked Severe unchecked Mild anaphylaxis escalates','Allergies: Penicillin: ☒ Severe ☐ Mild anaphylaxis',[/ALG Penicillin/i,/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
  ['Allergies checked Severe unchecked Mild anaphylaxis escalates','Allergies: ☒ Severe ☐ Mild anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
- ['Allergies checked Mild unchecked Severe anaphylaxis escalates','Allergies: ☒ Mild ☐ Severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]]
+ ['Allergies checked Mild unchecked Severe anaphylaxis escalates','Allergies: ☒ Mild ☐ Severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Yes Unsure unchecked No Severe anaphylaxis escalates','Allergies: ☒ Yes ☐ Unsure ☐ No Severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Yes comma unchecked No Severe anaphylaxis escalates','Allergies: ☒ Yes, ☐ No Severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies checked Y unchecked No Severe anaphylaxis escalates','Allergies: ☒ Y ☐ No Severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Penicillin Yes Unsure unchecked No Severe anaphylaxis escalates','Allergies: Penicillin: ☒ Yes ☐ Unsure ☐ No Severe anaphylaxis',[/ALG Penicillin/i,/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies both blank Yes No Severe anaphylaxis escalates','Allergies: ☐ Yes ☐ No Severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies checked Yes unchecked Denies Severe anaphylaxis escalates','Allergies: ☒ Yes ☐ Denies Severe anaphylaxis',[/ALG Anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies unchecked No history of anaphylaxis suppressed','Allergies: ☐ No history of anaphylaxis',[],[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/,/ALG /]],
+ ['Allergies unchecked Denies any allergies suppressed','Allergies: ☐ Denies any allergies',[],[/ALG /]],
+ ['Allergies Fish oil hives then Fish anaphylaxis keeps both and escalates','Allergies:\nFish oil - hives\nFish - anaphylaxis',[/ALG Fish oil \(hives\)/i,/ALG Fish \(anaphylaxis\)/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Peanuts hives then Pea anaphylaxis keeps both and escalates','Allergies:\nPeanuts - hives\nPea - anaphylaxis',[/ALG Peanuts \(hives\)/i,/ALG Pea \(anaphylaxis\)/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies Penicillin hives then Penicillin no anaphylaxis does not escalate','Allergies:\nPenicillin - hives\nPenicillin - no anaphylaxis',[/ALG Penicillin/i],[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});

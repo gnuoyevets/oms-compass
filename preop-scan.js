@@ -181,8 +181,8 @@ function extractAllergies(text,out,depth=0){
  if(/^no\u2009\s*/.test(t)){
   const sRest=t.replace(/^no\u2009\s*/,'');
   const sNb=sRest.replace(/^\(([^()]+)\)$/,'$1').replace(/\s+allerg(?:y|ies)$/i,'');
-  if(!sRest||/^(?:no|yes)$/i.test(sRest)||isBareClinicalItem(sNb)||REACT_ONLY_RE.test(sNb)||ALLERGY_META_RE.test(sNb))return;
-  t=sRest;
+  if(!sRest||/^(?:no|yes)$/i.test(sRest)||/^(?:no|denies|denied)\s+(?:(?:known|prior|past|previous)\s+)?(?:(?:hx|history)\s+of|any)\b/i.test(sRest)||isBareClinicalItem(sNb)||REACT_ONLY_RE.test(sNb)||ALLERGY_META_RE.test(sNb))return;
+  t=sRest.replace(/^(?:no|denies|denied)\s+/i,'');
  }
  const row=t.match(ALLERGY_ROW_RE)||t.match(ALLERGY_PIPE_ROW_RE);
  if(row&&!ALLERGY_META_RE.test(row[1].trim())&&!/\b(?:and|to)\b/i.test(row[1]))t=`${row[1]} (${row[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
@@ -232,9 +232,10 @@ function extractAllergies(text,out,depth=0){
   if(!label||label.length<2||ALLERGY_META_RE.test(label)||(/^yes$/i.test(label)&&!rx))return;
   negReact=/\([^)]*(?:no|denies|denied|without|negative\s+for)\s+[^)]*$/i.test(rawPart);
   const full=rx&&rx[1]&&label!=='Anaphylaxis'?`${label} (${rx[1].replace(/\s+/g,' ').trim()})`:label;
-  const prevIdx=out.findIndex(v=>v.toLowerCase().startsWith(label.toLowerCase()));
-  if(prevIdx<0)out.push(full);
-  else if(hasUnnegAnaph(full)&&!hasUnnegAnaph(out[prevIdx]))out[prevIdx]=full;
+  const lk=label.toLowerCase(),newAnaph=hasUnnegAnaph(full)&&hasUnnegAnaph(rawPart);
+  const sameIdx=out.findIndex(v=>v.toLowerCase()===lk||v.toLowerCase().startsWith(lk+' ('));
+  if(sameIdx>=0){if(newAnaph&&!hasUnnegAnaph(out[sameIdx]))out[sameIdx]=full;}
+  else if(newAnaph||!out.some(v=>v.toLowerCase().startsWith(lk)))out.push(full);
  });
 }
 
