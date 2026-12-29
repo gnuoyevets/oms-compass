@@ -391,7 +391,25 @@ const CASES=[
  ['Cr 1.1 with Adult male label followed by Repeat 3.2 keeps renal','Labs:\nCreatinine 1.1 mg/dL\nAdult male: 0.6-1.3 mg/dL\nRepeat 3.2 mg/dL',[/TICK Kidney disease/],[]],
  ['Cr 1.1 with RR label followed by Repeat 3.2 keeps renal','Labs:\nCreatinine 1.1 mg/dL\nRR: 0.6-1.3 mg/dL\nRepeat 3.2 mg/dL',[/TICK Kidney disease/],[]],
  ['Immunizations Influenza newline no fever today stays suppressed','Immunizations: Influenza\nno fever today',[],[/TICK Pulmonary/,/STEP_A/]],
- ['Plan vaccinate if HBsAg positive stays suppressed','Plan: vaccinate if HBsAg positive',[],[/TICK Liver disease/,/TICK Pre-op: Organ/]]
+ ['Plan vaccinate if HBsAg positive stays suppressed','Plan: vaccinate if HBsAg positive',[],[/TICK Liver disease/,/TICK Pre-op: Organ/]],
+ ['Diabetes colonless negated Insulin stays negated','Diabetes [ ] Yes [X] No Insulin',[],[/TICK Insulin/i,/MOD dm/]],
+ ['Diabetes question negated Insulin stays negated','Diabetes? [ ] Yes [X] No Insulin',[],[/TICK Insulin/i,/MOD dm/]],
+ ['Diabetes question checked Yes Insulin ticks Insulin','Diabetes? [X] Yes [ ] No Insulin',[/TICK Insulin/i,/MOD dm/],[]],
+ ['Anticoagulants colonless negated Warfarin Eliquis stays negated','Anticoagulants [ ] Yes [X] No Warfarin [ ] Yes [X] No Eliquis',[],[/TICK Warfarin/,/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/]],
+ ['Anticoagulants colonless Warfarin Yes Eliquis No keeps Warfarin only','Anticoagulants [X] Yes [ ] No Warfarin [ ] Yes [X] No Eliquis',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/TICK DOAC/]],
+ ['Cancer colonless negated Head and neck radiation stays negated','Cancer [ ] Yes [X] No Head and neck radiation',[],[/TICK Head and neck radiation/i]],
+ ['Anesthesia problems negated parenthesized MH stays negated','Anesthesia problems: [ ] Yes [X] No (malignant hyperthermia)',[],[/TICK Malignant hyperthermia/i,/TICK Pre-op: Any office-sedation/]],
+ ['Heart disease negated parenthesized pacemaker stays negated','Heart disease: [ ] Yes [X] No (pacemaker)',[],[/TICK (?:CIED|Implantable|Pacemaker)/i,/TICK Pre-op: Organ/]],
+ ['Diabetes negated parenthesized insulin stays negated','Diabetes: [ ] Yes [X] No (insulin)',[],[/TICK Insulin/i,/MOD dm/]],
+ ['Blood thinners negated parenthesized warfarin stays negated','Blood thinners: [ ] Yes [X] No (warfarin)',[],[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/]],
+ ['All-No row ending in bare Hemophilia stays negated','Hypertension: [ ] Yes [X] No Diabetes [ ] Yes [X] No Hemophilia',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['All-No row under Warfarin ending in bare Hemophilia stays negated','Warfarin: [ ] Yes [X] No Diabetes [ ] Yes [X] No Hemophilia',[],[/TICK Warfarin/,/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['All-No row with wrapped No box for Hemophilia stays negated','Hypertension: [ ] Yes [X] No Hemophilia\n[ ] Yes [X] No',[],[/TICK Inherited bleeding disorder/i,/STEP_A/]],
+ ['Negated heading with wrapped Yes box for Hemophilia keeps Hemophilia and step a','Hypertension: [ ] Yes [X] No Hemophilia\n[X] Yes [ ] No',[/TICK Inherited bleeding disorder/i,/STEP_A/],[]],
+ ['Immunizations Hep B HBeAg pending on tenofovir keeps liver','Immunizations: Hepatitis B; HBeAg pending; on tenofovir',[/TICK Liver disease/,/TICK Pre-op: Organ/],[]],
+ ['Immunizations COVID-19 HBsAg negative on Paxlovid keeps pulm step a and sedFit','Immunizations: COVID-19; HBsAg negative; on Paxlovid',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/],[]],
+ ['Plan vaccinate only if the HBsAg positive stays suppressed','Plan: vaccinate only if the HBsAg positive',[],[/TICK Liver disease/,/TICK Pre-op: Organ/]],
+ ['Plan vaccinate unless HBsAg positive stays suppressed','Plan: vaccinate unless HBsAg positive',[],[/TICK Liver disease/,/TICK Pre-op: Organ/]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
