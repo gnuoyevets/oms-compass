@@ -29,7 +29,38 @@ const CASES=[
  ['An approximate quit date is not given to the next event',`Quit smoking approx. ${Y-16} with recent NSTEMI`,[/quit about 16 years ago/],[/NSTEMI about/]],
  ['A quit-drinking date is not the smoking date',`Quit drinking ${Y-6} and quit smoking`,[/smoking: quit/],[/about 6 years/]],
  ['A bare recent year is not turned into a precise time',`NSTEMI ${Y-1}`,[/NSTEMI last calendar year \(month not stated\)/],[/about 1 year/]],
- ['Labels scanned apart from their values are flagged','Heart Rate\nBlood Pressure\n78\n158/92',[/scanned apart from their values/],[/HR 78|BP 158/]]
+ ['Labels scanned apart from their values are flagged','Heart Rate\nBlood Pressure\n78\n158/92',[/scanned apart from their values/],[/HR 78|BP 158/]],
+ ['Vaccine mention never hides Rituximab','Medications:\nRituximab 1000 mg IV q6 months - no live vaccines',[/TICK Immunosuppression/],[]],
+ ['Vaccine mention never hides Humira','Medications:\nHumira 40 mg q2wk (hold live vaccines)',[/TICK Immunosuppression/],[]],
+ ['COVID booster mention never hides Prednisone','Medications:\nPrednisone 20 mg daily - got COVID booster yesterday',[/TICK Chronic corticosteroids/,/TICK Pre-op: Organ/],[/TICK Pulmonary/]],
+ ['Pneumovax mention never hides HIV','PMH: HIV - pneumovax 2024',[/TICK Immunosuppression/],[]],
+ ['Epic Historical Med keeps Eliquis active','Medications:\nEliquis 5 mg BID (Historical Med)',[/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[]],
+ ['Historical Provider keeps warfarin active','Medications:\nwarfarin 5 mg tablet - Historical Provider',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[]],
+ ['HD completed keeps ESRD active','PMH: ESRD - HD completed this AM',[/TICK Kidney disease/],[]],
+ ['Echo completed keeps severe AS and step a active','PMH: Echo completed 12/2026: severe aortic stenosis',[/TICK Cardiovascular/,/STEP_A/],[]],
+ ['Not resolved keeps pneumonia active','PMH: Pneumonia not resolved, on antibiotics',[/TICK Pulmonary/,/STEP_A/],[]],
+ ['Completed 3 mo continuing for AFib keeps Eliquis active','Medications:\nEliquis 5 mg BID (completed 3 mo for PE, continuing for AFib)',[/TICK DOAC/],[]],
+ ['Completed DAPT keeps aspirin active','Medications:\nAspirin 81 mg daily - completed DAPT 2024',[/TICK Antiplatelets/],[]],
+ ['Recent chemotherapy completed keeps oncology active','PMH: Breast cancer, chemotherapy completed 2 weeks ago',[/TICK Immunosuppression/],[]],
+ ['Trailing rate normal keeps AFib active','PMH: Atrial fibrillation - rate normal',[/TICK Cardiovascular/],[]],
+ ['Viral load undetectable keeps HIV active','PMH: HIV on Biktarvy - viral load undetectable',[/TICK Immunosuppression/],[]],
+ ['Interrogation normal keeps pacemaker active','PMH: Pacemaker - interrogation normal',[/TICK CIED|TICK Implantable|TICK Pacemaker/i],[]],
+ ['Stress test WNL keeps MI active','PMH: MI 2019 - stress test WNL',[/TICK Cardiovascular/],[]],
+ ['Potassium normal keeps CKD active','PMH: CKD stage 4 - potassium normal',[/TICK Kidney disease/],[]],
+ ['Two paired Yes/No questions on one row stay separate','Medical History:\nHeart Attack [X] Yes [ ] No Stroke [ ] Yes [X] No',[/TICK Cardiovascular/,/STEP_A/],[]],
+ ['Box-after-word paired Yes/No keeps positive and suppresses negative','Medical History:\nInherited bleeding disorder Yes [X] No [ ]\nHeart Attack Yes [ ] No [X]',[/TICK Inherited bleeding disorder/i,/STEP_A/],[/TICK Cardiovascular/]],
+ ['Acute unstable angina keeps step a despite chest pain stopped','PMH: unstable angina - chest pain stopped with nitro today',[/STEP_A/],[]],
+ ['Acute DKA keeps step a despite insulin held','PMH: DKA - insulin held',[/STEP_A/],[]],
+ ['Male-borderline Hgb 12.1 g/dL is not suppressed','Labs:\nHemoglobin 12.1 g/dL',[/TICK Anemia/],[]],
+ ['Cr 1.1 with high baseline keeps renal','Labs:\nCreatinine 1.1 mg/dL (baseline 3.2)',[/TICK Kidney disease/],[]],
+ ['Arrowed Hgb drop flags anemia and step a','Labs:\nHgb 13.1 g/dL -> 6.8 g/dL',[/TICK Anemia/,/STEP_A/],[]],
+ ['Systemic Cortef beside triamcinolone cream stays selected','Medications:\nCortef 15 mg daily plus triamcinolone cream',[/TICK Chronic corticosteroids/,/TICK Pre-op: Organ/],[]],
+ ['Comparative critical INR >8.0 flags step a without fabricating exact lab','Labs:\nINR >8.0',[/STEP_A/],[/TICK INR 8/]],
+ ['Comparative critical Platelets <20,000 /uL flags step a without fabricating exact lab','Labs:\nPlatelets <20,000 /uL',[/STEP_A/],[/TICK Platelet count 20000/]],
+ ['Alc 6 beers daily is never read as A1c 6','Social history:\nAlc 6 beers daily',[],[/TICK HbA1c/,/A1c 6/i]],
+ ['Multi-drug column followed by doses never cross-pairs','Medications:\nEliquis\nMetoprolol\n5 mg BID\n25 mg daily',[/TICK DOAC/],[/metoprolol\s+5\s*mg/i,/metoprolol\s+25\s*mg/i]],
+ ['Heart followed by Failure to thrive never merges as cardiac','Exam:\nHeart\nFailure to thrive: no',[],[/TICK Cardiovascular/]],
+ ['Hepatitis B inactive carrier keeps liver active','PMH: Hepatitis B inactive carrier',[/TICK Liver disease/],[]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
@@ -40,7 +71,7 @@ const CASES=[
  let ok=0,bad=0;
  for(const [name,text,yes,no] of CASES){
   const out=await p.evaluate(t=>{newPatient();const r=PREOP_SCAN.parse(t),f=r.facts;
-   return [...r.items.filter(i=>i.def).map(i=>'TICK '+i.label),...f.vitals,...f.labs,...scanFactLines({doses:f.doses}),'HISTORY '+f.history.join('; '),...r.info||[],...r.hints||[]].join('\n')},text).catch(e=>'ERROR '+e.message);
+   return [...r.items.filter(i=>i.def).map(i=>'TICK '+i.label),...(r.items.some(i=>i.key==='step:preop:a'&&i.def&&i.val===true)?['STEP_A']:[]),...f.vitals,...f.labs,...scanFactLines({doses:f.doses}),'HISTORY '+f.history.join('; '),...r.info||[],...r.hints||[]].join('\n')},text).catch(e=>'ERROR '+e.message);
   const miss=[...yes.filter(x=>!x.test(out)).map(x=>'missing '+x),...no.filter(x=>x.test(out)).map(x=>'found '+x)];
   if(out.startsWith('ERROR')||miss.length){bad++;console.log(`  ✗ ${name}\n    ${miss.join('\n    ')}\n    ${out.replace(/\n/g,'\n    ')}`)}else{ok++;console.log(`  ✓ ${name}`)}
  }
