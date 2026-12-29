@@ -307,21 +307,24 @@ function normalizeText(raw){
    if(!pairs.length)return l;
    const head=l.slice(0,pairs[0].index).trim();
    const prefRe=/^(?:(?:[-*+]|\(?\d+[.)]?|[a-z][.)])\s*)*$/i;
-   const secHeadRe=/^(?:pmhx?|psh|shx?|fhx?|ros|past\s+(?:medical|surgical)\s+(?:history|hx)|(?:medical|health|surgical|social|family)\s+(?:history|hx)|review\s+of\s+systems|problem\s*list|problems|conditions?|medical\s+conditions?|diagnoses|medications?|meds?|history|hx|questionnaire|intake|general|constitutional|cardiovascular|cardiac|pulmonary|respiratory|hematolog(?:y|ic)|endocrine|renal|hepatic|neurolog(?:y|ic)|musculoskeletal|gi|gastrointestinal|ent|heent|obstetric|ob\/gyn|infectious|immunolog(?:y|ic)|allergy|allergies)(?:\s*[:\-–—]|\s|$)/i;
+   const secHeadRe=/^(?:pmhx?|psh|shx?|fhx?|ros|past\s+(?:medical|surgical)\s+(?:history|hx)|(?:medical|health|surgical|social|family)\s+(?:history|hx)|[a-z]+\s+history|review\s+of\s+systems|problem\s*list|problems|conditions?|medical\s+conditions?|diagnoses|medications?|meds?|history|hx|questionnaire|intake|general|constitutional|cardiovascular|cardiac|pulmonary|respiratory|hematolog(?:y|ic)|endocrine|renal|hepatic|neurolog(?:y|ic)|musculoskeletal|gi|gastrointestinal|ent|heent|obstetric|ob\/gyn|infectious|immunolog(?:y|ic)|allergy|allergies|(?:do\s+you\s+have|have\s+you\s+(?:ever\s+)?had|any\s+of\s+the\s+following|check\s+all\s+that\s+apply|please\s+indicate)[^:]*[:?]?)(?:\s*[:\-–—]|\s|$)/i;
    const afterFirst=l.slice(pairs[0].index+pairs[0][0].length);
+   const laterHasColon=pairs.slice(1).some((p,idx)=>/[:?]\s*$/.test(l.slice(pairs[idx].index+pairs[idx][0].length,p.index)));
    let boxFirst=false;
-   if(!head||prefRe.test(head)){
-    boxFirst=true;
-   }else{
-    const hStrip=head.replace(/^(?:[-*+]|\(?\d+[.)]|[a-z][.)])\s+/gi,'').trim();
-    const sm=hStrip.match(secHeadRe);
-    if(sm){
-     const rest=hStrip.slice(sm[0].length).trim();
-     if((!rest||prefRe.test(rest))&&/[a-z]/i.test(afterFirst))boxFirst=true;
+   if(!laterHasColon){
+    if(!head||prefRe.test(head)){
+     boxFirst=true;
+    }else{
+     const hStrip=head.replace(/^(?:[-*+]|\(?\d+[.)]|[a-z][.)])\s+/gi,'').trim();
+     const sm=hStrip.match(secHeadRe);
+     if(sm){
+      const rest=hStrip.slice(sm[0].length).trim();
+      if((!rest||prefRe.test(rest))&&/[a-z]/i.test(afterFirst)&&!/^\s*(?:if\s+yes|explain|describe|specify|list|comments?|details?|date|due\s+date|when|which|what|n\/a|\[\s*\]\s*unknown|\bunknown\b)/i.test(afterFirst))boxFirst=true;
+     }
     }
    }
    const posOut=boxFirst?'\n':': Yes\n',negOut=boxFirst?'\nno ':': No\n';
-   return l
+   let out=l
     .replace(new RegExp(u+'\\s*Yes\\s*'+k+'\\s*No\\b','gi'),negOut)
     .replace(new RegExp(k+'\\s*Yes\\s*'+u+'\\s*No\\b','gi'),posOut)
     .replace(new RegExp(k+'\\s*No\\s*'+u+'\\s*Yes\\b','gi'),negOut)
@@ -330,8 +333,11 @@ function normalizeText(raw){
     .replace(new RegExp('\\bYes\\s*'+k+'\\s*No\\s*'+u,'gi'),posOut)
     .replace(new RegExp('\\bNo\\s*'+k+'\\s*Yes\\s*'+u,'gi'),negOut)
     .replace(new RegExp('\\bNo\\s*'+u+'\\s*Yes\\s*'+k,'gi'),posOut);
+   if(boxFirst&&pairs.length>=2&&/[ \t]*\nno[ \t]*$/i.test(out))out=out.replace(/\nno[ \t]*$/i,'\n\u0003no ');
+   return out;
   }).join('\n')
-  .replace(/\nno[ \t]*\n(?=[a-z(])/gi,'\nno ')
+  .replace(/\u0003no[ \t]*\n(?=[a-z(](?!.*(?:\b\d+(?:\.\d+)?\s*(?:mg|mcg|[µu]g|gm?|ml|units?|iu|meq)\b|:)))/gi,'no ')
+  .replace(/\u0003no[ \t]*/g,'no ')
   .replace(/\b(ag\s*\/\s*ab|ab\s*\/\s*ag),\s*((?:3rd|4th|third|fourth)\s+gen(?:eration)?)\b/gi,'$1 $2')
   .replace(/(?:[☑✅✓✔]|(?:^|[\s,;|])\[[xX]\])\s*/g,'\n')
   .replace(/(?:[☐□]|(?:^|[\s,;|])\[\s\])\s*/g,'\nno ')
@@ -455,7 +461,7 @@ const MONTH_WORD='(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|
 const LAB_DATE_RE=new RegExp('\\b(?:(?:\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4}|(?:19|20)\\d{2}[\\/.-]\\d{1,2}[\\/.-]\\d{1,2}|\\d{1,2}[\\/.-](?:19|20)\\d{2}|(?:0?[1-9]|1[0-2])\\/(?:0?[1-9]|[12]\\d|3[01])(?=\\s*[:)]|\\s+\\d))(?:\\s+(?:at\\s+)?\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\s*[ap]m)?)?|'+MONTH_WORD+'\\.?\\s+\\d{1,2}(?:,?\\s+(?:19|20)?\\d{2})?(?:\\s+\\d{1,2}:\\d{2}(?:\\s*[ap]m)?)?)\\b','gi');
 const stripLabMeta=s=>s
  .replace(/\(\s*(?:ref(?:erence)?(?:\s+range)?\s*[:=]?\s*)?(?:[<>≤≥]=?\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?)(?:\s*[a-z\/^²0-9µ%.-]*)?\s*\)/gi,' ')
- .replace(/\b(?:ref(?:erence)?(?:\s+range)?\s*[:=]?\s*)?(?:[<>≤≥]=?\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?)(?=\s|$|[,;)\]])(?!\s*(?:g\s*\/\s*dl|mg\s*\/\s*dl|k\s*\/\s*(?:[uµ]|mc)l|\/\s*(?:[uµ]|mc)l|ml\s*\/\s*min))/gi,m=>/(?:ref|-|–|\bto\b)/i.test(m)?' ':m)
+ .replace(/\b(?:ref(?:erence)?(?:\s+range)?\s*[:=]?\s*)?(?:[<>≤≥]=?\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?)(?:\s*(?:g\s*\/\s*dl|mg\s*\/\s*dl|k\s*\/\s*(?:[uµ]|mc)l|\/\s*(?:[uµ]|mc)l|ml\s*\/\s*min))?(?=\s|$|[,;)\]])/gi,m=>/(?:ref|-|–|\bto\b)/i.test(m)?' ':m)
  .replace(LAB_DATE_RE,' ')
  .replace(/1\.73\s*m(?:2|²|\^2)/gi,' ')
  .replace(/(?:x\s*)?10(?:\^|e|\*)?[39]\s*\/\s*(?:[uµ]|mc)?l\b/gi,' ')
@@ -480,7 +486,8 @@ function normalLabOnly(cl,fid,hLow,clauses,ci){
    .replace(FOLLOW_CUE_RE,' ')
    .replace(/[()[\]]/g,' ')
    .replace(/\s+/g,' ').trim();
-  if(rem&&followValRe.test(rem)&&!/^(?:19|20)\d{2}$/.test(rem))return false;
+  const isBareRange=/\d\s*-\s*\d/.test(rem)&&!/[a-z]/i.test(rem)&&nt.replace(FOLLOW_CUE_RE,'')===nt;
+  if(rem&&!isBareRange&&followValRe.test(rem)&&!/^(?:19|20)\d{2}$/.test(rem))return false;
   if(companionRe.test(nt))continue;
   if(!(rem.split(/\s+/).filter(Boolean).length<=3&&!/\d/.test(rem)))break;
  }
@@ -634,7 +641,9 @@ const ACTIVE_DISEASE_RE=/\b(?:positive|pos\b|active|acute|chronic|current(?:ly)?
 const VAC_QUAL='(?:mrna|live|inactivated|recombinant|conjugate|polysaccharide|sub-?unit|split[- ]?virus|high[- ]?dose|standard[- ]?dose|quadrivalent|trivalent|bivalent|monovalent|adjuvanted|cell[- ]?based|egg[- ]?free|seasonal|injectable|preservative[- ]?free|pf|im|sq|sc|intranasal|pediatric|adult|pfizer|biontech|pfizer[- ]?biontech|moderna|novavax|janssen|j&j|sanofi|gsk|seqirus|astrazeneca|fluzone|flucelvax|fluad|flublok|flumist|afluria|fluarix|flulaval|fluvirin|iiv[34]|riv[34]|laiv[34]?|comirnaty|spikevax|arexvy|abrysvo|engerix(?:-?b)?|recombivax(?:\\s+hb)?|heplisav(?:-?b)?|havrix|vaqta|twinrix|65\\+|\\d+\\+?\\s*(?:yrs?|years?)|(?:1st|2nd|3rd|4th)\\s+dose|dose\\s*\\d+(?:\\s+of\\s+\\d+)?|\\d+\\s+dose\\s+series|#\\d|20\\d{2}(?:-20\\d{2})?)';
 const VAC_PAREN='\\(\\s*'+VAC_QUAL+'(?:[\\s,\\/-]+'+VAC_QUAL+')*\\s*\\)';
 const VACCINE_PHRASE_RE=new RegExp('\\b(?:(?:influenza|flu|covid(?:-?19)?|rsv|hepatitis\\s+[ab]|hep\\s+[ab]|hbv|hav|varicella|shingles|pneumococcal|hpv|meningococcal|rotavirus|polio|tetanus|diphtheria|pertussis|measles|mumps|rubella)(?:\\s+(?:'+VAC_PAREN+'|'+VAC_QUAL+')){0,3}\\s+(?:vaccin(?:e|es|ated|ation|ations)?|immuni[sz](?:ed|ation|ations)|shot|booster)|(?:no|hold|avoid)\\s+live\\s+vaccines?|(?:pneumovax|shingrix|prevnar|tdap|gardasil|mmr|fluzone|flucelvax|fluad|flublok|afluria|fluarix|flulaval|comirnaty|spikevax|arexvy|abrysvo|heplisav|twinrix)(?:\\s+\\d{1,2})?)\\b','gi');
-const IMMUN_ONLY_RE=new RegExp('^(?:influenza|flu|covid(?:-?19)?|rsv|hepatitis\\s+[ab]|hep\\s+[ab]|hbv|hav|varicella|shingles|pneumococcal|hpv|meningococcal|rotavirus|polio|tetanus|diphtheria|pertussis|measles|mumps|rubella)(?:[\\s,\\/-]+(?:\\([^)\\n]{1,40}\\)|'+VAC_QUAL+'|vaccin(?:e|es|ated|ation|ations)?|immuni[sz](?:ed|ation|ations)|shot|booster|completed|declined|due|given|refused|series|dose|doses|of|x\\d|\\d{1,2}[\\/.-]\\d{1,2}(?:[\\/.-]\\d{2,4})?|\\d{1,2}[\\/.-](?:19|20)\\d{2}|(?:19|20)\\d{2}))*$','i');
+const IMMUN_TOK='(?:'+VAC_QUAL+'|merck|cc?iiv[34]|hd-?iiv[34]|aiiv[34]|prehevbrio|shingrix|pneumovax(?:\\s*\\d+)?|prevnar(?:\\s*\\d+)?|gardasil(?:\\s*\\d+)?|tdap|mmr|vaccin(?:e|es|ated|ation|ations)?|immuni[sz](?:ed|ation|ations)|shot|booster|completed|declined|due|given|administered|refused|deferred|up\\s+to\\s+date|utd|series|dose|doses|of|x\\d|\\d+\\+?\\s*(?:mos?|months?)|\\d{1,2}[\\/.-]\\d{1,2}(?:[\\/.-]\\d{2,4})?|\\d{1,2}[\\/.-](?:19|20)\\d{2}|(?:19|20)\\d{2}|'+MONTH_WORD+'\\.?(?:\\s+\\d{1,2})?(?:,?\\s+(?:19|20)\\d{2})?)';
+const IMMUN_PAREN='\\(\\s*'+IMMUN_TOK+'(?:[\\s,\\/-]+'+IMMUN_TOK+')*\\s*\\)';
+const IMMUN_ONLY_RE=new RegExp('^(?:influenza|flu|covid(?:-?19)?|rsv|hepatitis\\s+[ab]|hep\\s+[ab]|hbv|hav|varicella|shingles|pneumococcal|hpv|meningococcal|rotavirus|polio|tetanus|diphtheria|pertussis|measles|mumps|rubella)(?:[\\s,\\/-]+(?:'+IMMUN_PAREN+'|'+IMMUN_TOK+'))*$','i');
 function clausePast(cl,idx,len=0,isDrug=false){
  const rawPre=cl.slice(0,Math.max(0,idx)).split(/[,;\n]|\bbut\b/).pop()||'';
  const pre=rawPre.replace(/\b(?:previously|formerly|prior)\s+(?:was\s+|were\s+|been\s+)?continued\b/gi,'previously').split(/\bcontinue(?:s|d|ing)?\b/i).pop()||'';
@@ -2129,13 +2138,16 @@ function parse(raw,opts){
   const famBleed=fid==='bleeddx'&&b.fam&&!b.own;
   const TOPICAL_STEROID_RE=/\b(?:cream|ointment|lotion|gel|foam|shampoo|ophthalmic|eye\s+drops?|otic|ear\s+drops?|nasal\s+spray|intranasal|dental\s+paste|orabase|topical)\b/i;
   const SYS_STEROID_RE=/\b(?:oral|po\b|iv\b|im\b|tabs?|tablets?|caps?|capsules?|prednisone|prednisolone(?!\s+(?:ophthalmic|eye))|methylprednisolone|medrol|cortef|decadron|fludrocortisone|florinef|adrenal|addison|hypopituitarism)\b|\b(?:hydrocortisone|dexamethasone)\s+\d+(?:\.\d+)?\s*mg\b/i;
-  const SPECIFIC_STEROID_HEAD_RE=/(?:(?:topical|ophthalmic|otic|intranasal|nasal|oral|systemic|iv|im|po)\s+)?\b(?:prednisone|prednisolone|methylprednisolone|solu-?medrol|medrol(?:\s+dose\s*pak)?|dexamethasone|decadron|hydrocortisone|cortef|fludrocortisone|florinef|triamcinolone|clobetasol|betamethasone|fluocinonide|mometasone|fluticasone|budesonide|desonide|halobetasol|adrenal\s+insufficiency|addison'?s?(?:\s+disease)?|(?:pan)?hypopituitarism)\b|\b(?:chronic|long[- ]?term|oral|systemic|iv|im|po|stress[- ]?dose)\s+(?:gluco|cortico)?steroids?\b/gi;
-  const GENERIC_STEROID_HEAD_RE=/(?:(?:topical|ophthalmic|otic|intranasal|nasal|oral|systemic|iv|im|po)\s+)?\b(?:glucocorticoids?|corticosteroids?|steroids?)\b/gi;
+  const SPECIFIC_STEROID_RE=/\b(?:prednisone|prednisolone|methylprednisolone|solu-?medrol|medrol(?:\s+dose\s*pak)?|dexamethasone|decadron|hydrocortisone|cortef|fludrocortisone|florinef|triamcinolone|clobetasol|betamethasone|fluocinonide|mometasone|fluticasone|budesonide|desonide|halobetasol|adrenal\s+insufficiency|addison'?s?(?:\s+disease)?|(?:pan)?hypopituitarism)\b/i;
+  const STEROID_HEAD_RE=/(?:(?:topical|ophthalmic|otic|intranasal|nasal|oral|systemic|iv|im|po)\s+)?\b(?:prednisone|prednisolone|methylprednisolone|solu-?medrol|medrol(?:\s+dose\s*pak)?|dexamethasone|decadron|hydrocortisone|cortef|fludrocortisone|florinef|triamcinolone|clobetasol|betamethasone|fluocinonide|mometasone|fluticasone|budesonide|desonide|halobetasol|glucocorticoids?|corticosteroids?|steroids?|adrenal\s+insufficiency|addison'?s?(?:\s+disease)?|(?:pan)?hypopituitarism)\b/gi;
   const topicalOnly=fid==='steroid'&&isAct&&b.clauses&&b.clauses.length>0&&b.clauses.every(c=>{
-   let ms=[...c.matchAll(SPECIFIC_STEROID_HEAD_RE)];
-   if(!ms.length)ms=[...c.matchAll(GENERIC_STEROID_HEAD_RE)];
+   const cScan=SPECIFIC_STEROID_RE.test(c)?c
+    .replace(/\(\s*(topical|ophthalmic|otic|intranasal|nasal)?\s*(?:gluco|cortico)?steroids?\s*\)/gi,(_,r)=>r?' ('+r+')':' ')
+    .replace(/\b(topical|ophthalmic|otic|intranasal|nasal)\s+(?:gluco|cortico)?steroids?\b/gi,'$1')
+    .replace(/\b(?:gluco|cortico)?steroids?\s+(cream|ointment|lotion|gel|foam|shampoo|eye\s+drops?|ear\s+drops?|drops?|nasal\s+spray|spray|dental\s+paste|paste)\b/gi,'$1'):c;
+   const ms=[...cScan.matchAll(STEROID_HEAD_RE)];
    if(!ms.length)return false;
-   const stSegs=ms.map((m,i)=>c.slice(i===0?0:m.index,i+1<ms.length?ms[i+1].index:c.length));
+   const stSegs=ms.map((m,i)=>cScan.slice(i===0?0:m.index,i+1<ms.length?ms[i+1].index:cScan.length));
    return stSegs.every(seg=>TOPICAL_STEROID_RE.test(seg)&&!SYS_STEROID_RE.test(seg));
   });
   const def=inA||famBleed||topicalOnly?false:isAct?true:isPast?PAST_OK.has(fid):false;
