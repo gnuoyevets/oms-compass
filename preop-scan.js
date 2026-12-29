@@ -191,14 +191,15 @@ function extractAllergies(text,out,depth=0){
   let x=rawPart;
   if(ALLERGY_META_RE.test(x)||/^(?:no|yes|no\s+(?:no|yes))$/i.test(x))return;
   if(/^no\u00a0\s*\([^()]+\)$/.test(x))return;
-  if(/^no\u00a0\s*(?!(?:no|yes)\b)/i.test(x)){
-   const nb=x.replace(/^no\u00a0\s*/i,'').replace(/^\(([^()]+)\)$/,'$1').replace(/^(?:severe|mild|moderate)\s+/i,'').replace(/\s+allerg(?:y|ies)$/i,'');
+  if(/^no[\u00a0\u2009]\s*(?!(?:no|yes)\b)/i.test(x)){
+   const isPairNo=/^no\u00a0/.test(x);
+   const nb=x.replace(/^no[\u00a0\u2009]\s*/i,'').replace(/^\(([^()]+)\)$/,'$1').replace(/^(?:severe|mild|moderate)\s+/i,'').replace(/\s+allerg(?:y|ies)$/i,'');
    if(isBareClinicalItem(nb)||REACT_ONLY_RE.test(nb))return;
-   if(!/\b(?:except|other\s+than|but|changes?|new|drug|med(?:ication)?|known|give|use)\b|[.:]/i.test(x)&&/^no\u00a0\s*[a-zA-Z][a-zA-Z\s-]{1,30}\s*\([^()]+\)$/.test(x.replace(ALLERGY_ROW_RE,'$1 ($2)')))return;
+   if(isPairNo&&!/\b(?:except|other\s+than|but|changes?|new|drug|med(?:ication)?|known|give|use)\b|[.:]/i.test(x)&&/^no\u00a0\s*[a-zA-Z][a-zA-Z\s-]{1,30}\s*\([^()]+\)$/.test(x.replace(ALLERGY_ROW_RE,'$1 ($2)')))return;
   }
   const hasMapHit=ALLERGY_MAP.some(([re])=>re.test(x));
   if(negReact&&!hasMapHit&&!/\b(?:except|other\s+than|but)\b/i.test(x)){
-   const bareX=x.replace(/[()]+/g,' ').replace(/^(?:severe|mild|moderate)\s+/i,'').trim();
+   const bareX=x.replace(/[()]+/g,' ').replace(/^(?:or|and|nor)\s+/i,'').replace(/^(?:severe|mild|moderate)\s+/i,'').trim();
    if(REACT_ONLY_RE.test(bareX)||PURE_ANAPH_RE.test(bareX)){if(rawPart.includes(')'))negReact=false;return;}
   }
   if(REACT_ONLY_RE.test(x)&&!ANAPH_RE.test(x))return;
@@ -412,7 +413,7 @@ function normalizeText(raw){
   .replace(/[\u2018\u2019]/g,"'")
   .replace(/[\u201C\u201D]/g,'"')
   .replace(/[\u2013\u2014]/g,'-')
-  .replace(/[\u00A0\u2022\u25CF\u25AA\u00B7]/g,' ')
+  .replace(/[\u00A0\u2009\u2022\u25CF\u25AA\u00B7]/g,' ')
   .split('\n').map((l,li,arr)=>{
    const u='(?:\\[\\s*\\]|\\(\\s*\\)|[☐□])',k='(?:\\[[xX]\\]|\\([xX✓✔]\\)|[☑☒✅✓✔])';
    const pairRe=new RegExp('(?:'+u+'\\s*(?:Yes|No)\\s*'+k+'\\s*(?:Yes|No)\\b|'+k+'\\s*(?:Yes|No)\\s*'+u+'\\s*(?:Yes|No)\\b|\\b(?:Yes|No)\\s*'+u+'\\s*(?:Yes|No)\\s*'+k+'|\\b(?:Yes|No)\\s*'+k+'\\s*(?:Yes|No)\\s*'+u+')','gi');
@@ -486,7 +487,7 @@ function normalizeText(raw){
   }).join('\n')
   .replace(/\b(ag\s*\/\s*ab|ab\s*\/\s*ag),\s*((?:3rd|4th|third|fourth)\s+gen(?:eration)?)\b/gi,'$1 $2')
   .replace(/(?:[☑☒✅✓✔]|(?:^|[\s,;|])\[[xX]\])\s*/g,'\n')
-  .replace(/(?:[☐□]|(?:^|[\s,;|])\[\s\])\s*/g,'\nno\u00a0')
+  .replace(/(?:[☐□]|(?:^|[\s,;|])\[\s\])\s*/g,'\nno\u2009')
   .replace(/(\d\s*)rn(?=g\b|cg\b|l\b|eq\b|mol\b)/gi,'$1m')
   .replace(/(?<![a-z0-9])(sp|sa)02(?![a-z0-9])/gi,'$1O2')
   .replace(/(?<![a-z0-9])02(\s*sat)/gi,'O2$1')

@@ -553,7 +553,14 @@ const CASES=[
  ['Allergies lone blank No box Shellfish anaphylaxis escalates','Allergies: ☐ No Shellfish - anaphylaxis',[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
  ['Allergies penicillin rash comma lowercase no shellfish anaphylaxis keeps both and escalates','Allergies: penicillin (rash), no shellfish (anaphylaxis)',[/ALG Penicillin/i,/ALG no shellfish \(anaphylaxis\)/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
  ['Allergies typed lowercase no paren Penicillin anaphylaxis escalates','Allergies: no (Penicillin - anaphylaxis)',[/ALG Penicillin/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
- ['Allergies Penicillin rash no nausea or anaphylaxis does not escalate','Allergies: Penicillin - rash, no nausea or anaphylaxis',[/ALG Penicillin/i],[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/,/ALG Anaphylaxis/i]]
+ ['Allergies Penicillin rash no nausea or anaphylaxis does not escalate','Allergies: Penicillin - rash, no nausea or anaphylaxis',[/ALG Penicillin/i],[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/,/ALG Anaphylaxis/i]],
+ ['Allergies checked Y unchecked N Shellfish anaphylaxis escalates','Allergies: ☒ Y ☐ N Shellfish - anaphylaxis',[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies unchecked Y unchecked N Shellfish anaphylaxis escalates','Allergies: ☐ Y ☐ N Shellfish - anaphylaxis',[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies checked Yes unchecked No unchecked Unknown Shellfish anaphylaxis escalates','Allergies: ☒ Yes ☐ No ☐ Unknown Shellfish - anaphylaxis',[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies checked Drug unchecked Food Penicillin anaphylaxis escalates','Allergies: ☒ Drug ☐ Food Penicillin - anaphylaxis',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies unchecked Reviewed Penicillin anaphylaxis escalates','Allergies: ☐ Reviewed Penicillin - anaphylaxis',[/ALG Penicillin.*anaphylaxis/i,/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/],[]],
+ ['Allergies single unchecked Penicillin checked Latex keeps Latex only','Allergies:\n☐ Penicillin\n☑ Latex',[/ALG Latex/i,/TICK Severe drug or material allergy/i],[/ALG Penicillin/i]],
+ ['Allergies Denies rash hives or anaphylaxis does not escalate','Allergies: Denies rash, hives, or anaphylaxis',[],[/TICK Severe drug or material allergy/i,/TICK Pre-op: Organ/]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
