@@ -371,7 +371,27 @@ const CASES=[
  ['Immunizations Hep B semicolon followed by hepatology keeps liver','Immunizations: Hepatitis B; followed by hepatology',[/TICK Liver disease/,/TICK Pre-op: Organ/],[]],
  ['Immunizations COVID-19 semicolon tested yesterday fever keeps pulm and step a','Immunizations: COVID-19; tested yesterday, fever',[/TICK Pulmonary/,/STEP_A/],[]],
  ['Immunizations negative serology and no active infection stay suppressed','Immunizations: Hepatitis B (HBsAg not reactive)\nHepatitis B (HBV DNA not detected)\nCOVID-19 (no active infection)',[],[/TICK Liver disease/,/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Organ/]],
- ['Immunizations HepB HepA Pediarix COVID-19 mRNA LNP-S unspecified stay suppressed','Immunizations: HepB, HepA, Tdap\nDTaP-HepB-IPV (Pediarix)\nCOVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose\nHep B, unspecified formulation',[],[/TICK Liver disease/,/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Organ/]]
+ ['Immunizations HepB HepA Pediarix COVID-19 mRNA LNP-S unspecified stay suppressed','Immunizations: HepB, HepA, Tdap\nDTaP-HepB-IPV (Pediarix)\nCOVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose\nHep B, unspecified formulation',[],[/TICK Liver disease/,/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Organ/]],
+ ['Checked Yes Hemophilia with Aspirin detail keeps Hemophilia and step a','Hemophilia: [X] Yes [ ] No Aspirin',[/TICK Inherited bleeding disorder/i,/STEP_A/],[]],
+ ['Checked Yes Eliquis with 5 mg BID for afib keeps DOAC and step c','Eliquis: [X] Yes [ ] No 5 mg BID for afib',[/TICK DOAC/,/TICK Pre-op: Taking an anticoagulant/],[]],
+ ['Checked Yes Warfarin with mechanical valve keeps Warfarin and step c','Warfarin: [X] Yes [ ] No mechanical valve',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[]],
+ ['Checked Yes Latex allergy with also penicillin keeps Latex allergy','Latex allergy: [X] Yes [ ] No also penicillin',[/ALG Latex|TICK Severe drug or material allergy/i],[]],
+ ['Checked Yes Dialysis with on Eliquis keeps Kidney disease and Organ','Dialysis: [X] Yes [ ] No on Eliquis',[/TICK Kidney disease/,/TICK Pre-op: Organ/],[]],
+ ['Checked Yes Atrial fibrillation with on Eliquis keeps Cardiovascular and Organ','Atrial fibrillation: [X] Yes [ ] No on Eliquis',[/TICK Cardiovascular/,/TICK Pre-op: Organ/],[]],
+ ['Checked Yes MH with asthma keeps MH and sedFit','Malignant hyperthermia: [X] Yes [ ] No asthma',[/TICK Malignant hyperthermia/i,/TICK Pre-op: Any office-sedation/],[]],
+ ['Checked Yes Hemophilia with Asthma No on albuterol keeps Hemophilia and step a','Hemophilia [X] Yes [ ] No Asthma [ ] Yes [X] No on albuterol',[/TICK Inherited bleeding disorder/i,/STEP_A/],[]],
+ ['Negated Eliquis with Warfarin 5 mg daily keeps Warfarin and negates Eliquis','Eliquis: [ ] Yes [X] No Warfarin 5 mg daily',[/TICK Warfarin/,/TICK Pre-op: Taking an anticoagulant/],[/TICK DOAC/]],
+ ['Immunizations COVID-19 semicolon on Paxlovid keeps pulm step a and sedFit','Immunizations: COVID-19; on Paxlovid',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/],[]],
+ ['Immunizations COVID-19 semicolon active cough keeps pulm step a and sedFit','Immunizations: COVID-19; active cough',[/TICK Pulmonary/,/STEP_A/,/TICK Pre-op: Any office-sedation/],[]],
+ ['Normal Hgb with Reference range (no colon) followed by Repeat 7.4 flags anemia and step a','Labs:\nHemoglobin 14.2 g/dL\nReference range 13.5-17.5 g/dL\nRepeat 7.4 g/dL',[/TICK Anemia/,/STEP_A/],[]],
+ ['Normal Hgb with Ref range (no colon) followed by Repeat 7.4 flags anemia and step a','Labs:\nHemoglobin 14.2 g/dL\nRef range 13.5-17.5 g/dL\nRepeat 7.4 g/dL',[/TICK Anemia/,/STEP_A/],[]],
+ ['Normal Hgb with Normal range (paren) followed by Repeat 7.4 flags anemia and step a','Labs:\nHemoglobin 14.2 g/dL\nNormal range (13.5-17.5 g/dL)\nRepeat 7.4 g/dL',[/TICK Anemia/,/STEP_A/],[]],
+ ['Normal Hgb with Ref: (paren) followed by Repeat 7.4 flags anemia and step a','Labs:\nHemoglobin 14.2 g/dL\nRef: (13.5-17.5 g/dL)\nRepeat 7.4 g/dL',[/TICK Anemia/,/STEP_A/],[]],
+ ['Hgb 12.1 Hct 36 Reference range (no colon) Today 7.1 flags anemia and step a','Labs:\nHgb 12.1 g/dL\nHct 36\nReference range 13.5-17.5\nToday 7.1 g/dL',[/TICK Anemia/,/STEP_A/],[]],
+ ['Cr 1.1 with Adult male label followed by Repeat 3.2 keeps renal','Labs:\nCreatinine 1.1 mg/dL\nAdult male: 0.6-1.3 mg/dL\nRepeat 3.2 mg/dL',[/TICK Kidney disease/],[]],
+ ['Cr 1.1 with RR label followed by Repeat 3.2 keeps renal','Labs:\nCreatinine 1.1 mg/dL\nRR: 0.6-1.3 mg/dL\nRepeat 3.2 mg/dL',[/TICK Kidney disease/],[]],
+ ['Immunizations Influenza newline no fever today stays suppressed','Immunizations: Influenza\nno fever today',[],[/TICK Pulmonary/,/STEP_A/]],
+ ['Plan vaccinate if HBsAg positive stays suppressed','Plan: vaccinate if HBsAg positive',[],[/TICK Liver disease/,/TICK Pre-op: Organ/]]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
