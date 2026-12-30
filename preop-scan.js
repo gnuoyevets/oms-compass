@@ -2482,7 +2482,7 @@ function parse(raw,opts){
     const ws=t.split(/\s+/);
     return ws.length<=2&&ws.every(w=>aiDrugWord(w));
    };
-   const isInlineClinClause=s=>/^(?:(?:also|currently|now|still)\s+)?(?:takes?|taking|uses|using|on|is\s+on|was\s+on|has|have|had|receiv(?:es?|ing)|started|prescribed|history|hx|s\/p|active|diagnosed|reports?|endorses?|admits?|states?|denies|no|not)\b/i.test(s)||/\b\d+(?:\.\d+)?\s*(?:mg|mcg|[µu]g|gm?|units?|iu)\b/i.test(s);
+   const isInlineClinClause=s=>/^(?:(?:also|currently|now|still)\s+)?(?:takes?|taking|uses|using|on|is\s+on|was\s+on|has|have|had|receiv(?:es?|ing)|started|prescribed|history|hx|s\/p|active|diagnosed|reports?|endorses?|admits?|states?|denies|no|not|does\s+not|doesn['’]t|do\s+not|don['’]t|did\s+not|didn['’]t|could\s+not|couldn['’]t|unable\s+to|was\s+unable)\b/i.test(s)||/\b\d+(?:\.\d+)?\s*(?:mg|mcg|[µu]g|gm?|units?|iu)\b/i.test(s);
    const INLINE_ALG_RE=/\b(?:allerg(?:y|ies|ic)\s+to(?:\s*:\s*|\s+)|(?:(?:no|denies|denied|without|negative\s+for)(?:\s+(?:any|all|known|other|drug|medication|med|food)(?:(?:\s*(?:,|\/|\band\b|\bor\b)\s*|\s+)(?:any|all|known|other|drug|medication|med|food))*)?\s+allerg(?:y|ies)|nkda|nka)\s+(?:except(?:\s+for)?|other\s+than|but(?:\s+for)?)\b|[a-z][a-z0-9/-]*\s+allerg(?:y|ies)\b(?!\s+to\b))/i;
    const isInlinePostNegAlg=s=>{
     const str=String(s||'').trim();
@@ -2510,7 +2510,7 @@ function parse(raw,opts){
     if(isVaccinePhrase(str)&&!hasVitalOrAirway(str))return false;
     return isNonAlgFinding(str)||hasVitalOrAirway(str);
    };
-   const REL_MOD_SRC='(?:(?:older|younger|elder|twin|maternal|paternal|step[- ]?|half[- ]?|biological|late|deceased|strong|positive|known)\\s+)*';
+   const REL_MOD_SRC='(?:(?:older|younger|elder|twin|maternal|paternal|biological|late|deceased|strong|positive|known)\\s+|(?:step|half)[-\\s]+)*';
    const REL_NOUN_SRC='(?:mother|mom|father|dad|parent|parents|sister|brother|sibling|siblings|son|daughter|aunt|uncle|grandmother|grandfather|grandparent|cousin)';
    const isRelativeHistoryClause=s=>{
     const str=String(s||'').trim();
@@ -2546,7 +2546,7 @@ function parse(raw,opts){
    const BUT_REACT_HEAD_SRC=RX_MOD_SRC+'((?:'+REACT_SRC+'|'+RX_EXTRA_SRC+'|reactions?|sensitivit(?:y|ies)|sensitive|reacts?|reacted)(?:(?:\\s*(?:\\/|&)\\s*|\\s+(?:and|or)\\s+)'+RX_MOD_SRC+'(?:'+REACT_SRC+'|'+RX_EXTRA_SRC+'|reactions?))?)(?:\\s*\\([^)]+\\))?(?:\\s+'+TAIL_TIME_SRC+')*\\s+('+RX_LINK_SRC+')\\s+';
    const BUT_REACT_HEAD_NC=RX_MOD_SRC+'(?:(?:'+REACT_SRC+'|'+RX_EXTRA_SRC+'|reactions?|sensitivit(?:y|ies)|sensitive|reacts?|reacted)(?:(?:\\s*(?:\\/|&)\\s*|\\s+(?:and|or)\\s+)'+RX_MOD_SRC+'(?:'+REACT_SRC+'|'+RX_EXTRA_SRC+'|reactions?))?)(?:\\s*\\([^)]+\\))?(?:\\s+'+TAIL_TIME_SRC+')*\\s+'+RX_LINK_SRC+'\\s+';
    const REL_SPLIT_SRC='(?:(?:his|her|their|pt\'?s|patient\'?s)\\s+)?'+REL_MOD_SRC+'(?:'+REL_NOUN_SRC+'\\s+(?:has|have|had|is|was|were|with|allergic|allerg(?:y|ies))\\b|(?:family\\s+(?:hx|history)|fhx)\\b)';
-   const BUT_CLAUSE_SPLIT_RE=new RegExp('\\s+(?:\\band\\b|\\bbut\\b(?=(?:\\s+(?:also|currently|now|still))?\\s+(?:tolerat(?:es?|ed|ing)|has\\s+tolerated|can\\s+(?:take|use|have|tolerate)|no\\s+(?:issues?|problems?|reactions?)|without\\s+(?:issues?|problems?|reactions?))\\b))\\s+(?=(?:(?:the\\s+)?(?:pt\\.?|patient|he|she|they)\\s+)?(?:(?:also|currently|now|still|previously|prior|past|recently)\\s+)?(?:takes?|taking|uses|using|on\\b|is\\s+on|was\\s+on|has\\s+had\\b|has\\b|have\\b|had\\b|develops?|developed|experienced|got\\b|gets\\b|broke\\s+out\\s+in\\b|receiv(?:es?|ing)|started|prescribed|reports?|endorses?|states?|tolerat(?:es?|ed|ing)|can\\s+(?:take|use|have|tolerate)|never\\s+had\\b|denies|denied|no\\b|not\\b|without\\s+(?:issues?|problems?|reactions?)|allergic\\b|allerg(?:y|ies)\\b|(?:a\\s+)?(?:history|hx)\\s+of\\b|'+REL_SPLIT_SRC+'|reactions?\\s+to\\b|documented\\b|confirmed\\b|bp\\b|blood\\s+pressure\\b|spo2\\b|o2\\s*sat\\b|hr\\b|heart\\s+rate\\b|temp\\b|temperature\\b|inr\\b|hgb\\b|k\\+(?=\\s|\\d)|potassium\\b|glucose\\b|a1c\\b|hba1c\\b|bmi\\b|egfr\\b|plt\\b|platelets?\\b|anc\\b|difficult\\s+(?:airway|intubation)|mallampati\\b|trismus\\b|limited\\s+(?:mouth\\s+)?opening\\b|'+BUT_REACT_HEAD_NC+'))','i');
+   const BUT_CLAUSE_SPLIT_RE=new RegExp('\\s+(?:\\band\\b|\\b(?:but|although|though)\\b(?=(?:\\s+(?:also|currently|now|still))?\\s+(?:tolerat(?:es?|ed|ing)|has\\s+tolerated|can\\s+(?:take|use|have|tolerate)|no\\s+(?:issues?|problems?|reactions?)|without\\s+(?:issues?|problems?|reactions?))\\b))\\s+(?=(?:(?:the\\s+)?(?:pt\\.?|patient|he|she|they)\\s+)?(?:(?:also|currently|now|still|previously|prior|past|recently)\\s+)?(?:takes?|taking|uses|using|on\\b|is\\s+on|was\\s+on|has\\s+had\\b|has\\b|have\\b|had\\b|develops?|developed|experienced|got\\b|gets\\b|broke\\s+out\\s+in\\b|receiv(?:es?|ing)|started|prescribed|reports?|endorses?|states?|tolerat(?:es?|ed|ing)|can\\s+(?:take|use|have|tolerate)|never\\s+had\\b|denies|denied|no\\b|not\\b|without\\s+(?:issues?|problems?|reactions?)|allergic\\b|allerg(?:y|ies)\\b|(?:a\\s+)?(?:history|hx)\\s+of\\b|'+REL_SPLIT_SRC+'|reactions?\\s+to\\b|documented\\b|confirmed\\b|pregnant\\b|pregnancy\\b|bp\\b|blood\\s+pressure\\b|spo2\\b|o2\\s*sat\\b|hr\\b|heart\\s+rate\\b|temp\\b|temperature\\b|inr\\b|hgb\\b|k\\+(?=\\s|\\d)|potassium\\b|glucose\\b|a1c\\b|hba1c\\b|bmi\\b|egfr\\b|plt\\b|platelets?\\b|anc\\b|difficult\\s+(?:airway|intubation)|mallampati\\b|trismus\\b|limited\\s+(?:mouth\\s+)?opening\\b|'+BUT_REACT_HEAD_NC+'))','i');
    const BARE_RX_ONLY_RE=new RegExp('^'+BUT_LEAD_VERB_SRC+RX_MOD_SRC+'(?:'+REACT_SRC+'|'+RX_EXTRA_SRC+'|reactions?)$','i');
    const BARE_USE_ALG_RE=/^(?:(?:the\s+)?(?:pt\.?|patient|he|she|they)\s+)?(?:had|took|taken|used|received|given|tried)\s+[a-z][a-z0-9\/ -]*$/i;
    const splitButClauses=body=>{
@@ -2575,6 +2575,7 @@ function parse(raw,opts){
     if(NON_ALG_SUBJ_RE.test(n)||hasVitalOrAirway(n))return false;
     return ALLERGY_MAP.some(([re])=>re.test(n))||MULTI_ALG_PHRASE_RE.test(n)||AI_ALLERGY.has(n.toLowerCase())||isInlineBareDrug(n)||!hasNonAlgClinical(n);
    };
+   const isParenRx=(name,inner)=>isAnyReaction(inner)||(ACEI_DRUG_RE.test(name)&&/\bcough\b/i.test(inner));
    const peelLeadParenAlgs=str=>{
     let cur=String(str||'').trim();
     const algs=[];
@@ -2582,13 +2583,13 @@ function parse(raw,opts){
      const m=cur.match(/^([a-z][a-z0-9\/ -]{1,35}?)\s*\(([^()]+)\)(.*)$/i);
      if(!m)break;
      const name=m[1].trim(),inner=m[2].trim(),rest=m[3].trim();
-     if(!isParenAlgName(name)||!isAnyReaction(inner))break;
+     if(!isParenAlgName(name)||!isParenRx(name,inner))break;
      algs.push(`${name} (${inner})`);
-     const nextM=rest.match(/^(?:,\s*(?:and\s+)?|\s+and\s+)(.+)$/i);
+     const nextM=rest.match(/^(?:,\s*(?:and\s+)?|and\s+)(.+)$/i);
      if(nextM){
       const nextCand=nextM[1].trim();
       const nm=nextCand.match(/^([a-z][a-z0-9\/ -]{1,35}?)\s*\(([^()]+)\)/i);
-      if(nm&&isParenAlgName(nm[1].trim())&&isAnyReaction(nm[2].trim())){cur=nextCand;continue;}
+      if(nm&&isParenAlgName(nm[1].trim())&&isParenRx(nm[1].trim(),nm[2].trim())){cur=nextCand;continue;}
       return {algs,rest:nextCand,sep:'and'};
      }
      return {algs,rest:rest.replace(/^\s*(?:[-–—]\s*|\bbut\b\s*)/i,'').trim(),sep:''};
@@ -2676,7 +2677,7 @@ function parse(raw,opts){
      if(isInlineClinClause(t)||isTolOrNegRx(t)||((hasClinicalItem(t,false)||hasVitalOrAirway(t))&&!ANAPH_RE.test(t)&&!REACT_IN_RE.test(t))){clin.push(t);return '';}
      return m;
     }).trim();
-    const wm=cur.match(/^(.+?)\s+(?:while\s+(?:taking|on|using|receiving)|whereas)\s+(.+)$/i);
+    const wm=cur.match(/^(.+?)\s+(?:while\s+(?:(?:(?:the\s+)?(?:pt\.?|patient|he|she|they)\s+)?(?:takes?|taking|is\s+on|was\s+on|uses?|using|receiv(?:es?|ing))|on\b)|whereas)\s+(.+)$/i);
     if(wm){
      const left=wm[1].trim(),right=wm[2].trim();
      const leftHasAlg=!!splitButReact(left)||ALLERGY_MAP.some(([re])=>re.test(left))||MULTI_ALG_PHRASE_RE.test(left);
@@ -2687,12 +2688,13 @@ function parse(raw,opts){
       cur=left;
      }
     }
-    const dm=cur.match(/^(.+?)\s+[-–—]\s+(.+)$/);
-    if(dm){
+    for(let di=0;di<3;di++){
+     const dm=cur.match(/^(.+)\s+[-–—]\s+([^-–—]+)$/);
+     if(!dm)break;
      const right=dm[2].trim();
      if(!splitButReact(right)&&!isAnyReaction(right)&&(isInlineClinClause(right)||hasNonAlgClinical(right)||hasClinicalItem(right,false)||isTolOrNegRx(right))){
-      clin.push(right);cur=dm[1].trim();
-     }
+      clin.unshift(right);cur=dm[1].trim();
+     }else break;
     }
     return {main:cur,clin};
    };
@@ -2727,7 +2729,8 @@ function parse(raw,opts){
       const w=m[1],wl=w.toLowerCase();
       if(!aiDrugWord(w)||hasNonAlgClinical(w)||ACEI_DRUG_RE.test(w))continue;
       const pre=s.slice(0,m.index);
-      if(!/\b(?:with|to|from|after|due\s+to|secondary\s+to|because\s+of)\s+$/i.test(pre)||/\b(?:treated|managed|reversed|controlled|responded)\s+with\s+$/i.test(pre))continue;
+      if(!/\b(?:with|to|from|after|due\s+to|secondary\s+to|because\s+of)\s+$/i.test(pre)||/\b(?:treated|managed|reversed|controlled|responded|resolved|relieved|improved|helped|aborted|stopped|cleared|subsided)\s+with\s+$/i.test(pre))continue;
+      if(/^(?:epinephrine|epipen|diphenhydramine|benadryl)$/i.test(w)&&/\b(?:anaphylac\w*|anaphylax\w*|hives|swelling|angioedema)\b/i.test(pre))continue;
       if(!seen.has(wl)){seen.add(wl);found.push(w);}
      }
     }
@@ -2736,15 +2739,16 @@ function parse(raw,opts){
     found.forEach(w=>{rem=rem.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),' ');});
     const clin=[];
     if(/\b(?:angioedema|wheez\w*|bronchospasm|stridor)\b/i.test(rem)||hasNonAlgClinical(rem.replace(/\b(?:anaphylac\w*|anaphylax\w*|hives|rash|urticaria|swelling)\b/gi,' ')))clin.push(rem.replace(/\s+/g,' ').trim());
-    return {algs:found,clin};
+    const spRxM=found.length===1&&s.match(/^([a-z][a-z0-9-]+)\s+(hives|rash|urticaria|nausea|vomiting|swelling|itching|diarrhea|dizziness|cough)$/i);
+    const detail=spRxM&&spRxM[1].toLowerCase()===found[0].toLowerCase()?spRxM[2]:'';
+    return {algs:found,clin,detail};
    };
    const isButReactSeg=seg=>{const t=splitTrailingClin(seg);return !!splitButReact(t.main)||!!extractFallbackAllergens(t.main);};
-   const CHART_ADMIN_RE=/\b(?:consent|ride\s+home|escort|driver|transport\w*|obesity|obese|fasting|diet|weight|height|clearance|ekg|ecg|cxr|x-?ray|imaging|appointment|follow[- ]?up|instructions?|handout|insurance|copay|signed|paperwork|forms?)\b/i;
+   const CHART_ADMIN_RE=/^(?:(?:(?:the\s+)?(?:pt\.?|patient|he|she|they)\s+)?(?:has|have|had|is|was)\s+)?(?:documented|confirmed|verified)\s+(?:consent|ride\s+home|escort|driver|transport\w*|obesity|obese|fasting|diet|weight|height|ekg|ecg|cxr|x-?ray|imaging|insurance|copay|paperwork|npo|smoker|full\s+code)\b/i;
    const isSameAlgContradict=seg=>{
     const s=String(seg||'').trim();
     if(!s||isRelativeAllergyClause(s)||isTolOrNegRx(s))return false;
     if(/^(?:(?:the\s+)?(?:pt\.?|patient|he|she|they)\s+)?(?:no|not|denies|denied|without|never|negative|[a-z]+n['’]t)\b/i.test(s))return false;
-    if(/\b(?:negative|neg\b|nkda|nka|in\s+error|error|delabel(?:ed|led|ing)?|disproved|disproven|ruled\s+out|resolved|outgrown|outgrew|toleran(?:ce|t)|false\s+positive|unlikely|absent|none)\b/i.test(s))return false;
     if(/^(?:(?:has|have|had|reports?|with)\s+)?shortness\s+of\s+breath\b/i.test(s))return false;
     if(/\b(?:due\s+to|secondary\s+to|because\s+of|from)\s+(?!it\b|this\b|that\b|them\b)/i.test(s))return false;
     const onM=s.match(/\bon\s+([a-z][a-z0-9-]*)\b/i);
@@ -2764,10 +2768,11 @@ function parse(raw,opts){
      /\b(?:per|in|listed\s+in)\s+(?:the\s+)?(?:allergist|pcp|chart|records?|hospital\s+records?|emr|ehr|epic|md|dr\.?)\b/i.test(s)
     );
     if(!hasRxCue&&!hasTestCue&&!hasChartCue)return false;
+    if(!hasRxCue&&/\b(?:negative|neg\b|nkda|nka|in\s+error|error|delabel(?:ed|led|ing)?|disproved|disproven|ruled\s+out|resolved|outgrown|outgrew|toleran(?:ce|t)|false\s+positive|unlikely|absent|none)\b/i.test(s))return false;
     if(!hasRxCue&&!hasTestCue&&CHART_ADMIN_RE.test(s))return false;
     if(/\b(?:positive|confirmed|documented)\s+(?:for\s+)?(?:strep|covid|mrsa|flu|influenza|rsv|tb|hiv|hbv|hcv|uti|infection|abscess|cancer|tumor)\b/i.test(s))return false;
     const stripped=s
-     .replace(/\b(?:angioedema|anaphylac\w*|anaphylax\w*|bronchospasm|wheezing|hives|rash|urticaria|swelling|throat|clos(?:ing|ed)|trouble|difficulty|breathing|cardiac\s+arrest|facial|face|lip|lips|tongue|epinephrine|epi|epipen|allergist|pcp|chart|records?|hospital|office|emr|ehr|epic|skin|blood|patch|prick|ige|rast|challenge|test(?:ing)?|positive|reactive|documented|confirmed|reported|noted|verified|charted|proven|listed|intolerance|severe|reaction|reactions)\b/gi,' ')
+     .replace(/\b(?:angioedema|anaphylac\w*|anaphylax\w*|bronchospasm|wheezing|hives|rash|urticaria|swelling|throat|clos(?:ing|ed)|trouble|difficulty|breathing|cardiac\s+arrest|facial|face|lip|lips|tongue|epinephrine|epi|epipen|allergist|pcp|chart|records?|hospital|office|emr|ehr|epic|skin|blood|patch|prick|ige|rast|challenge|test(?:ing)?|positive|reactive|documented|confirmed|reported|noted|verified|charted|proven|listed|intolerance|severe|reaction|reactions|referral|medical|history|form|forms|letter|clearance|follow[- ]?up)\b/gi,' ')
      .replace(/(?<!difficult\s)\bintubat\w*\b/gi,' ')
      .trim();
     if(stripped&&(hasNonAlgClinical(stripped)||hasClinicalItem(stripped,false)||(stripped.match(/[a-z][a-z0-9-]+/gi)||[]).some(w=>aiDrugWord(w))))return false;
@@ -2784,15 +2789,16 @@ function parse(raw,opts){
       peel.algs.forEach(a=>altAlgs.push(a));
       if(!peel.rest)continue;
       const sub=peel.rest.replace(/^while\s+(?=on\b|taking\b|using\b|receiving\b)/i,'').trim();
-      if(peel.sep==='and'&&(ALLERGY_MAP.some(([re])=>re.test(sub))||MULTI_ALG_PHRASE_RE.test(sub)||AI_ALLERGY.has(sub.toLowerCase()))&&!isInlineClinClause(sub)&&!isTolOrNegRx(sub)&&!isRelativeAllergyClause(sub)&&!/\d/.test(sub)){
+      if(peel.sep==='and'&&(ALLERGY_MAP.some(([re])=>re.test(sub))||MULTI_ALG_PHRASE_RE.test(sub)||AI_ALLERGY.has(sub.toLowerCase()))&&!/^(?:daily|chronic|low[- ]?dose|baby|oral|po|iv|prn|home|regular|scheduled)\s+/i.test(sub)&&!isInlineClinClause(sub)&&!isTolOrNegRx(sub)&&!isRelativeAllergyClause(sub)&&!/\d/.test(sub)){
        altAlgs.push(sub);
        continue;
       }
       rawSeg=sub;
      }
      const {main:seg,clin:trailClin}=splitTrailingClin(rawSeg);
-     if(isRelativeAllergyClause(seg)){
+     if(isRelativeHistoryClause(seg)){
       handledAny=true;
+      if(/\bmalignant\s+hyperthermia\b/i.test(seg))clinOut.push('family history of malignant hyperthermia');
      }else if(isTolOrNegRx(seg)){
       handledAny=true;
       clinOut.push(seg);
@@ -2812,7 +2818,7 @@ function parse(raw,opts){
        if(fb){
         handledAny=true;
         const segAnaph=hasUnnegAnaph(seg);
-        fb.algs.forEach(a=>altAlgs.push(segAnaph?`${a} (anaphylaxis)`:a));
+        fb.algs.forEach(a=>altAlgs.push(segAnaph?`${a} (anaphylaxis)`:(fb.detail?`${a} (${fb.detail})`:a)));
         fb.clin.forEach(c=>clinOut.push(c));
        }else if(isSameAlgContradict(seg)){
         reinstate=true;handledAny=true;
@@ -3049,7 +3055,10 @@ function parse(raw,opts){
        if(bSegs.length>1&&(isInlineClinClause(bSegs[0])||hasAnyAlg)){
         const workSegs=[];let lastWasAlg=false;
         for(const seg of bSegs){
-         if(isRelativeAllergyClause(seg)){lastWasAlg=false;}
+         if(isRelativeHistoryClause(seg)){
+          if(/\bmalignant\s+hyperthermia\b/i.test(seg))clinLines.push({sec:entry.sec,grp,text:'family history of malignant hyperthermia',...(entry.sec==='immun'?{orig:sentence}:{}),...(st.ddx?{ddx:true}:{}),...(st.order?{order:true}:{})});
+          lastWasAlg=false;
+         }
          else if(isTolOrNegRx(seg)){clinLines.push({sec:entry.sec,grp,text:seg,...(entry.sec==='immun'?{orig:sentence}:{}),...(st.ddx?{ddx:true}:{}),...(st.order?{order:true}:{})});lastWasAlg=false;}
          else if(INLINE_ALG_RE.test(seg)){workSegs.push(seg);lastWasAlg=false;}
          else if(isButReactSeg(seg)){lastWasAlg=emitButReact(seg);}
@@ -3057,7 +3066,8 @@ function parse(raw,opts){
         }
         if(!workSegs.length){if(lastWasAlg)st={...st,algCarry:true};continue;}
         work=workSegs.join(' and ');fromNoExc=true;
-       }else if(isRelativeAllergyClause(excBody)){
+       }else if(isRelativeHistoryClause(excBody)){
+        if(/\bmalignant\s+hyperthermia\b/i.test(excBody))clinLines.push({sec:entry.sec,grp,text:'family history of malignant hyperthermia',...(entry.sec==='immun'?{orig:sentence}:{}),...(st.ddx?{ddx:true}:{}),...(st.order?{order:true}:{})});
         continue;
        }else{
         const {main:excMain0,clin:excTrail0}=splitTrailingClin(excBody);
@@ -3076,6 +3086,7 @@ function parse(raw,opts){
          isInlineClinClause(excBody)||
          (peeledAny&&!ALLERGY_MAP.some(([re])=>re.test(excBody))&&!MULTI_ALG_PHRASE_RE.test(excBody)&&hasNonAlgClinical(excBody)&&!isAnyReaction(excBody))||
          (isBut&&PAST_USE_LEAD_RE.test(excBody)&&!isAnyReaction(excBody))||
+         (isBut&&NON_ALG_SUBJ_RE.test(excBody)&&!ALLERGY_MAP.some(([re])=>re.test(excBody))&&!MULTI_ALG_PHRASE_RE.test(excBody)&&!isInlineBareDrug(excBody))||
          (isBut&&!ALLERGY_MAP.some(([re])=>re.test(excBody))&&!MULTI_ALG_PHRASE_RE.test(excBody)&&hasNonAlgClinical(excBody)&&!REACT_IN_RE.test(excBody)&&!ANAPH_RE.test(excBody))||
          (!isBut&&!ALLERGY_MAP.some(([re])=>re.test(excBody))&&!MULTI_ALG_PHRASE_RE.test(excBody)&&!isVaccinePhrase(excBody)&&!isInlineBareDrug(excBody)&&!AI_ALLERGY.has(excBody.toLowerCase())&&hasNonAlgClinical(excBody))||
          (isBut&&!ALLERGY_MAP.some(([re])=>re.test(excBody))&&!isInlineBareDrug(excBody)&&(hasClinicalItem(excBody,false)||hasVitalOrAirway(excBody)))
