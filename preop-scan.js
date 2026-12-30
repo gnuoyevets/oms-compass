@@ -270,7 +270,7 @@ const EXTRA_SYN=[
  ['dmrx',/\b(?:humulin\s*70\/30|novolin\s*70\/30|novolog\s*(?:70\/30|mix)|humalog\s*(?:75\/25|50\/50|mix)|u-?500|u-?300|u-?200|tandem|t:slim|medtronic\s+(?:pump|insulin)|insulin\s+dependent|iddm)\b/gi],
  ['renal',/\b(?:ckd\s*(?:stage\s*)?[1-5][ab]?|ckd\s*(?:iii|iv|v)|eskd|kidney\s+failure|renal\s+insufficiency|av\s+fistula|dialysis\s+fistula|peritoneal\s+dialysis|on\s+hd|hd\s+(?:mwf|tths|mon|tue|3x)|(?:missed|off)\s+dialysis)\b/gi],
  ['liver',/\b(?:esld|end[- ]stage\s+liver|child[- ]?pugh(?:\s*[abc])?|meld(?:\s+score)?\s*\d+|variceal\s+bleed|hep\s*[bc](?!\s+(?:vaccin|immun|ab\b|antibod|surface\s+ab|s\s*ab|titer))|hbv(?!\s+(?:vaccin|immun|ab\b|antibod|surface\s+ab|s\s*ab|titer))|hcv(?!\s+(?:vaccin|immun|ab\b|antibod|surface\s+ab|s\s*ab|titer))|chronic\s+liver\s+disease|lactulose|xifaxan|rifaximin|icterus)\b|\b(?<!\b(?:if|whether|unless)\s+(?:(?:the\s+)?(?:patient(?:'s)?|pt(?:'s)?)\s+(?:is\s+|was\s+|tests?\s+|tested\s+)?|the\s+)?)(?:hbsag|hbeag|hbv\s*dna|hcv\s*rna)\s*[:=]?\s*(?:pos(?:itive)?\b|(?<!non[- ]?|not\s+)reactive\b|(?<!not\s+|un)detected\b|\(\s*\+\s*\)|\+(?!\s*[a-z0-9]))/gi],
- ['pulm',/\b(?:shortness\s+of\s+breath|sob|dyspnea|orthopnea|copd\s+exacerbation|asthma\s+(?:attack|exacerbation)|(?:on\s+)?\d+\s*l(?:\/min)?\s*(?:o2|oxygen|nc)|oxygen\s+concentrator|uses?\s+oxygen\s+at\s+home|rescue\s+inhaler|ventolin|proair|proventil|combivent|dulera|qvar|pulmicort|wixela|anoro|stiolto|breztri|bevespi|apap\s+(?:machine|device|therapy|mask|settings?|pressure|cpap|bipap|osa|sleep)|(?:osa|sleep\s+apnea)[^,;\n]{0,30}\bapap|covid(?:-?19)?|influenza|rsv|(?:active|productive)\s+cough)\b/gi],
+ ['pulm',/\b(?:shortness\s+of\s+breath|sob|dyspnea|orthopnea|copd\s+exacerbation|asthma\s+(?:attack|exacerbation)|(?:on\s+)?\d+\s*l(?:\/min)?\s*(?:o2|oxygen|nc)|oxygen\s+concentrator|uses?\s+oxygen\s+at\s+home|rescue\s+inhaler|ventolin|proair|proventil|combivent|dulera|qvar|pulmicort|wixela|anoro|stiolto|breztri|bevespi|(?<!(?:codone|codeine|tramadol|butalbital|pentazocine|caffeine|acetaminophen|tylenol|aspirin|mg)(?:\s*[(\/+-]\s*|\s+(?:and\s+|with\s+)?))apap(?!\s*(?:[(\/:,-]\s*)?(?:for\s+(?:pain|fever|headaches?)\b|\d+(?:[\d.,\/-]*\d)?\s*(?:mg|g|gm)\b|tab|cap|po\b|prn\b|q\s?\d|(?:extra|regular)\s+strength|with\s+codeine|codeine|\w*codone))|covid(?:-?19)?|influenza|rsv|(?:active|productive)\s+cough)\b/gi],
  ['preg',/\b(?:expecting\s+(?:a\s+baby|twins|a\s+child|triplets)|(?:1st|2nd|3rd)\s+trimester|\d{1,2}\s*(?:w\d+d|wks?\s*(?:gestation|pregnant|ega)|weeks?\s*(?:gestation|pregnant|ega))|ega\s*\d{1,2}\s*w|gestational\s+(?:hypertension|htn)|placenta\s+previa|high[- ]risk\s+pregnancy)\b/gi],
  ['thyroid',/\b(?:ptu|unithroid|np\s+thyroid|cytomel|liothyronine|graves'|hashimoto'?s|thyroidectomy|(?:overactive|underactive)\s+thyroid)\b/gi],
  ['steroid',/\b(?:addison'?s?(?:\s+disease)?|hypopituitarism|panhypopituitarism|solu-?medrol|decadron|florinef|fludrocortisone|medrol\s+dose\s*pak|chronic\s+prednisone|long[- ]term\s+steroids?)\b/gi],
@@ -385,6 +385,8 @@ const INTAKE_EXTRA_RE=/\b(?:blood\s+thinner(?:s)?|anticoagulant(?:s)?|antiplatel
 const DETAIL_TAIL_RE=/^(?:if\s+yes|explain|describe|specify|list|comments?|details?|date|due\s+date|when|which|what|n\/a|\[\s*\]\s*unknown|unknown|per\s+patient|for|due\s+to|secondary\s+to|from|after|because|since)\b/i;
 const BARE_DOSE_SCHED_RE=/^(?:\d|mwf\b|tts\b|daily\b|bid\b|tid\b|qid\b|prn\b|qhs\b|weekly\b|monthly\b|once\b|twice\b|every\b|as\s+needed\b)/i;
 const PURE_SEC_HEAD_RE=/^(?:pmhx?|psh|shx?|fhx?|ros|past\s+(?:medical|surgical)\s+(?:history|hx)|(?:medical|health|surgical|social|family|hematologic)\s+(?:history|hx)|review\s+of\s+systems|problem\s*list|problems|conditions?|medical\s+conditions?|diagnoses|medications?|meds?|hematolog(?:y|ic)|history|hx|questionnaire|intake|general|constitutional)\s*[:\-–—]?\s*$/i;
+/* A blood thinner, bone drug or steroid after "Heart disease: Yes [ ] No [X]" is the patient's own drug, not what the box answers. */
+const OWN_DRUG_TAIL_RE=/^(?:on\s+|takes?\s+|taking\s+)?(?:eliquis|apixaban|xarelto|rivaroxaban|pradaxa|dabigatran|savaysa|edoxaban|warfarin|coumadin|jantoven|plavix|clopidogrel|brilinta|ticagrelor|effient|prasugrel|aspirin|asa|zoledronic|zometa|reclast|denosumab|prolia|xgeva|alendronate|fosamax|risedronate|actonel|ibandronate|boniva|prednisone|prednisolone|methylprednisolone|dexamethasone|hydrocortisone)\b/i;
 const CAT_HEAD_RE=/^(?:anticoagulants?|antiplatelets?|blood\s+thinners?|diabet(?:es|ic)(?:\s+(?:medications?|meds?|history))?|cancer(?:\s+(?:history|treatment|therapy))?|oncology|heart\s+(?:disease|conditions?|problems?)|lung\s+(?:disease|conditions?|problems?)|breathing\s+(?:problems?|conditions?)|bleeding\s+(?:disorders?|problems?|conditions?)|kidney\s+(?:disease|problems?)|liver\s+(?:disease|problems?)|thyroid\s+(?:disease|problems?)|neurologic(?:al)?\s+(?:disease|conditions?|problems?)|infectious\s+(?:disease|conditions?)|autoimmune\s+(?:disease|conditions?)|anesthesia\s+(?:problems?|risks?|complications?))\s*[:\-–—?]?\s*$/i;
 const TAIL_DOSE_RE=/\b\d+(?:\.\d+)?\s*(?:mg|mcg|[µu]g|gm?|ml|units?|iu|meq)\b|\b(?:daily|bid|tid|qid|prn|qhs)\b/i;
 const _scanNorm=x=>typeof norm==='function'?norm(x):String(x||'').toLowerCase().replace(/[^a-z0-9\/]+/g,' ').trim();
@@ -479,7 +481,7 @@ function normalizeText(raw){
     const headIsItem=!isPureSec&&!isCatHead&&hasClinicalItem(hStrip,true);
     const midHasDose=pairs.slice(1).some((p,idx)=>TAIL_DOSE_RE.test(l.slice(pairs[idx].index+pairs[idx][0].length,p.index)));
     const midHasQ=pairs.slice(1).some((p,idx)=>/\?\s*$/.test(l.slice(pairs[idx].index+pairs[idx][0].length,p.index)));
-    const tailIsStmt=/^[^?]*:\s*\S/.test(tailRaw)||/^(?:pt\.?|patient|he|she|they|currently|also|plus|note)\b/i.test(tailRaw)||(pairs.length>=2&&!midHasDose&&TAIL_DOSE_RE.test(tailRaw))||(/\?\s*$/.test(head)&&midHasQ&&!/\?\s*$/.test(tailRaw));
+    const tailIsStmt=/^[^?]*:\s*\S/.test(tailRaw)||/^(?:pt\.?|patient|he|she|they|currently|also|plus|note)\b/i.test(tailRaw)||(!midHasDose&&TAIL_DOSE_RE.test(tailRaw))||(pairs.length===1&&OWN_DRUG_TAIL_RE.test(tailClean)&&!/anticoag|antiplat|thinner/i.test(hCore))||(/\?\s*$/.test(head)&&midHasQ&&!/\?\s*$/.test(tailRaw));
     if(!headIsItem&&!nextHasPair&&!(isCatHead&&tailIsStmt)){
      if(tailIsItem&&(tailClean||!isCatHead||!yesPairRe.test(lastP[0]))){
       boxFirst=true;
@@ -525,7 +527,6 @@ function normalizeText(raw){
   .replace(/(?<![a-z0-9])(sp|sa)02(?![a-z0-9])/gi,'$1O2')
   .replace(/(?<![a-z0-9])02(\s*sat)/gi,'O2$1')
   .replace(/\b(hb|hgb|hg)\s*a[lI]c\b/gi,'$1A1c')
-  .replace(/(?<![a-z0-9])A[lI]c(?=\s*[:=]?\s*\d+(?:\.\d+)?\s*(?:%|mmol\s*\/\s*mol))/g,'A1c')
   .replace(/(?<![a-z0-9])[l1]NR(?=\s*[:=]?\s*\d)/g,'INR')
   .replace(/\bPT\s*\/\s*[l1]NR\b/g,'PT/INR')
   .replace(/(\b(?:bp|b\/p|blood\s+pressure|hr|heart\s*rate|pulse|spo2|sao2|o2\s*sat|temp(?:erature)?|wt|weight|ht|height|bmi|age|sex|gender|inr|pt\/inr|a1c|hba1c|hga1c|hgb|hb|anc|k\+?|potassium|glucose|bg|fsbg|egfr|gfr|platelets?|plt|allerg(?:y|ies)|pmh|pmhx|meds?|medications?|active\s+medications?|problem\s*list|problems|plan|vitals?|labs?|family\s+history|fhx)\b)\s*\|\s*/gi,'$1: ')
@@ -563,7 +564,7 @@ const WRAP_PAIRS=[
  [/^(?:myocardial|pulmonary)$/i,/^(?:infarction|embolism|hypertension|fibrosis)\b/i],
  [/^deep\s+vein$/i,/^thrombosis\b/i],
  [/^aortic$/i,/^stenosis\b/i],
- [/^liver$/i,/^(?:disease|failure|cirrhosis)\b/i]
+ [/^liver$/i,/^(?:disease|failure(?!\s+to\s+thrive)|cirrhosis)\b/i]
 ];
 /* "Hemoglobin 13.5 - 17.5 g/dL 11.2 (L)": the range comes first, the result after it. A range with no result after it is not a result. */
 const LAB_UNIT_NC=LAB_UNIT.replace(/^\(/,'(?:'),REF_RANGE_RE=new RegExp('(?<![a-z0-9])('+NEXT_LAB_RE.source.slice(1,-1).replace('|lvef|ef|ejection\\s+fraction','')+')\\s*[:=]?\\s*\\(?(?:\\d+(?:\\.\\d+)?\\s*(?:-|–|to)\\s*\\d+(?:\\.\\d+)?(?![\\d.\\/-])|(?:[<>≤≥]=?)\\s*(?:or\\s*=\\s*)?\\d+(?:\\.\\d+)?(?=\\s*(?:'+LAB_UNIT_NC+')?\\)?\\s+[<>]?\\d+(?:\\.\\d+)?(?![\\d.\\/-])))\\s*('+LAB_UNIT_NC+')?\\)?(?:\\s+([<>]?\\d+(?:\\.\\d+)?)(?![\\d.\\/-]))?','gi');
@@ -871,7 +872,7 @@ function isImmunOnlyLine(s){
  return IMMUN_START_RE.test(t)&&isImmunTokOnly(t);
 }
 /* Inherited or lasting risks: a chart's “(resolved)” or “- inactive” tag never unticks them. */
-const LIFELONG=new Set(['mh','bleeddx','hae','scd','mg','ie']);
+const LIFELONG=new Set(['mh','bleeddx','hae','scd','mg','ie','cied','tx']);
 function clausePast(cl,idx,len=0,isDrug=false,lifelong=false){
  const rawPre=cl.slice(0,Math.max(0,idx)).split(/[,;\n]|\bbut\b/).pop()||'';
  const pre=rawPre.replace(/\b(?:previously|formerly|prior)\s+(?:was\s+|were\s+|been\s+)?continued\b/gi,'previously').split(/\bcontinue(?:s|d|ing)?\b/i).pop()||'';
@@ -1835,14 +1836,16 @@ function parse(raw,opts){
   if(sec!=='allergy')algTail=false;
   if(sec==='allergy'&&algTail&&!fromMidBox&&!fromSolBox&&!/^no[\u2009\u00a0]/.test(line)&&!/^(?:reactions?|severity|status|type|noted|comments?|adverse\s+reactions?|side\s+effects?)\s*[:\-]/i.test(line)&&!REACT_ONLY_RE.test(line.replace(/^(?:severe|mild|moderate)\s+/i,''))){
    const isTailHead=!hasAlgCue(line)&&!ALLERGY_FIELD_RE.test(line)&&line.length<60&&!/[,(]|\d/.test(line)&&/\b(?:prescriptions?|rx|assessment|hpi|surgical\s+history|prior\s+to\s+admission\s+med(?:ication)?s?)\b/i.test(line);
-   const isTailClin=(isDosed(line)&&!hasPureAlg(line))||(!hasAlgCue(line)&&hasClinicalItem(line,false));
+   /* A dosed line under the allergies is still a medicine; it is also read as an allergy when it names an immune reaction, or any reaction to a common allergen. */
+   const tailDosed=TAIL_DOSE_RE.test(line.replace(/\bwith\s+(?:daily\s+)?use\b/gi,'')),dosedReact=tailDosed&&!FOR_REACT_RE.test(line)&&(IMMUN_REACT_RE.test(line)||ANAPH_RE.test(line)||(hasPureAlg(line)&&REACT_IN_RE.test(line.replace(/\bdate\s+unknown\b/gi,''))));
+   const isTailClin=tailDosed||(!hasAlgCue(line)&&hasClinicalItem(line,false));
    const isTailSec=/^[a-z][a-z \/&-]{0,40}:/i.test(line)&&/^[^:]*\b(?:history|hx|pmh|psh|fhx|fmh|shx|med(?:ication)?s?|prescriptions?|problems?|conditions?|diagnos[ei]s|labs?|vitals?|plan)\b[^:]*:/i.test(line);
    if(isTailHead){sec='general';algTail=false;}
    else if(isTailClin&&!isTailSec){
     const haeOut=line.replace(/\b(?:hereditary\s+angioedema|hae)\b[\s,:;\-–—(]*(?:(?:is|was|has\s+been)\s+)?(?:ruled\s+out|excluded|negative|(?:never|not(?:\s+yet)?)\s+(?:confirmed|found|detected))\b(?:(?!\b(?:but|takes|taking|currently)\b)[^,;])*/gi,'');
     const rest=(haeOut===line?line:haeOut.replace(/\b(?:hereditary\s+angioedema|angioedema|hae|c1[- ]?(?:inh(?:ibitor)?|esterase)(?:\s+inhibitor)?)\b/gi,'')).replace(/^[\s,;]+|[\s,;]+$/g,'');
-    if(hasClinicalItem(rest,false)||isDosed(rest))secEntries.push({sec:'general',text:rest});
-    continue;
+    if(hasClinicalItem(rest,false)||TAIL_DOSE_RE.test(rest))secEntries.push({sec:'general',text:rest});
+    if(!dosedReact)continue;
    }
   }
   const joined=line.match(/^\u0002(labs|vitals)\u0002(.*)$/);
@@ -2391,7 +2394,7 @@ function parse(raw,opts){
    addStep('a',true,`Hgb ${v} g/dL (<8)`);
   }
  }
- const hgbArrowRe=/\b(?:hgb|hb|hemoglobin)(?!\s*a1c)[^,;\n]{0,30}(?:->|→|\bto\b)\s*(\d{1,2}(?:\.\d+)?)\s*g\s*\/\s*dl\b/gi;
+ const hgbArrowRe=/\b(?:hgb|hb|hemoglobin)(?!\s*a1c)\s*[:=]?\s*\d{1,2}(?:\.\d+)?\s*(?:g\s*\/\s*dl)?\s*(?:\(?[hl]\)?\s*)?(?:\([^()\n]*\)\s*)?(?:->|→)\s*(\d{1,2}(?:\.\d+)?)\s*g\s*\/\s*dl\b/gi;
  let hga;while((hga=hgbArrowRe.exec(clinAll))){
   const v=+hga[1];
   if(v>=2&&v<=25&&v<8&&!clauseNegated(tAll,hga.index)){
@@ -2399,10 +2402,11 @@ function parse(raw,opts){
    addStep('a',true,`Hgb ${v} g/dL (<8)`);
   }
  }
- const hgbFollowRe=/\b(?:hgb|hb|hemoglobin)(?!\s*a1c)[^\n]{0,50}\n(?:(?:hct|hematocrit)[^\n]{0,20}\n|(?!\s*(?:now|repeat|recheck|today|post|was|prior|prev|baseline)\b)(?:[a-z.()/ -]{0,36}[:=]?\s*)?\(?\s*\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?[^\n]{0,20}\)?\n){0,2}(?!(?:was|prior|prev(?:ious)?|baseline)\b)(?:(?:now|repeat(?:ed)?|recheck(?:ed)?|today|current(?:ly)?|latest|most\s+recent|follow[- ]?up|f\/u|then|post[- ]?op|postop|down(?:\s+to)?|dropped(?:\s+to)?|fell(?:\s+to)?|decreased?(?:\s+to)?|declined?(?:\s+to)?)\s*)?(?:\(?\s*(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}[\/.-](?:19|20)\d{2}|(?:0?[1-9]|1[0-2])\/(?:0?[1-9]|[12]\d|3[01]))\s*\)?\s*)?[:=]?\s*(\d{1,2}(?:\.\d+)?)\s*g\s*\/\s*dl\b/gi;
+ /* A later result on its own needs a word saying so ("repeat", "now", "down to"); a bare or dated number may belong to another test. */
+ const hgbFollowRe=/\b(?:hgb|hb|hemoglobin)(?!\s*a1c)\s*[:=]?\s*\d{1,2}(?:\.\d+)?\s*(?:g\s*\/\s*dl)?\s*(?:\(?[hl]\)?\s*)?(?:\([^()\n]*\)\s*)?\n(?:(?:hct|hematocrit)[^\n]{0,20}\n|(?:(?:ref(?:erence)?|normal)?\s*(?:range|interval)?\s*[:=]?\s*)\(?\s*\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?[^\n]{0,20}\)?\n){0,2}\s*(?:(?:now|today|currently)\s+)?(?:now|repeat(?:ed)?|recheck(?:ed)?|today|current(?:ly)?|latest|most\s+recent|follow[- ]?up|f\/u|then|post[- ]?op|postop|down(?:\s+to)?|dropped(?:\s+to)?|fell(?:\s+to)?|decreased?(?:\s+to)?|declined?(?:\s+to)?)\s*(?:\(?\s*\d{1,2}[\/.-]\d{1,2}(?:[\/.-]\d{2,4})?\s*\)?\s*)?[:=]?\s*(\d{1,2}(?:\.\d+)?)\s*g\s*\/\s*dl\b/gi;
  let hgf;while((hgf=hgbFollowRe.exec(clinAll))){
   const v=+hgf[1];
-  if(v>=2&&v<=25&&v<8&&!clauseNegated(tAll,hgf.index)){
+  if(v>=2&&v<8&&!clauseNegated(tAll,hgf.index)){
    ensureBucket('anemia').active.push(`hgb ${v} g/dl`);
    addStep('a',true,`Hgb ${v} g/dL (<8)`);
   }
@@ -2459,7 +2463,10 @@ function parse(raw,opts){
   const inA=(S.asmt||[]).includes(fid);
   /* A relative's bleeding disorder is shown but not selected as the patient's own. */
   const famBleed=fid==='bleeddx'&&b.fam&&!b.own;
+  const STEROID_NAME_SRC='(?:prednisone|prednisolone|methylprednisolone|dexamethasone|hydrocortisone|triamcinolone|clobetasol|betamethasone|fluocinonide|mometasone|fluticasone|budesonide|desonide|halobetasol|glucocorticoids?|corticosteroids?|steroids?)';
   const TOPICAL_STEROID_RE=/\b(?:cream|ointment|lotion|gel|foam|shampoo|ophthalmic|eye\s+drops?|otic|ear\s+drops?|nasal\s+spray|intranasal|dental\s+paste|orabase|topical)\b/i;
+  /* The steroid itself must be the topical item: "hydrocortisone 1% cream", not "hydrocortisone with lidocaine gel". */
+  const TOPICAL_SELF_RE=new RegExp('\\b(?:topical|ophthalmic|otic|intranasal|nasal)[\\s:(]+'+STEROID_NAME_SRC+'|'+STEROID_NAME_SRC+'(?:[\\s\\/,()-]+(?:acetonide|acetate|valerate|dipropionate|propionate|furoate|butyrate|sodium|phosphate|pramoxine|with\\s+aloe|tobramycin|neomycin|polymyxin(?:\\s+b)?|\\d*\\.?\\d+\\s*%|\\d+\\s*mcg|actuation|spray|in))*[\\s\\/,()-]+'+TOPICAL_STEROID_RE.source,'i');
   const SYS_STEROID_RE=/\b(?:oral|po\b|iv\b|im\b|tabs?|tablets?|caps?|capsules?|prednisone|prednisolone(?!\s+(?:ophthalmic|eye))|methylprednisolone|medrol|cortef|decadron|fludrocortisone|florinef|adrenal|addison|hypopituitarism)\b|\b(?:hydrocortisone|dexamethasone)\s+\d+(?:\.\d+)?\s*mg\b/i;
   const SPECIFIC_STEROID_RE=/\b(?:prednisone|prednisolone|methylprednisolone|solu-?medrol|medrol(?:\s+dose\s*pak)?|dexamethasone|decadron|hydrocortisone|cortef|fludrocortisone|florinef|triamcinolone|clobetasol|betamethasone|fluocinonide|mometasone|fluticasone|budesonide|desonide|halobetasol|adrenal\s+insufficiency|addison'?s?(?:\s+disease)?|(?:pan)?hypopituitarism)\b/i;
   const STEROID_HEAD_RE=/(?:(?:topical|ophthalmic|otic|intranasal|nasal|oral|systemic|iv|im|po)\s+)?\b(?:prednisone|prednisolone|methylprednisolone|solu-?medrol|medrol(?:\s+dose\s*pak)?|dexamethasone|decadron|hydrocortisone|cortef|fludrocortisone|florinef|triamcinolone|clobetasol|betamethasone|fluocinonide|mometasone|fluticasone|budesonide|desonide|halobetasol|glucocorticoids?|corticosteroids?|steroids?|adrenal\s+insufficiency|addison'?s?(?:\s+disease)?|(?:pan)?hypopituitarism)\b/gi;
@@ -2467,11 +2474,11 @@ function parse(raw,opts){
    const cScan=SPECIFIC_STEROID_RE.test(c)?c
     .replace(/\(\s*(topical|ophthalmic|otic|intranasal|nasal)?\s*(?:gluco|cortico)?steroids?\s*\)/gi,(_,r)=>r?' ('+r+')':' ')
     .replace(/\b(topical|ophthalmic|otic|intranasal|nasal)\s+(?:gluco|cortico)?steroids?\b/gi,'$1')
-    .replace(/\b(?:gluco|cortico)?steroids?\s+(cream|ointment|lotion|gel|foam|shampoo|eye\s+drops?|ear\s+drops?|drops?|nasal\s+spray|spray|dental\s+paste|paste)\b/gi,'$1'):c;
+    .replace(/\b(?:gluco|cortico)?steroids?\s+(cream|ointment|lotion|gel|foam|shampoo|eye\s+drops?|ear\s+drops?|drops?|nasal\s+spray|spray|dental\s+paste|paste)\b/gi,'topical'):c;
    const ms=[...cScan.matchAll(STEROID_HEAD_RE)];
    if(!ms.length)return false;
    const stSegs=ms.map((m,i)=>cScan.slice(i===0?0:m.index,i+1<ms.length?ms[i+1].index:cScan.length));
-   return stSegs.every(seg=>TOPICAL_STEROID_RE.test(seg)&&!SYS_STEROID_RE.test(seg));
+   return stSegs.every(seg=>TOPICAL_SELF_RE.test(seg)&&!SYS_STEROID_RE.test(seg));
   });
   const def=inA||famBleed||topicalOnly?false:isAct?true:isPast?PAST_OK.has(fid):false;
   const preset={};
