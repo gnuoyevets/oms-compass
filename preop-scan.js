@@ -156,6 +156,8 @@ const REACT_ONLY_RE=new RegExp('^'+REACT_SRC+'$','i');
 function extractAllergies(text,out){
  let t=String(text||'').trim();
  if(!t||/\b(?:nkda|nka|no\s+known\s+(?:drug\s+)?allergies|none)\b/i.test(t))return;
+ /* Table row "Penicillin | Hives | Moderate": the last column grades the reaction and is not an allergen. */
+ t=t.replace(/^([^,;()]+, [^,;()]+), (mild|moderate|severe)$/i,(all,ab,sev)=>REACT_ONLY_RE.test(ab.split(', ')[1])?`${ab.split(', ')[0]} (${ab.split(', ')[1]}${/severe/i.test(sev)?'/severe':''})`:all);
  const row=t.match(ALLERGY_ROW_RE);
  if(row&&!/\b(?:and|to)\b/i.test(row[1]))t=`${row[1]} (${row[2].replace(/\s*,\s*|\s+and\s+/gi,'/')})`;
  t.split(/[,;]+|\band\b/i).map(x=>x.trim()).filter(x=>x&&!REACT_ONLY_RE.test(x)).forEach(part=>{
@@ -284,8 +286,127 @@ const BOILERPLATE_WORDS=new Set([
  'other','airway','conditions','procedure','urgency','stated','unknown','unseen','relevant','found'
 ]);
 
+/* ===== v3.89.0: exact line shapes =====
+   A rule that drops or unticks something reads one complete line. If anything else is on the line, the line is read as before.
+   OCR_FIX and PLT_FIX only repair misread characters and units.
+   A new shape needs its look-alikes added to tests/acceptance-scan-same-as-before.cjs. */
+const OCR_FIX=[
+ [/(\d)[^\S\n]*rng\b/g,'$1 mg'],
+ [/\bS([pa])02\b/g,'S$1O2'],[/\b02(?=[^\S\n]*sat)/gi,'O2']
+];
+const PLT_FIX=[
+ [/\b((?:platelets?(?:[^\S\n]+count)?|plts?)[^\S\n]*[:=]?[^\S\n]*[\d,]+)[^\S\n]*cells[^\S\n]*\/[^\S\n]*(?:[uµ]|mc)L\b/gi,'$1 /uL'],
+ [/(\d[^\S\n]*)(?:x[^\S\n]*)?10(?:e|\*|\^)3[^\S\n]*\/[^\S\n]*(?:[uµ]|mc)L\b/gi,'$1K/uL'],
+ [/(\d[^\S\n]*)(?:(?:thou|thousand)[^\S\n]*\/[^\S\n]*(?:[uµ]|mc)|k[^\S\n]*\/[^\S\n]*mc)L\b/gi,'$1K/uL'],
+ [/(\d[^\S\n]*(?:cells[^\S\n]*)?)\/[^\S\n]*mcL\b/gi,'$1/uL'],
+ [/\b(platelets?(?:[^\S\n]+count)?|plts?)([^\S\n]*[:=]?[^\S\n]*)(\d{1,3}),(\d{3})(?=[^\S\n]*\/[^\S\n]*[uµ]L\b)/gi,'$1$2$3$4']
+];
+/* "Asthma [ ] Yes [X] No": one plain question, both boxes after it, nothing else on the line. A "No" is read as before when the rest of the chart names the same finding. */
+const BOX_OFF='(?:\\[[^\\S\\n]*\\]|☐|□)',BOX_ON='(?:\\[[xX]\\]|☑|✅|✓|✔)';
+const PAIR_BOX_RE=new RegExp('^[^\\S\\n]*([A-Za-z][A-Za-z \'/()-]{1,40}?)[^\\S\\n]*[:?]?[^\\S\\n]*(?:'+BOX_OFF+'[^\\S\\n]*Yes[^\\S\\n]+('+BOX_ON+')[^\\S\\n]*No|'+BOX_ON+'[^\\S\\n]*Yes[^\\S\\n]+'+BOX_OFF+'[^\\S\\n]*No)[^\\S\\n]*$','i');
+const namedIn=t=>{const n=' '+norm(t)+' ';return FIND.filter(f=>f.syn.some(x=>norm(x)&&n.includes(' '+norm(x)+' ')))};
+/* The label must be exactly one known name ("Asthma"), because "No" to "Missed dialysis" or "Seizure free" is not "no disease".
+   A "No" also needs a clean next line and nothing else on the chart about the same problem. Pregnancy is never read as "No" here. */
+const PAIR_LEAD_RE=/^(?:do you have |have you (?:ever )?had |any |history of |hx of )/i;
+const PAIR_NEXT_RE=/^(?:$|[^\n]*:$|[^\n]*(?:\[[^\S\n]*[xX]?[^\S\n]*\]|☐|□|☑|✅|✓|✔)|__OMS_TAB_BREAK__)/;
+const pairBox=(all,label,no,next,rest)=>{
+ const l=label.trim().replace(PAIR_LEAD_RE,''),n=norm(l),hit=FIND.filter(f=>f.syn.some(x=>norm(x)===n));
+ if(!hit.length)return all;
+ if(!no)return label.trim();
+ const stems=n.split(' ').filter(w=>w.length>3&&!/^(?:heart|high|disease|disorder|problems?|condition|blood|chronic)$/.test(w)).map(w=>w.slice(0,5));
+ if(/pregnan|gravid|expecting/i.test(l)||!PAIR_NEXT_RE.test(next.trim())||hit.some(f=>namedIn(rest).includes(f))||stems.some(w=>rest.toLowerCase().includes(w)))return all;
+ return 'no '+l;
+};
+/* A diagnosis cut in two by the page edge. Only these four, on two lines in a row, and not after a line that negates or is unfinished. */
+const WRAP_PAIR_RE=/^(?:atrial fibrillation|congestive heart failure|obstructive sleep apnea|chronic kidney disease)$/i;
+const WRAP_HEAD_RE=/^(?:atrial|congestive heart|obstructive sleep|chronic kidney)$/i;
+const WRAP_STOP_RE=/\b(?:r\/o|rule[ds]? out|possible|vs|or|and|for|of)\b[^a-z]*$|^(?:no|not|denies|denied|negative|without|family|fhx?|ros|review)\b|,$/i;
+const SIG_WORDS='(?:tab(?:let)?s?|cap(?:sule)?s?|po|oral(?:ly)?|by[^\\S\\n]+mouth|q\\d{1,2}(?:-\\d{1,2})?h|every|\\d{1,2}(?:-\\d{1,2})?|hours?|hrs?|prn|as[^\\S\\n]+needed|for[^\\S\\n]+pain|once|twice|daily|a[^\\S\\n]+day|bid|tid|qid)';
+/* "Apixaban" then "5 mg tablet BID", with no other lone name above it or dose below it (that would be a column). */
+const WRAP_DOSE_RE=new RegExp('^\\d+(?:\\.\\d+)?\\s*mg(?:\\s+'+SIG_WORDS+')+$','i');
+function joinWraps(lines){
+ const out=[];let last='',denied=false;
+ for(let i=0;i<lines.length;i++){
+  const x=lines[i].trim();if(!x||/:$/.test(x))denied=false;if(/^(?:den(?:y|ies|ied)|no|not|negative|without)\b/i.test(x))denied=true;
+  const v=(lines[i+1]||'').trim(),after=(lines[i+2]||'').trim();
+  const drug=/^[a-z]{5,}$/i.test(x)&&WRAP_DOSE_RE.test(v)&&!/^\d/.test(after)&&(!last||/\d|:$/.test(last)||/^(?:(?:active|current|home) )?med(?:ication)?s?(?: list)?$/i.test(last))&&namedIn(x).some(f=>f.kind==='Medication');
+  const dx=!denied&&WRAP_HEAD_RE.test(x)&&WRAP_PAIR_RE.test(x+' '+v)&&!WRAP_STOP_RE.test(last);
+  if(drug||dx){out.push(x+' '+v);last=v;i++;continue;}
+  out.push(lines[i]);if(x)last=x;
+ }
+ return out;
+}
+const APAP_LINE_RE=new RegExp('^([^\\S\\n]*(?:(?:hydrocodone|oxycodone|codeine|tramadol)[^\\S\\n]*[-/][^\\S\\n]*)?)apap(?=[^\\S\\n]+(?:\\d{1,2}(?:\\.\\d+)?[-/])?\\d{3,4}[^\\S\\n]*mg(?:[^\\S\\n]+'+SIG_WORDS+')*[^\\S\\n]*$)','gim');
+const LAB_RULE_RE=/\b(?:hold|held|defer|postpone|transfus\w*|goal|target|threshold|critical|alert|call|if|when|nadir|sleep study|mother|father|brother|sister|son|daughter|family|fhx?)\b/i;
+function exactShapes(raw){
+ let t=raw.replace(/\r\n?/g,'\n');
+ /* Lines about a cutoff or a relative keep their misreads: a repair there would only add a false alarm. */
+ const fix=(re,to)=>{t=t.split('\n').map(l=>LAB_RULE_RE.test(l)?l:l.replace(re,to)).join('\n')};
+ for(const [re,to] of OCR_FIX)fix(re,to);
+ /* A misread lab is repaired only when it is the one result of its kind, so it can't argue with a result that was already read. */
+ if(!/\b(?:inr|pro-?time)\b/i.test(t)&&(t.match(/\b[l1]NR\b/g)||[]).length===1)fix(/\b[l1]NR(?=[^\S\n]*[:=]?[^\S\n]*\d)/,'INR');
+ if(!/a1c/i.test(t)&&(t.match(/\bHbAlc\b/g)||[]).length===1)fix(/\bHbAlc\b/,'HbA1c');
+ if((t.match(/\b(?:platelets?|plts?)\b/gi)||[]).length===1)for(const [re,to] of PLT_FIX)fix(re,to);
+ const L=t.split('\n'),rest=L.filter(l=>!PAIR_BOX_RE.test(l)).join('\n').replace(/\bMI\b/g,'myocardial infarction');
+ let alg=false;
+ t=L.map((l,i)=>{
+  if(/\ballerg/i.test(l))alg=true;else if(/^[A-Za-z][^\n]*:\s*$/.test(l))alg=false;
+  const m=!alg&&l.match(PAIR_BOX_RE);
+  return m?pairBox(l,m[1],m[2],L[i+1]||'',rest):l;
+ }).join('\n').replace(APAP_LINE_RE,'$1acetaminophen');
+ return joinWraps(t.split('\n')).join('\n');
+}
+/* Complete lines that name a finding without the patient having it. Cutoffs for normal labs: Dr. Young, Dec 29, 2026. */
+const VACCINE_LINE_RE=/^(?:influenza|flu|covid-?19|rsv|hep(?:atitis)?\s+[ab]|pneumococcal|shingles|zoster|tdap)(?:\s+mrna)?\s+(?:vaccine|vaccination|immunization)(?:\s+(?:\d{1,2}\/)?(?:\d{1,2}\/)?(?:19|20)\d{2})?$/i;
+const SCREEN_LINE_RE=/^(?:hiv|hcv|hep(?:atitis)?\s+c)\s+(?:screen(?:ing)?|ab|antibody)\s*[-:]\s*non-?\s?reactive$/i;
+const TOPICAL_LINE_RE=/^(?:hydrocortisone|triamcinolone|dexamethasone)(?:\s+acetonide)?(?:\s+\d+(?:\.\d+)?\s*%)?(?:\s+(?:topical|eye|ophthalmic|otic|ear|dental))?\s+(?:cream|ointment|lotion|drops|paste)$/i;
+const DONE_LINE_RE=/^(?:(?:asthma|influenza|covid-?19|rsv|hep(?:atitis)?\s+c)\s*(?:\(\s*(?:resolved|cured)\s*\)|-\s*(?:resolved|cured)(?:\s+(?:19|20)\d{2})?)|dvt\s*(?:\(\s*(?:resolved|inactive)\s*\)|-\s*(?:resolved|inactive))|prednisone\s+\d+(?:\.\d+)?\s*mg(?:\s+(?:tablets?|daily))*\s*(?:\(\s*inactive\s*\)|-\s*completed\s+(\d{1,2})\/(\d{1,2})\/((?:19|20)\d{2})))$/i;
+const doneLine=t=>{const m=t.match(DONE_LINE_RE);if(!m||!m[3])return !!m;const d=new Date(+m[3],m[1]-1,+m[2]);return d.getMonth()===m[1]-1&&d.getDate()===+m[2]&&d<new Date().setHours(0,0,0,0)};
+/* A normal result is quiet only when every line of the source text about that organ is itself a normal result, the lines beside it
+   are plain labs or headings (not a flag, a bare number or a comparison), and nothing on the chart reads like a repeat or baseline. */
+const NL_BLOOD_RE=/^(?:(?:hgb|hb|h(?:a)?emoglobin)\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)\s*g\s*\/\s*dl|(?:anc|absolute\s+neutrophil(?:s|\s+count)?)\s*[:=]?\s*(\d{1,2},\d{3}|\d+(?:\.\d+)?)\s*(k)?\s*\/\s*[uµ]l)$/i;
+const NL_KIDNEY_RE=/^(?:(?:creatinine|cr)\s*[:=]?\s*(\d(?:\.\d+)?)\s*mg\s*\/\s*dl|e\s?gfr\s*[:=]?\s*(?:>|≥|>=)\s*(\d{2,3})(?:\s*ml\s*\/\s*min(?:\s*\/\s*1\.73\s*m(?:2|²|\^2))?)?)$/i;
+const NL_BLOOD_NEAR_RE=/^(?:(?:hct|h(?:a)?ematocrit)\s*[:=]?\s*(?:(?:3[6-9]|4[0-8])(?:\.\d+)?|49(?:\.0+)?)\s*%|(?:hb|hgb|h(?:a)?emoglobin)\s?a1c\s*[:=]?\s*\d+(?:\.\d+)?\s*%)$/i;
+const NL_KIDNEY_NEAR_RE=/^(?:bun\s*[:=]?\s*(?:1?\d(?:\.\d+)?|20(?:\.0+)?)\s*mg\s*\/\s*dl|e\s?gfr\s*[:=]?\s*(?:[6-9]\d|1\d\d)(?:\s*ml\s*\/\s*min(?:\s*\/\s*1\.73\s*m(?:2|²|\^2))?)?)$/i;
+const BLOOD_WORD_RE=/\b(?:hgb|hb|h\s*[&\/]\s*h|hct|anc)\b|h(?:a)?emoglobin|h(?:a)?ematocrit|neutro|an(?:a)?emi|bleed|transfus/i;
+const KIDNEY_WORD_RE=/\b(?:s?cr|creat|e?\s?gfr|bun|crcl|ckd|esrd|aki|arf|hd|pd)\b|creatinine|kidney|renal|neph|dialy|ur(?:a)?emi/i;
+const LAB_TREND_RE=/\b(?:repeat|recheck\w*|baseline|previous\w*|prior|down from|up from|trend\w*|today|yesterday|latest|current\w*|abnormal|critical|flag)\b|->|→|↓|↑|\(!\)/i;
+/* The cutoffs are adult values. */
+const NOT_ADULT_RE=/\b(?:\d|1[0-7])\s*-?\s*(?:y\/?o|yrs?|years?)\b|\b\d+\s*-?\s*(?:mo|months?)[\s-]*old\b|\b(?:child|pediatric|infant)\b|pregnan|gestation|\bweeks?\b|\bage\s*:?\s*(?:\d|1[0-7])\b(?!\d)/i;
+const BESIDE_LAB_RE=/^(?:(?:wbc|rbc|platelets?|plts?|sodium|na|potassium|k|chloride|cl|co2|calcium|ca|glucose|albumin|ast|alt|inr|mcv|mch|mchc|rdw|tsh|absolute neutrophil count|bun|hba1c|a1c|hemoglobin a1c)\s*[:=]?\s*[\d,]+(?:\.\d+)?\s*[a-z%\/0-9^]*|[a-z][a-z \/&]*:|(?:current |active )?(?:medications?|labs?|vitals|allergies|problem list|past medical history|pmh)|labs? \d[\d\/]*:?|__OMS_TAB_BREAK__|---RAW---)$/i;
+const nlBlood=t=>{const m=t.match(NL_BLOOD_RE);return !!m&&(m[1]?+m[1]>=13.5&&+m[1]<18:m[2].replace(',','')*(m[3]?1000:1)>=1500)};
+const nlKidney=t=>{const m=t.match(NL_KIDNEY_RE);return !!m&&(m[1]?+m[1]<=1.2:+m[2]>=60)};
+/* Clotting history keeps "DVT - resolved" ticked. */
+const CLOT_RISK_RE=/ivc filter|factor v|leiden|thrombophil|antiphosph|lupus|protein [cs]\b|recurrent/i;
+function markQuiet(entries,source){
+ const L=String(source||'').split('\n').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean);
+ const steady=!LAB_TREND_RE.test(source)&&!NOT_ADULT_RE.test(source);
+ const quietSet=(word,nl,near)=>{
+  if(!steady)return new Set();
+  const own=L.filter(x=>word.test(x));
+  if(!own.every(x=>nl(x)||near.test(x)))return new Set();
+  const ok=x=>!x||nlBlood(x)||nlKidney(x)||NL_BLOOD_NEAR_RE.test(x)||NL_KIDNEY_NEAR_RE.test(x)||BESIDE_LAB_RE.test(x);
+  return L.every((x,i)=>!nl(x)||ok(L[i-1])&&ok(L[i+1]))?new Set(own.filter(nl)):new Set();
+ };
+ const blood=quietSet(BLOOD_WORD_RE,nlBlood,NL_BLOOD_NEAR_RE),kidney=quietSet(KIDNEY_WORD_RE,nlKidney,NL_KIDNEY_NEAR_RE);
+ for(const e of entries){
+  if(e.sec==='fhx')continue;
+  const t=e.text.trim().replace(/\s+/g,' ');
+  if(doneLine(t)&&!(/^dvt/i.test(t)&&CLOT_RISK_RE.test(source)))e.sec='past';
+  else if(VACCINE_LINE_RE.test(t)||SCREEN_LINE_RE.test(t)||TOPICAL_LINE_RE.test(t)||blood.has(t)||kidney.has(t))e.quiet=true;
+ }
+}
+/* Page wording that is not a term to look up. */
+const UNREC_SKIP=new Set('review systems constitutional cardiovascular immunization immunizations vaccine vaccines maintenance'.split(' '));
+/* A review-of-systems line that only denies: "Constitutional: Negative for fever, chills." */
+const ROS_DENIED_RE=/^(?:constitutional|cardiovascular):? negative for (?:fevers?|chills|chest pain|palpitations)(?:, (?:fevers?|chills|chest pain|palpitations))*\.?$/i;
+const rosDenied=source=>{
+ const L=String(source||'').split('\n').map(x=>x.trim()),other=L.filter(x=>!ROS_DENIED_RE.test(x)).join('\n').toLowerCase();
+ return new Set((L.filter(x=>ROS_DENIED_RE.test(x)).join(' ').toLowerCase().match(/fevers?|chills|chest|pain|palpitations/g)||[]).filter(w=>!other.includes(w)));
+};
+
 function normalizeText(raw){
- return String(raw||'')
+ return exactShapes(String(raw||''))
   .replace(/[\u2018\u2019]/g,"'")
   .replace(/[\u201C\u201D]/g,'"')
   .replace(/[\u2013\u2014]/g,'-')
@@ -316,6 +437,7 @@ function layoutLines(lines,flags={}){
  for(let i=0;i<L.length;i++){
   let x=L[i].replace(/(\bhistory)\s+diagnosis(?:\s+date)?$/i,'$1:');const v=L[i+1];
   if(/^component\s+(?:latest\s+)?(?:value|ref|range|flag)/i.test(x)){out.push('Labs:');continue;}
+  if(/^allerg(?:y|ies)(?: list)?:?$/i.test(L[i-1]||'')&&/^allergens?, reactions?(?:, severity)?$/i.test(x))continue;
   if(TABLE_HEAD_RE.test(x)){if(/^allergen/i.test(x))out.push('Allergies:');continue;}
   if(isLabel(x)&&!isLabel(L[i-1])&&!isVal(L[i+2])&&(isBP(x)?NEXT_BP_RE.test(v||''):NEXT_VAL_RE.test(v||''))){
    out.push((NEXT_LAB_RE.test(lbl(x))?'\u0002labs\u0002':'\u0002vitals\u0002')+lbl(x)+': '+v);i++;continue;
@@ -1407,10 +1529,12 @@ function parse(raw,opts){
   secEntries.push({sec,text:line});
  }
 
+ markQuiet(secEntries,rawStr);const rosWords=rosDenied(rawStr);
  const clinLines=[];let open=null;
  /* Separate inline allergy clauses and propagate explicit colon-list negation ('Denies: warfarin, Eliquis'). */
  for(const [ei,entry] of secEntries.entries()){
   const grp=tabAt.filter(n=>n<=ei).length;
+  if(entry.quiet){clinLines.push({sec:entry.sec,grp,text:entry.text,quiet:true});open=null;continue;}
   const negList=entry.text.match(/^(?:denies|negative\s+for|no\s+(?:hx|history)\s+of|ros\s+negative(?:\s+for)?)\s*:\s*(.+)$/i);
   if(negList){
    const segs=negList[1].split(/\b(?:but|except|positive\s+for)\b/i);
@@ -1598,6 +1722,7 @@ function parse(raw,opts){
  /* Split clauses more carefully while preserving 'head and neck radiation' and propagating leading negation across 'and'. */
  const clauses=[];
  for(const entry of clinLines){
+  if(entry.quiet)continue;
   const protectedText=entry.text.replace(/\bhead\s+(?:and|&)\s+neck\b|\bh\s*&\s*n\b/gi,'head neck');
   const subs=protectedText.split(/\s+\band\b\s+/i).map(x=>x.trim()).filter(Boolean);
   const leadNeg=subs.length>1&&/^(?:no|not|denies|denied|negative\s+for|without)\b/i.test(subs[0]);
@@ -1771,7 +1896,7 @@ function parse(raw,opts){
     .replace(/\b\d+\s*\/\s*\d+\b/g,' ')
     .replace(/[()[\]:=\/.,;+]/g,' ')
     .split(/\s+/)
-    .filter(w=>w.length>=3&&!/^\d+$/.test(w)&&!BOILERPLATE_WORDS.has(w)&&!matchedWords.has(w)&&!matchedWords.has(w.replace(/s$/,''))&&!(cl.sec==='meds'?scanFindHits(w):findHits(w)).length);
+    .filter(w=>w.length>=3&&!/^\d+$/.test(w)&&!BOILERPLATE_WORDS.has(w)&&!UNREC_SKIP.has(w)&&!rosWords.has(w)&&!matchedWords.has(w)&&!matchedWords.has(w.replace(/s$/,''))&&!(cl.sec==='meds'?scanFindHits(w):findHits(w)).length);
    /* Avoid adding leftover tokens from lines that already matched a known FIND entry, unless the token is a plausible separate drug (like metoprolol beside eliquis). */
    if(toks.length){
     toks.forEach(w=>{

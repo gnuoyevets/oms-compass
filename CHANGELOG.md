@@ -2,6 +2,21 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.89.0 — Dec 30, 2026 (pending Dr. Young's review) — Pre-op scan accuracy for screenshot text
+
+Parser changes in `preop-scan.js` only. No drug doses, card content or storage behavior changed. Dr. Young confirmed the normal-lab cutoffs on Dec 29, 2026. **Automated software checks do not establish clinical validity.**
+
+A rule that drops or unticks something matches one complete line. If anything else is on that line, it reads as it did in v3.88.0. The character and unit repairs work inside a line, but skip lines about a cutoff, a goal or a relative. `tests/acceptance-scan-same-as-before.cjs` pins 265 look-alike charts.
+
+- **Misread characters and lab units.** `5 rng` → `5 mg`, `Sp02`/`Sa02` → `SpO2`/`SaO2`, `02 sat` → `O2 sat`, `HbAlc` → `HbA1c`, `lNR`/`1NR` → `INR`. Platelet counts such as `42,000 /uL`, `142 x10E3/uL`, `K/mcL` and `Thousand/uL` are read as numbers. A1c, INR and platelets are repaired only when the chart has one result of that kind.
+- **Normal labs.** Hgb 13.5–17.9 g/dL, ANC ≥1,500 /uL, creatinine ≤1.2 mg/dL and eGFR written as > or ≥ 60 or higher no longer tick anemia or kidney disease. This applies only when every line naming that kind of lab or organ, anywhere in the pasted text, is a plain normal result, and the lines beside it are plain labs or headings. A flag, repeat, baseline, arrow or reference range anywhere near it, a BUN above 20, a hematocrit outside 36–49%, a patient under 18 or a pregnancy turns it off.
+- **Lines that name a disease the patient may not have.** A vaccine, an HIV or hepatitis C screen marked non-reactive, a hydrocortisone, triamcinolone or dexamethasone cream or drop, and dosed APAP, each alone on its line, no longer tick a finding.
+- **Finished problems.** Asthma, influenza, COVID, RSV and hepatitis C marked resolved or cured, DVT marked resolved or inactive, and a dosed prednisone course marked inactive or completed on a past date are listed without a tick. A resolved DVT stays ticked when the chart mentions an IVC filter, a clotting disorder or recurrence. No other problem or drug is affected.
+- **Paired boxes.** `Asthma [ ] Yes [X] No` reads as No only when the label is exactly one known problem name, the next line is blank, a heading or another box, and nothing else on the chart mentions the problem. Pregnancy never reads as No this way.
+- **Split lines and tables.** Joins atrial fibrillation, congestive heart failure, obstructive sleep apnea and chronic kidney disease when split over two lines, and a lone drug name followed by its dose. Allergy tables with a severity column no longer list the headings or severity as allergies when they sit directly under an Allergies heading.
+- **Unrecognized words.** Section wording such as "review of systems" and "immunizations", and symptoms on a line that only denies them, are no longer listed as terms to look up.
+- **Known limits.** Arrowed or repeated Hgb drops, `INR >8`, most other status tags, and several allergy sentence patterns read as they did in v3.88.0. Check allergies, blood thinners and labs against the chart.
+
 ## v3.88.0 — Dec 27, 2026 (pending Dr. Young's review) — Transfer summary, I-PASS shift handoff & 5 Cs consult
 
 Shared memory-only summary tool (`S.hf`) for ED/hospital transfers (#3), resident shift handoffs (I-PASS) and consult presentations (5 Cs) (#4). No card's clinical content changed. **Automated software checks do not establish clinical validity.**
