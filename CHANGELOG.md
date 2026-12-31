@@ -2,6 +2,22 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.91.0 — Dec 30, 2026 (pending Dr. Young's review) — Seven clinical rule changes
+
+Directed by Dr. Young. The wording is pending his review.
+
+- **Severe aortic stenosis, typed.** "Severe AS" no longer counts as unstable by itself. The result is Verify first and asks about symptoms, an echo within the past year, the procedure and the anesthesia (2024 AHA/ACC). It still defers when the text also has a symptom, critical or symptomatic AS, heart failure, an undated or recent heart event, another unstable condition, or BP at or above 180/110. Scanned charts are unchanged: "severe AS" on a scan still defers.
+- **Unstable heart condition.** A new optional question names the condition, and only that condition's caution prints. Left blank, every caution stays.
+- **Stable heart disease.** Verify first until the symptom question is answered. It used to read "proceed with changes".
+- **Cancer-dose antiresorptives (Xgeva, Zometa).** Still deferred, still no elective implants. Adds the plan for a tooth that cannot be restored: crown removal and endodontic treatment of the remaining roots, extraction only if necessary (AAOMS 2022).
+- **Cirrhosis entered, then answered No.** Verify first. The card says the two disagree and keeps the NSAID caution, and the consult result is no longer "No letter".
+- **Eliquis or Pradaxa, higher-bleeding surgery, morning dose already taken.** Elective: reschedule (Dr. Young's rule, labeled as author's practice). Urgent: delay until later in the day where possible (SDCEP 2022). Urgency not stated: Verify first.
+- **Prolia and stent wording.** The denosumab timing advice shows only for Prolia. The dual antiplatelet warning shows only when a stent is recorded. If either is not known, the app asks.
+
+Limits: Xarelto or Savaysa already taken that morning has no rule of its own. Three to twelve months after an event, the stent waiting windows still show without a recorded stent.
+
+**Automated software checks do not establish clinical validity.**
+
 ## v3.90.0 — Dec 30, 2026 (pending Dr. Young's review) — Short chart note and safer typed cases
 
 - **Short chart note.** Assessment opens with the decision, then a short note with its own Copy button: every finding and its action, conflicts, do-not steps, open items and 911/ED/SOS lines, in the cards' own words. Drug names come only from the app's word list, never from typed or scanned text. The full note is unchanged below it.
