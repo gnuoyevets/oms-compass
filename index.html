@@ -2197,8 +2197,9 @@ function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK(
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.89.0';
+const VER='3.90.0';
 const CHANGES=[
+ {v:'3.90.0',d:'Dec 30, 2026',i:['Assessment opens with the decision and a short chart note to copy: each finding, what to do, what is still open and the emergency lines. The full note is still below','Typed cases: MI, PE, DVT, stroke and stents are read with their timing, and BP 180/110 or higher is read','Typed cases: anything the app did not read is listed above the note, and the copied note says something is missing until you tap Checked','Typed cases: “denies chest pain, DVT or stroke” covers the whole list; stopped drugs and family history are shown without a tick','Typed cases: “local”, “ext x3”, “ext #19” and “90 kg” are read','Scan: an INR, platelet, A1c or eGFR line under Allergies or Family history is read as a lab','Typed cases: a misspelled name is offered as a spelling guess and is never ticked for you, and the word you typed is shown','Typed cases: “stent 4 months ago” now fills in the stent and its timing','Pre-op clearance: after any Yes the result says what must be addressed, not “no exclusion found”','Assessment with sedation or general anesthesia stays provisional until the pre-op screen is run','Stent or event 3–12 months ago with simple local surgery: whether a blood thinner will be stopped is now listed as an answer that can change the plan']},
  {v:'3.89.0',d:'Dec 30, 2026',i:['Pre-op scan fixes for text read from screenshots (pending Dr. Young’s review): 5 rng reads as 5 mg, Sp02 as SpO2, HbAlc as HbA1c and lNR as INR. Platelet counts written 42,000 /uL, K/mcL, x10E3/uL or Thousand/uL are read as numbers when the chart has one platelet result','Fewer false findings: a normal Hgb (13.5 to 17.9), ANC (1,500 or more), creatinine (1.2 or less) or eGFR (above 60) no longer ticks anemia or kidney disease when nothing else on the chart mentions that lab or organ, no flag, repeat or baseline sits near it, and the patient is not under 18 or pregnant. A vaccine, a non-reactive HIV or hepatitis C screen, a steroid cream or eye drop, or dosed APAP on its own line no longer ticks a disease','“Asthma [ ] Yes [X] No” reads as No when the label is one plain problem name and nothing else on the chart mentions it. Pregnancy is never read as No this way. Asthma, flu, COVID, RSV, hepatitis C and DVT marked resolved, and a prednisone course marked completed or inactive, are listed but not ticked. A resolved DVT stays ticked if the chart mentions an IVC filter, a clotting disorder or recurrence','A rule that drops or unticks something reads whole lines only. Anything else on the line reads as it did in v3.88.0. Check every ticked and unticked item against the chart']},
  {v:'3.88.0',d:'Dec 27, 2026',i:['ED / hospital transfer summary (#3): appears on every result and Unknown of infection, deep neck, pediatric infection, salivary swelling and bleeding cards, and on urgent results of 9 acute cards (on-call off or on). Copies answered questions, result and plan word for word with blank name/DOB and saved office phone/fax, plus a printable transfer sheet','Shift handoff (I-PASS) & 5 Cs consult presentation (#4, Hospital on-call on): adds a 3-mode switcher strictly on the 9 on-call cards (urgent-only non-on-call cards stay transfer-only) and a Handoff button in Home’s On-call quick row. Pulls active cards (withholding gated pediatric sedation results and preserving Screen result limits), Assessment findings, red-flag boxes and Call your attending taps; zero name/DOB/MRN fields on phone/sign-out copies','Airway-first safety: unified trigger across Airway Threatened, live Call your attending Airway Concern (flagging conflicts with No concern), Unstable severity, airway exam signs (stridor, drooling, voice change, elevated floor of mouth), 19 urgent outcomes, and Unknown on airway/life-threat questions. Transfer mode shows the 911/EMS warning and disables/clears Private car with escort; in-hospital I-PASS / 5 Cs use in-hospital airway wording; unfinished/blocked cards print clear reasons and never invent a plan','Held in memory only (S.hf); New patient clears S.hf and the print container; reload clears S.hf. No card’s clinical content changed. Pending Dr. Young’s review']},
  {v:'3.87.0',d:'Dec 27, 2026',i:['With Hospital on-call on, the trauma, laceration, mandible fracture, dental trauma, infection and deep neck cards say when to call your attending and give a call script: what you need, the result, the findings, the card’s plan, what you’ve done and what you’re unsure about','Any open or Unknown question offers “Can’t answer this? Call now”. Tapping an airway concern changes any result to “Call now”','Reached, No answer and Plan changed add the time to the script. “Also call for any of these” quotes a published list of when to call the attending','Nothing is saved in Compass; New patient or a reload clears it. No card’s clinical content changed. Pending Dr. Young’s review']},
@@ -2566,7 +2567,9 @@ const sgHoldApplies=c=>['sed','ga'].includes(c.anes)||c.proc==='major'||c.sgFast
 const has=v=>v!==undefined&&v!==''&&v!=='u';
 const YN=[['y','Yes'],['n','No']];
 /* Asked on every blood-thinner and heart card; one answer serves them all. */
-const QSTOP={k:'atStop',q:'Will any anticoagulant or antiplatelet be stopped or have a dose skipped for this surgery?',opts:YN,optional:1};
+/* Optional, except where the answer alone decides the plan: a stent or event 3–12 months ago with simple local surgery. */
+const stopDecides=()=>[...(S.asmt||[]),S.fid].includes('cardiac')&&S.pf.cvType==='recent'&&S.pf.cvWin==='m3p'&&S.pf.cvSym!=='y'&&simpleLocal(S.pf);
+const qStop=when=>({k:'atStop',q:'Will any anticoagulant or antiplatelet be stopped or have a dose skipped for this surgery?',opts:YN,...(when?{when}:{}),get optional(){return!stopDecides()}});
 const pfNum=k=>{const v=String(S.pf[k]??'').trim();return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)&&Number.isFinite(+v)?+v:null};
 
 /* Shared rule helpers */
@@ -2589,7 +2592,7 @@ const FIND=[
  qs:[{k:'doacAg',q:'Which DOAC?',opts:[['api','Apixaban (Eliquis) · twice daily'],['dab','Dabigatran (Pradaxa) · twice daily'],['riv','Rivaroxaban (Xarelto) · once daily'],['edo','Edoxaban (Savaysa) · once daily']]},
   {k:'doacTime',q:'Once-daily dose taken…',opts:[['am','Morning'],['pm','Evening']],when:()=>colleague()&&['riv','edo'].includes(S.pf.doacAg)&&S.pf.proc==='high'},
   {k:'ap',q:'Also on an antiplatelet (including OTC aspirin)?',opts:YN,when:()=>BLEEDP.includes(S.pf.proc)},
-  {...QSTOP,when:()=>BLEEDP.includes(S.pf.proc)}],
+  qStop(()=>BLEEDP.includes(S.pf.proc))],
  link:[['preop','nBleed'],['bleed',null]],
  plan(c){const p=mk();p.src=['sdcepFull'];p.esc=[BLEED_ESC];
   if(!needCtx(p,c,'proc','major surgery is planned with the prescriber')){p.d='modify';p.act='Confirm the planned procedure before choosing a DOAC timing plan.';return p}
@@ -2634,7 +2637,7 @@ const FIND=[
   {k:'inrAge',q:'INR measured…',opts:[['d1','Within 24 h'],['d3','25–72 h ago'],['old','More than 72 h ago']],when:()=>S.pf.proc!=='none'},
   {k:'stable',q:'Stable? No weekly INR checks and no INR >4 in the last 2 months',opts:YN,when:()=>S.pf.inrAge==='d3'&&S.pf.proc!=='none'},
   {k:'ap',q:'Also on an antiplatelet (including OTC aspirin)?',opts:YN,when:()=>BLEEDP.includes(S.pf.proc)},
-  {...QSTOP,when:()=>BLEEDP.includes(S.pf.proc)}],
+  qStop(()=>BLEEDP.includes(S.pf.proc))],
  link:[['preop','nBleed'],['bleed',null]],
  plan(c){const p=mk();p.src=['sdcepFull'];p.esc=[BLEED_ESC];
   if(!needCtx(p,c,'proc','decides whether an INR is needed')){p.d='investigate';p.act='Continue warfarin. Get a recent INR before any procedure likely to bleed.';return p}
@@ -2666,7 +2669,7 @@ const FIND=[
  ctx:['proc'],
  qs:[{k:'apReg',q:'Regimen',opts:[['asp','Aspirin alone'],['one','One other antiplatelet'],['dual','Dual antiplatelet (DAPT)']]},
   {k:'stent',q:'Coronary stent?',opts:YN,when:()=>S.pf.apReg==='dual'||S.pf.apReg==='one'},
-  {...QSTOP}],
+  qStop()],
  link:[['preop','nBleed'],['bleed',null]],
  plan(c){const p=mk();p.src=['sdcepFull'];p.esc=[BLEED_ESC];
   if(c.stent==='y')p.steps.push('Stent: never stop antiplatelet therapy without cardiology.');
@@ -2820,7 +2823,7 @@ const FIND=[
   {k:'inrRef',q:'Above the lab’s reference range?',opts:YN,when:()=>S.pf.inrOn==='none'},
   {k:'inrCurrent',q:'Result clinically current for this question, with no relevant interval change?',opts:YN,when:()=>S.pf.inrOn==='none'},
   {k:'ap',q:'Also on an antiplatelet (including OTC aspirin)?',opts:YN,when:()=>S.pf.inrOn==='war'&&BLEEDP.includes(S.pf.proc)},
-  {...QSTOP,when:()=>S.pf.inrOn==='war'&&BLEEDP.includes(S.pf.proc)}],
+  qStop(()=>S.pf.inrOn==='war'&&BLEEDP.includes(S.pf.proc))],
  link:[['liver',null],['bleed',null]],
  plan(c){
   if(c.inrOn==='war'){const p=FX.warfarin.plan(c);p.act='Warfarin rules: '+p.act;return p}
@@ -3161,7 +3164,7 @@ const FIND=[
   {k:'cvSym',q:'Active cardiac symptoms, <4 METs with symptoms, or end-organ symptoms?',opts:YN},
   {k:'cvHf',q:'History of heart failure (HFrEF or HFpEF)?',opts:YN},
   {k:'cvEcho',q:'Echo within the past year?',opts:[['y','Yes, normal LV systolic function'],['ab','Yes, reduced or abnormal LV function'],['n','No echo in the past year']],optional:1,when:()=>S.pf.cvType==='as'},
-  {...QSTOP,when:()=>['recent','stable'].includes(S.pf.cvType)}],
+  qStop(()=>['recent','stable'].includes(S.pf.cvType))],
  link:[['preop','a'],['htn',null]],
  plan(c){const p=mk();p.src=['acc','allyn'];if(c.cvType==='recent')p.src.push('chest','acc14');p.esc=['Chest pain, syncope, acute dyspnea or neuro deficit → 911 (SOS → Chest pain / Stroke / Hypertensive crisis).'];
   if(c.cvHf==='y'){p.tags.push('nsaid');p.steps.push('Heart failure: avoid systemic NSAIDs (fluid retention, decompensation, renal injury); prefer acetaminophen.')}
@@ -3423,6 +3426,7 @@ const AGEQ={k:'age',q:'Age, years (unlocks age-restricted local anesthetic optio
 function fQs(f){return[...f.ctx.filter(k=>!(f.id==='rad'&&k==='proc'&&S.pf.rtWhen==='none')).map(k=>({k,...CTXQ[k],ctx:1})),...(['bupe','bleeddx'].includes(f.id)?[AGEQ]:[]),...f.qs].filter(q=>!q.when||q.when())}
 function prune(){
  const act=[...new Set([...(S.asmt||[]),...(S.fid?[S.fid]:[])])].map(id=>FX[id]).filter(Boolean);
+ Object.keys(S.fnames||{}).forEach(id=>{if(!act.includes(FX[id]))delete S.fnames[id]});
  for(let i=0;i<3;i++){let changed=false;
   const allQ=act.flatMap(f=>f.qs);const keys=[...new Set(allQ.map(q=>q.k))];
   keys.forEach(k=>{if(S.pf[k]===undefined)return;const qs=allQ.filter(q=>q.k===k);if(qs.every(q=>q.when&&!q.when()&&!inOtherMode(()=>q.when()))){delete S.pf[k];changed=true}});
@@ -3650,17 +3654,60 @@ function recordLab(){const r=parseLab(S.q);if(!r||!r.L)return;const st=labState(
    until the clinician ticks it and taps Add. The typed text itself never enters the assessment or copied notes. ===== */
 /* An answer that describes another answer is cleared when that answer changes (a read belongs to one flag). */
 const PF_RESET={iaType:['iaRead']};
+const CASE_ID=/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b|\b\d{7,}\b/;
 const CASE_NEG=/\b(no|not|denies|denied|negative for|without|never|nil)\b/;
-const CASE_PAST=/\b(stopped|discontinued|held|holding|quit|former|formerly|previously|was on|d\/c|dc d)\b/;
+const CASE_PAST=/\b(stopped|discontinued|held|holding|quit|former|formerly|previously|was on|off|used to take|was taking|no longer|until (?:19|20)\d\d|d\/c|dc d)\b/;
+/* A finished course is past use for a drug; finished radiation or chemotherapy still counts. */
+const CASE_DONE=/\b(completed|finished)\b/;
 const CASE_PASTOK=['antires','rad'];
+const CASE_FAM=/\b(?:family (?:history|hx)|fhx|fh|mother|father|mom|dad|sister|brother|sibling|parent|grandmother|grandfather|aunt|uncle|cousin)\b/,CASE_FAMOK=['mh','hae','bleeddx','scd'];
+const CASE_SUSP=/(?:\b(?:rule out|possible|possibly|probable|suspected|suspect|questionable)\b|\br\/o\b|\?)[^,;]*$/;
+/* A denial runs on through a list until something stated ("on eliquis", a number) or the end of the sentence. */
+const CASE_CARRY=/\b(?:no|denies|denied|negative for|nil)\b(?! (?:longer|(?:known |drug |known drug |med |medication )?(?:allerg|meds?\b|medication|complaint|issue|problem|concern|change|surger|hospital)))/,CASE_CUE=/\b(?:on|has|had|takes?|taking|hx|history|with|for|is|was|under|needs?|planned|local)\b|\bs\/p\b|\d/;
+/* Short forms spelled out before reading, so timing and answers follow the full name. */
+const CASE_ABBR=[[/\b(?:nstemi|stemi|mi)\b/gi,'myocardial infarction'],[/\bpe\b(?! ?:| tubes?\b| exam)/gi,'pulmonary embolism'],[/\bdes\b/gi,'drug eluting stent']];
+const CASE_EVENT=/\b(?:myocardial infarction|heart attack|stroke|cva|tia|cerebrovascular accident|transient ischemic attack|pulmonary embolism|dvt|deep vein thrombosis|vte|venous thromboembolism|stent)s?\b/;
+const CASE_FILL=/^(as needed|per|by|be|been|being|this|that|these|his|her|hers|their|he|she|they|who|which|from|since|until|off|used|completed|finished|longer|known|r\/o|c\/o|f\/u|d\/c|s\/p|w\/|y\/o|y\.o|rule|out|possible|possibly|probable|suspected|suspect|family|fhx|fh|mother|father|mom|dad|sister|brother|sibling|parent|grandmother|grandfather|aunt|uncle|cousin|thirds|age|bp|then|than|so|if|it|its|via|about|approx|approximately|after|x|vs|yes|allergies|nkda|nka|nkda\/nka)$/;
+/* Describing words never start a spelling guess ("severe" is not "severe anemia"). */
+const CASE_ADJ=/^(severe|mild|moderate|chronic|acute|recent|active|controlled|uncontrolled|untreated|advanced|positive|normal|abnormal|high|low|new|old|heavy|light|multiple|single|left|right|upper|lower|total|partial|disease|disorder|syndrome|history|type|stage|blood|heart|lung|liver|kidney|brain|bone)$/;
 const CASE_LABFID={inr:['inr','warfarin'],plt:['plt'],a1c:['a1c'],egfr:['renal']};
-const CASE_KNOWN=/^(\d+|pt|pts|patient|yo|y|o|yr|yrs|year|years|old|male|female|m|f|hx|history|of|on|for|with|w|and|the|a|an|to|in|at|is|are|was|has|had|have|needs?|planned|plan|plans|takes?|taking|today|here|wants|presents?|presenting|due|also|now|currently|current|mg|mcg|daily|bid|tid|qid|qd|prn|dose|s|p|status|post|scheduled|sched|consult|under|iv|ivs|sed|sedation|moderate|deep|ga|general|anesthesia|anaesthesia|local|la|only|alone|intubated|intubation|nasotracheal|simple|surgical|extractions?|exts?|exo|teeth|tooth|implants?|bone|grafts?|grafting|biopsy|biopsies|flaps?|sinus|lift|ridge|augmentation|alveoloplasty|full|arch|mouth|all|orthognathic|le|fort|bsso|resection|mandibulectomy|maxillectomy|orif|open|reduction|third|3rd|molars?|wisdom|urgent|urgently|emergency|emergent|elective|abscess|cellulitis|swelling|infection|infected|trismus|pain|inr|pt\/inr|platelets?|plts?|count|hba1c|a1c|hgb|egfr|gfr|crcl|cr|cl|k|ul|µl|ml|min|mmol|mol|age|aged|flagged|flag|ai|shows?|showed|noted|reports?|reported|tooth|#\d+|ok|okay|stable|recent|last|week|weeks|took|prior|years|for|stopped|discontinued|held|hold|holding|quit|former|formerly|previously|denied|negative|nil|how|long|before|after|when|what|should|can|stop|continue|does|do|head|neck|pano|panoramic|cbct|radiograph|radiographs|xray|x-ray|film|dob|month|months|days?|ago|but|or|no|not|denies|without|never)$/;
+const CASE_KNOWN=/^(\d+|pt|pts|patient|yo|y|o|yr|yrs|year|years|old|male|female|m|f|hx|history|of|on|for|with|w|and|the|a|an|to|in|at|is|are|was|has|had|have|needs?|planned|plan|plans|takes?|taking|today|here|wants|presents?|presenting|due|also|now|currently|current|mg|mcg|daily|bid|tid|qid|qd|prn|dose|s|p|status|post|scheduled|sched|consult|under|iv|ivs|sed|sedation|moderate|deep|ga|general|anesthesia|anaesthesia|local|la|only|alone|intubated|intubation|nasotracheal|simple|surgical|extractions?|exts?|exo|teeth|tooth|implants?|bone|grafts?|grafting|biopsy|biopsies|flaps?|extract|sinus|lift|ridge|augmentation|alveoloplasty|full|arch|mouth|all|orthognathic|le|fort|bsso|resection|mandibulectomy|maxillectomy|orif|open|reduction|third|3rd|molars?|wisdom|urgent|urgently|emergency|emergent|elective|abscess|cellulitis|swelling|infection|infected|trismus|pain|inr|pt\/inr|platelets?|plts?|count|hba1c|a1c|hgb|egfr|gfr|crcl|cr|cl|k|ul|µl|ml|min|mmol|mol|age|aged|flagged|flag|ai|shows?|showed|noted|reports?|reported|tooth|#\d+|ok|okay|stable|recent|last|week|weeks|took|prior|years|for|stopped|discontinued|held|hold|holding|quit|former|formerly|previously|denied|negative|nil|how|long|before|after|when|what|should|can|stop|continue|does|do|head|neck|pano|panoramic|cbct|radiograph|radiographs|xray|x-ray|film|dob|month|months|days?|ago|but|or|no|not|denies|without|never)$/;
 function caseContextUncertain(t,ev){
  const i=t.indexOf(ev);if(i<0)return true;
  const pre=t.slice(0,i).split(/[,;\n]|\bbut\b/).pop(),post=t.slice(i+ev.length).split(/[,;\n]|\bbut\b/)[0];
  return CASE_NEG.test(pre)||CASE_PAST.test(pre)||/^\s*(?:is |was |are )?(?:not|denied|cancelled|canceled|previously)\b/.test(post);
 }
-function caseParse(q){const raw=String(q||'');const t=raw.toLowerCase();if(t.length<8)return null;
+/* A denial covers the names after it, up to a stated "on/takes/has": "no asthma, on eliquis" and "no asthma on eliquis" both leave Eliquis current. */
+function caseNegated(pre){const m=[...pre.matchAll(new RegExp(CASE_NEG.source,'g'))].pop();if(!m)return false;
+ const span=pre.slice(m.index+m[0].length),cue=span.search(/\b(?:on|takes|taking|has)\b/);if(cue<0)return true;
+ return/^(?: |currently|presently|actively|regularly|daily|longer|ever|being|been|is|was|he|she|they|that|pt|patient)*$/.test(norm(span.slice(0,cue)))}
+/* When a heart, clot or stroke event has its own date in the same clause, the timing question is answered from it.
+   The shortest window wins. A year or more is left open: "past" depends on the stent and the reason for it. */
+function caseEvents(byId,events,put,inA,t,eat){const it=byId.get('cardiac');let best=null;
+ events.forEach(cl=>{for(const m of cl.matchAll(/\b(\d{1,3}) ?(days?|d|weeks?|wks?|w|months?|mos?|years?|yrs?) ago\b/g)){
+  const d=+m[1]*(/^d/.test(m[2])?1:/^w/.test(m[2])?7:/^m/.test(m[2])?30.4:365);if(!best||d<best.d)best={d,ev:m[0]}}});
+ if(best&&it&&it.live&&best.d<365){const w=best.d<30?'d30':best.d<=92?'m13':'m3p';const had=(it.scan||{}).cvWin,rank={d30:0,m13:1,m3p:2};if(!had||rank[w]<rank[had])it.scan={...(it.scan||{}),cvType:'recent',cvWin:w};eat(best.ev)}
+ for(const m of t.matchAll(/\b(\d{2,3}) ?\/ ?(\d{2,3})\b(?! ?\/)/g)){const s=+m[1],d=+m[2];if(s<180&&d<110||s>300||d>200||s<=d)continue;
+  const c=byId.get('cardiac');if(c&&c.live&&(c.scan||{}).cvType)continue;
+  const note=`BP ${s}/${d} is at or above 180/110 — repeat and confirm`;eat(m[0]);
+  if(c&&c.live){c.scan={...(c.scan||{}),cvType:'htn'};c.note.push(note);continue}
+  if(c){c.note=[note];c.names=[];c.live=true;c.def=!inA('cardiac');c.scan={cvType:'htn'};continue}
+  put({kind:'f',id:'cardiac',names:[],live:true,scan:{cvType:'htn'},def:!inA('cardiac'),label:FX.cardiac.t,note:[note]})}}
+/* Everything typed that nothing above read, in the order typed. A number stays with the word before it ("bp 132/78", "hgb 7.1"). */
+function caseUnread(rest,used,known,read,toks){const all=[],words=[];
+ const isRead=w=>toks(w).every(x=>used.has(x)||used.has(x.replace(/s$/,''))||known.has(x)||known.has(x.replace(/s$/,'')));
+ rest.split(/[,;\n]|\. /).forEach(cl=>{let prev=null;
+  (cl.match(/[-<>~]?#?\d+(?:[.\/:-]\d+)*(?: ?(?:mg|mcg|g|units?|ml|k|lbs?|mm|cm|(?:days?|weeks?|wks?|months?|mos?|years?|yrs?)(?: ago)?))?(?![a-z0-9])[%+]?|\b(?:r\/o|c\/o|f\/u|d\/c|s\/p|y\/o)\b|[^\s()\[\]:=\/]+/g)||[]).forEach(w0=>{
+   const w=w0.replace(/^[."'’?!-]+(?=[a-z])|[."'’?!-]+$/g,'');if(!/[a-z0-9]/.test(w))return;
+   if(/^[-<>~]?#?\d/.test(w)){if(isRead(w)&&!/^\d+$/.test(w)){prev=null;return}
+    if(prev&&prev.i>=0)all[prev.i]+=' '+w0;else if(prev&&/^(?:hgb|hb|cr|cl|crcl|gfr|egfr|inr|a1c|hba1c|platelets?|plts?|bp|age|k)$/.test(prev.w))all.push(prev.w+' '+w0);else all.push(w0);prev=null;return}
+   if(!read.has(w)&&(w.length<2||CASE_KNOWN.test(w)||CASE_FILL.test(w)||isRead(w))){prev={w,i:-1};return}
+   all.push(w);prev={w,i:all.length-1};if(w.length>2&&!CASE_ADJ.test(w)&&!read.has(w))words.push(w)})});
+ return{all,words}}
+function caseParse(q){const typed=String(q||'');if(typed.length<8)return null;
+ const raw=CASE_ABBR.reduce((x,[re,to])=>x.replace(re,to),typed),t=raw.toLowerCase();
+ /* rest: the text with everything read as context, a lab or a date taken out. What is left is listed as not read. */
+ let rest=t;const eat=x=>{if(x)rest=rest.replace(x,' ')};
  const items=[],hints=[],unrec=[],info=[];
  const idw=/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b|\b\d{7,}\b|\b(mrn|dob|d\.o\.b|ssn|mr#)\b/.test(t);
  /* Context proposals: only unambiguous phrases; never overwrites an existing answer unless ticked. */
@@ -3669,61 +3716,108 @@ function caseParse(q){const raw=String(q||'');const t=raw.toLowerCase();if(t.len
    label:k==='age'?`Age ${v}`:`${CTXQ[k].q}: ${L[v]}`,note:[note,uncertain?'negated, past or uncertain context — not selected; confirm the current plan':'',ev?`text: “${ev}”`:'',rep?`replaces current: ${k==='age'?cur:(CTXL[k][cur]||cur)}`:''].filter(Boolean).join('; ')})};
  const maj=t.match(/\b(orthognathic|le ?fort|bsso|resection|mandibulectomy|maxillectomy|orif|open reduction)\b/);
  const hi=t.match(/\b(implants?|bone grafts?|grafts?|grafting|biops(?:y|ies)|flaps?|sinus lift|ridge augmentation|surgical extractions?|alveoloplasty|full[- ]arch|full[- ]mouth extractions?|all[- ]on[- ]\d)\b/);
- const ex=t.match(/\b(\d{1,2})\s*(simple\s+)?(?:extractions?|exts?|exo)\b/);
+ const exN=t.match(/\b(\d{1,2})\s*(simple\s+)?(?:extractions?|exts?|exo)\b/)||t.match(/\b(?:extractions?|exts?|exo)\s*x\s*(\d{1,2})\b/),exT=!exN&&t.match(/\b(?:extractions?|exts?|exo|extract)\s+(?:(?:of\s+)?(?:teeth|tooth)\s+)?(#\d{1,2}(?:[\s,&]*(?:and\s*)?#\d{1,2})*)/);
+ const ex=exN||(exT?[exT[0],String(exT[1].match(/#/g).length)]:null);
  if(maj)ctx('proc','major',maj[0],true);else if(hi)ctx('proc','high',hi[0],true);
- else if(ex){const n=+ex[1];if(n>3)ctx('proc','high',ex[0],true);else if(n>=1)ctx('proc','low',ex[0],!!ex[2],ex[2]?'':'simple or surgical not stated — tick only if simple')}
- if(!maj&&!hi&&!ex&&/\b(third molars?|3rd molars?|wisdom teeth|extractions?)\b/.test(t))hints.push('Procedure mentioned without a tier: choose it on the assessment (simple 1–3 extractions vs surgical or more than 3).');
+ else if(ex){const n=+ex[1];if(n>3)ctx('proc','high',ex[0],true);else if(n>=1)ctx('proc','low',ex[0],!!ex[2],ex[2]?'':'simple or surgical not stated — tick only if simple');if(exN)eat(ex[0])}
+ if(!maj&&!hi&&!ex&&/\b(third molars?|3rd molars?|wisdom teeth|thirds|extractions?)\b/.test(t))hints.push('Procedure mentioned without a tier: choose it on the assessment (simple 1–3 extractions vs surgical or more than 3).');
  const an=[];for(const [v,re] of [['sed',/\b(iv sedation|ivs|iv sed|moderate sedation|deep sedation|sedation)\b/],['ga',/\b(general anesthesia|general anaesthesia|under ga|ga|intubated|intubation|nasotracheal)\b/],['la',/\b(local only|la only|local anesthesia|local anaesthesia|under local|local alone)\b/]]){const m=t.match(re);if(m)an.push([v,m[0]])}
+ if(!an.length){const m=t.match(/\blocal\b(?! (?:an(?:a)?esthetics?|infection|swelling|flap|recurrence|allerg|reaction|measures?|h(?:a)?emosta|control|wound|excision|resection|pharmacy|hospital|doctor|physician))/);if(m&&!/(?:allerg\w*|reaction|intoleran\w*)(?: to)? $/.test(t.slice(0,m.index)))an.push(['la',m[0]])}
  if(an.length===1)ctx('anes',an[0][0],an[0][1],true);else if(an.length>1)hints.push('More than one anesthesia type mentioned, including possible negation: choose it on the assessment.');
  const urgency=t.match(/\b(urgent|urgently|emergency|emergent|elective)\b/);
  if(urgency)ctx('urg',urgency[0]==='elective'?'el':'urg',urgency[0],true);
  else if(/\b(abscess|cellulitis|swelling|infection|infected|trismus)\b/.test(t))ctx('urg','urg','',false,'suggested by infection words — tick if urgent');
  const ag=t.match(/\b(\d{1,3})\s*(?:yo|y\/o|y\.o\.?|yrs? old|years? old|-year-old|year-old)\b/)||t.match(/\bage[d]?\s*:?\s*(\d{1,3})\b/)||t.match(/(?:^|\s)(\d{1,3})\s?(?:m|f)\b/);
- if(ag&&+ag[1]<=110)ctx('age',String(+ag[1]),ag[0],true);
+ if(ag&&+ag[1]<=110){ctx('age',String(+ag[1]),ag[0],true);eat(ag[0].trim())}
+ const kg=t.match(/(?:^|[^\d.\/])(\d{1,3}(?:\.\d+)?) ?(?:kg|kgs|kilos?)\b/);
+ if(kg&&+kg[1]>0&&+kg[1]<400){eat(kg[0].replace(/^[^\d]/,''));if(S.wt!==+kg[1])items.push({kind:'wt',key:'wt',v:+kg[1],def:!S.wt,label:`Weight ${+kg[1]} kg`,note:S.wt?`replaces current: ${S.wt} kg`:''})}
  /* Labs: same parser and rules as single-lab capture. Units are never assumed. */
  const labK=new Set(),labRe=/\b(pt ?\/ ?inr|inr|platelet count|platelets?|plts?|hba1c|hb a1c|hgb ?a1c|a1c|e ?gfr|crcl|cr cl)\s*(?:[:=]|of|was|is)?\s*(\d[\d.,]*\d|\d|\.\d+)(\s*(?:k ?\/ ?[uµ]l|x ?10\^?3 ?\/ ?[uµ]l|x ?10\^?9 ?\/ ?l|k|\/ ?[uµ]l|%|mmol ?\/ ?mol|ml ?\/ ?min(?: ?\/ ?1\.73 ?m(?:2|²|\^2))?)(?![a-z]))?/g;
  let m;while((m=labRe.exec(t))){if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(m[2])){info.push(`${m[1].toUpperCase()} “${m[2]}” not recorded: the number is unclear. Type it without commas (e.g., 3.8).`);continue}
-  const r=parseLab(`${m[1]} ${m[2]}${m[3]||''}`);if(!r)continue;
+  const r=parseLab(`${m[1]} ${m[2]}${m[3]||''}`);if(!r)continue;eat(m[0]);
   if(r.crcl){info.push(`CrCl ${r.crcl} not recorded: Compass has no CrCl field and never converts CrCl to or from eGFR.`);continue}
   if(r.bad){info.push(`${m[0]} not recorded: ${r.bad}`);continue}if(!r.L)continue;labK.add(r.L.k);const L=r.L;
   if(L.unitSel&&!r.unit){items.push({kind:'f',id:L.fid(),hit:L.name,def:true,label:FX[L.fid()].t,note:`${L.name} ${r.v} not recorded: unit not stated. Enter it on the finding.`});continue}
   const st=labState(r);
   items.push({kind:'lab',k:L.k,r,def:!st.same,ev:raw.slice(m.index,m.index+m[0].length)+raw.slice(m.index+m[0].length).split(/[,;\n]/)[0],label:`${L.name} ${r.v}${r.unit?' '+unitName(L,r.unit):''}`,note:[st.same?'already recorded':'',st.prev?`replaces ${st.prev}`:'',st.stale.length?'clears: '+st.stale.join('; '):'','result date not recorded'].filter(Boolean).join('; ')})}
- /* Findings, clause by clause, with negation and past-use checks. */
- const seen=new Set(items.filter(i=>i.kind==='f').map(i=>i.id));
- t.replace(/\bhead (?:and|&) neck\b|\bh ?& ?n\b/g,'head neck').split(/[,;\n]|\s\+\s|\band\b|\. /).map(x=>x.trim()).filter(Boolean).forEach(cl=>{
-  const hits=findHits(cl).filter(({f,hit})=>!(Object.entries(CASE_LABFID).some(([k,ids])=>labK.has(k)&&ids.includes(f.id)&&/inr|platelet|plt|a1c|gfr/.test(hit))));
-  hits.forEach(({f,hit})=>{if(seen.has(f.id))return;seen.add(f.id);const i=cl.indexOf(String(hit).toLowerCase()),pre=i>=0?cl.slice(0,i):cl;
-   const neg=CASE_NEG.test(pre),past=!neg&&CASE_PAST.test(cl),inA=(S.asmt||[]).includes(f.id);
-   items.push({kind:'f',id:f.id,hit,def:inA?false:neg?false:past?CASE_PASTOK.includes(f.id):true,label:f.t,
-    note:[`matched “${hit}”`,inA?'already in assessment':'',neg?'reads as negated — not added unless ticked':'',past?(CASE_PASTOK.includes(f.id)?'past exposure still counts for this finding':'past or held — tick only if current'):''].filter(Boolean).join('; ')})});
-  const hs=hits.map(h=>String(h.hit).toLowerCase());
-  const left=cl.replace(/[()\[\]:=\/]/g,' ').split(/\s+/).filter(w=>w&&w.length>2&&!CASE_KNOWN.test(w)&&!/^#?\d/.test(w)&&!hs.some(h=>h.split(' ').some(x=>x===w||x===w.replace(/s$/,'')))&&!findHits(w).length);
-  if(left.length)unrec.push(left.join(' '))});
+ /* Findings, clause by clause, with negation and past-use checks. Only a name that is really in the text is ticked: the scan
+    rules also correct misspellings, so a scan match on a name that was not typed counts as a guess. A near match is offered unticked as a spelling guess, with the typed word shown. */
+ const isLab=(id,hit)=>Object.entries(CASE_LABFID).some(([k,ids])=>labK.has(k)&&ids.includes(id)&&/inr|platelet|plt|a1c|gfr/.test(String(hit).toLowerCase()));
+ const byId=new Map(items.filter(i=>i.kind==='f').map(i=>[i.id,i])),put=it=>{items.push(it);byId.set(it.id,it)},inA=id=>(S.asmt||[]).includes(id);
+ const nt=` ${norm(t)} `,all=typeof PREOP_SCAN==='undefined'?[]:PREOP_SCAN.parse(raw).items.filter(i=>i.kind==='f'&&i.def&&(!(i.hits||[]).length||i.hits.some(h=>!isLab(i.id,h))));
+ const listed=new Set(FIND.flatMap(f=>f.syn.map(norm))),misread=h=>!nt.includes(` ${norm(h)} `)&&!nt.includes(` ${norm(h)}s `)&&listed.has(norm(h)),scan=[],fixed=[];
+ all.forEach(i=>{const hits=(i.hits||[]).filter(h=>!misread(h));(hits.length||!(i.hits||[]).length?scan:fixed).push({...i,hits:hits.length?hits:i.hits})});
+ const toks=x=>norm(x).split(' '),known=new Set(scan.flatMap(i=>(i.hits||[]).flatMap(toks))),guesses=[];
+ const used=new Set(),read=new Set(),events=[],denied=new Set();let carry=false;
+ t.replace(/\bhead (?:and|&) neck\b|\bh ?& ?n\b/g,'head neck').replace(/\boff\b/g,'; off').split(/(,|;|\n|\s\+\s|\band\b|\bor\b|\bbut\b|\. )/).forEach((cl,ci)=>{
+  if(ci%2){if(/^(;|\n|but|\. )$/.test(cl))carry=false;return}cl=cl.trim();if(!cl)return;
+  if(carry&&CASE_CUE.test(cl))carry=false;
+  const nc=` ${norm(cl)} `,listNeg=carry,fam=CASE_FAM.exec(cl.replace(/\b(?:with|by|per) (?:(?:his|her|their) )?(?:mother|father|mom|dad|sister|brother|parent|aunt|uncle|cousin)\b/g,x=>' '.repeat(x.length)));let found=0;
+  if(CASE_EVENT.test(cl)&&!listNeg&&!fam&&!caseNegated(cl.slice(0,cl.search(CASE_EVENT))))events.push(cl);
+  const at=x=>{const j=cl.search(new RegExp('(?:^|[^a-z0-9])'+norm(x).replace(/ /g,'[^a-z0-9]+')));return j<0?cl.length:j};
+  FIND.forEach(f=>{let names=f.syn.filter(x=>(nc.includes(` ${norm(x)} `)||nc.includes(` ${norm(x)}s `))&&!isLab(f.id,x));if(!names.length)return;found++;names.forEach(x=>toks(x).forEach(w=>used.add(w)));
+   /* "stent 3 weeks ago no chf": the denied name never counts with the stated one. */
+   const no=listNeg?[]:names.filter(x=>caseNegated(cl.slice(0,at(x)))),part=no.length&&no.length<names.length;if(part){names=names.filter(x=>!no.includes(x));no.forEach(x=>denied.add(f.id+':'+norm(x)))}
+   const i=Math.min(...names.map(at)),pre=cl.slice(0,i),
+    neg=listNeg||caseNegated(pre),past=!neg&&(CASE_PAST.test(cl)||CASE_DONE.test(cl)&&f.id!=='tx'),rel=!neg&&!!fam&&fam.index<i&&!CASE_FAMOK.includes(f.id),live=!neg&&!rel&&(!past||CASE_PASTOK.includes(f.id)),old=byId.get(f.id);
+   const aside=`also typed, not counted: “${names.join(', ')}” (${neg?'negated':rel?'family history':'past or held'})`,kept=old&&old.names&&!old.live&&live?[`also typed, not counted: “${[...new Set(old.names)].join(', ')}” (${old.why})`]:[];
+   if(old){if(!old.names)return;if(old.live&&!live){old.note.push(aside);return}if(old.live===live){old.names.push(...names);return}items.splice(items.indexOf(old),1)}
+   /* Chemotherapy that is finished is not read as active; the question stays open. */
+   put({kind:'f',id:f.id,names,live,why:neg?'negated':rel?'family history':'past or held',def:!inA(f.id)&&live,label:f.t,done:f.id==='tx'&&(CASE_DONE.test(cl)||CASE_PAST.test(cl)),
+    note:[neg?(listNeg?'part of a list that starts with a denial — not added unless ticked':'reads as negated — not added unless ticked'):'',rel?'family history — tick only if the patient has it':'',past?(CASE_PASTOK.includes(f.id)?'past exposure still counts for this finding':'past or held — tick only if current'):'',live&&CASE_SUSP.test(pre)?'suspected, not confirmed':'',part?`also typed, not counted: “${no.join(', ')}” (negated)`:'',...kept]})});
+  if(CASE_CARRY.test(cl)&&!CASE_CUE.test(cl.slice(cl.search(CASE_CARRY)).replace(/^(?:no|denies|denied|negative for|nil)(?: (?:any|prior|hx|history|of))*/,'')))carry=true;
+  /* "stopped 2 weeks ago" on its own says something about another item: show it. */
+  if(!found)(cl.match(/\b(?:stopped|discontinued|held|holding|quit)\b/g)||[]).forEach(w=>read.add(w))});
+ /* The scan rules add what they read with certainty, and the answers that go with it (a stent 4 months ago). */
+ scan.forEach(i=>{const it=byId.get(i.id);if(it){const f=FX[i.id],out=it.live===false?new Set(it.names.map(norm)):new Set(f.syn.map(norm).filter(x=>denied.has(i.id+':'+x))),
+   more=(i.hits||[]).filter(h=>!out.has(norm(h))&&nt.includes(` ${norm(h)} `)),scanned={...i.preset};
+   /* An answer that comes only from a denied name goes with it. */
+   f.syn.filter(x=>out.has(norm(x))).forEach(x=>Object.entries((f.preset||{})[x]||{}).forEach(([k,v])=>{if(scanned[k]===v&&![...it.live?it.names:[],...more].some(n=>((f.preset||{})[n]||{})[k]===v))delete scanned[k]}));
+   const hf=/\b(?:chf|hfref|hfpef|heart failure)\b/;if([...out].some(x=>hf.test(x))&&![...it.live?it.names:[],...more].some(n=>hf.test(norm(n))&&!out.has(norm(n))))delete scanned.cvHf;
+   if(it.live){it.scan=scanned;it.names.push(...(i.hits||[]).filter(h=>!out.has(norm(h))))}
+   else if(it.live===false&&more.length)Object.assign(it,{live:true,def:!inA(i.id),scan:scanned,note:[`also typed, not counted: “${it.names.join(', ')}” (${it.why})`],names:more});
+   return}
+  put({kind:'f',id:i.id,names:[...(i.hits||[])],live:true,scan:i.preset,def:!inA(i.id),label:i.label,note:[]})});
+ caseEvents(byId,events,put,inA,t,eat);
+ const unread=caseUnread(rest,used,known,read,toks);unrec.push(...unread.all);
+ unread.words.forEach(w=>findHits(w).forEach(({f,hit})=>guesses.push({f,hit,w})));
+ guesses.forEach(({f,hit,w})=>{if(byId.has(f.id))return;put({w,kind:'f',id:f.id,names:[hit],scan:(fixed.find(i=>i.id===f.id)||{}).preset,def:false,label:f.t,note:[`spelling guess: “${w}” is not in the list, closest is “${hit}” — tick only if that is what you meant`]})});
+ fixed.forEach(i=>{if(!byId.has(i.id))put({kind:'f',id:i.id,names:[...i.hits],scan:i.preset,def:false,label:i.label,note:[`spelling guess: “${i.hits.join(', ')}” is not typed exactly — tick only if that is what you meant`]})});
+ items.filter(i=>i.names).forEach(i=>{i.names=[...new Set(i.names.map(x=>x.toLowerCase()))];i.hit=i.names[0];i.preset=namesPreset(FX[i.id],i.names,i.scan);if(i.done)delete i.preset.txOncTx;
+  i.note=[i.live!==undefined&&i.names.length?`matched “${i.names.join(', ')}”`:'',inA(i.id)?'already in assessment':'',...i.note,...Object.entries(i.preset).map(([k,v])=>{const q=FX[i.id].qs.find(x=>x.k===k),o=q&&(q.opts||[]).find(x=>x[0]===v);return o?`also answers “${q.q}”: ${o[1]}`:''})].filter(Boolean).join('; ')});
  const labs=items.filter(i=>i.kind==='lab');for(const k of new Set(labs.map(i=>i.k))){const group=labs.filter(i=>i.k===k);if(group.length<2)continue;
   group.forEach((it,j)=>{it.def=false;it.conflict=true;it.key=`lab:${k}:${j}`;it.note=`Multiple ${k.toUpperCase()} results — choose one current result and verify its date. Text: “${it.ev.trim()}”. ${it.note}`});
   info.push(`Multiple ${k.toUpperCase()} results found; none is selected. Choosing one deselects the others. Result date must still be verified.`)}
  const n=items.length,words=t.split(/\s+/).length;
- if(!(n>=2||(n>=1&&(unrec.length||hints.length))||(words>=5&&(n||hints.length)))||(n===1&&items[0].kind==='lab'&&words<5))return null;
- return{items,hints,unrec:[...new Set(unrec)].slice(0,6),info,idw}}
+ if(!(n>=2||(n>=1&&(unread.words.length||hints.length))||(words>=5&&(n||hints.length)))||(n===1&&items[0].kind==='lab'&&words<5))return null;
+ return{items,hints,unrec:[...new Set(unrec)],info,idw}}
 const caseKey=it=>it.key||it.kind+':'+(it.id||it.k);
 function casePicked(it){const o=S.casePick&&S.casePick.q===S.q?S.casePick.t:{};const v=o[caseKey(it)];return v===undefined?it.def:v}
 function caseHTML(q){const c=caseParse(q);if(!c)return'';const on=c.items.filter(casePicked).length;
  return`<div class="labcap casecard" role="group" aria-label="Read as a case"><div class="lab">Read as a case · nothing recorded yet</div>
- <p class="small">Read by fixed rules on this phone, not AI; nothing is sent anywhere. Check every item: negation, timing and doses can be misread. Your typed text is not saved or copied into notes.</p>
+ <p class="small">Read by fixed rules on this phone, not AI; nothing is sent anywhere. Check every item: negation, timing and doses can be misread. Your typed text is not saved or copied into notes; names matched from the app’s own list are.</p>
  ${c.idw?'<p class="small warnt"><b>This looks like an identifier (a date or long number).</b> Delete it — Compass does not need it.</p>':''}
  <div class="caseit">${c.items.map(it=>{const p=casePicked(it);return`<button class="caseb${p?' on':''}" data-casek="${esc(caseKey(it))}" aria-pressed="${p}"><span class="cbx" aria-hidden="true">${p?'☑':'☐'}</span><span><b>${esc(it.label)}</b>${it.note?`<br><span class="small">${esc(it.note)}</span>`:''}</span></button>`}).join('')}</div>
  ${[...c.hints,...c.info].map(h=>`<p class="small">${esc(h)}</p>`).join('')}
  ${c.unrec.length?`<p class="small"><b>No Compass entry for:</b> ${c.unrec.map(u=>'“'+esc(u)+'”').join(', ')}. That is not the same as no surgical implications.</p>`:''}
  <button class="gobtn" data-caseadd${on?'':' disabled'}>${on?`Add ${on} item${on>1?'s':''} to the assessment`:'Tick at least one item'}</button></div>`}
-function applyPreset(id,hit){const f=FX[id],pre=f&&f.preset&&hit&&f.preset[String(hit).toLowerCase()];if(!pre)return;
+function applyPreset(id,hit){const f=FX[id],pre=f&&f.preset&&hit&&f.preset[String(hit).toLowerCase()];if(pre)applyAnswers(f,pre,hit)}
+function applyAnswers(f,pre,hit){
  Object.entries(pre).forEach(([k,v])=>{if(S.pf[k]===undefined||S.pf[k]==='u')S.pf[k]=v;
-  else if(S.pf[k]!==v){const q=f.qs.find(x=>x.k===k),L=x=>q?((q.opts.find(o=>o[0]===x)||[])[1]||x):x;S.lkc=S.lkc||{};S.lkc[k]={fid:id,k,prev:S.pf[k],next:v,hit:String(hit),prevL:L(S.pf[k]),nextL:L(v)}}})}
+  else if(S.pf[k]!==v){const q=f.qs.find(x=>x.k===k),L=x=>q?((q.opts.find(o=>o[0]===x)||[])[1]||x):x;S.lkc=S.lkc||{};S.lkc[k]={fid:f.id,k,prev:S.pf[k],next:v,hit:String(hit),prevL:L(S.pf[k]),nextL:L(v)}}})}
+/* Answers that come with the matched names. Two names that disagree leave the question open; the scan rules read both together. */
+function namesPreset(f,names,scan){const out={},bad=new Set();names.forEach(n=>Object.entries((f.preset||{})[n]||{}).forEach(([k,v])=>{if(out[k]!==undefined&&out[k]!==v)bad.add(k);out[k]=v}));bad.forEach(k=>delete out[k]);return{...out,...(scan||{})}}
+/* Names for the short note: only entries from the finding's own word list, never typed or scanned text. Memory only (S.fnames). */
+function addNames(id,names){const l=new Map(FX[id].syn.map(x=>[norm(x),x.toLowerCase()])),ok=(names||[]).map(x=>l.get(norm(x))).filter(Boolean);if(!ok.length)return;
+ const all=[...new Set([...((S.fnames=S.fnames||{})[id]||[]),...ok])];S.fnames[id]=all.filter(x=>!all.some(y=>y!==x&&` ${norm(y)} `.includes(` ${norm(x)} `)))}
 function caseApply(){const c=caseParse(S.q);if(!c)return;const sel=c.items.filter(casePicked);if(!sel.length)return;
  if(sel.some(i=>i.kind==='lab'&&sel.filter(j=>j.kind==='lab'&&j.k===i.k).length>1))return;
  const before=planBeforeEdit(),cleared=[];S.asmt=S.asmt||[];const addF=id=>{if(!S.asmt.includes(id))S.asmt.push(id)};
  sel.filter(i=>i.kind==='ctx').forEach(i=>{S.pf[i.k]=i.v});
- sel.filter(i=>i.kind==='f').forEach(i=>{addF(i.id);applyPreset(i.id,i.hit)});
+ sel.filter(i=>i.kind==='f').forEach(i=>{addF(i.id);if(i.names){applyAnswers(FX[i.id],i.preset,i.hit);addNames(i.id,i.names)}});
+ sel.filter(i=>i.kind==='wt').forEach(i=>{S.wt=i.v;delete S.wtIn});
+ /* Kept in memory until marked checked, so the note can say that something typed is missing from it. */
+ const got=new Set(sel.map(i=>i.w).filter(Boolean)),left=c.unrec.map(w=>got.has(w.split(' ')[0])?w.split(' ').slice(1).join(' '):w).filter(Boolean).map(w=>CASE_ID.test(w)?'a date or long number':w);if(left.length)S.unread=[...new Set([...(S.unread||[]),...left])];
  sel.filter(i=>i.kind==='lab').forEach(i=>{const r=i.r,L=r.L,st=labState(r);if(!st.same){const cl=L.stale.filter(k=>S.pf[k]!==undefined);cl.forEach(k=>{delete S.pf[k];cleared.push(k)});S.pf[L.k]=r.v;if(L.unitSel)S.pf[L.unitSel]=r.unit;if(S.lkc)delete S.lkc[L.k]}addF(L.fid())});
  S.q='';delete S.casePick;delete S.labPick;recordPlanEdit(before,'case text',cleared);S.atab='find';asmtView()}
 
@@ -3963,16 +4057,18 @@ function asmtModel(){prune();const A=S.asmt||[];const raw=A.map(id=>({f:FX[id],p
  const gd=gateDisp();let src=worst?'finding':null;
  if(od&&why==='a listed conflict')src='conflict';
  if(gd){if(!od||DRANK[gd.d]>DRANK[od]){od=gd.d;why=gd.why;src='gate'}miss.unshift(...gd.miss.filter(x=>!(x.startsWith('Urgency')&&miss.includes('Urgency'))))}
+ /* Sedation or GA planned and no screen answered: the plan stays provisional. The disposition itself is unchanged. */
+ const noScreen=!gd&&A.length>0&&['sed','ga'].includes(S.pf.anes);if(noScreen)miss.push('Pre-op screen not run (sedation or general anesthesia planned)');
  const unres=conf.some(c=>c.raise)||reconciled.miss.length>0;
  const act=src==='gate'?gd.act:src==='conflict'?'Resolve the listed conflicts before finalizing the plan.':worst?worst.p.act:'';
- return{A,P,worst,od,why,act,gd,miss:[...new Set(miss)],conf,suppressed:reconciled.suppressed,sections:planSections(P),prov:unres||P.some(x=>x.p.prov)||!!gd?.prov}}
+ return{A,P,worst,od,why,act,gd,miss:[...new Set(miss)],conf,suppressed:reconciled.suppressed,sections:planSections(P),prov:unres||noScreen||P.some(x=>x.p.prov)||!!gd?.prov}}
 function ctxSummary(){const c=S.pf;return[`Age: ${c.age?esc(c.age)+' y':'not entered'}`,`Weight: ${S.wt?S.wt+' kg':'not entered'}`,...['proc','anes','urg'].map(k=>`${CTXQ[k].q}: ${has(c[k])?CTXL[k][c[k]]:c[k]==='u'?'unknown':'not entered'}`)]}
 function ctxShort(){const c=S.pf,v=(k,l)=>`${l} ${has(c[k])?CTXL[k][c[k]].split(' (')[0]:c[k]==='u'?'unknown':'—'}`;return[`Age ${c.age||'—'}`,`Wt ${S.wt?S.wt+' kg':'—'}`,v('proc','Proc:'),v('anes','Anes:'),v('urg','Urgency:')].join(' · ')}
 function asmtHTML(){return`<div id="actx">${asmtCtxHTML()}</div><div id="arest">${asmtRestHTML()}</div>`}
 function asmtCtxHTML(){const ctxQ=['proc','anes','urg'].map(k=>chipRow({k,...CTXQ[k],ctx:0},S.pf[k])).join('');
  return`<details class="box" id="actxd"${S.ctxOpen?' open':''}><summary><span>Context <span class="ctxsum">${esc(ctxShort())}</span></span><em>Edit</em></summary><div class="inner">
   <div class="grid3">${ptFields('2')}</div>${S.wt?`<div class="small" id="wtx2" style="margin:6px 0 2px">${esc(wtLine())}${pedsLock()?' · pediatric sedation lockout':''}</div>`:''}${ctxQ}</div></details>`}
-function asmtRestHTML(){const m=asmtModel(),ranked=m.A.length?rankQuestions(m.A):[];return`${changeNoticeHTML()}${m.od?overallHTML(m):''}${m.A.length?`
+function asmtRestHTML(){const m=asmtModel(),ranked=m.A.length?rankQuestions(m.A):[];return`${m.od?overallHTML(m)+quickHTML(m):''}${changeNoticeHTML()}${m.A.length?`
   ${modeBarHTML(m.A)}${uncHTML(m.A,m.miss,'asmt',ranked)}
   <div class="fsec"><div class="lab">Conflicts · overlapping precautions</div>${m.conf.length?`<ul>${m.conf.map(c=>`<li>${esc(c.t)}${c.src?` ${srcLink(c.src)}`:''}</li>`).join('')}</ul>`:'<p class="small" style="margin:4px 0">None of the checked pairs apply.</p>'}<p class="small" style="margin:6px 0 0">Only listed pairs are checked. No listed conflict is not proof there is none.</p></div>
   ${m.conf.some(c=>/screen/.test(c.t))?'<button class="go" data-open="preop">Reconcile pre-op screen ›</button>':''}${unifiedPlanHTML(m)}${consultPanelHTML()}${decisionToolsHTML(m,ranked)}
@@ -3984,8 +4080,8 @@ function asmtRestHTML(){const m=asmtModel(),ranked=m.A.length?rankQuestions(m.A)
  ${typeof askBtn==='function'?askBtn('asmt','full'):''}
  <p class="caveat">Held in memory only — nothing is saved to the device, the URL or any server. New patient clears it.</p>`}
 /* EMR note: four fixed blocks, plain ASCII so it pastes cleanly into Dentrix, Epic and PCHC notes. No dates, no identifiers. */
-const ASCII={'—':'-','–':'-','·':'-','’':"'",'‘':"'",'“':'"','”':'"','≥':'>=','≤':'<=','×':'x','→':'->','⁹':'^9','³':'^3','±':'+/-','≈':'~','°':' deg','µ':'mc','…':'...','₂':'2','⁺':'+','½':'1/2','✓':'ok','•':'-'};
-const asciiT=t=>String(t).replace(/[—–·’‘“”≥≤×→⁹³±≈°µ…₂⁺½✓•]/g,c=>ASCII[c]).replace(/[^\x09\x0a\x20-\x7e]/g,'');
+const ASCII={'§':'sec. ','⁰':'^0','β':'beta','²':'^2','—':'-','–':'-','·':'-','’':"'",'‘':"'",'“':'"','”':'"','≥':'>=','≤':'<=','×':'x','→':'->','⁹':'^9','³':'^3','±':'+/-','≈':'~','°':' deg','µ':'mc','…':'...','₂':'2','⁺':'+','½':'1/2','✓':'ok','•':'-'};
+const asciiT=t=>String(t).replace(/[^\x00-\x7e]/g,c=>ASCII[c]??'').replace(/[^\x09\x0a\x20-\x7e]/g,'');
 function asmtText(){const m=asmtModel(),c=S.pf,H=[],F=[],A=[],P=[];
  const ansL=(q,v)=>`${q.q.replace(/\?$/,'')}: ${q.type==='num'?(v==='u'?'UNKNOWN':v+(q.unitSel?' '+((q.units.find(u=>u[0]===S.pf[q.unitSel])||[])[1]||'(unit not set)'):q.k==='egfr'?' '+q.unit+' (date not recorded)':'')):(q.opts.find(o=>o[0]===v)||[])[1]}`;
  /* 1 HISTORY */
@@ -4024,6 +4120,33 @@ function asmtText(){const m=asmtModel(),c=S.pf,H=[],F=[],A=[],P=[];
  P.push('Decision support only; clinician judgment applies. Verify doses against the label.');
  const B=(h,a)=>[h+':',...a.map(x=>x.startsWith('  ')?x:'- '+x)].join('\n');
  return asciiT([`OMS Compass v${VER} - pre-op note (de-identified)`,B('HISTORY',H),B('FINDINGS & RISK',F),B('ANESTHESIA & LIMITS',A),B('PLAN & ALERTS',P)].join('\n\n'))}
+/* Short chart note: the same decision and the cards' own sentences, most restrictive first. It adds no wording of its own about care.
+   Always kept: decision, next action, every finding, conflicts, do-not steps, open items, 911/ED/SOS lines. The rest is counted and left to the full note. */
+function quickNote(m){const L=[],cl=x=>String(x).replace(/ \[verify[^\]]*\]/g,' [unverified]'),has2=x=>L.some(l=>l.includes(cl(x))),add=(pre,x)=>{if(!has2(x))L.push(pre+cl(x))};
+ const P=[...m.P].sort((a,b)=>DRANK[b.p.d]-DRANK[a.p.d]),uniq=k=>[...new Set(P.flatMap(({p})=>p[k]))],g=gateModel();
+ L.push(ctxShort().replace(/—/g,'not entered').replace(/ · /g,'; '));
+ L.push(`DECISION: ${DISP[m.od][0].toUpperCase()}${m.prov?' (provisional)':''} - ${m.why}`);
+ if(!P.some(({p})=>p.act===m.act))L.push('NEXT: '+cl(m.act));
+ const said=new Set();P.forEach(({f,p})=>{const fx=[...((S.fnames||{})[f.id]||[]),...noteFacts(f,said)];L.push(`- ${f.t.split(' (')[0]}${fx.length?` (${fx.join(', ')})`:''}: ${cl(p.act)}`)});
+ if(m.gd&&g.hits.length){const h=g.hits.map(x=>x[1]).filter(x=>!has2(x));if(h.length)L.push('Pre-op screen: '+h.join('; '))}
+ m.conf.forEach(c=>add(c.raise?'UNRESOLVED: ':'PRECAUTION: ',c.t));
+ const kid=pedsLock();if(kid)L.push(`PEDIATRIC LOCKOUT: adult non-pump IV sedation protocol not used (${lockWhy()}).`);
+ if(!colleague()||P.some(({p})=>p.author||p.basis==='au'))modeLines(m.P).forEach(x=>L.push(x));
+ const steps=uniq('steps');steps.filter(x=>/\bnever\b|\bdo not\b|\bavoid\b/i.test(x)).forEach(x=>add('CAUTION: ',x));
+ const o=openItems(m.A,m.miss.filter(x=>!/^Resolve conflict/.test(x))),open=openLabels([...o.dec,...o.fin]);if(open.length)L.push('OPEN: '+open.join('; '));
+ uniq('esc').filter(x=>/911|SOS|\bED\b/.test(x)).forEach(x=>add('EMERGENCY: ',x));
+ const un=(S.unread||[]).length;if(un)L.push(`CHECK BEFORE SIGNING: ${un} typed item${un>1?'s':''} not included in this note.`);
+ L.push('Decision support only; clinician judgment applies.');
+ return asciiT(L.join('\n'))}
+/* Recorded results and event timing for one finding. A result shared by two findings is said once. */
+function noteFacts(f,said){const out=[],c=S.pf,keys=new Set(fQs(f).map(q=>q.k));
+ LABCAP.forEach(L=>{if(!keys.has(L.k)||!has(c[L.k])||said.has(L.k))return;said.add(L.k);out.push(`${L.name} ${c[L.k]}${L.unitSel?' '+(unitName(L,c[L.unitSel])||'(unit not set)'):''}`)});
+ if(keys.has('cvWin')&&has(c.cvWin)){const o=f.qs.find(q=>q.k==='cvWin').opts.find(x=>x[0]===c.cvWin);if(o)out.push('event '+o[1].split(' (')[0])}
+ return out}
+/* "Trend" or "Measured" alone means nothing in a list: a short or repeated label carries its finding. */
+function openLabels(its){const l=its.map(itemLab);return[...new Set(its.map((it,i)=>it.q&&!it.q.ctx&&(l[i].split(' ').length<2||l.indexOf(l[i])!==l.lastIndexOf(l[i]))?`${l[i]} (${itemCtx(it)})`:l[i]))]}
+function quickHTML(m){const u=S.unread||[],n=quickMore(m);return`<div class="fsec qn"><div class="lab">Short chart note</div>${u.length?`<div id="unread" class="unread"><p class="small"><b>Not in this note:</b> ${u.map(x=>'“'+esc(x)+'”').join(', ')}</p><button class="tg" data-unreadok>Checked</button></div>`:''}<button class="gobtn" data-qcopy>Copy short note</button><pre id="qnote">${esc(quickNote(m))}</pre>${n?`<p class="small">${n} more step${n>1?'s':''} in the full note below.</p>`:''}<textarea id="qbox" class="copybox" hidden aria-label="Short chart note text"></textarea></div>`}
+function quickMore(m){const t=quickNote(m);return[...new Set(m.P.flatMap(({p})=>[...p.steps,...p.esc]))].filter(x=>!t.includes(asciiT(x.replace(/ \[verify[^\]]*\]/g,' [unverified]')))).length}
 function asmtView(){S.mod=null;S.view='asmt';S.fid=null;
  app.innerHTML=`<div class="bar"><button class="icon-btn back" data-home aria-label="Home">⌂</button><h2>${S.atab==='io'?'Intraop checklist':'Assessment'}</h2><button class="icon-btn newpt" data-newpt>New patient</button></div><div id="vbody">${asmtBody()}</div>`;window.scrollTo(0,0);updBar()}
 
@@ -4033,7 +4156,7 @@ function newPatient(){
  S.changes=[];delete S.compare;delete S.compareEligible;document.body.classList.remove('kb');
  ['consult','consultAdd','autoOverrides'].forEach(k=>{delete S[k]});S.draftMode=false;
  ['pf','ans','inp','rcri','io','bx','cx'].forEach(k=>{S[k]={}});S.asmt=[];S.atab='find';
- ['tri','triErr','scan','scanAI','wt','wtIn','lkc','asa','today','q','refq','sosQ','fid','fhit','adultOK','fast','emOpen','hoOpen','mod','ioSig','ioReset','labPick','casePick','v2','cn','ca','hf'].forEach(k=>{delete S[k]});
+ ['tri','triErr','scan','scanAI','wt','wtIn','lkc','asa','today','q','refq','sosQ','fid','fhit','adultOK','fast','emOpen','hoOpen','mod','ioSig','ioReset','labPick','casePick','v2','cn','ca','hf','fnames','unread'].forEach(k=>{delete S[k]});
  const rp=document.getElementById('rd-print');if(rp)rp.innerHTML='';
  home()}
 const hpFilled=o=>Object.values(o||{}).some(v=>v&&typeof v==='object'?Object.values(v).some(Boolean):v!==''&&v!=null&&v!==false);
@@ -4257,6 +4380,8 @@ function pathHTML(m,w){const st=w.steps.filter(s=>s.note||s.val!==undefined);if(
  return'<div class="path">'+st.map(s=>{
   if(s.note)return`<div class="notechip">＋ ${esc(s.n.t)}</div>`;
   return`<div class="step"><div class="qt">${esc(s.n.q)}${s.auto?'<small>auto</small>':''}${s.tri?`<small class="trs">${s.triFlip?'changed from triage':'triage ✓'}</small>`:s.scan?`<small class="trs">${s.scanFlip?'changed from scan':'scan ✓'}</small>`:''}</div><div class="seg"><button class="${s.val===true?'on':''}" data-a="${s.id}" data-v="1">Yes</button><button class="${s.val===false?'on':''}" data-a="${s.id}" data-v="0">No</button><button class="${s.val==='u'?'on':''}" data-a="${s.id}" data-v="u" aria-label="Unknown">?</button></div></div>`}).join('')+'</div>'}
+/* A finished Pre-op screen with any Yes shows what must be addressed, not “no exclusion found”. */
+function preopOut(m,o){if(!o||m.id!=='preop'||o!==m.nodes.oSed&&o!==m.nodes.oLocal)return o;const g=gateModel();return g.hits.length?{...o,tone:'action',out:gateDisp().act}:o}
 function flowHTMLCore(m){
  if(m.id==='sed'&&!adultSedationEligible())return adultSedationGate();
  const w=walk(m),r=w.r;
@@ -4269,7 +4394,7 @@ function flowHTMLCore(m){
   `<div class="fx-act"><button class="fx-a${hasS&&sug?' sug':''}" data-a="${w.cur.id}" data-v="1">Yes</button><button class="fx-b${hasS&&!sug?' sug':''}" data-a="${w.cur.id}" data-v="0">No</button><button class="fx-u unk" data-a="${w.cur.id}" data-v="u">Unknown — verify first</button></div></div>`}
  if(w.unk){const items=[[`<li>Unknown is not treated as No. Verify it, then step back and answer.</li>`,0],...notes.map(s=>[`<li><b>${esc(s.n.t)}:</b> ${escV(s.n.x)}</li>`,isAu(s.n.src)||!!s.n.au])];
   return`<div class="plan action" role="region" aria-label="Plan pending"><div class="pbody"><div class="lab">Plan pending · verify first</div><div class="pt">Can’t finalize: “${esc(w.unk.n.q)}” is unknown.</div>${split(items)}<textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-back>‹ Answer it</button><button class="p2" data-copy>Copy note</button></div></div>`}
- if(w.out){const o=w.out,items=[];
+ if(w.out){const o=preopOut(m,w.out),items=[];
   if(o.ex)items.push([`<li>${escV(o.ex)}${stepX(m.id,[o.src,o.src2],{how:1,go:[o.go,o.go2]})}</li>`,isAu(o.src)&&(!o.src2||isAu(o.src2))]);
   notes.forEach(s=>items.push([`<li><b>${esc(s.n.t)}:</b> ${escV(s.n.x)}${s.n.src?` <span class="small">(${esc(SRC[s.n.src].n.split(' · ')[0])})</span>`:''}${stepX(m.id,[s.n.src])}</li>`,isAu(s.n.src)||!!s.n.au]));
   const srcs=[o.src,o.src2,...notes.map(s=>s.n.src)].filter((v,i,a)=>v&&a.indexOf(v)===i);
@@ -4277,8 +4402,8 @@ function flowHTMLCore(m){
   const go=[o.go,o.go2].filter(Boolean).map(g=>`<button class="go" data-open="${g}">Open ${esc(M(g).title)} ›</button>`).join(' ');
   const ox=o.ex?'':stepX(m.id,[o.src,o.src2],{how:1,go:[o.go,o.go2]});
   const bas=basisOf([o.src,o.src2,...notes.map(s=>s.n.src)],[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '));
-  const _am=m.id==='preop'&&(S.asmt||[]).length?asmtModel():null;
-  return`<div class="plan ${o.tone||''}" role="region" aria-label="Plan"><div class="pbody"><div class="lab">${o.tone==='urgent'?'Stop · act now':o.route?'Routing step':o.tone==='action'?'Plan · with conditions':o.scr?'Screen result · not a clearance':'Plan'} ${bas==='un'&&cwScreenOnly(o,[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '))?'':basisChip(bas)}</div>${col&&bas==='au'&&o.tone!=='urgent'?auWrap(`<div class="pt">${esc(o.out)}</div>${ox}${items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''}`):`<div class="pt">${esc(o.out)}</div>${ox}${o.tone==='urgent'?(items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''):split(items)}`}${go?`<div>${go}</div>`:''}${m.id==='biopsy'?bxHTML():''}${HANDOUTS_LIVE&&(HO_FOR[m.id]||FAQ_FOR[m.id])?`<div>${HO_FOR[m.id]?`<button class="go" data-ho="${HO_FOR[m.id]}">Patient handout ›</button> `:''}${FAQ_FOR[m.id]?`<button class="go" data-ho="${FAQ_FOR[m.id]}">Patient FAQ ›</button>`:''}${(OG_FOR[m.id]||[]).map(g=>` <button class="go" data-ho="${g}">Option grid: ${esc(OG.find(x=>x.id===g).o.en.join(' vs '))} ›</button>`).join('')}</div>`:''}${_am?`<div class="small" style="margin-top:8px"><b>Assessment:</b> ${_am.od?esc(DISP[_am.od][0])+(_am.prov?' · provisional':'')+' — '+esc(_am.why):'review findings'}</div><div><button class="go" data-goasmt>Open Assessment (${S.asmt.length} finding${S.asmt.length===1?'':'s'}) ›</button></div>`:''}${m.id==='preop'?todayHTML(w):''}<details class="more"><summary>More · sources and review status</summary>${srcs.length?`<div class="meta">${srcs.map(srcLink).join('')}</div>`:''}<div class="rev">${esc(reviewLine(srcs))}</div></details><textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-copy>Copy note</button></div></div>`}
+  const _am=m.id==='preop'&&o.tone!=='urgent'?asmtModel():null,nA=(S.asmt||[]).length;
+  return`<div class="plan ${o.tone||''}" role="region" aria-label="Plan"><div class="pbody"><div class="lab">${o.tone==='urgent'?'Stop · act now':o.route?'Routing step':o.tone==='action'?'Plan · with conditions':o.scr?'Screen result · not a clearance':'Plan'} ${bas==='un'&&cwScreenOnly(o,[o.out,o.ex,...notes.map(s=>s.n.x)].join(' '))?'':basisChip(bas)}</div>${col&&bas==='au'&&o.tone!=='urgent'?auWrap(`<div class="pt">${esc(o.out)}</div>${ox}${items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''}`):`<div class="pt">${esc(o.out)}</div>${ox}${o.tone==='urgent'?(items.length?`<ol>${items.map(x=>x[0]).join('')}</ol>`:''):split(items)}`}${go?`<div>${go}</div>`:''}${m.id==='biopsy'?bxHTML():''}${HANDOUTS_LIVE&&(HO_FOR[m.id]||FAQ_FOR[m.id])?`<div>${HO_FOR[m.id]?`<button class="go" data-ho="${HO_FOR[m.id]}">Patient handout ›</button> `:''}${FAQ_FOR[m.id]?`<button class="go" data-ho="${FAQ_FOR[m.id]}">Patient FAQ ›</button>`:''}${(OG_FOR[m.id]||[]).map(g=>` <button class="go" data-ho="${g}">Option grid: ${esc(OG.find(x=>x.id===g).o.en.join(' vs '))} ›</button>`).join('')}</div>`:''}${_am?`<div class="small" style="margin-top:8px"><b>Assessment:</b> ${_am.od?esc(DISP[_am.od][0])+(_am.prov?' · provisional':'')+' — '+esc(_am.why):'review findings'}</div><div><button class="go" data-goasmt>${nA?`Open Assessment (${nA} finding${nA===1?'':'s'})`:'Open Assessment · chart note'} ›</button></div>`:''}${m.id==='preop'?todayHTML(w):''}<details class="more"><summary>More · sources and review status</summary>${srcs.length?`<div class="meta">${srcs.map(srcLink).join('')}</div>`:''}<div class="rev">${esc(reviewLine(srcs))}</div></details><textarea id="copybox" class="copybox" hidden aria-label="Plan text"></textarea></div><div class="pact"><button class="p1" data-copy>Copy note</button></div></div>`}
  return'<div class="plan action"><div class="pbody"><div class="pt">Path incomplete — step back.</div></div></div>';
 }
 /* Biopsy result tracking: a copy-ready EHR block. Owner is a role, never a name; the due date is an interval, never a calendar date. */
@@ -4652,7 +4777,7 @@ function calcs(m){
  const t=document.getElementById('calc-tmd');
  if(t){const bits=[];if(r.cpi!=null)bits.push(`CPI ${r.cpi}`);if(r.grade)bits.push(`GCPS grade ${r.grade}`);if(r.phq!=null)bits.push(`PHQ-4 ${r.phq} (${r.phqBand})`);if(r.joint)bits.push('severe joint limitation');t.hidden=!bits.length;t.textContent=bits.join(' · ')}
 }
-function refresh(){const m=M(S.mod);document.getElementById('flow').innerHTML=flowHTML(m);calcs(m);fxSync(m)}
+function refresh(){const m=M(S.mod);if(!m)return redraw();document.getElementById('flow').innerHTML=flowHTML(m);calcs(m);fxSync(m)}
 function openCore(id){
  const m=M(id);if(!m)return home();S.mod=id;S.drOpen=false;S.retMod=null;
  app.innerHTML=`<header class="bar fx-hd"><button class="fx-ib" data-back aria-label="Back one step">‹</button><button class="fx-ib" data-home aria-label="Home">⌂</button><div class="fx-t"><h2>${esc(m.title)}</h2><div class="fx-c" id="fxc" aria-live="polite"></div></div><button class="fx-sos" data-view="emergency" aria-label="Emergency protocols (SOS)">SOS</button></header>
@@ -4688,7 +4813,7 @@ function planTextCore(m,w){const L=[`OMS Compass v${VER} · ${m.title} (decision
  if(w.unk)L.push(`Plan pending: verify “${w.unk.n.q}” before finalizing.`);
  if(w.out){const visNotes=w.steps.filter(s=>s.note&&(!colleague()||!s.n.au)),ns=visNotes.map(s=>s.n.src),bas=basisOf([w.out.src,w.out.src2,...ns],[w.out.out,w.out.ex].join(' '));
   if(bas==='au'||[w.out.src,w.out.src2,...ns].some(k=>SRC_AU.includes(k))||visNotes.some(s=>s.n.au))L.push(`Departure from guidelines: includes author's practice content${colleague()?' (shown in Colleague mode behind "Show Author\'s Clinical Protocol")':''}.`);
-  L.push(`${w.out.scr?'Screen result':'Plan'}: ${w.out.out}`);if(w.out.ex)L.push(w.out.ex);if(w.out.scr)L.push(`Not covered by this screen: ${w.out.scr}`);visNotes.forEach(s=>L.push(`${s.n.t}: ${s.n.x}`));if(m.id==='preop')L.push(...todayText(w))}
+  L.push(`${w.out.scr?'Screen result':'Plan'}: ${preopOut(m,w.out).out}`);if(w.out.ex)L.push(w.out.ex);if(w.out.scr)L.push(`Not covered by this screen: ${w.out.scr}`);visNotes.forEach(s=>L.push(`${s.n.t}: ${s.n.x}`));if(m.id==='preop')L.push(...todayText(w))}
  L.push('Decision support only; clinician judgment applies.');return L.join('\n')}
 function showCopy(t){const x=document.getElementById('copybox');if(!x)return;x.hidden=false;x.value=t;x.focus();x.select()}
 /* ===== Events ===== */
@@ -4709,6 +4834,8 @@ app.addEventListener('click',e=>{
  if(b.hasAttribute('data-cfax')){rdPrintRun(consultFaxHTML(consultModel()),pktDocTitle('Consult Requests'));return}
  if(b.hasAttribute('data-cadd')){S.consultAdd=[...(S.consultAdd||[]),b.getAttribute('data-cadd')];return redraw()}
  if(b.hasAttribute('data-cchart')){const t=consultChart(consultModel()),show=()=>{const x=document.getElementById('cv-copy');if(x){x.hidden=false;x.value=t;x.focus();x.select()}};try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},show)}catch(x){show()}return}
+ if(b.hasAttribute('data-unreadok')){delete S.unread;return redraw()}
+ if(b.hasAttribute('data-qcopy')){const t=quickNote(asmtModel()),fb=()=>{const x=document.getElementById('qbox');if(x){x.hidden=false;x.value=t;x.focus();x.select()}};try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},fb)}catch(x){fb()}return}
  if(b.hasAttribute('data-consult-copy')){const t=consultText(asmtModel());try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>showCopy(t))}catch(x){showCopy(t)}return}
 
  if(b.dataset.lkuse||b.dataset.lkkeep){const before=planBeforeEdit();const k=b.dataset.lkuse||b.dataset.lkkeep,x=(S.lkc||{})[k];if(x){if(b.dataset.lkuse)S.pf[k]=x.next;delete S.lkc[k];recordPlanEdit(before,k)}return redraw()}
@@ -4943,7 +5070,7 @@ function soapText(){const base=asmtText().split('\n\n'),blk=h=>(base.find(b=>b.s
   const pt=planText(m,w);
   if(/^(SOURCE VERIFICATION INCOMPLETE|Office sedation pathway withheld)/.test(pt)){A.push(`- ${m.title}: ${pt}`);return}
   if(w.out){const ns=w.steps.filter(s=>s.note&&(!colleague()||!s.n.au)),srcs=[w.out.src,w.out.src2,...ns.map(s=>s.n.src)],au=basisOf(srcs,[w.out.out,w.out.ex].join(' '))==='au'||srcs.some(k=>SRC_AU.includes(k))||ns.some(s=>s.n.au);
-   A.push(`- ${m.title}: ${w.out.out}${au?" (includes author's practice content)":''}`);if(w.out.ex)P.push(`- ${m.title}: ${w.out.ex}`);ns.forEach(s=>P.push(`- ${s.n.t}: ${s.n.x}`));if(m.id==='preop')todayText(w).slice(1).forEach(x=>P.push(x))}
+   A.push(`- ${m.title}: ${preopOut(m,w.out).out}${au?" (includes author's practice content)":''}`);if(w.out.ex)P.push(`- ${m.title}: ${w.out.ex}`);ns.forEach(s=>P.push(`- ${s.n.t}: ${s.n.x}`));if(m.id==='preop')todayText(w).slice(1).forEach(x=>P.push(x))}
   else if(w.unk){const p=walkProv(m);A.push(`- ${m.title}: PENDING - "${w.unk.n.q}" unknown`);V.push(w.unk.n.q);
    if(p.assumed.length){p.assumed.slice(1).forEach(x=>V.push(x.q));A.push(`  Provisional (safer assumption): ${p.out?(czGated(m,p)?'withheld - source verification incomplete':p.out.out):p.cur?'next question - '+p.cur.n.q:p.unk?'paused at - '+p.unk.n.q:'incomplete'}`)}}
   else if(w.conflict){A.push(`- ${m.title}: BLOCKED - entered data and manual answer disagree on "${w.conflict.n.q}"`);V.push(`${m.title}: resolve data/answer conflict on "${w.conflict.n.q}"`)}

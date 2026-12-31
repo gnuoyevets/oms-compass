@@ -269,7 +269,13 @@ const CASES=[
  ["Gravida [ ] Yes [X] No","f:preg step:preop:org","",""],
  ["Prednisone 40 mg - completed 15/01/2025","f:steroid step:preop:org","",""],
  ["Prednisone 40 mg - completed 13/05/2025","f:steroid step:preop:org","",""],
- ["Labs:\nHemoglobin  14.2 g/dL  H","f:anemia step:preop:org","",""]
+ ["Labs:\nHemoglobin  14.2 g/dL  H","f:anemia step:preop:org","",""],
+["Allergies:\nPenicillin (hives)\nINR goal 2-3","","Penicillin / beta-lactam (hives); INR goal 2-3",""],
+["Allergies:\nPenicillin (hives)\nPlatelet transfusion reaction","","Penicillin / beta-lactam (hives); Platelet transfusion reaction",""],
+["Family History:\nPlatelet disorder in father","","",""],
+["Family History:\nA1c 9.1 in mother","","",""],
+["Allergies:\nPlatelets 45 K/uL, latex","f:allergy step:preop:org","Platelets 45 K/uL; Latex",""],
+["Family History:\nFather: INR 3.1","","",""]
 ];
 (async()=>{
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,q.url.split(/[?#]/)[0]);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPES[path.extname(f)]||'text/plain'});r.end(d||'')})});
