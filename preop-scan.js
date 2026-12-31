@@ -2076,6 +2076,7 @@ function parse(raw,opts){
    const srcCl=(b.clauses&&b.clauses.length?b.clauses:active).join(' ; ');
    const jAll=(active.join(' ')+' '+srcCl).toLowerCase();
    const setP=(k,v)=>{if(preset[k]===undefined)preset[k]=v;};
+   const stentStated=()=>aMatches(clinAll,/\b(?:stents?|des|bms|drug[- ]eluting|bare[- ]metal)\b/i).some(m=>!clauseNegated(tAll,m.index)&&!clauseFamily(tAll,m.index)&&!isNonCoronaryStent(clinAll,m.index));
    const hasAct=id=>!!(fBuckets.get(id)&&fBuckets.get(id).active.length);
    if(fid==='doac'){
     if(hasAct('antiplatelet'))setP('ap','y');
@@ -2089,13 +2090,12 @@ function parse(raw,opts){
     if(hasAct('warfarin'))setP('inrOn','war');
     else if(hasAct('doac'))setP('inrOn','doac');
    }else if(fid==='antiplatelet'){
-    const stRe=/\b(?:stents?|des|bms|drug[- ]eluting|bare[- ]metal)\b/gi;let stm;
-    while((stm=stRe.exec(clinAll))){
-     if(!clauseNegated(tAll,stm.index)&&!clauseFamily(tAll,stm.index)&&!isNonCoronaryStent(clinAll,stm.index)){setP('stent','y');break;}
-    }
+    if(stentStated())setP('stent','y');
    }else if(fid==='antires'){
     if(/\b(?:zometa|xgeva|myeloma|bone\s+mets?|metasta(?:tic|ses)|oncolog(?:y|ic|ical)|monthly\s+(?:zoledronic|denosumab)|q\s*4\s*w(?:ks?|eeks?)?)\b/i.test(jAll))setP('arInd','onc');
     else if(/\b(?:prolia|fosamax|alendronate|actonel|risedronate|boniva|ibandronate|reclast|evenity|romosozumab|osteoporosis|osteoporotic|osteopenia|osteopenic|q\s*6\s*mo)\b/i.test(jAll))setP('arInd','osteo');
+    /* The Prolia timing advice is for denosumab only. Both kinds of drug named: the question stays open. */
+    if(preset.arInd==='osteo'){const dm=/\b(?:prolia|denosumab)\b/i.test(jAll),ot=/\b(?:fosamax|alendronate|actonel|atelvia|risedronate|boniva|ibandronate|reclast|zoledron\w+|pamidronate|evenity|romosozumab)\b/i.test(jAll);if(dm!==ot)setP('arDmab',dm?'y':'n');}
     if((b.clauses||[]).some(c=>/\bmronj\b/i.test(c)&&(!MRONJ_TALK_RE.test(c)||MRONJ_SURE_RE.test(c))&&!MRONJ_UNSURE_RE.test(c))||clauses.some(exposedStated))setP('exposed','y');
     if(hasAct('steroid'))setP('arSteroid','y');
    }else if(fid==='rad'){
@@ -2181,7 +2181,7 @@ function parse(raw,opts){
     else{
      const recHit=(b.clauses||active).some(c=>/\b(?:recent\s+(?:mi|stroke|cva|stent|pci|des)|nstemi|stemi|acute\s+(?:mi|vte|dvt|pe)|(?:mi|stent|pci|des|stroke|cva)\s+(?:placed\s+)?(?:[1-9]|1[0-2])\s*(?:days?|weeks?|wks?|mo|mos|months?)\s+ago)\b/i.test(c)&&!isOldEvent(c));
      if(recHit){
-      setP('cvType','recent');
+      setP('cvType','recent');if(stentStated())setP('cvStent','y');
       if(/\b(?:(?:[1-9]|[12]\d)\s*days?|[1-4]\s*(?:wks?|weeks?))\s+ago\b/i.test(srcCl))setP('cvWin','d30');
       else if(/\b(?:(?:[5-9]|1[0-2])\s*(?:wks?|weeks?)|[1-3]\s*(?:mo|mos|months?))\s+ago\b/i.test(srcCl))setP('cvWin','m13');
       else if(/\b(?:[4-9]|1[0-2])\s*(?:mo|mos|months?)\s+ago\b/i.test(srcCl))setP('cvWin','m3p');
