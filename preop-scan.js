@@ -13,6 +13,8 @@ var PREOP_SCAN=(function(){
 
 const RISK_STEPS=new Set(['a','b','c','d','d2','org','sedFit','f','g']);
 const PAST_OK=new Set(typeof CASE_PASTOK!=='undefined'?CASE_PASTOK:['antires','rad']);
+/* A line that is nothing but one lab result. Under Allergies or Family history it is still the patient's lab. */
+const LAB_LINE=/^(?:pt\s*\/\s*inr|inr|platelets?(?:\s+count)?|plts?|hba1c|hgb\s?a1c|hemoglobin\s+a1c|a1c|e?gfr)\s*[:=]?\s*\d+(?:[.,]\d+)?\s*(?:%|k\s*\/\s*(?:[uµ]l|mcl)|k|x\s?10\s?e\s?3\s*\/\s*[uµ]?l|thousands?\s*\/\s*(?:[uµ]l|mcl)|x\s?10\^?[39]\s*\/\s*[uµ]?l|\/\s*[uµ]l|ml\s*\/\s*min(?:\s*\/\s*1\.73\s*m(?:2|²|\^2)?)?|mmol\s*\/\s*mol)?\s*(?:\(?(?:h|l|high|low|abnormal|critical)\)?)?\s*\.?$/i;
 const FAM_OK=new Set(['mh','hae','bleeddx','scd']);
 const LAB_FID=typeof CASE_LABFID!=='undefined'?CASE_LABFID:{inr:['inr','warfarin'],plt:['plt'],a1c:['a1c'],egfr:['renal']};
 const NEG_RE=/\b(no|not|denies|denied|negative for|without|never|nil)\b/i;
@@ -1525,6 +1527,7 @@ function parse(raw,opts){
   if((m=line.match(/^(?:plan|planned\s+(?:procedure|surgery)|procedure|proposed(?:\s+(?:procedure|surgery))?)\s*$/i))){
    sec='plan';continue;
   }
+  if((sec==='allergy'||sec==='fhx')&&LAB_LINE.test(line)){seenSecs.add('labs');secEntries.push({sec:'labs',text:line});continue;}
   if(sec==='allergy'){extractAllergies(line,allergies);continue;}
   secEntries.push({sec,text:line});
  }
@@ -2433,6 +2436,7 @@ function apply(parsed,picks,ctxOv){
  sel.filter(i=>i.kind==='f').forEach(i=>{
   addF(i.id);
   const f=FX[i.id];
+  if(f)addNames(i.id,i.hits);
   if(i.preset&&f){
    Object.entries(i.preset).forEach(([k,v])=>{
     if(S.pf[k]===undefined||S.pf[k]==='u')S.pf[k]=v;

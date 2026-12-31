@@ -2,6 +2,23 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.90.0 — Dec 30, 2026 (pending Dr. Young's review) — Short chart note and safer typed cases
+
+- **Short chart note.** Assessment opens with the decision, then a short note with its own Copy button: every finding and its action, conflicts, do-not steps, open items and 911/ED/SOS lines, in the cards' own words. Drug names come only from the app's word list, never from typed or scanned text. The full note is unchanged below it.
+- **Typed cases.** Only names that are really in the text are ticked. A misspelling is offered unticked as a spelling guess and the typed word is shown. "Stent 4 months ago" fills in the event and its window.
+- **Events and timing.** MI, NSTEMI, STEMI, PE and DES are read by their full names. An event with its own date ("PE 5 weeks ago") answers the timing question; the shortest window wins, and a year or more is left for the clinician. BP at or above 180/110 ticks the cardiovascular finding with a "repeat and confirm" note. In v3.89.0 a typed "MI" or "PE" was dropped without a warning on the note.
+- **Nothing typed is lost silently.** Every word or number the app did not read is listed above the short note as "Not in this note". Until Checked is tapped, the copied note carries a count of missing items, never the typed words. Held in memory only; New patient clears it.
+- **Denials, stopped drugs, family history.** A denial covers the names listed after it, up to something stated ("on Eliquis"). Stopped, finished and family items are offered without a tick. A family history of malignant hyperthermia, hereditary angioedema, a bleeding disorder or sickle cell disease still counts. Finished chemotherapy is no longer read as active.
+- **Shorthand.** "local", "ext x3", "ext #19" (counted, tooth number not stored) and "90 kg".
+- **Note details.** INR, platelets, A1c, eGFR and the event window appear beside the finding. The Copy button is above the note.
+- **Scan.** A line that is only an INR, platelet, A1c or eGFR result under Allergies or Family history is read as a lab.
+- **Pre-op clearance.** After any Yes, the result reads "Proceed only with these addressed" and lists them, and a finished screen links to the Assessment.
+- **Provisional plan.** With sedation or general anesthesia planned, the plan stays provisional until the pre-op screen is run. The decision itself is unchanged.
+- **Stent or event 3–12 months ago, simple local surgery.** "Will any anticoagulant or antiplatelet be stopped?" is listed as plan-changing until answered.
+- Copied notes no longer drop symbols such as β and ².
+
+No clinical rule, dose or threshold changed. **Automated software checks do not establish clinical validity.**
+
 ## v3.89.0 — Dec 30, 2026 (pending Dr. Young's review) — Pre-op scan accuracy for screenshot text
 
 Parser changes in `preop-scan.js` only. No drug doses, card content or storage behavior changed. Dr. Young confirmed the normal-lab cutoffs on Dec 29, 2026. **Automated software checks do not establish clinical validity.**

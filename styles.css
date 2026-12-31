@@ -458,6 +458,10 @@ body.iodock .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}bo
 .pedtag{font:700 12px var(--sans);letter-spacing:.4px;text-transform:uppercase;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:2px}
 .offl{font-size:12px;font-weight:700;color:var(--ok-ink);margin-right:6px}
 .offl i{font-style:normal}
+.unread{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:4px 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.unread p{margin:0;overflow-wrap:anywhere}
+.casecard [data-caseadd]{position:sticky;bottom:max(8px,env(safe-area-inset-bottom,0px))}
+.qn pre{margin:6px 0 10px;font:14px/1.5 var(--sans);white-space:pre-wrap;overflow-wrap:anywhere}
 .reconciled h3{font-size:14px;margin:14px 0 4px}.reconciled h3:first-child{margin-top:0}
 .reconciled li{margin:6px 0}.reconciled .small{display:block;margin-top:3px}.decision-tools textarea{width:100%;min-height:180px;font:14px/1.5 var(--sans);padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .decision-tools .chips{margin:10px 0}.decision-tools .go,.go{min-height:44px}.delta{font-size:13px;line-height:1.5;padding:10px 12px;border-left:3px solid var(--accent);margin-bottom:10px;background:var(--surface)}
