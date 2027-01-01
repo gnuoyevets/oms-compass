@@ -2197,8 +2197,9 @@ function offSync(){const o=document.getElementById('offl');if(o){o.hidden=!swOK(
 function topHTML(btn){return`<div class="top">${S.view&&S.view!=='decide'?'<button class="icon-btn homebtn" data-home aria-label="Home">⌂</button>':''}<h1><span>✳</span> OMS Compass</h1><span class="small">${offHTML()}${typeof colleague==='function'&&!colleague()?'<b class="authb">AUTHOR</b> · ':''}${acked()?'<button class="vbtn" data-view="about">About</button> · ':''}${btn&&!sosOnly()?`<button class="vbtn" data-view="new" aria-label="What’s new in v${VER}">v${VER}</button>`:`v${VER}`}</span></div>`}
 
 /* ===== Version, change log, disclaimer ===== */
-const VER='3.92.0';
+const VER='3.93.0';
 const CHANGES=[
+ {v:'3.93.0',d:'Jan 1, 2027',i:['Two new pages that open from their own link, with no setup (wording approved by Dr. Young, Jan 1, 2027). No clinical rule, dose or card changed','Evaluation plan (#evaluation): enter your office anesthesia evaluation date and get short tasks that tick themselves from your office records, a daily pace, calendar reminders and the inspection packet. The date is saved on this phone only','Who needs a letter? (#letters): type a case or tap a condition to see when to write to another doctor, what to ask, and print the fax page. Same rules as the Assessment. “No letter” is not clearance']},
  {v:'3.92.0',d:'Dec 31, 2026',i:['Follow-up fixes chosen by Dr. Young (wording approved). Xarelto or Savaysa with the morning dose already taken, higher-bleeding surgery: elective is rescheduled (Dr. Young’s rule), urgent waits until later in the day where possible (SDCEP 2022)','Heart event 3–12 months ago: if you answer No to “Was a stent placed?”, the stent waits no longer show. Not answered keeps the wait and asks','Scan: “severe AS” on its own now gives Verify first and asks about symptoms and an echo, as when typed. Symptoms, heart failure, a recent or undated event, or BP 180/110 or higher still defer. Pre-op clearance step 1 stays ticked','Typed cases and scan: HOCM, hypertrophic obstructive cardiomyopathy and aortic or mitral valve stenosis are read','Typed severe AS: “denies chest pain, syncope yesterday” now counts the syncope as present']},
  {v:'3.91.0',d:'Dec 30, 2026',i:['Clinical changes directed by Dr. Young, who approved the wording. Typed “severe AS” now asks about symptoms and a recent echo instead of assuming it is unstable. Typed symptoms, critical AS, heart failure or BP 180/110 or higher still defer','Unstable heart disease: name the condition and only its caution prints. Leave it blank and every caution stays','Stable heart disease stays at Verify first until symptoms are answered','Cancer-dose antiresorptives (Xgeva, Zometa): a plan for a tooth that cannot be restored, crown removal and endodontic treatment of the roots, extraction only if necessary','Cirrhosis entered but answered No: the card says the two disagree and keeps the NSAID caution','Eliquis or Pradaxa with the morning dose already taken, higher-bleeding surgery: elective is rescheduled (Dr. Young’s rule), urgent waits until later in the day where possible','The Prolia timing advice shows only for Prolia, and the stent warning only when a stent is recorded. If it is not known, the app asks']},
  {v:'3.90.0',d:'Dec 30, 2026',i:['Assessment opens with the decision and a short chart note to copy: each finding, what to do, what is still open and the emergency lines. The full note is still below','Typed cases: MI, PE, DVT, stroke and stents are read with their timing, and BP 180/110 or higher is read','Typed cases: anything the app did not read is listed above the note, and the copied note says something is missing until you tap Checked','Typed cases: “denies chest pain, DVT or stroke” covers the whole list; stopped drugs and family history are shown without a tick','Typed cases: “local”, “ext x3”, “ext #19” and “90 kg” are read','Scan: an INR, platelet, A1c or eGFR line under Allergies or Family history is read as a lab','Typed cases: a misspelled name is offered as a spelling guess and is never ticked for you, and the word you typed is shown','Typed cases: “stent 4 months ago” now fills in the stent and its timing','Pre-op clearance: after any Yes the result says what must be addressed, not “no exclusion found”','Assessment with sedation or general anesthesia stays provisional until the pre-op screen is run','Stent or event 3–12 months ago with simple local surgery: whether a blood thinner will be stopped is now listed as an answer that can change the plan']},
@@ -3857,7 +3858,7 @@ function caseApply(){const c=caseParse(S.q);if(!c)return;const sel=c.items.filte
  /* Kept in memory until marked checked, so the note can say that something typed is missing from it. */
  const got=new Set(sel.map(i=>i.w).filter(Boolean)),left=c.unrec.map(w=>got.has(w.split(' ')[0])?w.split(' ').slice(1).join(' '):w).filter(Boolean).map(w=>CASE_ID.test(w)?'a date or long number':w);if(left.length)S.unread=[...new Set([...(S.unread||[]),...left])];
  sel.filter(i=>i.kind==='lab').forEach(i=>{const r=i.r,L=r.L,st=labState(r);if(!st.same){const cl=L.stale.filter(k=>S.pf[k]!==undefined);cl.forEach(k=>{delete S.pf[k];cleared.push(k)});S.pf[L.k]=r.v;if(L.unitSel)S.pf[L.unitSel]=r.unit;if(S.lkc)delete S.lkc[L.k]}addF(L.fid())});
- S.q='';delete S.casePick;delete S.labPick;recordPlanEdit(before,'case text',cleared);S.atab='find';asmtView()}
+ S.q='';delete S.casePick;delete S.labPick;recordPlanEdit(before,'case text',cleared);if(S.view==='letters')return ltView();S.atab='find';asmtView()}
 
 /* Comparisons clone and restore every clinical state object. They never edit the real assessment. */
 function comparisonPatch(){
@@ -4003,10 +4004,10 @@ function consultModel(){const m=asmtModel(),c={...S.pf},items=m.P.map(({f,p})=>{
  return{items,pages}}
 function consultChart(m){return asciiT(m.items.filter(i=>i.v==='no').map(i=>`${i.t}: no consult letter needed. ${i.why}${i.src.length?' Source: '+i.src.map(k=>SRC[k].n).join('; ')+'.':''}`).join('\n'))}
 const cvQ=(i,k)=>{const q=FX[i.id].qs.find(q=>q.k===k)||(CTXQ[k]&&{k,...CTXQ[k]});return q?qHTML(q).replace(/ (id|for)="(question|pf)-/g,' $1="cq-'+i.id+'-$2-'):''};
-function consultPanelHTML(){const el=document.getElementById('consult-panel'),open=el&&el.open,m=consultModel(),asked=new Set();if(!m.items.length)return'';
+function consultPanelHTML(){const lt=S.view==='letters',el=document.getElementById('consult-panel'),open=lt?!el||el.open:el&&el.open,m=consultModel(),asked=new Set();if(lt)m.items.sort((x,y)=>LT_ORD.indexOf(x.v)-LT_ORD.indexOf(y.v));if(!m.items.length)return'';
  const sum=Object.keys(CV_L).map(v=>[v,m.items.filter(i=>i.v===v).length]).filter(x=>x[1]).map(([v,n])=>`${n} ${CV_L[v].toLowerCase()}`).join(' · '),no=m.items.some(i=>i.v==='no');
  return`<details class="box" id="consult-panel"${open?' open':''}><summary>Medical consults <em>${esc(sum)}</em></summary><div class="inner"><p class="small">Ask only when something is unstable or unknown, only that doctor has the fact, a drug they manage must change, or something must be set up first.</p>
- ${m.items.map(i=>`<div class="cv"><div class="cv-h"><b>${esc(i.t)}</b><span class="cv-v cv-${CV_C[i.v]}">${CV_L[i.v]}</span></div><p class="small">${esc(i.why)}${i.v==='ask'||i.v==='stop'?` <b>To: ${esc(i.office)}.</b>`:''}</p>${i.src.length?`<p class="small">${i.src.map(srcLink).join(' · ')}</p>`:''}${i.need.filter(k=>!asked.has(k)&&asked.add(k)).map(k=>cvQ(i,k)).join('')}${['no','unclear','open'].includes(i.v)?(S.consultAdd||[]).includes(i.id)?`<p class="small">Added to the ${esc(i.office)} fax.</p>`:`<button class="go" data-cadd="${i.id}">Ask anyway: ${esc(i.office)}</button>`:''}</div>`).join('')}
+ ${m.items.map(i=>`<div class="cv" data-cv="${i.id}"><div class="cv-h"><b>${esc(i.t)}</b><span class="cv-v cv-${CV_C[i.v]}">${CV_L[i.v]}</span></div><p class="small">${esc(i.why)}${i.v==='ask'||i.v==='stop'?` <b>To: ${esc(i.office)}.</b>`:''}</p>${i.src.length?`<p class="small">${i.src.map(srcLink).join(' · ')}</p>`:''}${i.need.filter(k=>!asked.has(k)&&asked.add(k)).map(k=>cvQ(i,k)).join('')}${['no','unclear','open'].includes(i.v)?(S.consultAdd||[]).includes(i.id)?`<p class="small">Added to the ${esc(i.office)} fax.</p>`:`<button class="go" data-cadd="${i.id}">Ask anyway: ${esc(i.office)}</button>`:''}</div>`).join('')}
  ${m.pages.length?`<button class="go" data-cfax>Print fax page${m.pages.length>1?'s':''} (${m.pages.length})</button><p class="small">One page per office. Write the name, birth date and fax number by hand.${prData().fax?'':' Add your office fax number under Your practice in Readiness.'}</p>`:''}
  ${no?`<button class="go" data-cchart>Copy chart lines for “No letter”</button><textarea id="cv-copy" class="copybox" hidden aria-label="Chart lines"></textarea>`:''}</div></details>`}
 function consultFaxHTML(m){const L=k=>has(S.pf[k])?esc((CTXQ[k].opts.find(o=>o[0]===S.pf[k])||[])[1]||''):'______________________',ph=officePh(),fx=prData().fax,ln='<span class="cfx-l"></span>';
@@ -4058,6 +4059,7 @@ function redraw(){const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionSt
   const w2=document.getElementById('fwhy');if(w2&&wo)w2.open=true}
  else if(S.view==='asmt'){const ctx=document.getElementById('actx'),typing=a&&a.matches&&a.matches('input')&&ctx&&ctx.contains(a);
   if(typing){document.getElementById('arest').innerHTML=asmtRestHTML();const kg=document.getElementById('in-wt2'),lb=document.getElementById('in-lb2');if(kg&&a!==kg)kg.value=kgVal();if(lb&&a!==lb)lb.value=lbVal();const wx=document.getElementById('wtx2');if(wx)wx.textContent=wtLine()+(pedsLock()?' · pediatric sedation lockout':'')}else{const d=document.getElementById('vbody');if(d)d.innerHTML=asmtBody()}}
+ else if(S.view==='letters')ltRender(a);
  else if(S.mod&&document.getElementById('fxtopq'))fxSync(M(S.mod));
  if(id){const n=document.getElementById(id);if(n&&n!==document.activeElement){n.focus();try{if(pos!=null)n.setSelectionRange(pos,pos)}catch(e){}}}
  updBar()}
@@ -4861,9 +4863,9 @@ app.addEventListener('click',e=>{
  if(b.dataset.cmp){S.compare=b.dataset.cmp;S.compareEligible=false;return redraw()}
  if(b.hasAttribute('data-cmpqualify')){S.compareEligible=!S.compareEligible;return redraw()}
  if(b.hasAttribute('data-cmpapply')){applyComparison();return redraw()}
- if(b.dataset.labu){S.labPick={q:S.q,u:b.dataset.labu};document.getElementById('hits').innerHTML=hitsHTML(S.q);return}
+ if(b.dataset.labu){S.labPick={q:S.q,u:b.dataset.labu};const lh=document.getElementById('lt-hits');if(lh)lh.innerHTML=ltHitsHTML();else document.getElementById('hits').innerHTML=hitsHTML(S.q);return}
  if(b.hasAttribute('data-labrec'))return recordLab();
- if(b.dataset.casek){S.casePick=S.casePick&&S.casePick.q===S.q?S.casePick:{q:S.q,t:{}};const c=caseParse(S.q),it=c&&c.items.find(x=>caseKey(x)===b.dataset.casek);if(it){const on=!casePicked(it);if(on&&it.kind==='lab')c.items.filter(x=>x.kind==='lab'&&x.k===it.k).forEach(x=>S.casePick.t[caseKey(x)]=false);S.casePick.t[b.dataset.casek]=on;}document.getElementById('hits').innerHTML=hitsHTML(S.q);return}
+ if(b.dataset.casek){S.casePick=S.casePick&&S.casePick.q===S.q?S.casePick:{q:S.q,t:{}};const c=caseParse(S.q),it=c&&c.items.find(x=>caseKey(x)===b.dataset.casek);if(it){const on=!casePicked(it);if(on&&it.kind==='lab')c.items.filter(x=>x.kind==='lab'&&x.k===it.k).forEach(x=>S.casePick.t[caseKey(x)]=false);S.casePick.t[b.dataset.casek]=on;}const lh=document.getElementById('lt-hits');if(lh)lh.innerHTML=ltHitsHTML();else document.getElementById('hits').innerHTML=hitsHTML(S.q);return}
  if(b.hasAttribute('data-caseadd'))return caseApply();
  if(b.hasAttribute('data-pmsw')){const before=planBeforeEdit();setPmode(colleague()?'author':'colleague');recordPlanEdit(before,'mode');return redraw()}
  if(b.dataset.ctxq){S.ctxOpen=true;S.atab='find';asmtView();const d=document.getElementById('actxd');if(d){d.open=true;document.getElementById('question-'+b.dataset.ctxq)?.scrollIntoView({block:'start',behavior:'smooth'})}return}
@@ -4965,7 +4967,7 @@ document.addEventListener('touchend',e=>{const s0=fxT;fxT=null;if(!s0)return;
  /* x<16: leave the screen edge to the browser's own back swipe, which arrives as popstate below. An installed (home-screen) app has no browser swipe, so the edge counts there. */
  if((s0.x>=16||navSA())&&dx>70&&Math.abs(dy)<dx*.6&&dt<800)backStep()},{passive:true});
 /* Tab links that open directly. A link followed while Compass is already open also arrives as popstate, with no state. */
-const TAB_LINKS=['emergency','calc','ref','new','about','handouts','review','resident','handoff'];
+const TAB_LINKS=['emergency','calc','ref','new','about','handouts','review','resident','handoff','evaluation','letters'];
 const isScanHash=h=>/^scan(?:[=?].*)?$/i.test(String(h||''));
 function openScanLink(){
  try{history.replaceState({cs:0},'',location.pathname+location.search)}catch(x){}
@@ -5268,7 +5270,7 @@ const STAFF_VIEWS=['emergency','handouts','about'];
 function setStaff(v){LS.set(ST_KEY,v==='1'||v==='sos'?v:null);document.body.classList.toggle('staff',staff())}
 function homeCoreSos(){S.mod=null;S.retMod=null;S.fid=null;return view('emergency')}
 function staffHome(){S.mod=null;S.retMod=null;S.view='decide';S.fid=null;try{if(location.hash)history.replaceState({cs:0},'',location.pathname+location.search)}catch(e){}
- app.innerHTML=topHTML(0)+tabsHTML('decide')+`<div class="lab group">Staff view</div>${dueHTML()}<div class="mods staffhome"><button class="mod" data-open="calltri"><div><b>Post-op phone call triage</b><span>Phone script · 911, come in now, same day, or reassure</span></div><i aria-hidden="true">›</i></button><button class="mod" data-view="handouts"><div><b>Patient handouts and QR</b><span>Post-op instructions and FAQs · English, Español, Kriolu, 中文</span></div><i aria-hidden="true">›</i></button><button class="mod" data-view="emergency"><div><b>SOS</b><span>Emergency cards · timer and event log · Call 911</span></div><i aria-hidden="true">›</i></button></div>${hdBoxHTML()}<p class="foot">Staff view shows call triage, handouts, SOS and the huddle drill only. Clinical decisions stay with the surgeon. No patient identifiers.</p><p><button class="go" data-staff="0">Clinician view</button></p>`+fbHTML('Staff home');
+ app.innerHTML=topHTML(0)+tabsHTML('decide')+`<div class="lab group">Staff view</div>${dueHTML()}${evHomeHTML()}<div class="mods staffhome"><button class="mod" data-open="calltri"><div><b>Post-op phone call triage</b><span>Phone script · 911, come in now, same day, or reassure</span></div><i aria-hidden="true">›</i></button><button class="mod" data-view="handouts"><div><b>Patient handouts and QR</b><span>Post-op instructions and FAQs · English, Español, Kriolu, 中文</span></div><i aria-hidden="true">›</i></button><button class="mod" data-view="emergency"><div><b>SOS</b><span>Emergency cards · timer and event log · Call 911</span></div><i aria-hidden="true">›</i></button></div>${hdBoxHTML()}<p class="foot">Staff view shows call triage, handouts, SOS and the huddle drill only. Clinical decisions stay with the surgeon. No patient identifiers.</p><p><button class="go" data-staff="0">Clinician view</button></p>`+fbHTML('Staff home');
  window.scrollTo(0,0);updBar()}
 function tabsHTML(v){if(!staff())return tabsHTMLCore(v);if(sosOnly())return`<div class="tabs" role="navigation" aria-label="Sections"><button class="em${v==='emergency'?' on':''}" aria-current="${v==='emergency'?'page':'false'}" data-view="emergency">SOS</button><button data-staff="0">Open full Compass</button></div>`;return`<div class="tabs" role="navigation" aria-label="Sections"><button class="${v==='decide'?'on':''}" aria-current="${v==='decide'?'page':'false'}" data-view="decide">Home</button><button class="em${v==='emergency'?' on':''}" aria-current="${v==='emergency'?'page':'false'}" data-view="emergency">SOS</button><button class="${v==='handouts'?'on':''}" aria-current="${v==='handouts'?'page':'false'}" data-view="handouts">Patient</button></div>`}
 function home(){return sosOnly()?homeCoreSos():staff()?staffHome():homeCore()}
@@ -5609,11 +5611,13 @@ function bkParse(text){const bad=m=>({err:m});if(typeof text!=='string'||!text.t
  const pr=D.practice||{n:'',logo:''};if(!only(pr,['n','logo','fax'])||!str(pr.n||'',60)||(pr.fax&&phNorm(pr.fax)!==pr.fax)||(pr.logo&&!PR_LOGO_OK(pr.logo)))return bad('The practice details in the file are not in Compass format. Nothing was restored.');
  const tm=D.team||{};if(!tmOk(tm))return bad('The team roles in the file are not in Compass format. Nothing was restored.');
  const eq=D.equip||{s:{},checks:[]};if(!only(eq,['s','checks'])||!only(eq.s||{},EQ_IDS)||!Object.values(eq.s||{}).every(x=>x==='ok'||x==='na')||!Array.isArray(eq.checks||[])||(eq.checks||[]).length>200||!(eq.checks||[]).every(num))return bad('The equipment checklist in the file is not in Compass format. Nothing was restored.');
- const ct=D.certs||{p:[],oae:'',sim:''},ym=x=>x==null||x===''||MO_OK(x);if(!only(ct,['p','oae','sim'])||!ym(ct.oae)||!ym(ct.sim)||!Array.isArray(ct.p||[])||(ct.p||[]).length>40||!(ct.p||[]).every(x=>only(x,['n','t','x'])&&str(x.n,40)&&x.n.trim()&&CT_TYPES.some(t=>t[0]===x.t)&&MO_OK(x.x)))return bad('The team certifications in the file are not in Compass format. Nothing was restored.');
- const d={equip:{s:eq.s||{},checks:eq.checks||[]},certs:{p:ct.p||[],oae:ct.oae||'',sim:ct.sim||''},practice:{n:(pr.n||'').trim(),logo:pr.logo||'',fax:pr.fax||''},team:tmNorm(tm),huddles:hu,drills:dr.map(r=>({...r,...(r.tm?{tm:tmNorm(r.tm)}:{}),...(r.db&&dbNorm(r.db)?{db:dbNorm(r.db)}:{})})),cart:{items:ca.items||[],checks:ca.checks||[],na:ca.na===true},sosReview:{by:rv.by||'',r:rv.r||{}},contentReview:{by:cr.by||'',r:cr.r||{}},office:{phone:of.phone||'',site:of.site||'',addr:of.addr||{},ems:of.ems||{}}};
+ const ct=D.certs||{p:[],oae:'',sim:''},ym=x=>x==null||x===''||MO_OK(x);if(!only(ct,['p','oae','sim','ev'])||(ct.ev!=null&&ct.ev!==''&&!DAY_OK(ct.ev))||!ym(ct.oae)||!ym(ct.sim)||!Array.isArray(ct.p||[])||(ct.p||[]).length>40||!(ct.p||[]).every(x=>only(x,['n','t','x'])&&str(x.n,40)&&x.n.trim()&&CT_TYPES.some(t=>t[0]===x.t)&&MO_OK(x.x)))return bad('The team certifications in the file are not in Compass format. Nothing was restored.');
+ const d={equip:{s:eq.s||{},checks:eq.checks||[]},certs:{p:ct.p||[],oae:ct.oae||'',sim:ct.sim||'',...(ct.ev?{ev:ct.ev}:{})},practice:{n:(pr.n||'').trim(),logo:pr.logo||'',fax:pr.fax||''},team:tmNorm(tm),huddles:hu,drills:dr.map(r=>({...r,...(r.tm?{tm:tmNorm(r.tm)}:{}),...(r.db&&dbNorm(r.db)?{db:dbNorm(r.db)}:{})})),cart:{items:ca.items||[],checks:ca.checks||[],na:ca.na===true},sosReview:{by:rv.by||'',r:rv.r||{}},contentReview:{by:cr.by||'',r:cr.r||{}},office:{phone:of.phone||'',site:of.site||'',addr:of.addr||{},ems:of.ems||{}}};
  const phi=bkScreen(d);if(phi)return bad(`Blocked: ${phi}. Backups hold office records only. Nothing was restored.`);
  return{made:str(o.made,10)?o.made:'',ver:str(o.ver,12)?o.ver:'',d}}
 /* What a restore would add; the device keeps everything it already has. */
+/* A planned evaluation already recorded as done is not brought back by an older file. */
+const evNew=(cur,b)=>{const last=cur.oae||b.oae;return!!b.ev&&!cur.ev&&!(last&&b.ev.slice(0,7)<=last)};
 function bkPlan(d){const cur=bkCollect(),have=new Set(cur.drills.map(r=>r.t0)),key=i=>i.n.trim().toLowerCase()+'|'+(i.x||''),items=new Set(cur.cart.items.map(key)),chk=new Set(cur.cart.checks);
  const newer=(a,b)=>Object.entries(a).filter(([k,x])=>!b[k]||b[k].d<x.d).length;
  return{drills:d.drills.filter(r=>!have.has(r.t0)).length,huddles:d.huddles.filter(r=>!cur.huddles.some(x=>x.t0===r.t0)).length,items:d.cart.items.filter(i=>!items.has(key(i))).length,checks:d.cart.checks.filter(t=>!chk.has(t)).length,
@@ -5623,7 +5627,7 @@ function bkPlan(d){const cur=bkCollect(),have=new Set(cur.drills.map(r=>r.t0)),k
   equip:Object.keys(d.equip.s).filter(k=>!cur.equip.s[k]).length+d.equip.checks.filter(t=>!cur.equip.checks.includes(t)).length,
   cats:d.cart.items.filter(i=>i.k&&cur.cart.items.some(x=>key(x)===key(i)&&!x.k)).length,vials:d.cart.items.filter(i=>i.v&&cur.cart.items.some(x=>key(x)===key(i)&&!x.v)).length,
   certs:d.certs.p.filter(x=>!cur.certs.p.some(y=>ctKey(y)===ctKey(x))).length,ems:Object.keys(d.office.ems).filter(k=>!cur.office.ems[k]).length,
-  dbs:d.drills.filter(r=>r.db&&cur.drills.some(x=>x.t0===r.t0&&!x.db)).length,na:!cur.cart.na&&d.cart.na,oae:(!cur.certs.oae&&!!d.certs.oae)||(!cur.certs.sim&&!!d.certs.sim)}}
+  dbs:d.drills.filter(r=>r.db&&cur.drills.some(x=>x.t0===r.t0&&!x.db)).length,na:!cur.cart.na&&d.cart.na,oae:(!cur.certs.oae&&!!d.certs.oae)||(!cur.certs.sim&&!!d.certs.sim),ev:evNew(cur.certs,d.certs)}}
 function bkApply(d){const cur=bkCollect();
  const dl=[...cur.drills];d.drills.forEach(r=>{const h=dl.find(x=>x.t0===r.t0);if(!h)dl.push(r);else if(!h.db&&r.db)h.db=r.db});dl.sort((a,b)=>b.t0-a.t0);LS.set(DL_KEY,dl.length?JSON.stringify(dl.slice(0,60)):null);
  hdSave([...cur.huddles,...d.huddles.filter(r=>!cur.huddles.some(x=>x.t0===r.t0))]);
@@ -5636,13 +5640,13 @@ function bkApply(d){const cur=bkCollect();
  prSave({n:cur.practice.n||d.practice.n,logo:cur.practice.logo||d.practice.logo,fax:cur.practice.fax||d.practice.fax});if(!tmAny(cur.team)&&tmAny(d.team))tmSave(d.team);
  Object.entries(d.office.ems).forEach(([k,m])=>{if(!cur.office.ems[k])LS.set(EMS_KEY+k,m.trim().slice(0,80))});
  const eq=cur.equip;Object.entries(d.equip.s).forEach(([k,v])=>{if(!eq.s[k])eq.s[k]=v});eq.checks=[...new Set([...eq.checks,...d.equip.checks])].sort((a,b)=>b-a);eqSave(eq);
- const cc=cur.certs;d.certs.p.forEach(x=>{if(!cc.p.some(y=>ctKey(y)===ctKey(x)))cc.p.push({n:x.n.trim().slice(0,40),t:x.t,x:x.x})});cc.oae=cc.oae||d.certs.oae;cc.sim=cc.sim||d.certs.sim;ctSave(cc)}
+ const cc=cur.certs;d.certs.p.forEach(x=>{if(!cc.p.some(y=>ctKey(y)===ctKey(x)))cc.p.push({n:x.n.trim().slice(0,40),t:x.t,x:x.x})});cc.oae=cc.oae||d.certs.oae;cc.sim=cc.sim||d.certs.sim;if(evNew(cc,d.certs))cc.ev=d.certs.ev;ctSave(cc)}
 function bkHTML(){const p=S.bkPend;
  return`<h3>Backup · this office’s records</h3><p class="small">One file with the drill logbook, huddle drills, crash-cart list and checks, SOS protocol reviews, clinical review decisions, the office’s 911 address, EMS entry and phone, the practice name, logo, fax number and drill team roles, drill debriefs, the equipment checklist and team certifications. Keep it with the office binder or move it to a new phone. No patient data; the SOS event log is not included.</p>
  <div class="sr-row"><button class="sr-btn" data-bk="save">Save backup file</button><label class="sr-btn bk-pick" for="bk-file">Restore from file</label></div>
  <p class="small" id="bk-msg" role="status">${S.bkMsg?esc(S.bkMsg):''}</p>
  ${p?`<div class="cw-card" id="bk-preview"><b>Restore from a backup made ${esc(p.made||'on an unknown date')}${p.ver?' (Compass v'+esc(p.ver)+')':''}</b><p class="small">Adds to this device; nothing here is erased. ${esc(bkPlanText(bkPlan(p.d)))}</p><div class="sr-row"><button class="sr-btn pri" data-bk="apply">Restore these records</button><button class="sr-btn" data-bk="cancel">Cancel</button></div></div>`:''}`}
-function bkPlanText(x){const a=[];if(x.drills)a.push(x.drills+' drill'+(x.drills===1?'':'s'));if(x.huddles)a.push(x.huddles+' huddle drill'+(x.huddles===1?'':'s'));if(x.items)a.push(x.items+' cart item'+(x.items===1?'':'s'));if(x.checks)a.push(x.checks+' cart check'+(x.checks===1?'':'s'));if(x.rv)a.push(x.rv+' SOS review'+(x.rv===1?'':'s'));if(x.rq)a.push(x.rq+' review decision'+(x.rq===1?'':'s'));if(x.phone)a.push('the office phone');if(x.addr)a.push(x.addr+' office address'+(x.addr===1?'':'es'));if(x.pname)a.push('the practice name');if(x.logo)a.push('the practice logo');if(x.pfax)a.push('the office fax number');if(x.team)a.push('the drill team roles');if(x.equip)a.push(x.equip+' equipment entr'+(x.equip===1?'y':'ies'));if(x.cats)a.push(x.cats+' drug categor'+(x.cats===1?'y':'ies'));if(x.vials)a.push(x.vials+' vial strength'+(x.vials===1?'':'s'));if(x.certs)a.push(x.certs+' certification'+(x.certs===1?'':'s'));if(x.ems)a.push(x.ems+' EMS entr'+(x.ems===1?'y':'ies'));if(x.dbs)a.push(x.dbs+' drill debrief'+(x.dbs===1?'':'s'));if(x.na)a.push('the dantrolene N/A mark');if(x.oae)a.push('the OAE or simulation-training date');
+function bkPlanText(x){const a=[];if(x.drills)a.push(x.drills+' drill'+(x.drills===1?'':'s'));if(x.huddles)a.push(x.huddles+' huddle drill'+(x.huddles===1?'':'s'));if(x.items)a.push(x.items+' cart item'+(x.items===1?'':'s'));if(x.checks)a.push(x.checks+' cart check'+(x.checks===1?'':'s'));if(x.rv)a.push(x.rv+' SOS review'+(x.rv===1?'':'s'));if(x.rq)a.push(x.rq+' review decision'+(x.rq===1?'':'s'));if(x.phone)a.push('the office phone');if(x.addr)a.push(x.addr+' office address'+(x.addr===1?'':'es'));if(x.pname)a.push('the practice name');if(x.logo)a.push('the practice logo');if(x.pfax)a.push('the office fax number');if(x.team)a.push('the drill team roles');if(x.equip)a.push(x.equip+' equipment entr'+(x.equip===1?'y':'ies'));if(x.cats)a.push(x.cats+' drug categor'+(x.cats===1?'y':'ies'));if(x.ev)a.push('the planned evaluation date');if(x.vials)a.push(x.vials+' vial strength'+(x.vials===1?'':'s'));if(x.certs)a.push(x.certs+' certification'+(x.certs===1?'':'s'));if(x.ems)a.push(x.ems+' EMS entr'+(x.ems===1?'y':'ies'));if(x.dbs)a.push(x.dbs+' drill debrief'+(x.dbs===1?'':'s'));if(x.na)a.push('the dantrolene N/A mark');if(x.oae)a.push('the OAE or simulation-training date');
  return a.length?'New from the file: '+a.join(', ')+'.':'Everything in the file is already on this device.'}
 function bkSave(){const f=bkFile(),phi=bkScreen(f.data);if(phi){S.bkMsg=`Not saved: ${phi}. Edit or remove it first; backups hold office records only.`;return}
  const txt=JSON.stringify(f,null,1),name=`oms-compass-office-backup-${f.made}.json`;
@@ -5651,7 +5655,7 @@ function bkSave(){const f=bkFile(),phi=bkScreen(f.data);if(phi){S.bkMsg=`Not sav
 try{if(!document.getElementById('bk-file')){const i=document.createElement('input');i.type='file';i.id='bk-file';i.accept='.json,application/json';i.hidden=true;i.setAttribute('aria-label','Backup file');document.body.appendChild(i)}}catch(e){}
 function rdHTML(){return rdHTMLCore().replace('<h3>Drill logbook</h3>',suHTML()+prHTML()+'<h3>Drill logbook</h3>').replace('<h3>Crash cart and drug expiry</h3>',hdLogHTML()+'<h3>Crash cart and drug expiry</h3>').replace('<h3>For the binder</h3>',eqHTML()+ctHTML()+rvHTML()+icsHTML()+bkHTML()+'<h3>Inspection packet · for the binder</h3>')}
 /* view, composed (v3.38.1 fold): clear transient backup, review-queue and SOS-review state; Staff view limits. */
-function view(v){S.prMsg='';S.icsMsg='';S.pktMsg='';S.drMsg='';S.sosQ='';S.pktPosters=false;S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(sosOnly()&&v!=='emergency'&&v!=='about')return homeCoreSos();if(v==='review'){if(staff())return home();return rqView()}if(v==='resident'){if(staff())return home();return resView()}if(v==='handoff'){if(staff())return home();return hfView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
+function view(v){S.prMsg='';S.icsMsg='';S.pktMsg='';S.drMsg='';S.sosQ='';S.pktPosters=false;S.dbEdit=null;S.ctDel=null;S.dbMsg='';S.ctMsg='';S.bkPend=null;S.bkMsg='';S.rqClr=false;S.rqEdit=null;S.rqMsg='';S.rvClr=false;if(sosOnly()&&v!=='emergency'&&v!=='about')return homeCoreSos();if(v==='review'){if(staff())return home();return rqView()}if(v==='resident'){if(staff())return home();return resView()}if(v==='handoff'){if(staff())return home();return hfView()}if(v==='evaluation')return evView();if(v==='letters'){if(staff())return home();return ltView()}if(staff()&&v!=='decide'&&!STAFF_VIEWS.includes(v))return home();return viewCore(v)}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-bk]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.getAttribute('data-bk');S.bkMsg='';
  if(k==='save')bkSave();
  else if(k==='apply'&&S.bkPend){const x=bkPlan(S.bkPend.d);bkApply(S.bkPend.d);S.bkPend=null;S.bkMsg='Restored. '+bkPlanText(x).replace('New from the file: ','Added: ')}
@@ -5676,7 +5680,7 @@ function dueItems(now){now=now||Date.now();const out=[];
  out.push(...ctAlerts(now));return out}
 function dueHTML(){if(S.dueHide)return'';const it=dueItems();if(!it.length)return'';
  return`<div class="due" id="due" role="status"><button class="due-go" data-due="go"><b>Readiness due</b><span>${esc(it.join(' · '))}</span><i aria-hidden="true">›</i></button><button class="due-x" data-due="hide" aria-label="Hide until the app is reopened">Not now</button></div>`}
-function pinsHTML(){return recentsHTML()+hdPins(pinsHTMLCore())+dueHTML()+suHomeHTML()}
+function pinsHTML(){return recentsHTML()+hdPins(pinsHTMLCore())+(staff()?'':LT_HOME)+dueHTML()+(evHomeHTML()||suHomeHTML())}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-due]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
  if(b.getAttribute('data-due')==='hide'){S.dueHide=true;const d=document.getElementById('due');if(d)d.remove();return}
  S.rdOpen=true;view('emergency');const r=document.getElementById('ready');if(r){r.open=true;try{r.scrollIntoView({block:'start'})}catch(x){}}},true);
@@ -5795,9 +5799,11 @@ function eqHTML(){const e=eqData();return`<h3>Equipment checklist</h3><p class="
  <div class="sr-row"><button class="sr-btn" data-eq-check="1" style="grid-column:1/-1">Equipment checked today</button></div><p class="small" id="eq-sum">${esc(eqSum(e))}</p>`}
 /* Team certifications (inspection form section A; white paper pp. 2, 28, 36): name or role, type, expiry month. Flags expired or within 60 days. */
 const CT_KEY='oms_compass_certs',CT_WARN_DAYS=60,CT_TYPES=[['ACLS','ACLS · surgeon, required'],['BLS','BLS · monitor and surgical assistant, required'],['PALS','PALS · if treating children'],['DAANCE','DAANCE · optional']];
+/* ev: the planned office anesthesia evaluation date (v3.93.0), a real calendar day or nothing. */
+const DAY_OK=x=>{if(typeof x!=='string'||!/^20\d{2}-\d{2}-\d{2}$/.test(x))return false;const[y,m,d]=x.split('-').map(Number),t=new Date(y,m-1,d);return t.getMonth()===m-1&&t.getDate()===d};
 const ctKey=x=>x.n.trim().toLowerCase()+'|'+x.t+'|'+x.x;
-function ctData(){const v=jget(CT_KEY,{})||{},ym=x=>MO_OK(x)?x:'';return{p:Array.isArray(v.p)?v.p.filter(x=>x&&typeof x.n==='string'&&x.n.trim()&&CT_TYPES.some(t=>t[0]===x.t)&&MO_OK(x.x)).map(x=>({n:x.n.slice(0,40),t:x.t,x:x.x})).slice(0,40):[],oae:ym(v.oae),sim:ym(v.sim)}}
-function ctSave(c){c.p.sort((a,b)=>a.x<b.x?-1:a.x>b.x?1:0);LS.set(CT_KEY,(c.p.length||c.oae||c.sim)?JSON.stringify({p:c.p.slice(0,40),oae:c.oae||'',sim:c.sim||''}):null)}
+function ctData(){const v=jget(CT_KEY,{})||{},ym=x=>MO_OK(x)?x:'';return{p:Array.isArray(v.p)?v.p.filter(x=>x&&typeof x.n==='string'&&x.n.trim()&&CT_TYPES.some(t=>t[0]===x.t)&&MO_OK(x.x)).map(x=>({n:x.n.slice(0,40),t:x.t,x:x.x})).slice(0,40):[],oae:ym(v.oae),sim:ym(v.sim),...(DAY_OK(v.ev)?{ev:v.ev}:{})}}
+function ctSave(c){c.p.sort((a,b)=>a.x<b.x?-1:a.x>b.x?1:0);LS.set(CT_KEY,(c.p.length||c.oae||c.sim||c.ev)?JSON.stringify({p:c.p.slice(0,40),oae:c.oae||'',sim:c.sim||'',...(DAY_OK(c.ev)?{ev:c.ev}:{})}):null)}
 /* A certification is valid through the end of its expiry month. */
 function ctSt(x,now,lab){now=now||Date.now();const[y,m]=x.split('-').map(Number),end=new Date(y,m,1).getTime();lab=lab||'Valid through';if(end<=now)return['x',(lab==='Valid through'?'Expired ':'Overdue since ')+x];if(end-now<=CT_WARN_DAYS*864e5)return['w',`${lab} ${x} · within ${CT_WARN_DAYS} days`];return['ok',`${lab} ${x}`]}
 const oaeDue=x=>{const[y,m]=x.split('-');return(+y+5)+'-'+m};
@@ -5950,7 +5956,7 @@ function suSteps(){const c=cart(),e=eqData(),eqn=EQ_IDS.filter(k=>e.s[k]).length
 function suDone(){return suSteps().filter(s=>s.ok).length}
 function suHTML(){const st=suSteps(),n=st.filter(s=>s.ok).length,all=n===st.length;
  const acts=`<div class="sr-row"><button class="sr-btn pri" data-pkt="print" style="grid-column:1/-1">Print inspection packet (PDF)</button></div>
- <div class="sr-row"><button class="sr-btn" data-pst="print">Print SOS wall posters</button><button class="sr-btn" data-ics="save">Add reminders to calendar</button></div><p class="small" data-pkt-msg role="status">${S.pktMsg?esc(S.pktMsg):''}</p><p class="small" data-ics-msg role="status">${S.icsMsg?esc(S.icsMsg):''}</p>
+ <div class="sr-row"><button class="sr-btn" data-pst="print">Print SOS wall posters</button><button class="sr-btn" data-ics="save">Add reminders to calendar</button></div><div class="sr-row"><button class="sr-btn" data-view="evaluation" style="grid-column:1/-1">Evaluation coming up? Make a plan</button></div><p class="small" data-pkt-msg role="status">${S.pktMsg?esc(S.pktMsg):''}</p><p class="small" data-ics-msg role="status">${S.icsMsg?esc(S.icsMsg):''}</p>
  <p class="small">Using Compass at your practice? <a href="${esc(prSignup())}">Tell Dr. Young</a> (your email app opens; nothing is sent until you send it).</p>`;
  if(all)return`<div id="su"><h3>Office setup complete</h3><p class="small">All ${st.length} steps done. Reprint the posters when your cart or team changes.</p>${acts}</div>`;
  return`<div id="su"><h3 id="su-h">Set up your office · ${n} of ${st.length} done</h3><p class="small">About 10 minutes. Each step is a section below; everything saves on this device only.</p>
@@ -5985,9 +5991,9 @@ function icsEvents(now){now=now||Date.now();const today=isoD(now),out=[],ids={},
 const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r\n|\r|\n/g,'\\n');
 /* Lines fold at 75 bytes (RFC 5545), counting UTF-8 bytes so a split never lands inside a character. */
 function icsFold(l){const out=[];let cur='',n=0;for(const ch of l){const b=new TextEncoder().encode(ch).length;if(n+b>(out.length?74:75)){out.push(cur);cur='';n=0}cur+=ch;n+=b}out.push(cur);return out.join('\r\n ')}
-function icsText(now){now=now||Date.now();const st=new Date(now).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),pn=prName(),D=s=>s.replace(/-/g,'');
- const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//OMS Compass//Readiness reminders//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEsc((pn?pn+' · ':'')+'OMS Compass readiness')];
- icsEvents(now).forEach(v=>L.push('BEGIN:VEVENT','UID:'+v.id+'@oms-compass','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+D(v.d),'DTEND;VALUE=DATE:'+D(dAdd(v.d,1)),...(v.rr?['RRULE:'+v.rr]:[]),'SUMMARY:'+icsEsc(v.t),
+function icsText(now,evs,name){now=now||Date.now();const st=new Date(now).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),pn=prName(),D=s=>s.replace(/-/g,'');
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//OMS Compass//Readiness reminders//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEsc((pn?pn+' · ':'')+(name||'OMS Compass readiness'))];
+ (evs||icsEvents(now)).forEach(v=>L.push('BEGIN:VEVENT','UID:'+v.id+'@oms-compass','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+D(v.d),'DTEND;VALUE=DATE:'+D(dAdd(v.d,1)),...(v.rr?['RRULE:'+v.rr]:[]),'SUMMARY:'+icsEsc(v.t),
   'DESCRIPTION:'+icsEsc(`${v.x}\nFrom OMS Compass v${VER} on ${isoD(now)}. Office records only; no patient data. ${ICS_URL}`),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(v.t),'TRIGGER:PT9H','END:VALARM','END:VEVENT'));
  L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')+'\r\n'}
 function icsScreen(){const pn=bkPhi(prName());if(pn)return`The practice name ${pn}`;for(const v of icsEvents()){const why=bkPhi(v.t);if(why)return`“${rqShort(v.t,40)}” ${why}`}return''}
@@ -6319,6 +6325,94 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
 document.addEventListener('keydown',e=>{const el=hdEl();if(!el)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();hdClose();return}
  if(e.key!=='Tab')return;const f=[...el.querySelectorAll('button')],i=f.indexOf(document.activeElement);if(i<0||(e.shiftKey?i===0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}},true);
 /* ===== end v3.85.0 ===== */
+/* ===== v3.93.0: evaluation plan (#evaluation) and "Who needs a letter" (#letters) =====
+   Both are front doors to what Compass already does. No clinical rule, dose or card text changes here.
+   Evaluation plan: the same open items as the inspection packet (pktGaps), split into short tasks that tick themselves from the
+   office records on this device. Only the planned date is saved (with the certifications). */
+const EV_CARDS=4;
+function evTasks(now){now=now||Date.now();const c=cart(),e=eqData(),ct=ctData(),st=ct.p.map(x=>ctSt(x.x,now)[0]),has1=t=>ct.p.some(x=>x.t===t),rv=rvData(),T=[],add=(k,t,h,ok,go)=>T.push({k,t,h,ok:!!ok,go});
+ add('office','Practice name, 911 address and call-back phone','Printed on the packet and read out on a 911 call.',prName()&&sosAddr()&&sosPhone(),!prName()?'pr-name':'pr-addr');
+ add('ems','How EMS gets in','Which door, ramp or elevator fits a stretcher.',emsEntry(),'pr-ems');
+ add('team','Team roles for an emergency','Who takes airway, drugs, 911 and recorder.',tmAny(tmData()),'tm');
+ add('certs','ACLS and BLS expiry months','Enter them, and renew any that have lapsed or lapse within 60 days.',has1('ACLS')&&has1('BLS')&&!st.some(s=>s!=='ok'),'ct-name');
+ add('cart','Crash-cart drug list','Start from a list, then remove what you do not stock.',c.items.length,'rd-name');
+ add('expiry','Crash-cart expiry months','Every item has a month, and none expires this month or next.',c.items.length&&c.items.every(i=>i.x&&expSt(i.x,now)[0]==='ok'),'rd-name');
+ add('cats','Crash-cart drug categories','Each AAOMS inspection category has a drug tagged, or dantrolene is marked N/A.',!dcCover(c).some(x=>!x.items.length&&!x.na)&&!(c.na&&stSux(c)),'rd-name');
+ add('cartcheck','Dated crash-cart check','Look through the cart, then tap Cart checked today.',c.checks.length,'rd-name');
+ EQUIP.forEach(([g,rows],i)=>add('eq'+i,`Equipment: ${g.toLowerCase()==='iv'?'IV':g.toLowerCase()}`,rows.map(r=>r[1]).join('; ')+'.',rows.every(r=>e.s[r[0]]),'eq:'+rows[0][0]));
+ add('eqcheck','Dated equipment check','Test what you marked, then tap Equipment checked today.',e.checks.length,'eq');
+ for(let i=0;i<EMS.length;i+=EV_CARDS){const g=EMS.slice(i,i+EV_CARDS);add('sos'+i/EV_CARDS,`Surgeon reviews SOS cards ${i+1} to ${i+g.length}`,g.map(x=>x.t).join('; ')+'. Compare each with your office protocol, then tap Reviewed today.',g.every(x=>rvSt(rv.r[x.id],now,x)[0]==='ok'),'rv-by')}
+ const d=drills().filter(r=>r.t0<=now);add('drill','Full emergency drill with the team','Tap Start drill at the top of SOS, and add the debrief when it ends.',d.length&&now-Math.max(...d.map(r=>r.t0))<=90*864e5,'sosrun');return T}
+function evPlan(now){now=now||Date.now();const date=ctData().ev||'',tasks=evTasks(now),open=tasks.filter(t=>!t.ok),D=x=>{const[y,m,d]=x.split('-').map(Number);return Date.UTC(y,m-1,d)},left=date?Math.round((D(date)-D(isoD(now)))/864e5):null;
+ return{date,tasks,open,next:open[0]||null,left,per:left>0?Math.max(1,Math.ceil(open.length/left)):null}}
+/* One all-day reminder per day from today to the day before, then the evaluation itself. */
+function evEvents(now){now=now||Date.now();const p=evPlan(now),today=isoD(now),out=[];if(!(p.left>0))return out;const n=p.open.length,days=Math.min(n,p.left);
+ for(let i=0;i<days;i++){const g=p.open.slice(Math.floor(i*n/days),Math.floor((i+1)*n/days)),one=g.length===1;out.push({id:'evplan-'+p.date+'-'+i,d:dAdd(today,i),t:one?'Evaluation plan: '+g[0].t:`Evaluation plan: ${g.length} tasks`,x:one?g[0].h:g.map(t=>'- '+t.t).join('\n')})}
+ out.push({id:'evday-'+p.date,d:p.date,t:'Office anesthesia evaluation',x:'Print the inspection packet from Compass, SOS, Readiness.'});return out}
+const evWhen=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
+const nDays=n=>`${n} day${n===1?'':'s'}`;
+function evDrills(now){now=now||Date.now();const y=new Date(now);y.setFullYear(y.getFullYear()-1);return drills().filter(r=>r.t0<=now&&r.t0>=y.getTime()).length}
+function evBodyHTML(){const p=evPlan(),n=p.tasks.length,ok=n-p.open.length,dn=evDrills(),go=t=>`<button class="rd-del" data-ev-go="${t.go}" aria-label="Open ${esc(t.t)}">${t.ok?'Edit':'Open'}</button>`;
+ const head=!p.date?'<p class="small">Set the date to get a daily pace and calendar reminders. You can start the list without it.</p>'
+  :p.left>0?`<p class="ev-big"><b>${nDays(p.left)} left</b> · ${ok} of ${n} tasks done</p>${p.open.length?`<p class="small">${p.per>1?`To finish in time: ${p.per} a day.`:`One task a day finishes ${p.left===p.open.length?'the day before':nDays(p.left-p.open.length)+' early'}.`}</p>`:''}`
+  :`<div class="cw-card"><b>${p.left===0?'The evaluation is today.':`The planned date was ${esc(evWhen(p.date))}.`}</b><p class="small">Done: saves ${esc(p.date.slice(0,7))} as your last evaluation and clears this plan. Moved: change the date above.</p><div class="sr-row"><button class="sr-btn pri" data-ev="done" style="grid-column:1/-1">Evaluation done</button></div></div>`;
+ return`${head}<div id="ev-next">${p.next?`<div class="cw-card"><div class="lab">Next task</div><b>${esc(p.next.t)}</b><p class="small">${esc(p.next.h)}</p><div class="sr-row"><button class="sr-btn pri" data-ev-go="${p.next.go}" style="grid-column:1/-1">Open this task</button></div></div>`:'<p class="small"><b>Every task here is done.</b> Print the packet and check it against your evaluator’s own list.</p>'}</div>
+ <div class="sr-row">${p.left>0?'<button class="sr-btn" data-ev="cal">Add plan to calendar</button>':''}<button class="sr-btn" data-pkt="print"${p.left>0?'':' style="grid-column:1/-1"'}>Print inspection packet</button></div><p class="small" id="ev-msg" role="status">${S.evMsg?esc(S.evMsg):''}</p><p class="small" data-pkt-msg role="status">${S.pktMsg?esc(S.pktMsg):''}</p>
+ <p class="small"><b>Drills: ${dn} of 4 in the last 12 months (AAOMS minimum).</b>${dn<4?' A plan cannot make up missed drills. Log only drills you ran, on the day you ran them.':''}</p>
+ <h3>All tasks</h3><ol class="rd-list" id="ev-list">${p.tasks.map(t=>`<li class="rd-item"><div><b>${esc(t.t)}</b><br><span class="rd-st ${t.ok?'ok':'w'}">${t.ok?'Done':'To do'}</span></div>${go(t)}</li>`).join('')}</ol>
+ <p class="caveat">${esc(OAE_NOTE)} State dental-board permit rules vary and may ask for more. Tasks tick from what this phone has recorded; Compass cannot see your office.</p>`}
+function evRender(){const b=document.getElementById('ev-body');if(b)b.innerHTML=evBodyHTML()}
+function evView(){S.mod=null;S.view='evaluation';S.fid=null;S.evMsg='';
+ app.innerHTML=`${topHTML(staff()?0:1)}${tabsHTML('evaluation')}<div id="vbody"><h2>Evaluation plan</h2><p class="small">Short tasks that get the office’s records ready for an office anesthesia evaluation. Work done in Readiness counts here.</p>
+ <label class="small" for="ev-date">Evaluation date<input class="rv-by" id="ev-date" type="date" value="${esc(ctData().ev||'')}"></label><p class="small">Saved on this phone only.</p><div id="ev-body">${evBodyHTML()}</div></div>${fbHTML('Evaluation plan')}`;
+ window.scrollTo(0,0);try{history.replaceState({cs:0},'','#evaluation')}catch(e){}updBar()}
+function evHomeHTML(){const p=evPlan();if(!p.date)return'';const s=p.left>0?`${nDays(p.left)} · ${p.next?'next: '+p.next.t:'every task done'}`:p.left===0?'Today':'Date passed: record it or change the date';
+ return`<div class="due" id="ev-home"><button class="due-go" data-view="evaluation"><b>Evaluation plan</b><span>${esc(s)}</span><i aria-hidden="true">›</i></button></div>`}
+/* The date field itself is never redrawn: on a phone that would close the date picker. */
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='ev-date')return;const c=ctData();delete c.ev;if(DAY_OK(t.value))c.ev=t.value;ctSave(c);S.evMsg=t.value&&!DAY_OK(t.value)?'That date was not saved. Check the year.':'';evRender()},true);
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const g=t.closest('[data-ev-go]');
+ if(g){e.preventDefault();e.stopImmediatePropagation();const k=g.getAttribute('data-ev-go');if(k.startsWith('eq:')){suGo('eq');const r=document.querySelector(`#ready [data-eq^="${k.slice(3)}"]`);if(r)try{r.scrollIntoView({block:'center'})}catch(x){}return}return suGo(k)}
+ const b=t.closest('[data-ev]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.getAttribute('data-ev')==='done'){const c=ctData();if(!c.ev)return evRender();c.oae=c.ev.slice(0,7);delete c.ev;ctSave(c);const i=document.getElementById('ev-date');if(i)i.value='';S.evMsg=`Saved ${c.oae} as your last evaluation.`;return evRender()}
+ const pn=bkPhi(prName()),evs=evEvents();if(pn){S.evMsg=`Not saved: the practice name ${pn}. Edit it in Readiness first.`;return evRender()}
+ if(!evs.length)return evRender();
+ const name=`oms-compass-evaluation-plan-${isoD(Date.now())}.ics`;
+ try{const u=URL.createObjectURL(new Blob([icsText(Date.now(),evs,'Evaluation plan')],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);S.evMsg=`Saved ${name} with ${evs.length} reminder${evs.length===1?'':'s'}. Open it to add ${evs.length===1?'it':'them'} to your calendar.`}catch(x){S.evMsg='This browser could not save the file.'}evRender()},true);
+
+/* Who needs a letter: the Assessment's own consult panel (consultModel) with its own way in. It shares the Assessment's findings and
+   answers, in memory only. "No letter" is never shown as clearance. */
+const LT_ORD=['stop','ask','open','unclear','no'];
+const LT_HOME='<button type="button" class="scan-home lt-pin" data-view="letters"><b>Who needs a letter?</b><span aria-hidden="true">›</span></button>';
+const ltName=f=>f.t.split(' (')[0];
+const ltAdd=(f,hit,lbl)=>{const inA=(S.asmt||[]).includes(f.id);return`<button class="tg${inA?' on':''}" data-lt-add="${f.id}"${hit?` data-hit="${esc(hit)}"`:''}${inA?' disabled':''}>${inA?'✓ ':'＋ '}${esc(lbl||ltName(f))}</button>`};
+function ltHitsHTML(){const q=S.q||'';if(!q.trim())return'';const c=caseHTML(q);if(c)return c;const h=findHits(q);
+ return h.length?`<div class="chips">${h.map(({f,hit})=>ltAdd(f,hit)).join('')}</div>${h.some(({f})=>!CONSULT[f.id])?`<p class="small">No letter rules yet for ${esc(h.filter(({f})=>!CONSULT[f.id]).map(({f})=>ltName(f)).join('; '))}: it will read Unclear.</p>`:''}`:NOMATCH(q.trim())}
+function ltBodyHTML(){const A=S.asmt||[],conf=A.length?asmtModel().conf.filter(c=>c.raise):[],un=S.unread||[];
+ return`${un.length?`<div class="fsec warn"><div class="lab">Not read from what you typed</div><p class="small">${un.map(w=>'“'+esc(w)+'”').join(', ')}. Check whether any of it matters here.</p></div>`:''}
+ ${A.length?`<div class="chips" id="lt-list">${A.map(id=>`<button class="tg on" data-lt-rm="${id}" aria-label="Remove ${esc(FX[id].t)}">${esc(ltName(FX[id]))} ✕</button>`).join('')}</div>
+ <div id="lt-ctx">${['proc','anes','urg'].map(k=>chipRow({k,...CTXQ[k],ctx:0},S.pf[k])).join('')}</div>
+ ${conf.length?`<div class="fsec warn"><div class="lab">Settle first</div><ul>${conf.map(c=>`<li>${esc(c.t)}${c.src?' '+srcLink(c.src):''}</li>`).join('')}</ul></div>`:''}
+ ${consultPanelHTML()}<button class="go" data-goasmt>Open the full Assessment ›</button>`:'<p class="small">Add a condition or medicine to start.</p>'}
+ <div class="fsec"><div class="lab">“No letter” is not clearance</div><p class="small">It means Compass found no reason to write to another doctor from the answers given. These are the app’s own rules, not a published standard. You decide whether the patient is fit for surgery.</p></div>
+ <details class="box" id="lt-pick"${A.length?'':' open'}><summary>Findings with letter rules <em>${Object.keys(CONSULT).length} of ${FIND.length}</em></summary><div class="inner"><div class="chips">${FIND.filter(f=>CONSULT[f.id]).map(f=>ltAdd(f)).join('')}</div>
+ <p class="small" id="lt-none"><b>Not covered yet</b> (these read Unclear; follow the card): ${esc(FIND.filter(f=>!CONSULT[f.id]).map(ltName).join('; '))}.</p></div></details>
+ <p class="caveat">Held in memory only. New patient or a reload clears it. Enter no patient identifiers.</p>`}
+/* While a lab value is being typed its own field stays put (a redraw would close the phone keyboard); the verdicts around it update, and the page catches up when the field is left. */
+function ltRender(a){const b=document.getElementById('lt-body');if(!b)return;const live=a&&a.matches&&a.matches('input')&&b.contains(a)&&a.closest('.cv');
+ if(!live){const pk=document.getElementById('lt-pick'),po=pk&&pk.open;b.innerHTML=ltBodyHTML();const n=document.getElementById('lt-pick');if(n&&pk)n.open=po;return}
+ const t=document.createElement('div');t.innerHTML=ltBodyHTML();b.querySelectorAll('.cv').forEach(x=>{const n=t.querySelector(`[data-cv="${x.dataset.cv}"]`);if(!n)return;['.cv-h','p'].forEach(q=>{const o=x.querySelector(q),m=n.querySelector(q);if(o&&m)o.replaceWith(m)})});
+ if(!a.dataset.ltw){a.dataset.ltw='1';a.addEventListener('blur',()=>setTimeout(()=>{delete a.dataset.ltw;if(S.view==='letters'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.cv input')))ltRender(null)},350),{once:true})}}
+function ltView(){S.mod=null;S.view='letters';S.fid=null;
+ app.innerHTML=`<div class="bar"><button class="icon-btn back" data-home aria-label="Home">⌂</button><h2>Who needs a letter?</h2><button class="icon-btn newpt" data-newpt>New patient</button></div><div id="vbody"><p class="small">Decide whether to write to another doctor before surgery, and what to ask.</p>
+ <div class="srch"><input id="lt-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Eliquis, or 72M on warfarin, INR 2.6, 2 extractions" aria-label="Condition, medicine or case" value="${esc(S.q||'')}"></div><div id="lt-hits">${ltHitsHTML()}</div><div id="lt-body"></div></div>${fbHTML('Who needs a letter')}`;
+ document.getElementById('lt-body').innerHTML=ltBodyHTML();window.scrollTo(0,0);try{history.replaceState({cs:0},'','#letters')}catch(e){}updBar()}
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='lt-q')return;S.q=t.value;delete S.casePick;document.getElementById('lt-hits').innerHTML=ltHitsHTML()},true);
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-lt-add],[data-lt-rm]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ const before=planBeforeEdit(),add=b.getAttribute('data-lt-add'),rm=b.getAttribute('data-lt-rm');S.asmt=S.asmt||[];
+ if(add&&!S.asmt.includes(add)){const hit=b.getAttribute('data-hit')||'';S.asmt.push(add);if(hit){applyPreset(add,hit);addNames(add,[hit])}if(b.closest('#lt-hits')){S.q='';document.getElementById('lt-q').value='';document.getElementById('lt-hits').innerHTML=''}}
+ if(rm){S.asmt=S.asmt.filter(x=>x!==rm);if(S.consultAdd)S.consultAdd=S.consultAdd.filter(x=>x!==rm);if(S.fnames)delete S.fnames[rm]}
+ recordPlanEdit(before,add||rm,[]);redraw()},true);
+/* ===== end v3.93.0 ===== */
 /* Start: every section above has loaded, so the first screen is drawn once with all features. */
 try{if(staff())document.body.classList.add('staff')}catch(e){}
 acked()?go():gate(go);

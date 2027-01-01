@@ -2,6 +2,19 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
+## v3.93.0 — Jan 1, 2027 (wording approved by Dr. Young, Jan 1, 2027) — Evaluation plan, and who needs a letter
+
+Ideas 1 and 2 from the Jan 1, 2027 shortlist. Both give existing tools their own link, so an outside office can use one without setup. No clinical rule, dose, threshold or card text changed. **Automated software checks do not establish clinical validity.**
+
+- **Evaluation plan (`#evaluation`).** Enter the office anesthesia evaluation date. The inspection packet's open items become 23 short tasks that tick themselves from the office records on the phone, with days left, a daily pace and the next task. When every task is done, the packet has nothing open except the yearly drill count and the evaluation date itself. Opens in Staff view too.
+- **What it does not say.** It never calls an office ready or compliant. It shows the true drill count, and says a plan cannot make up missed drills and that state rules may ask for more.
+- **Calendar.** One file with a reminder a day until the day before, then the evaluation. Short on time, tasks double up.
+- **New saved item.** The planned evaluation date, kept with the team certifications and included in the office backup. Recording the evaluation as done saves its month and clears the plan. Approved by Dr. Young on Jan 1, 2027 (AGENTS.md storage list).
+- **Who needs a letter? (`#letters`).** Type a case or tap a condition. It shows the Assessment's own consult answers, most urgent first, asks for what is missing and prints the fax pages. The findings with letter rules have buttons and the rest are named as not covered. Words it could not read are listed. Not shown in Staff view.
+- **"No letter" is not clearance.** The page says so, and says the rules are the app's own, not a published standard.
+- **Ways in.** Home has a Who needs a letter? row, an Evaluation plan line once a date is set, and a button in the office setup checklist.
+- **Tests.** `tests/acceptance-eval-letters.cjs`.
+
 ## v3.92.0 — Dec 31, 2026 (wording approved by Dr. Young, Dec 31, 2026) — Clinical gaps after v3.91.0
 
 Gaps chosen by Dr. Young on Dec 31, 2026. He approved the wording on Dec 31, 2026.
