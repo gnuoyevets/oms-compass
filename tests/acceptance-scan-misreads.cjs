@@ -3,7 +3,7 @@
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
-const Y=new Date().getFullYear();
+const Y=2026; /* same year as the fixed browser clock below; the real year broke these rows on Jan 1 */
 /* [name, chart text, must match, must not match]; matched against "item labels that are ticked | facts | notes". */
 const CASES=[
  ['A reference range before the result is not the result','Component Value\nHemoglobin 13.5 - 17.5 g/dL 11.2 (L)\nPlatelets 150 - 400 K/uL 90 (L)\nINR 0.9 - 1.1 2.8 (H)',[/TICK INR 2\.8/,/Hgb 11\.2 g\/dL low/,/Plt 90 K\/uL low/,/INR 2\.8 high/],[/INR 0\.9/,/Hgb 13\.5/,/Plt 150/]],
