@@ -1412,7 +1412,7 @@ function plannedFacts(lines){
  return out;
 }
 
-function parse(raw,opts){
+function parseAll(raw,opts){
  const rawStr=String(raw||'').replace(/\r\n?/g,'\n');
  const rawTabs=rawStr.split(TAB_SEP_RE).filter(x=>x.trim());
  const tabCount=Math.max(1,rawTabs.length);
@@ -2410,6 +2410,34 @@ function parse(raw,opts){
  return{items,allergies,unrec,phi,hints,info,sbKeys,modules:[...modSet],tabCount,domains,v2Hint,facts,...(opts&&opts.inner?{offTerms:offTerms(fBuckets,famFacts)}:{})};
 }
 
+/* Longer names for conditions the finding list already has. */
+const NAMES=[[/\bhypertrophic obstructive cardiomyopathy\b|\bhocm\b/gi,'hypertrophic cardiomyopathy'],[/\b(aortic|mitral) valve stenosis\b/gi,'$1 stenosis']];
+/* "Severe AS" says nothing about symptoms. The typed-case reader in index.html uses these rules too. */
+const AS_RE=/\bsevere (?=(?:as|aortic (?:valve )?stenosis)\b(?! (?:of|a|if|well|per|the|though)\b))/gi,
+ SYM_RE=/\b(?:symptom(?:s|atic)?|(?:pre|near)?[- ]?syncop(?:e|al)|faint(?:s|ed|ing)?|passe[sd] out|blackouts?|dizz(?:y|iness)|light ?-?headed(?:ness)?|chest (?:pain|pressure|tightness)|cp|angina|dyspnea|doe|sobo?e?|short(?:ness)? of breath|breathless(?:ness)?|orthopnea|pnd|palpitations?|nyha|edema)\b/g,
+ SYM_GAP=/^(?:[\s,\/]|\b(?:any|or|and|nor|hx|history|of|prior|recent|current|active|new|cardiac|exertional|exertion|on|with|at|rest|no)\b)*$/,
+ /* "denies chest pain, syncope yesterday": after a comma, a symptom with its own time is stated, not denied. */
+ SYM_TIME=/^ ?(?:x ?\d+ ?|episodes? ?)?(?:yesterday|today|tonight|last (?:night|week|month)|this (?:morning|afternoon|evening|week|month)|since|(?:\d{1,2}|an?|one|two|three|(?:a )?few|(?:a )?couple(?: of)?|several) ?(?:hours?|hrs?|days?|weeks?|wks?|months?|mos?) ago)\b/;
+function highBP(t){return[...t.matchAll(/\b(\d{2,3}) ?\/ ?(\d{2,3})\b(?! ?\/)/g)].some(m=>(+m[1]>=180||+m[2]>=110)&&+m[1]<=300&&+m[2]<=200&&+m[1]>+m[2])}
+/* A symptom counts as denied only when nothing but other symptoms stands between it and the denial. Expects lower-case text. */
+function symptom(t){return t.split(/[.;\n]|\bbut\b/).some(cl=>[...cl.matchAll(SYM_RE)].some(m=>{const pre=cl.slice(0,m.index),neg=[...pre.matchAll(/\b(?:no|denies|denied|without|negative for)\b/g)].pop();
+ return!neg||!SYM_GAP.test(pre.slice(neg.index+neg[0].length).replace(SYM_RE,' '))||/,(?!.*\b(?:or|and|nor)\b)[^,]*$/.test(pre.slice(neg.index))&&SYM_TIME.test(cl.slice(m.index+m[0].length))}))}
+/* "Severe AS" on its own, typed or scanned: the status is severe AS, so the card asks about symptoms and an echo. Anything else that
+   could make it unstable, anywhere in the text, keeps "unstable". Pre-op step a stays ticked: its text names severe AS. */
+const AS_EF=/\b(?:(?:low|reduced|depressed|impaired|decreased) (?:lv|left ventricular|systolic|ef|lvef|ejection)|(?:lv|left ventricular|systolic|ventricular) (?:systolic )?dysfunction|(?:(?:lv)?ef|ejection fraction)(?: (?:is|was|of))?[^a-z\d]{0,4}(?:0?\.[1-4]\d?|[1-4]?\d|(?<=[<≤] ?)(?:50|0?\.50?))(?!\d|\.\d)|(?:(?:lv)?ef|ejection fraction)(?: (?:is|was|of))? (?:under|below|less than) (?:50|0?\.50?|[1-4]?\d)(?!\d))/,
+ AS_EVENT=/\b(?:myocardial infarction|heart attack|mi|nstemi|stemi|acs|acute coronary syndrome|stroke|cva|tia|cerebrovascular accident|transient ischemic attack|pulmonary embol(?:ism|us)|pe(?! ?:| tubes?\b| exam)|dvt|deep vein thrombosis|vte|venous thromboembolism|stents?|pci|des|bms|angioplasty|cabg|bypass|open heart surgery|savr|tavr|tavi|avr|valve (?:replacement|repair|surgery))\b/gi,
+ /* Not conditions the finding list names, but each means "not simply severe AS". Not negation-checked: a denied one only keeps the stricter reading. */
+ OTHER_HEART=/\b(?:shock|volume overload(?:ed)?|fluid overload(?:ed)?|pulmonary edema|cardiac arrest|v-?tach|v-?fib|vt|vf|ventricular (?:tachycardia|fibrillation)|severe (?:mr|ar|ai|tr|\w+ (?:regurgitation|insufficiency))|decompensat(?:ed|ion)(?! (?:cirrhosis|liver)))\b/,
+ AS_MORE=/\b(?:exertional|(?:on|with) exertion|fatigued?|exercise intolerance|hospitali[sz]ed|admitted|worsening)\b/;
+function severeAs(items,raw){const it=items.find(i=>i.id==='cardiac'&&i.kind==='f');if(!it||!it.preset||it.preset.cvType!=='unstable'||raw.search(AS_RE)<0)return;
+ const t=raw.toLowerCase(),cls=raw.split(/[.;\n]/);
+ if(it.preset.cvHf==='y'||highBP(t)||AS_EF.test(t)||OTHER_HEART.test(t)||AS_MORE.test(t)||symptom(t)||cls.some(c=>aLive(c,A_VTE_HTN_RE)||A_HIGH_AVB_RE.test(c)))return;
+ if(cls.some(c=>aMatches(c,AS_EVENT).some(m=>{const from=c.slice(0,m.index).lastIndexOf(',')+1,seg=c.slice(from).split(',')[0];return!clauseNegated(c,m.index)&&!clauseFamily(c,m.index)&&!isOldEvent(seg)&&!/\b\d{1,2} ?(?:years?|yrs?) ago\b/i.test(seg)})))return;
+ const again=parseAll(raw.replace(AS_RE,''),{inner:true}).items.find(i=>i.id==='cardiac'&&i.def);
+ if(again&&['unstable','recent','htn'].includes((again.preset||{}).cvType))return;
+ it.preset={...it.preset,cvType:'as'}}
+function parse(raw,opts){const text=NAMES.reduce((x,[re,to])=>x.replace(re,to),String(raw||'')),r=parseAll(text,opts);severeAs(r.items,text);return r}
+
 function apply(parsed,picks,ctxOv){
  if(!parsed||!Array.isArray(parsed.items))return false;
  const picked=it=>{
@@ -2558,5 +2586,5 @@ function preview(parsed,picks,ctxOv){
  return{d,tone:m.tone,label:m.label,act,reasons:[...new Set(reasons)].slice(0,4),miss:miss.slice(0,6),missAll:miss,fCount:fids.length,sCount:steps.length};
 }
 
-return{parse,apply,preview,detectPhi,stripPhi,detectStrengthNames,redactStrengthNames,aiAllergies,aiTerms,extractLabRecency,extractLabValues,parseCt2,isCt2,isOnDeviceScan,isAiOutput,SIRI_PROMPT,CT2_PROMPT};
+return{parse,NAMES,OTHER_HEART,highBP,apply,preview,detectPhi,stripPhi,detectStrengthNames,redactStrengthNames,aiAllergies,aiTerms,extractLabRecency,extractLabValues,parseCt2,isCt2,isOnDeviceScan,isAiOutput,SIRI_PROMPT,CT2_PROMPT};
 })();

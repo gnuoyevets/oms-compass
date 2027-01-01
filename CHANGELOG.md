@@ -2,9 +2,22 @@
 
 Newest first. Every change is reviewed by Steven before publishing. The app shows the same list under the version number (top right).
 
-## v3.91.0 — Dec 30, 2026 (pending Dr. Young's review) — Seven clinical rule changes
+## v3.92.0 — Dec 31, 2026 (wording approved by Dr. Young, Dec 31, 2026) — Clinical gaps after v3.91.0
 
-Directed by Dr. Young. The wording is pending his review.
+Gaps chosen by Dr. Young on Dec 31, 2026. He approved the wording on Dec 31, 2026.
+
+- **Xarelto or Savaysa, higher-bleeding surgery, morning dose already taken.** Elective: reschedule (Dr. Young's rule, labeled as author's practice; SDCEP gives no instruction for this case). Urgent: delay until later in the day where possible (SDCEP 2022, section 5.2, which covers any DOAC). "Next dose as usual the following morning" is inferred from SDCEP's advice on a delayed dose. Urgency not stated: Verify first. Evening dosing and simple extractions are unchanged.
+- **Heart event 3 to 12 months ago, no stent.** When "Was a stent placed?" is answered No, the plan is the same as past the full window. Yes, not answered, or a stent recorded on the antiplatelet finding keeps the wait, and not answered asks.
+- **Scanned severe aortic stenosis.** "Severe AS" alone is Verify first with only the aortic stenosis caution, as when typed. It stays unstable when the text also has a symptom, critical or symptomatic AS, heart failure, a low EF, an undated or recent heart event, another unstable condition, or BP at or above 180/110. Typed and scanned text now use one rule, and it also keeps defer for recent bypass or valve surgery, shock, fluid overload, ventricular tachycardia, other severe valve disease, exertional symptoms and recent admission. Pre-op clearance step 1 stays ticked because its text names severe AS, so that screen and the scan preview still say defer.
+- **Names.** HOCM, hypertrophic obstructive cardiomyopathy and aortic or mitral valve stenosis are read, typed and scanned. Valve stenosis alone no longer ticks the endocarditis finding.
+- **Typed severe AS with a mixed denial.** In "denies chest pain, syncope yesterday", a symptom with its own time after a comma counts as present, so the case defers.
+- **Source check, no change.** The AASLD 2022 NSAID and acetaminophen statements (30 and 31) were read in the published paper and match the cirrhosis card.
+
+**Automated software checks do not establish clinical validity.** `tests/acceptance-clinical-gaps.cjs` covers this release.
+
+## v3.91.0 — Dec 30, 2026 (wording and merge approved by Dr. Young, Dec 30, 2026) — Seven clinical rule changes
+
+Directed by Dr. Young, who approved the wording on Dec 30, 2026. **Automated software checks do not establish clinical validity.**
 
 - **Severe aortic stenosis, typed.** "Severe AS" no longer counts as unstable by itself. The result is Verify first and asks about symptoms, an echo within the past year, the procedure and the anesthesia (2024 AHA/ACC). It still defers when the text also has a symptom, critical or symptomatic AS, heart failure, an undated or recent heart event, another unstable condition, or BP at or above 180/110. Scanned charts are unchanged: "severe AS" on a scan still defers.
 - **Unstable heart condition.** A new optional question names the condition, and only that condition's caution prints. Left blank, every caution stays.
@@ -18,7 +31,7 @@ Limits: Xarelto or Savaysa already taken that morning has no rule of its own. Th
 
 **Automated software checks do not establish clinical validity.**
 
-## v3.90.0 — Dec 30, 2026 (pending Dr. Young's review) — Short chart note and safer typed cases
+## v3.90.0 — Dec 30, 2026 (merge approved Dec 30, wording approved Dec 31, 2026, by Dr. Young) — Short chart note and safer typed cases
 
 - **Short chart note.** Assessment opens with the decision, then a short note with its own Copy button: every finding and its action, conflicts, do-not steps, open items and 911/ED/SOS lines, in the cards' own words. Drug names come only from the app's word list, never from typed or scanned text. The full note is unchanged below it.
 - **Typed cases.** Only names that are really in the text are ticked. A misspelling is offered unticked as a spelling guess and the typed word is shown. "Stent 4 months ago" fills in the event and its window.
@@ -35,7 +48,7 @@ Limits: Xarelto or Savaysa already taken that morning has no rule of its own. Th
 
 No clinical rule, dose or threshold changed. **Automated software checks do not establish clinical validity.**
 
-## v3.89.0 — Dec 30, 2026 (pending Dr. Young's review) — Pre-op scan accuracy for screenshot text
+## v3.89.0 — Dec 30, 2026 (approved by Dr. Young, Dec 31, 2026) — Pre-op scan accuracy for screenshot text
 
 Parser changes in `preop-scan.js` only. No drug doses, card content or storage behavior changed. Dr. Young confirmed the normal-lab cutoffs on Dec 29, 2026. **Automated software checks do not establish clinical validity.**
 
@@ -50,7 +63,7 @@ A rule that drops or unticks something matches one complete line. If anything el
 - **Unrecognized words.** Section wording such as "review of systems" and "immunizations", and symptoms on a line that only denies them, are no longer listed as terms to look up.
 - **Known limits.** Arrowed or repeated Hgb drops, `INR >8`, most other status tags, and several allergy sentence patterns read as they did in v3.88.0. Check allergies, blood thinners and labs against the chart.
 
-## v3.88.0 — Dec 27, 2026 (pending Dr. Young's review) — Transfer summary, I-PASS shift handoff & 5 Cs consult
+## v3.88.0 — Dec 27, 2026 (approved by Dr. Young, Dec 31, 2026) — Transfer summary, I-PASS shift handoff & 5 Cs consult
 
 Shared memory-only summary tool (`S.hf`) for ED/hospital transfers (#3), resident shift handoffs (I-PASS) and consult presentations (5 Cs) (#4). No card's clinical content changed. **Automated software checks do not establish clinical validity.**
 
@@ -59,7 +72,7 @@ Shared memory-only summary tool (`S.hf`) for ED/hospital transfers (#3), residen
 - **Airway-first & Unknown safety.** Unified trigger across `Airway: Threatened`, live `Call your attending` airway concern (flagging conflicts with `No concern`), `Unstable` severity, airway exam signs (`stridor`, `drooling`, `voice change`, `elevated floor of mouth`), 19 urgent outcomes (`jawom.oED`, `lacx.oLast`, `lac.oBig`, `trauma.oCanth`, `ods.oED` and `calltri.o911` added), and `Unknown` on airway/life-threat questions. Transfer mode shows the 911/EMS warning and disables/clears `Private car with escort` (copy and print); in-hospital I-PASS / 5 Cs show in-hospital airway wording. Urgent instructions stay on screen above the button; changing card, answer or entered data closes an open panel (keeping taps); `#handoff` and `#callatt` are mutually exclusive. Unfinished or blocked (`invalid`/`conflict`) cards print clear reasons and populate `Action list` / `Collaboration`, never inventing a plan.
 - **Privacy.** Held in memory only (`S.hf`); zero writes to storage, cookies or URL query strings. `New patient` clears `S.hf` and `#rd-print`; a reload clears `S.hf`.
 
-## v3.87.0 — Dec 27, 2026 (pending Dr. Young's review) — Call your attending
+## v3.87.0 — Dec 27, 2026 (approved by Dr. Young, Dec 31, 2026) — Call your attending
 
 Residents alone on call had a plan on the card but no prompt for when to call or what to say. No card's clinical content changed. **Automated software checks do not establish clinical validity.**
 
@@ -71,7 +84,7 @@ Residents alone on call had a plan on the card but no prompt for when to call or
 - **Also call for any of these.** A published list quoted word for word from AHRQ PSNet, labeled as written for patients admitted to surgical services.
 - **Privacy.** Held in memory only; New patient or a reload clears it. No name in the script.
 
-## v3.86.0 — Dec 27, 2026 (pending Dr. Young's review) — Post-op call note and call-back reminder
+## v3.86.0 — Dec 27, 2026 (approved by Dr. Young, Dec 31, 2026) — Post-op call note and call-back reminder
 
 After-hours calls were triaged on the card but written up from memory. No clinical content changed. **Automated software checks do not establish clinical validity.**
 
